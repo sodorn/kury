@@ -81,6 +81,10 @@ P4. Male rzeczy:
     A9  Lis bez psa i plotu grasuje 2 x dluzej.
     B2a "Wczytaj ferme z kodu" z panelu kurnika do Opcji.
     B2c Opcja "Stale godziny dnia i nocy" (7:00-20:00, do zmiany).
+    M1  (wlasciciel 29.11 17:14) Rozbudowa magazynu NIE wymaga juz
+        oproznienia magazynu z jaj - za bardzo utrudnia gre. Usunac warunek
+        z Game.upgrade_block_reason (noc i inne blokady zostaja), poprawic
+        teksty w strings.csv, testy i podrecznik.
 P5. Snapshoty co godzine: robi WLASCICIEL wg docs/SNAPSHOTY.md (SQL
     sprawdzony na lokalnym PostgreSQL 16; pg_cron sprawdzi krok 6).
     Po nich: D4 "Przywroc ferme" jako GitHub Action (wymaga klucza
@@ -91,7 +95,7 @@ CHECKLISTA WDROZENIA 13.8.0
   [ ] uproszczone miniaturki z GPT pokazane i zaakceptowane
   [ ] P2 grafiki kur i kogutow podmienione, zrzut sklepu i wybiegu
   [ ] P3 portrety: GPT 1:1 dla dwoch ras, reszta - powiekszona miniaturka
-  [ ] P4 A6, A8, A9, B2a, B2c + testy logiki do kazdego
+  [ ] P4 A6, A8, A9, B2a, B2c, M1 + testy logiki do kazdego
   [ ] P1 nowe pliki, generatory (gen_podrecznik.py, gen_dokumentacja -> .md),
       test "podrecznik aktualny", CI (buduj-i-wdroz.yml: nazwy plikow,
       paths-ignore), usuniete smieci, brak martwych odnosnikow (grep)
