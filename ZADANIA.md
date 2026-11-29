@@ -112,9 +112,10 @@ A5. Noc w interfejsie: ikonka księżyca / napis „Kury śpią do 7:12”
 A6. Martwe kury leza do doby; ikonka lopaty (brazowa, lewy dolny rog,
     w krzakach) = pochowaj wszystkie. Ofiary zarazy w calosci, bez krwi,
     zgnilozielone; ofiary lisa jak teraz.
-A7. Nazwy smieszniejsze i dopasowane do poziomow (stary camper, szopa
-    kryta papa, stary namiot wojskowy, zardzewialy zuk, rozpadajaca sie
-    chata z bali...) - przejrzec kurnik i magazyn w rozbudowy.json.
+A7. (CZESCIOWO w 13.3.0: kamper, szopa kryta papa, zardzewialy Zuk, kurzy
+    palacyk, jajeczny palac.) Niewykorzystane pomysly wlasciciela: "stary
+    namiot wojskowy", "rozpadajaca sie chata z bali" - do decyzji, czy
+    podmienic ktorys niski poziom.
 
 A8. Magazyn wydluza czas, po jakim jaja sie psuja: rosnie lagodnie z
     poziomem, na najwyzszym 3 x czas poczatkowy (np. mnoznik 1,0 ... 3,0).
