@@ -33,11 +33,21 @@ Każdy krok można bezpiecznie uruchomić drugi raz.
 ```sql
 -- Wlacza pg_cron - zegar wewnatrz bazy, ktory sam uruchamia zapytania.
 create extension if not exists pg_cron with schema pg_catalog;
-grant usage on schema cron to postgres;
-grant all privileges on all tables in schema cron to postgres;
 ```
 
 Oczekiwany wynik: „Success. No rows returned”.
+
+BEZ linii `grant ...` z dokumentacji Supabase: Supabase nadaje te uprawnienia
+sam (wewnetrzny automat), a ponowne `grant` na schemacie `cron` konczy sie
+bledem `2BP01: dependent privileges exist` (29.11 u wlasciciela).
+
+Sprawdzenie, czy zegar jest wlaczony:
+
+```sql
+select extname, extversion from pg_extension where extname = 'pg_cron';
+```
+
+Jeden wiersz `pg_cron` = krok 1 zrobiony.
 
 ## Krok 2 — tabela na kopie
 
