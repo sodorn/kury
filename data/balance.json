@@ -1,5 +1,11 @@
 {
   "_opis": "Liczby balansu gry: ceny, szanse, ilosci. WSZYSTKIE CZASY (znoszenie, pasza, inkubacja, lis, choroba, psucie jaj) sa od 13.7.0 w data/czas.json.",
+  "subsidy": {
+    "_opis": "DOPLATA Z ARiMR (13.8.0): ferma bez kur (i bez pisklat i jaj w inkubatorze), ktorej nie stac na 2 kury i koguta najtanszej rasy, raz na dobe kalendarzowa dostaje za darmo: hens kur + roosters kogutow rasy breed i jeden worek paszy (najmniejsze opakowanie).",
+    "breed": "leghorn",
+    "hens": 2,
+    "roosters": 1
+  },
   "start": {
     "money": 150,
     "eggs": 0,
@@ -59,7 +65,7 @@
     "mutation_speedup": 2.0
   },
   "fox": {
-    "_opis": "LIS. Co czas.json lis.losowanie_co (czas natury, tempo grupy 'lis') kostka z szansa chance - tak samo w grze i w tle. W nocy najwyzej raz (night_chance_per_hen, max night_chance_max). Akcja na zywo w zwyklym tempie: lis czai sie lurk_min..lurk_max s w krzakach, podchodzi pod plot (block_chance plotu), zabija kill_share_min..max procent stada co kill_interval_min..max s; massacre_chance - rzez calego stada (tylko bez psa). Wygoniony z krzakow wraca po czas.json lis.powrot_z_krzakow.",
+    "_opis": "LIS. Co czas.json lis.losowanie_co (czas natury, tempo grupy 'lis') kostka z szansa chance - tak samo w grze i w tle. Akcja na zywo w zwyklym tempie: lis czai sie lurk_min..lurk_max s w krzakach, podchodzi pod plot (block_chance plotu), zabija kill_share_min..max procent stada co kill_interval_min..max s; massacre_chance - rzez calego stada (tylko bez psa). Wygoniony z krzakow wraca po czas.json lis.powrot_z_krzakow. NOC (13.8.0): najwyzej raz na noc, kostka k6 (night_chance 1/6). Pies spi, plot nie dziala - chroni kurnik: night_coop_block_per_level na poziom (1..9 = 10..90%), najwyzej night_coop_block_max (98% na 10. poziomie). Lis w kurniku zabija 30-100% kur: z szansa night_kill_edge_chance rowno 30%, z taka sama 100%, inaczej Gauss night_kill_mean / night_kill_sd. unguarded_visit_factor (13.8.0): ferma bez psa i bez plotu - wizyta lisa tyle razy dluzsza.",
     "min_hens": 5,
     "chance": 0.3333333333,
     "scare_taps": 20,
@@ -76,8 +82,6 @@
     "kill_share_mean": 55,
     "kill_share_sd": 15,
     "kill_all_seconds": 60.0,
-    "night_chance_per_hen": 0.01,
-    "night_chance_max": 0.9,
     "night_coop_block_per_level": 0.1,
     "visit_max_minutes": 10.0,
     "killed_return_multiplier": 5.0,
@@ -85,7 +89,13 @@
     "lurk_max_seconds": 30.0,
     "approach_seconds": 4.0,
     "massacre_chance": 0.05,
-    "massacre_pace_factor": 0.25
+    "massacre_pace_factor": 0.25,
+    "night_chance": 0.1667,
+      "unguarded_visit_factor": 2.0,
+    "night_coop_block_max": 0.98,
+    "night_kill_mean": 65,
+    "night_kill_sd": 15,
+    "night_kill_edge_chance": 0.05
   },
   "win": {
     "_opis": "Jeden cel: pieniadze. Kolekcja ras przestala byc wyzwaniem, gdy zniknely progi odblokowania — po jednej sztuce kazdej rasy da sie kupic w niecale szesc godzin.",
@@ -98,7 +108,8 @@
       "_opis": "Pojemnosc kurnika liczona we wszystkich doroslych ptakach, razem z kogutami. Ponad limit nie kupisz ptaka, a podrosniete piskle czeka przy inkubatorze. Poziomy: data/rozbudowy.json, lista 'kurnik'."
     },
     "storage": {
-      "_opis": "MAGAZYN: limit jaj, ktore moga lezec w magazynie (nadmiar przepada przy znoszeniu, zeby nicnierobienie nie dawalo fortuny), i pasza kupowana JEDNYM suwakiem: przy kazdym poziomie inna jednostka (worek, big-bag, dostawa luzem, paszowoz) i nizsza cena za kilogram. Bez slow 'rabat' i 'hurt' (wlasciciel 25.11). Poziomy: data/rozbudowy.json, lista 'magazyn'."
+      "_opis": "MAGAZYN: limit jaj, ktore moga lezec w magazynie (nadmiar przepada przy znoszeniu, zeby nicnierobienie nie dawalo fortuny), i pasza kupowana JEDNYM suwakiem: przy kazdym poziomie inna jednostka (worek, big-bag, dostawa luzem, paszowoz) i nizsza cena za kilogram. Bez slow 'rabat' i 'hurt' (wlasciciel 25.11). Poziomy: data/rozbudowy.json, lista 'magazyn'. spoil_slowdown_max (13.8.0): na najwyzszym poziomie jaja psuja sie tyle razy wolniej (poziom 0 = x1, miedzy nimi liniowo).",
+      "spoil_slowdown_max": 3.0
     },
     "guard": {
       "_opis": "PLOT. Szansa, ze lis w ogole nie wejdzie na wybieg - losowana przy kazdym podejsciu. Plot nie ma nic wspolnego z psem: pies dziala dopiero wtedy, gdy lis juz wszedl. Poziomy: data/rozbudowy.json, lista 'plot'."

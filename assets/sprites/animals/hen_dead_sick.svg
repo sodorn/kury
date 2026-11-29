@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96">
+  <!-- 13.8.0 (A6): kura padla na zaraze. Cala (z glowa), bez krwi, na boku,
+       nogi podkurczone, oko zamkniete. Kod podbarwia ja na kolor rasy
+       i dodaje zielonkawy odcien choroby. Bez filtrow SVG (ThorVG). -->
+  <defs>
+    <radialGradient id="sBody" cx="70" cy="52" r="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6E8DA"/>
+      <stop offset="1" stop-color="#C2C6B2"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#7E7A5E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- cien na trawie -->
+    <ellipse cx="78" cy="80" rx="58" ry="9" fill="#3E4A2A" fill-opacity="0.35" stroke="none"/>
+    <!-- ogon opuszczony -->
+    <path d="M30 58Q12 52 14 38Q30 44 38 54Z" fill="#B4B8A2"/>
+    <!-- tulow na boku -->
+    <ellipse cx="68" cy="56" rx="42" ry="22" fill="url(#sBody)"/>
+    <!-- skrzydlo przylegle -->
+    <path d="M48 52Q66 38 90 48Q74 64 52 62Q44 58 48 52Z" fill="#D6D9C8"/>
+    <!-- nogi podkurczone -->
+    <path d="M62 76l-4 8M62 84h-7M74 76l2 8M76 84h7" stroke="#B59A68" stroke-width="3.4"/>
+    <!-- szyja i glowa lezace na ziemi -->
+    <path d="M104 50q14 2 18 14" fill="none" stroke="#7E7A5E" stroke-width="16"/>
+    <path d="M104 50q14 2 18 14" fill="none" stroke="#D2D5C2" stroke-width="10"/>
+    <circle cx="126" cy="68" r="12" fill="#D6D9C8"/>
+    <!-- grzebien oklapniety, blady -->
+    <path d="M118 58q4-8 10-4q4-6 9 0q-4 6-12 8Z" fill="#B88A7E" stroke-width="3"/>
+    <!-- dziob -->
+    <path d="M137 70l9 3l-9 4Z" fill="#C9A85C" stroke-width="3"/>
+    <!-- oko zamkniete -->
+    <path d="M124 67q4 3 8 0" fill="none" stroke-width="3"/>
+  </g>
+</svg>

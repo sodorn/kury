@@ -355,6 +355,11 @@ func _build_incubator() -> void:
 					if index >= Game.state.chicks.size():
 						return ""
 					var chick: Chick = Game.state.chicks[index]
+					if chick.sick:
+						# Z3: chore pisklę zawsze padnie.
+						return tr("PANEL_CHICK_SICK") % _countdown(
+								float(GameData.balance().get("disease", {}).get("death_seconds", 0.0))
+								- chick.sick_seconds, "choroba")
 					return "%d%% · %s" % [int(chick.progress() * 100.0),
 							_countdown(chick.total_seconds() - chick.grown, "dorastanie")])
 	_add_dynamic_row(

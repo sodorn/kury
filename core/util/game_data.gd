@@ -106,7 +106,8 @@ static func apply_czas(bal: Dictionary, breeds_list: Array, cfg: Dictionary) -> 
 	hunger["death_interval_seconds"] = _need(pasza, "glod_padniecie_co", "pasza", problems)
 	var psucie: Dictionary = cfg.get("psucie", {})
 	economy["egg_spoil_seconds"] = _need(psucie, "jaja_psuja_sie_po", "psucie", problems)
-	hunger["corpse_seconds"] = _need(psucie, "zwloki_znikaja_po", "psucie", problems)
+	# 13.8.0 (A6): zwloki leza czas ZEGARA (doba), bez tempa - do pochowania lopata.
+	hunger["corpse_seconds"] = _need(psucie, "zwloki_leza_na_zegarku", "psucie", problems)
 	var lis: Dictionary = cfg.get("lis", {})
 	var fox: Dictionary = bal.get_or_add("fox", {})
 	fox["roll_seconds"] = _need(lis, "losowanie_co", "lis", problems)

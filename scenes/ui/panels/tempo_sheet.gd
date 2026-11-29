@@ -82,13 +82,22 @@ func pending_settings() -> Dictionary:
 	return {"tempo_gry": float(_pending.get("tempo_gry", 1.0)), "tempo": tempo}
 
 
-## Mnozy tempo `key` (test i przyciski).
+## Mnozy tempo `key` (przyciski ÷2 / ×2). 13.8.0 (T1, wlasciciel 29.11):
+## wynik zawsze calkowity, najmniej 1.
 func scale_value(key: String, factor: float) -> void:
-	var value := float(_pending.get(key, 1.0)) * factor
-	if absf(value - 1.0) < 0.02:
-		value = 1.0
-	_pending[key] = clampf(value, Czas.TEMPO_MIN, Czas.TEMPO_MAX)
+	_pending[key] = whole_tempo(float(_pending.get(key, 1.0)) * factor)
 	_refresh()
+
+
+## 13.8.0 (T1): "+" / "−" zmieniaja tempo o DOKLADNIE 1.
+func step_value(key: String, delta: int) -> void:
+	_pending[key] = whole_tempo(round(float(_pending.get(key, 1.0))) + delta)
+	_refresh()
+
+
+## Tempo z panelu: liczba calkowita, od 1 do Czas.TEMPO_MAX.
+static func whole_tempo(value: float) -> float:
+	return clampf(round(value), 1.0, Czas.TEMPO_MAX)
 
 
 func _add_row(box: VBoxContainer, key: String, text: String) -> void:
@@ -100,12 +109,16 @@ func _add_row(box: VBoxContainer, key: String, text: String) -> void:
 	row.name = "Row_" + key
 	row.add_theme_constant_override("separation", 8)
 	box.add_child(row)
-	for pair: Array in [["÷2", 0.5], ["−", 0.8], ["+", 1.25], ["×2", 2.0]]:
+	for pair: Array in [["÷2", 0.5], ["−", -1], ["+", 1], ["×2", 2.0]]:
 		var button := Button.new()
 		button.text = pair[0]
 		button.custom_minimum_size = Vector2(120, 76)
-		var factor: float = pair[1]
-		button.pressed.connect(func() -> void: scale_value(key, factor))
+		if pair[0] == "−" or pair[0] == "+":
+			var delta: int = pair[1]
+			button.pressed.connect(func() -> void: step_value(key, delta))
+		else:
+			var factor: float = pair[1]
+			button.pressed.connect(func() -> void: scale_value(key, factor))
 		row.add_child(button)
 		if pair[0] == "−":
 			var value := Label.new()

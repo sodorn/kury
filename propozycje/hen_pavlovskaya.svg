@@ -14,17 +14,16 @@
     <ellipse cx="66" cy="121" rx="40" ry="7" fill="#6B8F4E" fill-opacity="0.28" stroke="none"/>
     <!-- ogon: zloty z czarnymi koncami -->
     <path d="M26 70Q6 52 14 30Q30 40 36 60Z" fill="#F2BE5C"/>
-    <path d="M14 30q4 10 10 14q-6-14-10-14Z" fill="#3A2E2A" stroke-width="2.5"/>
+    <path d="M14 30q4 10 10 14q-6-14-10-14Z" fill="#7A5230" stroke-width="2.5"/>
     <path d="M20 78Q0 70 4 52Q20 56 30 68Z" fill="#E8AE4C"/>
-    <path d="M4 52q6 6 12 8q-6-10-12-8Z" fill="#3A2E2A" stroke-width="2.5"/>
+    <path d="M4 52q6 6 12 8q-6-10-12-8Z" fill="#7A5230" stroke-width="2.5"/>
     <!-- tulow -->
     <ellipse cx="64" cy="70" rx="44" ry="36" fill="url(#pvBody)"/>
     <!-- czarne cetki-polksiezyce -->
-    <g fill="#3A2E2A" stroke="none">
-      <path d="M36 56q7 8 14 0q-7 3-14 0Z"/><path d="M58 46q7 8 14 0q-7 3-14 0Z"/>
-      <path d="M30 76q7 8 14 0q-7 3-14 0Z"/><path d="M48 92q7 8 14 0q-7 3-14 0Z"/>
-      <path d="M72 96q7 8 14 0q-7 3-14 0Z"/><path d="M90 80q7 8 14 0q-7 3-14 0Z"/>
-      <path d="M78 50q7 8 14 0q-7 3-14 0Z"/><path d="M28 94q6 6 12 0q-6 3-12 0Z"/>
+    <g fill="#C9892E" fill-opacity="0.55" stroke="none">
+      <circle cx="42" cy="58" r="3"/><circle cx="62" cy="50" r="3"/><circle cx="82" cy="54" r="3"/>
+      <circle cx="34" cy="76" r="3"/><circle cx="52" cy="92" r="3"/><circle cx="76" cy="96" r="3"/>
+      <circle cx="94" cy="80" r="3"/><circle cx="30" cy="92" r="2.6"/>
     </g>
     <!-- nogi opierzone (portki z pior) -->
     <path d="M58 106v14M58 118h-10M58 118h10" stroke="#8C97A8"/>
@@ -33,7 +32,7 @@
     <path d="M74 98q8 2 12 0q0 8 6 12q-8 4-16-2q-4-4-2-10Z" fill="#F2BE5C"/>
     <!-- skrzydlo -->
     <path d="M46 62Q68 52 84 72Q66 90 46 82Q38 72 46 62Z" fill="#E8AE4C"/>
-    <path d="M52 76q6 4 12 0M64 80q6 4 12 0" fill="none" stroke="#3A2E2A" stroke-width="3"/>
+    <path d="M52 76q6 4 12 0M64 80q6 4 12 0" fill="none" stroke="#B8782A" stroke-width="2.5"/>
     <!-- glowa -->
     <circle cx="96" cy="42" r="23" fill="url(#pvHead)"/>
     <!-- czubek: pionowy helm z pior -->

@@ -103,6 +103,7 @@ func _process(delta: float) -> void:
 
 	_check_unlocks()
 	_check_win()
+	check_subsidy()
 	_check_game_over()
 
 	# Odliczanie do autozapisu idzie ZEGAREM SCIENNYM, nie delta klatki.
@@ -240,6 +241,50 @@ func _check_win() -> void:
 
 ## Bankructwo: brak pary do rozrodu i brak pieniedzy, zeby ja odtworzyc.
 ## Zgloszone raz; plansza GAME OVER ma tylko przycisk "od nowa".
+## 13.8.0 (A2, wlasciciel 29.11): "Doplata z ARiMR". Ferma bez kur (i bez
+## pisklat i jaj w inkubatorze), ktorej nie stac na 2 kury i koguta
+## najtanszej rasy, dostaje raz na dobe darmowy zestaw: 2 leghorny, kogut
+## leghorn i worek paszy. Zwraca true, gdy wyplacono.
+func check_subsidy(now: float = -1.0) -> bool:
+	if state == null or not _started:
+		return false
+	if now < 0.0:
+		now = Time.get_unix_time_from_system()
+	if not subsidy_needed(state):
+		return false
+	var today := FarmState.day_index(now)
+	if state.subsidy_day == today:
+		return false
+	state.subsidy_day = today
+	var cfg: Dictionary = GameData.balance().get("subsidy", {})
+	var breed := String(cfg.get("breed", "leghorn"))
+	for i in int(cfg.get("hens", 2)):
+		state.chickens.append(Chicken.create(breed))
+	for i in int(cfg.get("roosters", 1)):
+		state.chickens.append(Chicken.create_rooster(breed))
+	state.feed += float(state.feed_pack(0).get("size", 20.0))
+	Events.alert.emit(tr("ALERT_SUBSIDY_TITLE"), tr("ALERT_SUBSIDY_BODY"))
+	Events.resources_changed.emit()
+	save()
+	return true
+
+
+## Czy ferma kwalifikuje sie do doplaty (bez patrzenia na dzien).
+static func subsidy_needed(farm: FarmState) -> bool:
+	if not farm.chicks.is_empty() or not farm.incubating.is_empty():
+		return false
+	for bird: Chicken in farm.chickens:
+		if not bird.is_rooster and not bird.sick:
+			return false
+	var cheapest := INF
+	for breed: Dictionary in GameData.breeds():
+		cheapest = minf(cheapest, float(breed.get("price", INF)))
+	if cheapest == INF:
+		return false
+	var cheapest_rooster := cheapest * FarmState.rooster_multiplier()
+	return farm.money < cheapest * 2.0 + cheapest_rooster
+
+
 func _check_game_over() -> void:
 	if _game_over_sent or not game_over_enabled or not _started or state == null:
 		return
@@ -1389,7 +1434,7 @@ func poke_lurking_fox() -> bool:
 	if state.fox_lurk_left <= 0.0 or state.fox_visit_left > 0.0:
 		return false
 	# 13.0.2 (ZADANIA A10): od owczarka (poziom 4) wzwyz pies wyrywa sie do krzakow.
-	if state.dog_level >= 4:
+	if state.dog_level >= 4 and not Daylight.is_night_now():
 		Simulation.fox_leaves(state)
 		_fox_comes_back_soon()
 		# 13.2.0: bez napisu - pies naprawde biegnie, a lis ucieka.
@@ -1446,15 +1491,24 @@ func upgrade_building(building_id: String) -> bool:
 ## Dlaczego rozbudowy nie wolno zaczac (pusty tekst = wolno). 13.0
 ## (wlasciciel 26.11): inkubatora nie rozbudowuje sie, gdy cos sie w nim
 ## wykluwa - najpierw trzeba poczekac na pisklęta.
+## 13.8.0 (A6): lopata - chowa wszystkie zwloki z wybiegu naraz.
+func bury_corpses() -> int:
+	var count := state.corpses.size()
+	if count == 0:
+		return 0
+	state.corpses.clear()
+	Events.resources_changed.emit()
+	Events.notice.emit(tr("HINT_BURIED") % count)
+	return count
+
+
 func upgrade_block_reason(building_id: String) -> String:
 	# 13.1.0 (wlasciciel 29.11): budowy tylko za dnia (pies to zakup, nie budowa).
 	if building_id != "dog" and Daylight.is_night_now():
 		return tr("PANEL_BUILD_NIGHT") % _clock_text(Daylight.next_day(Time.get_unix_time_from_system()))
 	if building_id == "incubator" and not state.incubating.is_empty():
 		return tr("PANEL_INCUBATOR_BUSY")
-	# 13.1.0: magazyn rozbudowuje sie tylko pusty - bez jaj i bez paszy.
-	if building_id == "storage" and (state.egg_count() > 0 or state.feed >= 1.0):
-		return tr("PANEL_STORAGE_NOT_EMPTY")
+	# 13.8.0 (M1, wlasciciel 29.11): magazyn NIE musi byc pusty do rozbudowy.
 	return ""
 
 

@@ -119,7 +119,7 @@ static func _step(state: FarmState, step: float, out: Dictionary, loss_budget: i
 	if state.feed > 0.0:
 		out["hatched"] = int(out["hatched"]) + _advance_incubator(state, step * float(f["inkubacja"]))
 		out["grown_up"] = int(out["grown_up"]) + _advance_chicks(state, step * float(f["dorastanie"]))
-	out["rotted"] = int(out["rotted"]) + _advance_corpses(state, step * float(f["psucie"]))
+	out["rotted"] = int(out["rotted"]) + _advance_corpses(state, step)
 	_advance_construction(state, step * float(f["budowy"]), out)
 	_advance_dog(state, step * float(f["pies"]), out)
 	# Jaja starzeja sie niezaleznie od tego, czy stado jeszcze zyje — stad
@@ -220,6 +220,10 @@ static func _advance_chicks(state: FarmState, step: float) -> int:
 	var grown := 0
 	var still_small: Array[Chick] = []
 	for chick: Chick in state.chicks:
+		if chick.sick:
+			# Z3: chore pisklę nie rosnie - czeka na smierc (_advance_disease).
+			still_small.append(chick)
+			continue
 		chick.grown += step
 		if chick.grown < chick.total_seconds():
 			still_small.append(chick)
@@ -285,7 +289,7 @@ static func _advance_egg_spoilage(state: FarmState, nat: float, out: Dictionary)
 	var spoil := float(GameData.balance().get("economy", {}).get("egg_spoil_seconds", 0.0))
 	if spoil <= 0.0:
 		return
-	var spoiled := state.age_eggs(nat, spoil)
+	var spoiled := state.age_eggs(nat / state.egg_spoil_slowdown(), spoil)
 	if spoiled > 0:
 		out["eggs_spoiled"] = int(out.get("eggs_spoiled", 0)) + spoiled
 
@@ -324,10 +328,26 @@ static func _advance_disease(state: FarmState, step: float, out: Dictionary, bud
 						state.outbreak_dead += 1
 		index -= 1
 
+	# 1a. 13.8.0 (Z3): chore pisklęta ZAWSZE padaja po czasie choroby.
+	var c_index := state.chicks.size() - 1
+	while c_index >= 0:
+		var chick: Chick = state.chicks[c_index]
+		if chick.sick:
+			chick.sick_seconds += real
+			if chick.sick_seconds >= death_seconds and _losses(out) < budget:
+				state.chicks.remove_at(c_index)
+				state.corpses.append(Corpse.create(chick.breed_id, random_run_position(), "disease"))
+				out["died_disease"] = int(out["died_disease"]) + 1
+				out["chicks_died_disease"] = int(out.get("chicks_died_disease", 0)) + 1
+				if state.outbreak_on:
+					state.outbreak_dead += 1
+		c_index -= 1
+
 	# 1b. 13.1.0 (wlasciciel 29.11): rasa wymarla na zaraze - zaraza mutuje
 	#     i przeskakuje na inna rase (najwyzej dwa razy; po drugim nikt nie
 	#     przezywa).
-	if state.outbreak_on and state.outbreak_stage < 2 and state.sick_count() == 0 \
+	if state.outbreak_on and state.outbreak_stage < 2 \
+			and state.sick_count() + state.sick_chick_count() == 0 \
 			and state.outbreak_breed != "" and not state.owns_breed(state.outbreak_breed):
 		_mutate_outbreak(state, out, budget)
 
@@ -335,7 +355,7 @@ static func _advance_disease(state: FarmState, step: float, out: Dictionary, bud
 	#    az zarazi zaplanowana liczbe albo zabraknie zdrowych bez szczepienia.
 	if state.outbreak_on:
 		_spread_outbreak(state, out, budget, real)
-		if state.outbreak_left <= 0 and state.sick_count() == 0:
+		if state.outbreak_left <= 0 and state.sick_count() + state.sick_chick_count() == 0:
 			_end_outbreak(state, out)
 		return
 
@@ -379,10 +399,9 @@ static func _start_outbreak(state: FarmState, out: Dictionary, budget: int) -> v
 	state.outbreak_survive = minf(high, low + step * randi_range(0, steps))
 	state.outbreak_breed = first.breed_id
 	state.outbreak_stage = 0
-	var target := 0
-	for hen: Chicken in state.chickens:
-		if hen.breed_id == first.breed_id and not hen.sick and not hen.vaccinated:
-			target += 1
+	# Z2: ognisko zaczyna sie od DOROSLEJ kury; pisklęta tej rasy licza sie
+	# do celu (Z3), ale zarazaja sie dopiero od chorych kur.
+	var target := _healthy_unvaccinated(state, first.breed_id) + _healthy_chicks(state, first.breed_id)
 	state.outbreak_on = true
 	state.outbreak_left = target
 	state.outbreak_timer = 0.0
@@ -404,10 +423,7 @@ static func _mutate_outbreak(state: FarmState, out: Dictionary, budget: int) -> 
 	state.outbreak_stage += 1
 	state.outbreak_breed = first.breed_id
 	state.outbreak_survive = 0.0 if state.outbreak_stage >= 2 else state.outbreak_survive * 0.5
-	var target := 0
-	for hen: Chicken in state.chickens:
-		if hen.breed_id == first.breed_id and not hen.sick and not hen.vaccinated:
-			target += 1
+	var target := _healthy_unvaccinated(state, first.breed_id) + _healthy_chicks(state, first.breed_id)
 	state.outbreak_left = target
 	state.outbreak_timer = 0.0
 	out["outbreak_jump"] = first.breed_id
@@ -430,19 +446,67 @@ static func _spread_outbreak(state: FarmState, out: Dictionary, budget: int, rea
 	gap = maxf(float(disease.get("spread_min_seconds", 1.0)), gap)
 	state.outbreak_timer -= real
 	while state.outbreak_timer <= 0.0 and state.outbreak_left > 0:
-		if _losses(out) + state.sick_count() >= budget:
+		if _losses(out) + state.sick_count() + state.sick_chick_count() >= budget:
 			state.outbreak_timer = 0.0
 			return
-		var hen: Chicken = _pick_for_infection(state, _outbreak_breed_of(state))
-		if hen == null:
+		var breed := _outbreak_breed_of(state)
+		var hen: Chicken = _pick_for_infection(state, breed)
+		# Z3: pisklęta tej rasy tez moga zlapac zaraze - ale tylko gdy jest
+		# chora DOROSLA kura tej rasy (od niej sie zarazaja).
+		var chick: Chick = _pick_chick_for_infection(state, breed)
+		if hen != null and chick != null:
+			# Rowne szanse dla kazdego ptaka z puli doroslych i pisklat.
+			var hens := _healthy_unvaccinated(state, breed)
+			var chicks := _healthy_chicks(state, breed)
+			if randi() % (hens + chicks) < chicks:
+				hen = null
+			else:
+				chick = null
+		if hen != null:
+			# Z1: szczepiona kura NIGDY nie choruje (straznik na wszelki wypadek).
+			assert(not hen.vaccinated)
+			hen.sick = true
+			hen.sick_seconds = 0.0
+		elif chick != null:
+			chick.sick = true
+			chick.sick_seconds = 0.0
+			out["chicks_got_sick"] = int(out.get("chicks_got_sick", 0)) + 1
+		else:
 			# Nie ma juz kogo zarazic: reszta zaszczepiona albo wybita.
 			state.outbreak_left = 0
 			return
-		hen.sick = true
-		hen.sick_seconds = 0.0
 		state.outbreak_left -= 1
 		state.outbreak_timer += gap
 		out["got_sick"] = int(out["got_sick"]) + 1
+
+
+static func _healthy_unvaccinated(state: FarmState, breed_id: String) -> int:
+	var count := 0
+	for hen: Chicken in state.chickens:
+		if hen.breed_id == breed_id and not hen.sick and not hen.vaccinated:
+			count += 1
+	return count
+
+
+static func _healthy_chicks(state: FarmState, breed_id: String) -> int:
+	var count := 0
+	for chick: Chick in state.chicks:
+		if chick.breed_id == breed_id and not chick.sick:
+			count += 1
+	return count
+
+
+## Z3: zdrowe pisklę rasy ogniska - tylko gdy jest chora dorosla kura tej rasy.
+static func _pick_chick_for_infection(state: FarmState, breed_id: String) -> Chick:
+	if breed_id.is_empty() or not state.has_sick_adult(breed_id):
+		return null
+	var pool: Array[Chick] = []
+	for chick: Chick in state.chicks:
+		if chick.breed_id == breed_id and not chick.sick:
+			pool.append(chick)
+	if pool.is_empty():
+		return null
+	return pool[randi() % pool.size()]
 
 
 ## Koniec ogniska: wszystkie zarazone padly albo poszly do McDonalda i nie ma
@@ -605,11 +669,8 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 		if state.fox_night_at <= 0.0 or now < state.fox_night_at:
 			return
 		state.fox_night_at = 0.0
-		var night_lurk := 0.0 if offline else state.fox_lurk_seconds()
-		if night_lurk > 0.0:
-			state.fox_lurk_left = night_lurk
-			out["fox_lurking"] = int(out.get("fox_lurking", 0)) + 1
-			return
+		# 13.8.0: w nocy lis idzie prosto do kurnika - bez czajenia w
+		# krzakach; plot nie dziala (kury w kurniku), pies spi.
 		_fox_at_fence(state, out, budget, offline)
 		return
 
@@ -667,14 +728,23 @@ static func _fox_arrives(state: FarmState, out: Dictionary, budget: int,
 	# chcial, zeby przychodzil, zabil pare sztuk i poszedl.
 	# 13.0.4 (wlasciciel 27.11): lis zabija PROCENT stada - 30..100%,
 	# zwykle okolo polowy; cale stado tylko w rzezi (massacre_chance).
-	var quota := int(round(state.roll_fox_share() * state.chickens.size()))
+	# 13.8.0: w nocy lis jest w kurniku - wlasny rozklad lupu, pies spi.
+	var night := Daylight.is_night(_clock_start + float(out.get("_t", 0.0)))
+	var share := state.roll_night_share() if night else state.roll_fox_share()
+	var quota := int(round(share * state.chickens.size()))
 	quota = clampi(quota, 1, maxi(1, state.chickens.size()))
 	var full := state.fox_visit_seconds()
+	# 13.8.0 (A9): ferma bez psa i bez plotu - lis grasuje dluzej (x2).
+	if state.dog_level <= 0 and state.guard_level <= 0:
+		full *= maxf(1.0, float(fox.get("unguarded_visit_factor", 2.0)))
 	# Rzez (wlasciciel 25.11): okolo 5% wejsc konczy sie wybiciem CALEGO stada,
 	# ale tylko na gospodarstwie bez psa. Lis zabija wtedy szybciej i zostaje,
-	# az skonczy — chyba ze gracz przegoni go palcem.
-	state.fox_massacre = state.dog_level <= 0 \
+	# az skonczy — chyba ze gracz przegoni go palcem. W nocy 100% wypada
+	# z roll_night_share (tez 5%).
+	state.fox_massacre = not night and state.dog_level <= 0 \
 			and randf() < float(fox.get("massacre_chance", 0.0))
+	if night and quota >= state.chickens.size():
+		state.fox_massacre = true
 	if state.fox_massacre:
 		quota = state.chickens.size()
 		out["fox_massacre"] = int(out.get("fox_massacre", 0)) + 1
@@ -693,7 +763,12 @@ static func _fox_arrives(state: FarmState, out: Dictionary, budget: int,
 	state.fox_hand_scared = false
 	state.dog_timer = state.dog_interval()
 	state.roll_dog_visit()
-	if state.dog_off_visit:
+	if night:
+		# 13.8.0: w nocy pies spi - nie rusza na lisa.
+		state.dog_off_visit = true
+		state.dog_quit_left = -1.0
+		out["fox_night_raid"] = int(out.get("fox_night_raid", 0)) + 1
+	elif state.dog_off_visit:
 		out["dog_deaf"] = int(out.get("dog_deaf", 0)) + 1
 
 	# Gdy gracza nie ma przy grze, nie ma kogo straszyc ani komu pokazywac

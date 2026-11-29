@@ -8,6 +8,9 @@ extends Node2D
 
 ## Jak mocno zwloki blakna na koniec rozkladu.
 const FADE_TO := 0.15
+## 13.8.0 (A6): ofiara zarazy - cala kura bez krwi, zielonkawa.
+const SICK_TEXTURE: Texture2D = preload("res://assets/sprites/animals/hen_dead_sick.svg")
+const SICK_TINT := Color(0.72, 0.9, 0.55)
 
 var data: Corpse
 
@@ -23,6 +26,9 @@ func setup(corpse: Corpse) -> void:
 	var tint := String(breed.get("corpse_tint", ""))
 	if not tint.is_empty():
 		_sprite.modulate = Color(tint)
+	if corpse.cause == "disease":
+		_sprite.texture = SICK_TEXTURE
+		_sprite.modulate *= SICK_TINT
 	_sprite.flip_h = randf() < 0.5
 	refresh()
 
