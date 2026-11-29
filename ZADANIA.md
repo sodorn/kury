@@ -105,7 +105,7 @@ Juz bylo zrobione przed ta notatka (dla porzadku):
 - [x] (13.6.0) Poradniki: INSTRUKCJA.txt (gen_instrukcja.py), SCIAGAWKA.md 8/8a/8b
 
 Dalej (bez zmian): A2, A3, A6, A8, A9?, A11, B (reszta), C, C2, C3, D, E1a,
-E1b (kundle), E2, F, G (prezenty i uroki dla graczy).
+E1b (kundle), E2, F, G (prezenty i uroki dla graczy), T (nowy system czasu).
 
 ---------------------------------------------------------------------------
 
@@ -291,6 +291,54 @@ F5. Jednorazowa pomoc „sąsiad myśliwy” jako nagroda, nie za gotówkę.
 F6. Dwie mapy, minigra z głuszcem — dopiero po wszystkim powyżej.
 F7. APK na Androida — brak Android SDK w środowisku Claude.
 F8. Zdjęcia ras w sklepie — brak plików.
+
+## ETAP T — nowy system czasu (propozycja 29.11, CZEKA NA DECYZJE)
+
+Zgloszenie wlasciciela 29.11 13:35/13:40: spowolnic cala gre; "dzien to
+dzien astronomiczny"; jedno pokretlo tempa + podobna kontrola kazdego
+parametru.
+
+Dzis (13.6.0) sa DWA zegary - stad balagan:
+- czas gry = zegar / 3 (offline.scale): jaja, pasza, inkubacja, piskleta,
+  licznik dni (600 s gry = 30 min = "dzien");
+- zegar scienny: lis, choroba, budowy, psucie jaj, zycie psa, noc.
+Zmiana scale spowalnia tylko polowe gry.
+
+PROPOZYCJA:
+T1. Jeden zegar: prawdziwy czas (zegar telefonu). `scale` znika.
+T2. Jeden plik data/czas.json - WSZYSTKIE czasy gry w jednym miejscu,
+    pisane po ludzku: "30 s", "15 min", "6 h", "21 d".
+T3. Pokretlo glowne `tempo_gry` + pokretlo na kazda grupe:
+        tempo_gry: 1.0
+        tempo: { jaja, pasza, inkubacja, dorastanie, lis, choroba,
+                 budowy, psucie_jaj, pies }   (domyslnie 1.0)
+    Czas trwania = czas_bazowy / (tempo_gry * tempo_grupy).
+    Czestosc (lis na godzine, choroba na godzine) = baza * tempo.
+    tempo_gry 0.5 = cala gra 2 razy wolniej; tempo.lis 0.5 = tylko lis
+    przychodzi 2 razy rzadziej.
+T4. WARIANT A (polecany): czasy bazowe = biologia z natury, a tempo_gry
+    mowi, ile razy gra jest szybsza od natury. Np. inkubacja kurzych jaj
+    21 dni, nioska ok. 1 jajo na dobe; przy tempo_gry 48 inkubacja trwa
+    ok. 10,5 h, jajo co ok. 30 min. Lis/choroba/budowy - wartosci
+    projektowe w godzinach (w naturze nie ma "co ile lis").
+    WARIANT B: czasy bazowe = dzisiejsze liczby, tempo_gry 1 = jak teraz,
+    0.25 = 4 razy wolniej. Prostsze przejscie, mniej realizmu.
+T5. Licznik dni = dni kalendarzowe od zalozenia fermy (polska strefa).
+    Noc jak dzis - prawdziwy wschod i zachod slonca.
+T6. Zapis trzyma POSTEP (0-1) zamiast sekund: zmiana tempa w trakcie gry
+    nie zrobi skoku (kura w polowie jajka zostaje w polowie). Migracja
+    zapisu v7 -> v8.
+T7. Ekonomia: wolniejsza gra = mniej zl na godzine. Do wyboru:
+    a) zostawic (gra wolniejsza i biedniejsza),
+    b) przelacznik "zarobek_na_godzine_staly" - ceny jaj/kur i koszty
+       przeliczaja sie same razem z tempem.
+T8. Test pilnujacy: tempo_gry 0.5 musi wydluzyc 2x KAZDY czas i zmniejszyc
+    2x kazda czestosc - zaden system nie ucieknie spod pokretla.
+T9. Tabela wszystkich czasow generowana do INSTRUKCJA.txt i
+    DOKUMENTACJA_TECHNICZNA.txt (gen_instrukcja.py / gen_dokumentacja.py).
+T10. Admin: podglad tempa w Opcjach; na fermie 000000 lokalny suwak tempa
+     do testow (nie zmienia gry innym).
+Decyzje wlasciciela: wariant A czy B, docelowe tempo, T7 a/b.
 
 ## ETAP G — prezenty i uroki dla graczy (plan wlasciciela 29.11)
 
