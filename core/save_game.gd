@@ -66,6 +66,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"fox_hand_scared": state.fox_hand_scared,
 		"fox_comeback_left": state.fox_comeback_left,
 		"fox_order_done": state.fox_order_done,
+		"plague_order_done": state.plague_order_done,
 		"disease_timer": state.disease_timer,
 		"outbreak_on": state.outbreak_on,
 		"outbreak_left": state.outbreak_left,
@@ -126,6 +127,7 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.fox_hand_scared = bool(data.get("fox_hand_scared", false))
 	state.fox_comeback_left = maxf(0.0, float(data.get("fox_comeback_left", 0.0)))
 	state.fox_order_done = maxf(0.0, float(data.get("fox_order_done", 0.0)))
+	state.plague_order_done = maxf(0.0, float(data.get("plague_order_done", 0.0)))
 	state.disease_timer = maxf(0.0, float(data.get("disease_timer", 0.0)))
 	# Ognisko choroby (od 12.20). Starsze zapisy go nie znaja — zaczynaja bez
 	# ogniska i bez okresu spokoju; chore kury ze starego zapisu i tak dojda

@@ -25,13 +25,14 @@ signal farms_listed(rows: Array, ok: bool)
 ## Pelny zapis cudzej fermy do podgladu statystyk (12.31). Nie rusza
 ## sygnalu `pulled`, bo ten przestawia gre na wczytana farme.
 signal farm_fetched(code: String, payload: Dictionary, updated_at: int, ok: bool)
-## 13.0.6: admin wyslal lisa na inna ferme (wynik zapisu rozkazu).
-signal fox_order_sent(code: String, ok: bool)
-## 13.0.6: na serwerze czeka rozkaz lisa dla tej fermy (czas UNIX wyslania).
-signal fox_order_found(sent_at: float)
+## 13.0.6: admin wyslal rozkaz na inna ferme (wynik zapisu).
+## kind: "lis" albo "zaraza" (13.0.7).
+signal order_sent(kind: String, code: String, ok: bool)
+## Na serwerze czeka rozkaz dla tej fermy (czas UNIX wyslania).
+signal order_found(kind: String, sent_at: float)
 
-## Przedrostek wierszy z rozkazami lisa w tabeli zapisow ("lis_666478").
-const FOX_ORDER_PREFIX := "lis_"
+## Rodzaje rozkazow = przedrostki wierszy w tabeli zapisow ("lis_666478").
+const ORDER_KINDS := ["lis", "zaraza"]
 
 const PLAYER_ID_PATH := "user://player_id.txt"
 ## Kody ferm, na ktorych grano na tym urzadzeniu (12.30, wlasciciel 26.11:
@@ -384,12 +385,12 @@ func _remember_farm(code: String) -> void:
 ## 13.0.6 (wlasciciel 29.11): admin wywoluje lisa na INNEJ fermie. Rozkaz to
 ## osobny wiersz "lis_<kod>" w tej samej tabeli - zapis cudzej fermy zostaje
 ## nietkniety (inaczej jej autozapis by go nadpisal albo odwrotnie).
-func send_fox_order(code: String) -> void:
+func send_order(kind: String, code: String) -> void:
 	if not is_enabled():
-		fox_order_sent.emit(code, false)
+		order_sent.emit(kind, code, false)
 		return
 	var body := [{
-		"player_id": FOX_ORDER_PREFIX + code,
+		"player_id": kind + "_" + code,
 		"payload": {"fox_at": Time.get_unix_time_from_system(), "by": player_id},
 		"updated_at": int(Time.get_unix_time_from_system()),
 	}]
@@ -400,20 +401,20 @@ func send_fox_order(code: String) -> void:
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, _body: PackedByteArray) -> void:
 				http.queue_free()
-				fox_order_sent.emit(code, result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300))
+				order_sent.emit(kind, code, result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300))
 	var url := "%s/rest/v1/%s?on_conflict=player_id" % [_base_url(), _table()]
 	if http.request(url, _headers(["Prefer: resolution=merge-duplicates,return=minimal"]),
 			HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
 		http.queue_free()
-		fox_order_sent.emit(code, false)
+		order_sent.emit(kind, code, false)
 
 
-## Sprawdza, czy ktos (admin) nie wyslal lisa na te ferme.
-func check_fox_order() -> void:
+## Sprawdza, czy ktos (admin) nie wyslal rozkazu `kind` na te ferme.
+func check_order(kind: String) -> void:
 	if not is_enabled() or player_id.is_empty():
 		return
 	var url := "%s/rest/v1/%s?player_id=eq.%s&select=payload" % [
-			_base_url(), _table(), (FOX_ORDER_PREFIX + player_id).uri_encode()]
+			_base_url(), _table(), (kind + "_" + player_id).uri_encode()]
 	var http := HTTPRequest.new()
 	http.timeout = float(_config.get("timeout_seconds", 8))
 	http.accept_gzip = false
@@ -429,7 +430,7 @@ func check_fox_order() -> void:
 				var row: Variant = (json.data as Array)[0]
 				if typeof(row) != TYPE_DICTIONARY or typeof(row.get("payload")) != TYPE_DICTIONARY:
 					return
-				fox_order_found.emit(float((row["payload"] as Dictionary).get("fox_at", 0.0))))
+				order_found.emit(kind, float((row["payload"] as Dictionary).get("fox_at", 0.0))))
 	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
 		http.queue_free()
 
@@ -471,7 +472,7 @@ func list_farms() -> void:
 		farms_listed.emit([], false)
 		return
 	# Wiersze rozkazow lisa (lis_...) to nie fermy - nie pokazujemy ich.
-	var url := "%s/rest/v1/%s?select=player_id,updated_at,unlocked:payload->unlocked,chickens:payload->chickens&player_id=not.like.lis_*&order=updated_at.desc&limit=500" % [
+	var url := "%s/rest/v1/%s?select=player_id,updated_at,unlocked:payload->unlocked,chickens:payload->chickens&player_id=not.like.lis_*&player_id=not.like.zaraza_*&order=updated_at.desc&limit=500" % [
 			_base_url(), _table()]
 	var http := HTTPRequest.new()
 	http.timeout = float(_config.get("timeout_seconds", 8))

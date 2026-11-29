@@ -46,8 +46,8 @@ func _ready() -> void:
 	# bylo widac, ze klikniecie przeszlo.
 	get_tree().node_added.connect(_on_node_added)
 	Cloud.pulled.connect(_on_cloud_pulled)
-	Cloud.fox_order_found.connect(_on_fox_order)
-	Cloud.fox_order_sent.connect(_on_fox_order_sent)
+	Cloud.order_found.connect(_on_order)
+	Cloud.order_sent.connect(_on_order_sent)
 	load_or_start()
 
 
@@ -373,6 +373,15 @@ func admin_call_fox() -> void:
 
 ## 13.0.6 (wlasciciel 29.11): admin wysyla lisa na inna ferme po numerze.
 func admin_fox_elsewhere(code: String) -> void:
+	_admin_order("lis", code)
+
+
+## 13.0.7 (wlasciciel 29.11): admin wywoluje zaraze na innej fermie.
+func admin_plague_elsewhere(code: String) -> void:
+	_admin_order("zaraza", code)
+
+
+func _admin_order(kind: String, code: String) -> void:
 	if not is_admin():
 		return
 	code = code.strip_edges()
@@ -380,13 +389,17 @@ func admin_fox_elsewhere(code: String) -> void:
 		Events.notice.emit(tr("HINT_ADMIN_FOX_BAD_CODE"))
 		return
 	if code == Cloud.player_id:
-		admin_call_fox()
+		if kind == "lis":
+			admin_call_fox()
+		else:
+			admin_outbreak()
 		return
-	Cloud.send_fox_order(code)
+	Cloud.send_order(kind, code)
 
 
-func _on_fox_order_sent(code: String, ok: bool) -> void:
-	Events.notice.emit((tr("HINT_ADMIN_FOX_SENT") if ok else tr("HINT_ADMIN_FOX_SEND_FAIL")) % code)
+func _on_order_sent(kind: String, code: String, ok: bool) -> void:
+	var key := "HINT_ADMIN_FOX" if kind == "lis" else "HINT_ADMIN_PLAGUE"
+	Events.notice.emit((tr(key + "_SENT") if ok else tr("HINT_ADMIN_FOX_SEND_FAIL")) % code)
 
 
 ## Co minute (i po starcie) gra pyta serwer, czy admin nie wyslal lisa.
@@ -399,7 +412,15 @@ func _check_fox_order(elapsed: float) -> void:
 		return
 	_fox_order_wait = 60.0
 	if not is_admin():
-		Cloud.check_fox_order()
+		for kind: String in Cloud.ORDER_KINDS:
+			Cloud.check_order(kind)
+
+
+func _on_order(kind: String, sent_at: float) -> void:
+	if kind == "zaraza":
+		_on_plague_order(sent_at)
+	else:
+		_on_fox_order(sent_at)
 
 
 func _on_fox_order(sent_at: float) -> void:
@@ -412,6 +433,17 @@ func _on_fox_order(sent_at: float) -> void:
 	if state.fox_visit_left > 0.0 or state.fox_lurk_left > 0.0:
 		return
 	_summon_fox()
+
+
+func _on_plague_order(sent_at: float) -> void:
+	if state == null or sent_at <= state.plague_order_done:
+		return
+	state.plague_order_done = sent_at
+	if Time.get_unix_time_from_system() - sent_at > 6.0 * 3600.0:
+		return
+	if state.outbreak_on or state.chickens.is_empty():
+		return
+	_summon_outbreak()
 
 
 ## Lis od razu siada w krzakach (dalej wszystko jak przy zwyklej wizycie).
@@ -440,7 +472,13 @@ func admin_outbreak() -> void:
 	if state.outbreak_on:
 		Events.notice.emit(tr("HINT_ADMIN_OUTBREAK_BUSY"))
 		return
-	var out := {"died_disease": 0, "log": []}
+	_summon_outbreak()
+
+
+func _summon_outbreak() -> void:
+	# Pelny zestaw licznikow jak w Simulation.advance - zaraza od razu kogos
+	# zaraza i liczy straty.
+	var out := {"died_disease": 0, "died_hunger": 0, "fox_took": 0, "got_sick": 0, "log": []}
 	Simulation._start_outbreak(state, out, 1 << 30)
 	if int(out.get("outbreak", 0)) > 0:
 		Events.alert.emit(tr("ALERT_SICK_TITLE"), tr("ALERT_SICK_BODY") % _breed_name(state.outbreak_breed))

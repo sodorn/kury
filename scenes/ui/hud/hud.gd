@@ -62,7 +62,7 @@ func _refresh() -> void:
 
 
 ## 13.0.6: admin wpisuje numer fermy, na ktora wyslac lisa.
-func _ask_fox_farm() -> void:
+func _ask_farm(title_key: String, action: Callable) -> void:
 	var old := _root.get_node_or_null("FoxFarmAsk")
 	if old != null:
 		old.queue_free()
@@ -76,7 +76,7 @@ func _ask_fox_farm() -> void:
 	box.add_theme_constant_override("separation", 16)
 	panel.add_child(box)
 	var title := Label.new()
-	title.text = tr("ADMIN_FOX_ELSEWHERE_TITLE")
+	title.text = tr(title_key)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(title)
@@ -84,7 +84,7 @@ func _ask_fox_farm() -> void:
 	box.add_child(keypad)
 	keypad.submitted.connect(func(code: String) -> void:
 		panel.queue_free()
-		Game.admin_fox_elsewhere(code))
+		action.call(code))
 	var cancel := Button.new()
 	cancel.text = tr("ADMIN_CANCEL")
 	cancel.pressed.connect(panel.queue_free)
@@ -110,12 +110,13 @@ func _make_admin_bar() -> void:
 	# 13.1.1: na dole ekranu - u gory zaslanial komunikaty.
 	_admin_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_admin_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_admin_bar.offset_top = -170
+	_admin_bar.offset_top = -240
 	_admin_bar.offset_bottom = -40
 	var actions := {
 		"+1000 zł": func() -> void: Game.admin_add_money(1000.0),
 		"Przywołaj lisa": func() -> void: Game.admin_call_fox(),
-		"Lis na innej fermie": func() -> void: _ask_fox_farm(),
+		"Lis na innej fermie": func() -> void: _ask_farm("ADMIN_FOX_ELSEWHERE_TITLE", Game.admin_fox_elsewhere),
+		"Zaraza na innej fermie": func() -> void: _ask_farm("ADMIN_PLAGUE_ELSEWHERE_TITLE", Game.admin_plague_elsewhere),
 		"Zabij psa": func() -> void: Game.admin_kill_dog(),
 		"Wywołaj zarazę": func() -> void: Game.admin_outbreak(),
 		"Dzień": func() -> void: Daylight.force = 0,
