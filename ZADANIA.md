@@ -64,14 +64,9 @@ P1. Dokumentacja (przeglad zrobiony 29.11):
       aktualna jest docs/supabase.sql), tools/balance_model.py,
       tools/economy_model.py, tools/upgrade_pacing.py, INSTRUKCJA.txt,
       DOKUMENTACJA_TECHNICZNA.txt, propozycje/ (po wdrozeniu grafik).
-P2. Miniaturki (sklep + wybieg): moje projekty odrzucone (29.11 17:20:
-    "tragiczne, nie uwzglednione uwagi"). Wlasciciel przygotuje obrazki
-    sam i je przysle - wtedy je wstawiam (sklep, wybieg, koguty).
-    Katalog propozycje/ do usuniecia.
-P3. Portrety w Osiagnieciach: obrazki GPT od wlasciciela DOKLADNIE tak jak
-    sa (jedwabista, pawlowska) - przy wdrozeniu 13.8.0. CZEKA NA PLIKI
-    (nie doszly 29.11). Pozostale portrety: do czasu zdjec powiekszona
-    miniaturka ze sklepu zamiast obecnego portretu.
+P2/P3. OBRAZKI (miniaturki kur i kogutow, portrety w Osiagnieciach) -
+    PRZESUNIETE na pozniej (wlasciciel 29.11 23:42). Prompty dla ChatGPT
+    i obecne obrazki leza na Dysku wlasciciela.
 P4. Male rzeczy:
     A6  Martwe kury leza do doby; lopata = pochowaj wszystkie; ofiary
         zarazy zielonkawe, bez krwi.
@@ -105,10 +100,6 @@ P5. Snapshoty co godzine: robi WLASCICIEL wg docs/SNAPSHOTY.md (SQL
     serwisowego w sekretach GitHuba) - w kolejnej wersji.
 
 CHECKLISTA WDROZENIA 13.8.0
-  [ ] wlasciciel: pliki GPT (jedwabista, pawlowska) w czacie
-  [ ] obrazki kur od wlasciciela (miniaturki) dostarczone
-  [ ] P2 grafiki kur i kogutow podmienione, zrzut sklepu i wybiegu
-  [ ] P3 portrety: GPT 1:1 dla dwoch ras, reszta - powiekszona miniaturka
   [ ] P4 A6, A8, A9, B2a, B2c, M1, T1, Z1, Z2, Z3 + testy logiki do kazdego
   [ ] P1 nowe pliki, generatory (gen_podrecznik.py, gen_dokumentacja -> .md),
       test "podrecznik aktualny", CI (buduj-i-wdroz.yml: nazwy plikow,
