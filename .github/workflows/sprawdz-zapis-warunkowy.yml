@@ -1,0 +1,57 @@
+# 13.6.0: sprawdza na PRAWDZIWEJ bazie, ze zapis warunkowy gry dziala:
+#   1. wstawienie nowego wiersza (ignore-duplicates) zwraca 1 wiersz,
+#   2. ponowne wstawienie tego samego zwraca 0 wierszy (= konflikt),
+#   3. PATCH z dobrym stemplem zwraca 1 wiersz,
+#   4. PATCH ze starym stemplem zwraca 0 wierszy (= konflikt).
+# Uzywa wiersza "lis_test00" (prefiks lis_ jest ukryty na liscie ferm).
+# Uruchamia sie recznie: Actions -> "Sprawdz zapis warunkowy" -> Run workflow.
+
+name: Sprawdz zapis warunkowy
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sprawdz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cztery proby
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.request
+          cfg = json.load(open("data/backend.json", encoding="utf-8"))
+          base = "%s/rest/v1/%s" % (cfg["url"].rstrip("/"), cfg.get("table", "saves"))
+          key = cfg["api_key"]
+          pid = "lis_test00"
+          def call(method, url, body, prefer):
+              req = urllib.request.Request(url, data=json.dumps(body).encode(), method=method, headers={
+                  "apikey": key, "Authorization": "Bearer " + key,
+                  "Content-Type": "application/json", "Prefer": prefer})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return r.status, json.loads(r.read() or b"[]")
+          # Sprzatanie po poprzednim biegu: wiersz musi byc nowy.
+          stamp = int(time.time())
+          call("PATCH", base + "?player_id=eq." + pid, {"player_id": pid + "_old%d" % stamp}, "return=minimal")
+          ok = True
+          def check(name, got, want):
+              global ok
+              print(("OK  " if got == want else "BLAD") + " %s: %d wierszy (oczekiwane %d)" % (name, got, want))
+              ok = ok and got == want
+          s, rows = call("POST", base + "?on_conflict=player_id",
+                         [{"player_id": pid, "payload": {"n": 1}, "updated_at": stamp}],
+                         "resolution=ignore-duplicates,return=representation")
+          check("1. nowy wiersz", len(rows), 1)
+          s, rows = call("POST", base + "?on_conflict=player_id",
+                         [{"player_id": pid, "payload": {"n": 2}, "updated_at": stamp + 5}],
+                         "resolution=ignore-duplicates,return=representation")
+          check("2. wstawienie na istniejacy", len(rows), 0)
+          s, rows = call("PATCH", base + "?player_id=eq.%s&updated_at=eq.%d" % (pid, stamp),
+                         {"payload": {"n": 3}, "updated_at": stamp + 1}, "return=representation")
+          check("3. PATCH z dobrym stemplem", len(rows), 1)
+          s, rows = call("PATCH", base + "?player_id=eq.%s&updated_at=eq.%d" % (pid, stamp),
+                         {"payload": {"n": 4}, "updated_at": stamp + 2}, "return=representation")
+          check("4. PATCH ze starym stemplem", len(rows), 0)
+          print("WYNIK:", "WSZYSTKO OK" if ok else "SA BLEDY")
+          raise SystemExit(0 if ok else 1)
+          PY
