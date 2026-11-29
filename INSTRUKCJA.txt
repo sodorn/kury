@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  INSTRUKCJA OBSLUGI *** gra w wersji 13.2.0
+  INSTRUKCJA OBSLUGI *** gra w wersji 13.3.0
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -211,9 +211,9 @@
 ==============================================================================
    1. budka z palet po dziadku
       20 miejsc - na start
-   2. budka z dobudówką z desek z odzysku
+   2. szopa kryta papą z dobudówką z desek
       35 miejsc - 800 zl, budowa 5 min
-   3. drewniany kurnik 3×4 m
+   3. stary kamper bez kół przerobiony na kurnik
       55 miejsc - 4 800 zl, budowa 8 min
    4. ocieplony garaż blaszany 4×6 m
       80 miejsc - 12 000 zl, budowa 12 min
@@ -225,9 +225,9 @@
       200 miejsc - 90 000 zl, budowa 30 min
    8. kurnik 10×10 m z automatycznym karmieniem
       270 miejsc - 150 000 zl, budowa 38 min
-   9. kurnik 12×12 m z wolierą i wentylacją
+   9. nowoczesny kurnik 12×12 m z wolierą i wentylacją
       360 miejsc - 300 000 zl, budowa 48 min
-  10. ekologiczna ferma: kurnik 12×20 m i 1 ha pastwiska
+  10. kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska
       500 miejsc - 500 000 zl, budowa 1 h
 
   Limit liczy WSZYSTKIE dorosle ptaki razem z kogutami. Ponad limit nie kupisz
@@ -244,7 +244,7 @@
 ==============================================================================
    1. lodówka w piwnicy
       limit 200 jaj - na start
-   2. mała szopka
+   2. zardzewiały Żuk bez kół
       limit 1 000 jaj - 600 zl, budowa 5 min
    3. garaż blaszany 3×5 m
       limit 3 000 jaj - 3 000 zl, budowa 8 min
@@ -258,9 +258,9 @@
       limit 150 000 jaj - 200 000 zl, budowa 30 min
    8. hala 20×20 m z chłodnią i silosami 2×30 t
       limit 350 000 jaj - 540 000 zl, budowa 38 min
-   9. centrum magazynowe 800 m² z sortownią jaj
+   9. centrum logistyczne 800 m² z sortownią jaj
       limit 800 000 jaj - 1 000 000 zl, budowa 48 min
-  10. baza paszowa: hala 1500 m², silosy 2×150 t i waga
+  10. jajeczny pałac: hala 1500 m², silosy 2×150 t i waga
       limit 2 000 000 jaj - 1 800 000 zl, budowa 1 h
 
   Rozbudowa magazynu podnosi limit jaj. Ceny paszy nie zmienia - tansza jest
@@ -269,7 +269,7 @@
 ==============================================================================
  11. INKUBATOR
 ==============================================================================
-   1. domowy inkubator ze styropianu i żarówki
+   1. pudło ze styropianu z żarówką po babci
       9 jaj naraz (3 pisklat) - na start
    2. inkubator na 18 jaj z obracaniem
       18 jaj naraz (6 pisklat) - 250 zl, budowa 5 min
@@ -285,9 +285,9 @@
       150 jaj naraz (50 pisklat) - 2 400 zl, budowa 30 min
    8. szafa lęgowa na 200 jaj z alarmem GSM
       200 jaj naraz (66 pisklat) - 3 200 zl, budowa 38 min
-   9. szafa lęgowa na 270 jaj i agregat prądotwórczy
+   9. wylęgarnia na 270 jaj z agregatem prądotwórczym
       270 jaj naraz (90 pisklat) - 6 500 zl, budowa 48 min
-  10. mała wylęgarnia: dwie szafy na 360 jaj, klujnik i agregat
+  10. profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat
       360 jaj naraz (120 pisklat) - 9 000 zl, budowa 1 h
 
   Z 3 jaj wykluwa sie jedno pisklę, wiec inkubator na 48 jaj grzeje naraz 16

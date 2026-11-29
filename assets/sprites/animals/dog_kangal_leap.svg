@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="310" height="176" viewBox="0 0 310 176">
+  <!-- Kangal (13.3.0): duzy, jasny plowy, czarna maska i uszy, ogon nad grzbietem,
+       kolczatka. Generator: tools/gen_dogs.py -->
+  <defs>
+    <linearGradient id="kgFawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F1DDB3"/><stop offset="1" stop-color="#C9A76C"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="146" cy="168" rx="82" ry="7" fill="#4F6B3A" fill-opacity="0.28"/>
+  <g stroke="#3A2A18" stroke-width="4.5" stroke-linejoin="round" transform="translate(0 -12)">
+    <polygon points="76.1,74.1 98.7,94.2 80.3,117.9 63.1,125.6 50.7,151.0 37.4,145.7 48.7,118.3 62.1,98.4" fill="#C9A76C" />
+    <polygon points="188.8,106.9 201.8,94.4 242.0,136.2 247.7,136.3 236.1,150.2 229.1,145.8" fill="#C9A76C" />
+    <polygon points="66.0,62.0 60.1,41.2 65.0,19.6 82.1,12.5 100.5,20.6 103.8,36.4 90.5,44.7 83.5,34.0 82.2,25.2 74.0,30.9 74.7,48.0 79.3,60.0" fill="url(#kgFawn)" />
+    <polygon points="180.0,46.0 146.0,48.0 104.0,52.0 72.0,58.0 58.0,72.0 62.0,98.0 84.0,108.0 120.0,112.0 160.0,116.0 194.0,116.0 210.0,98.0 216.0,78.0 214.0,60.0 200.0,44.0" fill="url(#kgFawn)" />
+    <polygon points="180.0,47.0 146.0,49.0 104.0,53.0 72.0,59.0 62.0,70.0 100.0,66.0 150.0,62.0 196.0,56.0" fill="#CFAE74" stroke="none"/>
+    <polygon points="84.0,106.0 120.0,110.0 160.0,114.0 190.0,114.0 160.0,104.0 120.0,100.0" fill="#F1DDB3" stroke="none"/>
+    <polygon points="81.2,67.4 110.6,98.0 90.5,120.4 72.4,124.0 59.6,147.0 69.4,157.2 64.5,163.5 40.8,145.0 60.2,117.0 65.5,90.7" fill="url(#kgFawn)" />
+    <polygon points="175.1,107.1 194.0,89.1 234.3,128.0 244.6,121.1 249.8,125.8 227.0,151.1 220.9,142.9" fill="url(#kgFawn)" />
+    <polygon points="198.0,46.0 220.0,38.0 236.0,60.0 226.0,88.0 210.0,96.0 200.0,74.0" fill="url(#kgFawn)" />
+    <polygon points="204.0,50.0 222.0,42.0 232.0,70.0 214.0,78.0" fill="#4A3220" />
+    <polygon points="206.0,52.0 198.0,50.0 206.0,58.0" fill="#D9DDE2" stroke="#6A6E74" stroke-width="2"/>
+    <polygon points="212.0,62.0 204.0,64.0 212.0,68.0" fill="#D9DDE2" stroke="#6A6E74" stroke-width="2"/>
+    <polygon points="218.0,74.0 212.0,80.0 220.0,78.0" fill="#D9DDE2" stroke="#6A6E74" stroke-width="2"/>
+    <polygon points="226.0,46.0 232.0,40.0 230.0,50.0" fill="#D9DDE2" stroke="#6A6E74" stroke-width="2"/>
+    <polygon points="211.6,19.4 236.0,9.6 260.4,14.5 277.4,29.2 294.5,36.5 299.4,48.7 289.6,60.9 265.2,65.8 243.3,68.2 226.2,63.3 211.6,46.2" fill="url(#kgFawn)" />
+    <polygon points="253.0,19.4 277.4,29.2 294.5,36.5 299.4,48.7 289.6,60.9 265.2,65.8 245.7,60.9 243.3,41.4" fill="#22201E" stroke="none"/>
+    <polygon points="221.3,19.4 240.8,14.5 245.7,29.2 238.4,53.6 226.2,48.7 218.9,34.0" fill="#22201E" />
+    <polygon points="250.6,29.2 260.4,26.7 257.9,34.0" fill="#F3E2B8" stroke="none"/>
+    <polygon points="292.1,38.9 301.8,43.8 297.0,51.1" fill="#0A0908" stroke="none"/>
+  </g>
+</svg>

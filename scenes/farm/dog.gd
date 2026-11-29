@@ -22,6 +22,9 @@ const MUTT := preload("res://assets/sprites/animals/dog.svg")
 const MUTT_LEAP := preload("res://assets/sprites/animals/dog_leap.svg")
 const SHEPHERD := preload("res://assets/sprites/animals/dog_shepherd.svg")
 const SHEPHERD_LEAP := preload("res://assets/sprites/animals/dog_shepherd_leap.svg")
+## 13.3.0: wlasny rysunek kangala (tools/gen_dogs.py).
+const KANGAL := preload("res://assets/sprites/animals/dog_kangal.svg")
+const KANGAL_LEAP := preload("res://assets/sprites/animals/dog_kangal_leap.svg")
 
 ## Dwie klatki biegu wybranego psa: stojaca i z wyrzuconymi lapami.
 var _stand: Texture2D = MUTT
@@ -45,9 +48,9 @@ func _ready() -> void:
 	show_breed(Game.state.dog_level if Game.state != null else 1)
 
 
-## Dobiera wyglad i rozmiar do kupionego psa. 13.0.5: piec psow. Kundle
-## (1-3) na razie z tego samego sprajtu kundla, kangal z owczarka - inny
-## rozmiar i masc; wlasne grafiki w ZADANIA (etap E1b).
+## Dobiera wyglad i rozmiar do kupionego psa. Kundle (1-3) na razie z tego
+## samego sprajtu kundla (inny rozmiar i masc; ZADANIA E1b). 13.3.0:
+## owczarek czarno-podpalany i kangal maja wlasne rysunki.
 func show_breed(level: int) -> void:
 	_sprite.modulate = Color.WHITE
 	if level >= 4:
@@ -59,9 +62,11 @@ func show_breed(level: int) -> void:
 		_sprite.offset = Vector2(0, -64)
 		scale = Vector2(1.07, 1.07)
 		if level >= 5:
-			# Kangal: wiekszy, plowy (na razie z owczarka - grafika w ZADANIA E1b).
-			scale = Vector2(1.3, 1.3)
-			_sprite.modulate = Color(1.0, 0.9, 0.7)
+			# Kangal: duzy, plowy, czarna maska, ogon nad grzbietem.
+			_stand = KANGAL
+			_leap = KANGAL_LEAP
+			_sprite.offset = Vector2(0, -76)
+			scale = Vector2(1.12, 1.12)
 	else:
 		_stand = MUTT
 		_leap = MUTT_LEAP

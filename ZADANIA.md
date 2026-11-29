@@ -13,7 +13,8 @@ Zasady:
 - Zrobione pozycje przenosimy do PROJECT_STATE.md i usuwamy stąd.
 - Kolejność etapów: od najmniejszej roboty i największego zysku.
 
-Stan na 29.11.2026: wersja 13.2.0 (lis schowany w krzakach). Wczesniej 13.1.0
+Stan na 29.11.2026: wersja 13.3.0 (owczarek i kangal, nazwy poziomow).
+Wczesniej 13.2.0 (lis schowany w krzakach). Wczesniej 13.1.0
 (zasady i przyciski) - szczegoly w release_notes/.
 Wczesniej 13.0.5 (psy wedlug skutecznosci 50/65/80/90/~99%,
 ceny rynkowe, kangal zamiast teriera). Wczesniej 13.0.4 (lis zabija 30-100% stada, w krzakach
@@ -70,9 +71,9 @@ Juz bylo zrobione przed ta notatka (dla porzadku):
       samego napisu
 
 ### 13.3.0 - psy i nazwy poziomow
-- [ ] Owczarek: czarny podpalany, kanciasty, zgrabny (nowy rysunek)
-- [ ] Kangal: wiekszy, jasny plowy, czarna maska, kolczatka (nowy rysunek)
-- [ ] Nazwy poziomow kurnika, magazynu, inkubatora rosna z poziomem
+- [x] (13.3.0) Owczarek: czarny podpalany, kanciasty, zgrabny (nowy rysunek)
+- [x] (13.3.0) Kangal: wiekszy, jasny plowy, czarna maska, kolczatka (nowy rysunek)
+- [x] (13.3.0) Nazwy poziomow kurnika, magazynu, inkubatora rosna z poziomem
       (najwyzszy inkubator nie moze byc "mala wylegarnia"); zabawne nazwy
       na dole (A7)
 
