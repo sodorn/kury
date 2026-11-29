@@ -1181,19 +1181,34 @@ func _test_night_view() -> void:
 	var farm: Node2D = _main.get_node("Farm")
 	Daylight.force = 1
 	farm.call("_sync_night")
-	await _frames(5)
-	var widoczne := 0
+	await _seconds(2.0)
+	# 13.4.0: wieczorem kury wracaja pochodem do kurnika, drzwi zamykaja sie
+	# po ostatniej.
+	var wracaja := 0
 	for a in farm.find_children("*", "FarmChicken", true, false):
-		if not (a as FarmChicken).leaving:
-			widoczne += 1
+		if (a as FarmChicken).in_parade and not (a as FarmChicken).leaving:
+			wracaja += 1
+	_shot("noc_powrot.png")
+	var widoczne := 99
+	for i in 30:
+		widoczne = 0
+		for a in farm.find_children("*", "FarmChicken", true, false):
+			if not (a as FarmChicken).leaving:
+				widoczne += 1
+		if widoczne == 0:
+			break
+		await _seconds(1.0)
+	await _seconds(1.0)
 	_shot("noc.png")
 	_check(bool(farm.get("night")) and widoczne == 0 and farm.modulate != Color.WHITE,
-			"w nocy kury ida spac, farma ciemnieje (zostalo na wybiegu: %d)" % widoczne)
+			"w nocy kury wracaja do kurnika, farma ciemnieje (zostalo na wybiegu: %d)" % widoczne)
+	_check(not farm.call("coop_door_open"), "po ostatniej kurze drzwi kurnika sie zamykaja")
 	Daylight.force = 0
 	farm.call("_sync_night")
-	await _frames(5)
+	await _seconds(1.0)
 	_check(farm.modulate == Color.WHITE and farm.find_children("*", "FarmChicken", true, false).size() > 0,
 			"rano kury wracaja na wybieg")
+	_check(farm.call("coop_door_open"), "rano drzwi kurnika sie otwieraja")
 
 
 ## 13.0: poziom budynku w kolku przy budynku na mapie.
