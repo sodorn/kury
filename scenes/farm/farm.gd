@@ -97,6 +97,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_parade_tick(delta)
 	_sync_left -= delta
 	if _sync_left <= 0.0:
 		_sync_left = SYNC_SECONDS
@@ -124,6 +125,201 @@ func _sync_night() -> void:
 	_sync_livestock()
 
 
+# --- 13.4.0: pochod kur (wlasciciel 29.11) ------------------------------
+
+## Najwiecej kur naraz na trasie (razem z chorymi na wybiegu).
+const PARADE_MAX := 40
+## Drzwi kurnika w ukladzie wezla Coop (rysunki kurnika maja je w tym samym
+## miejscu na kazdym poziomie): wewnetrzny luk x -44..0, y -108..-52.
+const DOOR_LEFT := -44.0
+const DOOR_RIGHT := 0.0
+const DOOR_TOP := -108.0
+const DOOR_BOTTOM := -52.0
+## Gdzie kura pojawia sie i znika (u stop rampy, przed kurnikiem).
+const DOOR_FOOT := Vector2(268.0, 808.0)
+## Furtka w polnocnym plocie wybiegu.
+const GATE := Vector2(540.0, 905.0)
+
+var _parade_route := PackedVector2Array()
+var _parade_cum := PackedFloat32Array()
+var _parade_cursor := 0
+var _parade_wait := 0.0
+var _parade_started := false
+var _parade_budget := PARADE_MAX
+var _parade_state: FarmState = null
+## Najmniejszy odstep miedzy kurami wychodzacymi z kurnika (s).
+const PARADE_GAP := 1.1
+var _door_open := false
+var _door_hinge: Node2D = null
+
+
+## Trasa pochodu: od drzwi kurnika przez furtke, waz po calym wybiegu
+## (trzy nawroty) i z powrotem do kurnika.
+func _build_parade_route() -> void:
+	var r := _run
+	var left := r.position.x + 45.0
+	var right := r.end.x - 45.0
+	var top := r.position.y + 30.0
+	var bottom := r.end.y - 30.0
+	var h := (bottom - top) / 3.0
+	var pts := PackedVector2Array([
+		DOOR_FOOT, Vector2(DOOR_FOOT.x + 120.0, 850.0), GATE,
+		Vector2(GATE.x, top), Vector2(right, top), Vector2(right, top + h),
+		Vector2(left, top + h), Vector2(left, top + 2.0 * h), Vector2(right, top + 2.0 * h),
+		Vector2(right, bottom), Vector2(left, bottom), Vector2(left, top + 20.0),
+		Vector2(GATE.x - 40.0, top + 20.0), GATE, Vector2(DOOR_FOOT.x + 120.0, 850.0), DOOR_FOOT])
+	var cum := PackedFloat32Array([0.0])
+	for i in range(1, pts.size()):
+		cum.append(cum[i - 1] + pts[i - 1].distance_to(pts[i]))
+	_parade_route = pts
+	_parade_cum = cum
+
+
+## Droga z wybiegu do kurnika na noc.
+func _home_points() -> PackedVector2Array:
+	return PackedVector2Array([Vector2(GATE.x, _run.position.y + 30.0), GATE,
+			Vector2(DOOR_FOOT.x + 120.0, 850.0), DOOR_FOOT])
+
+
+func _parade_nodes() -> Array[FarmChicken]:
+	var out: Array[FarmChicken] = []
+	for child in _objects.get_children():
+		var hen := child as FarmChicken
+		if hen != null and hen.in_parade and not hen.leaving:
+			out.append(hen)
+	return out
+
+
+func _parade_tick(delta: float) -> void:
+	if Game.state == null:
+		return
+	if _parade_route.is_empty():
+		_build_parade_route()
+	_ensure_coop_door()
+	var nodes := _parade_nodes()
+	# Kura sprzedana, zjedzona albo chora schodzi z trasy (chora krazy po
+	# wybiegu osobno, patrz _sync_livestock).
+	var alive := {}
+	for hen: Chicken in Game.state.chickens:
+		if not hen.sick:
+			alive[hen.get_instance_id()] = true
+	for node in nodes:
+		if node.data == null or not alive.has(node.data.get_instance_id()):
+			node.leave()
+	if night:
+		for node in _parade_nodes():
+			node.go_home(_home_points())
+		_set_door(not _parade_nodes().is_empty())
+		_parade_started = false
+		return
+	_set_door(true)
+	var healthy: Array[Chicken] = []
+	for hen: Chicken in Game.state.chickens:
+		if not hen.sick:
+			healthy.append(hen)
+	if healthy.is_empty():
+		return
+	var lap := _parade_cum[_parade_cum.size() - 1]
+	var slots := mini(healthy.size(), _parade_budget)
+	var on_route := {}
+	for node in _parade_nodes():
+		on_route[node.data.get_instance_id()] = true
+	# Nowy stan gry (wczytanie, nowa ferma) - trasa od nowa.
+	if _parade_state != Game.state:
+		_parade_state = Game.state
+		_parade_started = false
+	# Po wczytaniu gry w dzien (albo gdy trasa opustoszala) trasa od razu
+	# jest pelna, a nie pusta przez dwie minuty.
+	if not _parade_started or on_route.is_empty():
+		_parade_started = true
+		for k in slots:
+			var hen: Chicken = healthy[(_parade_cursor + k) % healthy.size()]
+			if on_route.has(hen.get_instance_id()):
+				continue
+			_spawn_parade(hen, lap * (1.0 - float(k + 1) / float(slots + 1)))
+		_parade_cursor = (_parade_cursor + slots) % healthy.size()
+		_parade_wait = PARADE_GAP
+		return
+	# Kura, ktora weszla do kurnika (albo nowa, kupiona), wychodzi znow
+	# drzwiami - kolejna z kolejki, co najmniej PARADE_GAP s po poprzedniej.
+	_parade_wait -= delta
+	if _parade_wait > 0.0 or on_route.size() >= slots:
+		return
+	for tries in healthy.size():
+		var hen: Chicken = healthy[_parade_cursor % healthy.size()]
+		_parade_cursor = (_parade_cursor + 1) % healthy.size()
+		if not on_route.has(hen.get_instance_id()):
+			_spawn_parade(hen, 0.0)
+			_parade_wait = PARADE_GAP
+			return
+
+
+func _spawn_parade(hen: Chicken, start: float) -> void:
+	var node: FarmChicken = CHICKEN_SCENE.instantiate()
+	_objects.add_child(node)
+	node.setup_parade(hen, _parade_route, _parade_cum, start)
+
+
+## Drzwi kurnika: ciemny otwor i skrzydlo na zawiasie z lewej. Rano
+## otwieraja sie, kury wychodza; wieczorem zamykaja sie po ostatniej.
+func _ensure_coop_door() -> void:
+	if _door_hinge != null and is_instance_valid(_door_hinge):
+		return
+	var coop := _objects.get_node_or_null("Coop") as Node2D
+	if coop == null:
+		return
+	var arch := PackedVector2Array()
+	var cx := (DOOR_LEFT + DOOR_RIGHT) * 0.5
+	var radius := (DOOR_RIGHT - DOOR_LEFT) * 0.5
+	var spring := DOOR_TOP + radius
+	arch.append(Vector2(DOOR_LEFT, DOOR_BOTTOM))
+	for i in 13:
+		var a := PI + PI * float(i) / 12.0
+		arch.append(Vector2(cx + cos(a) * radius, spring + sin(a) * radius))
+	arch.append(Vector2(DOOR_RIGHT, DOOR_BOTTOM))
+	var hole := Polygon2D.new()
+	hole.name = "DoorHole"
+	hole.polygon = arch
+	hole.color = Color("#2A170B")
+	coop.add_child(hole)
+	_door_hinge = Node2D.new()
+	_door_hinge.name = "DoorHinge"
+	_door_hinge.position = Vector2(DOOR_LEFT, 0.0)
+	coop.add_child(_door_hinge)
+	var leaf := Polygon2D.new()
+	leaf.name = "DoorLeaf"
+	var moved := PackedVector2Array()
+	for p in arch:
+		moved.append(p - Vector2(DOOR_LEFT, 0.0))
+	leaf.polygon = moved
+	leaf.color = Color("#B07A45")
+	_door_hinge.add_child(leaf)
+	for x: float in [11.0, 22.0, 33.0]:
+		var plank := Line2D.new()
+		plank.width = 2.0
+		plank.default_color = Color("#7E5128")
+		plank.points = PackedVector2Array([Vector2(x, DOOR_TOP + 6.0), Vector2(x, DOOR_BOTTOM)])
+		_door_hinge.add_child(plank)
+	var knob := Polygon2D.new()
+	knob.color = Color("#5A3A1A")
+	knob.polygon = PackedVector2Array([Vector2(36, -82), Vector2(40, -82), Vector2(40, -78), Vector2(36, -78)])
+	_door_hinge.add_child(knob)
+	_door_open = false
+
+
+func _set_door(open: bool) -> void:
+	if _door_hinge == null or not is_instance_valid(_door_hinge) or open == _door_open:
+		return
+	_door_open = open
+	create_tween().tween_property(_door_hinge, "scale:x", 0.12 if open else 1.0, 0.6) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## Czy drzwi kurnika sa otwarte (do testow).
+func coop_door_open() -> bool:
+	return _door_open
+
+
 ## Doprowadza scene do zgodnosci ze stanem gry.
 func _sync_livestock() -> void:
 	if Game.state == null:
@@ -148,12 +344,13 @@ func _sync_livestock() -> void:
 	# Chore kury pokazujemy zawsze — to one wymagaja reakcji gracza. Koguty tez
 	# zawsze: jest ich po jednym na rase, a od nich zalezy, czy stado niesie.
 	var shown_sick := sick
-	var always := _total(shown_sick) + _total(healthy_roosters) + _total(sick_roosters)
-	var budget := maxi(1, cap - always)
 	_sync_animals(false, true, shown_sick, false)
 	_sync_animals(false, true, sick_roosters, true)
-	_sync_animals(false, false, healthy_roosters, true)
-	_sync_animals(false, false, _clamp_visible(healthy, budget), false)
+	# 13.4.0: zdrowe kury i koguty ida w pochodzie (_parade_tick) - stare,
+	# wedrujace wezly zdrowych znikaja.
+	_sync_animals(false, false, {}, true)
+	_sync_animals(false, false, {}, false)
+	_parade_budget = maxi(1, PARADE_MAX - _total(shown_sick) - _total(sick_roosters))
 	_sync_animals(true, false, {} if night else _clamp_visible(_chicks_by_breed(), maxi(4, cap / 3)), false)
 	_sync_eggs(Game.ground_eggs_by_breed())
 	_sync_corpses()
@@ -200,7 +397,7 @@ func _sync_animals(chicks: bool, sick: bool, wanted: Dictionary, roosters: bool)
 	for child in _objects.get_children():
 		var animal := child as FarmChicken
 		if animal == null or animal.is_chick != chicks or animal.is_sick != sick \
-				or animal.is_rooster != roosters or animal.leaving:
+				or animal.is_rooster != roosters or animal.leaving or animal.in_parade:
 			continue
 		present[animal.breed_id] = int(present.get(animal.breed_id, 0)) + 1
 
@@ -231,7 +428,8 @@ func _flip_existing(breed_id: String, chicks: bool, from_sick: bool, to_sick: bo
 		return false
 	for child in _objects.get_children():
 		var animal := child as FarmChicken
-		if animal == null or animal.leaving or animal.is_chick or animal.is_rooster != roosters:
+		if animal == null or animal.leaving or animal.is_chick or animal.is_rooster != roosters \
+				or animal.in_parade:
 			continue
 		if animal.breed_id == breed_id and animal.is_sick == from_sick:
 			animal.set_sick(to_sick)
@@ -248,7 +446,7 @@ func _add_animal(breed_id: String, chick: bool, sick: bool = false, rooster: boo
 func _remove_animal(breed_id: String, chick: bool, sick: bool, rooster: bool = false) -> void:
 	for child in _objects.get_children():
 		var animal := child as FarmChicken
-		if animal == null or animal.leaving:
+		if animal == null or animal.leaving or animal.in_parade:
 			continue
 		if animal.breed_id == breed_id and animal.is_chick == chick and animal.is_sick == sick \
 				and animal.is_rooster == rooster:

@@ -13,7 +13,8 @@ Zasady:
 - Zrobione pozycje przenosimy do PROJECT_STATE.md i usuwamy stąd.
 - Kolejność etapów: od najmniejszej roboty i największego zysku.
 
-Stan na 29.11.2026: wersja 13.3.0 (owczarek i kangal, nazwy poziomow).
+Stan na 29.11.2026: wersja 13.4.0 (pochod kur, drzwi kurnika).
+Wczesniej 13.3.0 (owczarek i kangal, nazwy poziomow).
 Wczesniej 13.2.0 (lis schowany w krzakach). Wczesniej 13.1.0
 (zasady i przyciski) - szczegoly w release_notes/.
 Wczesniej 13.0.5 (psy wedlug skutecznosci 50/65/80/90/~99%,
@@ -78,10 +79,10 @@ Juz bylo zrobione przed ta notatka (dla porzadku):
       na dole (A7)
 
 ### 13.4.0 - pochod kur
-- [ ] Kury chodza trasa: z kurnika, zygzakiem dookola wybiegu, z powrotem
-- [ ] Na wybiegu naraz najwyzej 40, reszta czeka w kurniku i wychodzi po
+- [x] (13.4.0) Kury chodza trasa: z kurnika, zygzakiem dookola wybiegu, z powrotem
+- [x] (13.4.0) Na wybiegu naraz najwyzej 40, reszta czeka w kurniku i wychodzi po
       kolei - kazda kura to prawdziwy obiekt (sznurek przy 200 kurach)
-- [ ] Rano drzwi kurnika sie otwieraja i kury wychodza, drzwi zostaja
+- [x] (13.4.0) Rano drzwi kurnika sie otwieraja i kury wychodza, drzwi zostaja
       otwarte; wieczorem kury wracaja i drzwi zamykaja sie po ostatniej
 
 ### 13.5.0 - wyglad budynkow wedlug poziomow (E1)

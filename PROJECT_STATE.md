@@ -4,7 +4,16 @@ Trwaly punkt odniesienia miedzy sesjami. Aktualizowany po kazdym etapie.
 
 ## Stan
 
-- Aktualny etap: **ETAP 11** (wersja 13.3.0, wlasciciel 29.11): tools/gen_dogs.py
+- Aktualny etap: **ETAP 11** (wersja 13.4.0, wlasciciel 29.11): pochod kur.
+  farm.gd: _build_parade_route (DOOR_FOOT -> GATE -> waz po wybiegu ->
+  kurnik), _parade_tick (PARADE_MAX 40 razem z chorymi, PARADE_GAP 1,1 s,
+  wypelnienie trasy po wczytaniu / zmianie stanu), _spawn_parade,
+  drzwi kurnika (_ensure_coop_door: DoorHole + DoorHinge z DoorLeaf,
+  _set_door, coop_door_open; luk drzwi w ukladzie Coop x -44..0,
+  y -108..-52 - rysunki kurnika z 13.5 musza miec drzwi w tym miejscu).
+  FarmChicken: in_parade, data (Chicken), setup_parade, go_home (noc),
+  _enter_coop. Zdrowe ptaki tylko w pochodzie; chore i piskleta po staremu.
+- Poprzednio (wersja 13.3.0, wlasciciel 29.11): tools/gen_dogs.py
   rysuje dog_shepherd(_leap).svg (czarno-podpalany, kanciasty) i
   dog_kangal(_leap).svg (plowy, maska, ogon nad grzbietem, kolczatka);
   dog.gd: poziom 5 = KANGAL (offset -76, skala 1.12). Nazwy poziomow
