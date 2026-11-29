@@ -68,6 +68,8 @@ var fox_lurk_taps: int = 0
 var fox_hp_max: int = 0
 ## 13.0.4: lis wygoniony z krzakow wraca NA PEWNO po tylu sekundach (zapis).
 var fox_comeback_left: float = 0.0
+## 13.0.6: czas UNIX ostatniego wykonanego rozkazu lisa od admina (zapis).
+var fox_order_done: float = 0.0
 ## Mnoznik odstepow miedzy ofiarami przy tej wizycie (<= 1, bez zapisu).
 var fox_kill_speed: float = 1.0
 

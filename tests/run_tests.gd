@@ -1731,6 +1731,30 @@ func _test_v13_basics() -> void:
 		hp_kmax = maxi(hp_kmax, hp_d)
 	_check(hp_kmin == 12 and hp_kmax == 22, "owczarek gryzie za 12..22 (%d..%d)" % [hp_kmin, hp_kmax])
 	_check(hp_stan.dog_kill_chance() == 1.0, "owczarek przy zerze zagryza lisa")
+	# 13.0.6: rozkaz lisa od admina z innej fermy.
+	var przed_rozkazem := Game.state
+	Game.state = _fresh_state(["leghorn", "leghorn", "leghorn", "leghorn", "leghorn", "leghorn"], 1000.0)
+	var teraz := Time.get_unix_time_from_system()
+	Game._on_fox_order(teraz - 30.0)
+	_check(Game.state.fox_lurk_left > 0.0 and is_equal_approx(Game.state.fox_order_done, teraz - 30.0),
+			"rozkaz admina sadza lisa w krzakach")
+	Simulation.fox_leaves(Game.state)
+	Game._on_fox_order(teraz - 30.0)
+	_check(Game.state.fox_lurk_left <= 0.0, "ten sam rozkaz nie dziala drugi raz")
+	Game._on_fox_order(teraz - 7.0 * 3600.0)
+	_check(Game.state.fox_lurk_left <= 0.0, "rozkaz sprzed 7 h przepada")
+	var zapis_rozkazu := SaveGame.to_dict(Game.state)
+	_check(is_equal_approx(float(zapis_rozkazu.get("fox_order_done", 0.0)), teraz - 30.0), "rozkaz zapisany w grze")
+	Game.state = przed_rozkazem
+	# 13.0.6: pasza "wystarczy na" pomija noce.
+	Daylight.force = 0
+	_check(is_equal_approx(Daylight.clock_for_day_seconds(5000.0), 5000.0), "w dzien zegar = czas jedzenia")
+	Daylight.force = 1
+	_check(Daylight.clock_for_day_seconds(5000.0) >= 59.0 * 86400.0, "w wiecznej nocy pasza starcza bez konca")
+	Daylight.force = -1
+	var doba := Daylight.clock_for_day_seconds(24.0 * 3600.0)
+	_check(doba > 36.0 * 3600.0, "doba jedzenia trwa dluzej niz doba zegara (noce) (%.1f h)" % (doba / 3600.0))
+	Daylight.force = 0
 	# 13.0.4: lup lisa 30..100% stada, zwykle okolo polowy.
 	var sh_low := 1.0
 	var sh_high := 0.0

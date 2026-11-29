@@ -4,7 +4,17 @@ Trwaly punkt odniesienia miedzy sesjami. Aktualizowany po kazdym etapie.
 
 ## Stan
 
-- Aktualny etap: **ETAP 11** (wersja 13.0.5, wlasciciel 27.11, 22:44):
+- Aktualny etap: **ETAP 11** (wersja 13.0.6, wlasciciel 29.11): (1) Zgloszenie
+  "kury jedza w nocy": sprawdzone kodem wdrozonej paczki 13.0.5.28 -
+  Simulation._step nie zjada paszy w nocy (na zywo i offline), test
+  potwierdza. Dodane: napis w HUD "Noc - kury spia, pasza nie schodzi"
+  (Daylight.is_night_now) i "Pasza wystarczy na" liczone bez nocy
+  (Daylight.clock_for_day_seconds). (2) Admin: "Lis na innej fermie" -
+  klawiatura kodu, Cloud.send_fox_order zapisuje wiersz lis_<kod> w tabeli
+  saves; kazda gra co 60 s Cloud.check_fox_order, Game._on_fox_order sadza
+  lisa w krzakach (rozkaz wazny 6 h, raz - FarmState.fox_order_done
+  w zapisie). list_farms pomija wiersze lis_*.
+- Poprzednio (wersja 13.0.5, wlasciciel 27.11, 22:44):
   psy strojone symulacja na redukcje strat ok. 50/65/80/90/~99% (test
   w _test_v13_basics, stado 30, bez rzezi). Gluchy nie slyszy w 25%,
   maly tchorzliwy ucieka w 20% po 3 s. Ceny rynkowe: kundle 100/200/300

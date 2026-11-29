@@ -46,6 +46,8 @@ func _ready() -> void:
 	# bylo widac, ze klikniecie przeszlo.
 	get_tree().node_added.connect(_on_node_added)
 	Cloud.pulled.connect(_on_cloud_pulled)
+	Cloud.fox_order_found.connect(_on_fox_order)
+	Cloud.fox_order_sent.connect(_on_fox_order_sent)
 	load_or_start()
 
 
@@ -77,6 +79,7 @@ func _process(delta: float) -> void:
 	if elapsed <= 0.0:
 		elapsed = maxf(delta, 0.0)
 	apply_gap(elapsed)
+	_check_fox_order(elapsed)
 
 	var feed_now := int(floor(state.feed))
 	if feed_now != _shown_feed:
@@ -365,6 +368,54 @@ func admin_call_fox() -> void:
 	if state.fox_visit_left > 0.0 or state.fox_lurk_left > 0.0:
 		Events.notice.emit(tr("HINT_ADMIN_FOX_BUSY"))
 		return
+	_summon_fox()
+
+
+## 13.0.6 (wlasciciel 29.11): admin wysyla lisa na inna ferme po numerze.
+func admin_fox_elsewhere(code: String) -> void:
+	if not is_admin():
+		return
+	code = code.strip_edges()
+	if code.length() != Cloud.CODE_LENGTH or not code.is_valid_int():
+		Events.notice.emit(tr("HINT_ADMIN_FOX_BAD_CODE"))
+		return
+	if code == Cloud.player_id:
+		admin_call_fox()
+		return
+	Cloud.send_fox_order(code)
+
+
+func _on_fox_order_sent(code: String, ok: bool) -> void:
+	Events.notice.emit((tr("HINT_ADMIN_FOX_SENT") if ok else tr("HINT_ADMIN_FOX_SEND_FAIL")) % code)
+
+
+## Co minute (i po starcie) gra pyta serwer, czy admin nie wyslal lisa.
+var _fox_order_wait := 5.0
+
+
+func _check_fox_order(elapsed: float) -> void:
+	_fox_order_wait -= elapsed
+	if _fox_order_wait > 0.0:
+		return
+	_fox_order_wait = 60.0
+	if not is_admin():
+		Cloud.check_fox_order()
+
+
+func _on_fox_order(sent_at: float) -> void:
+	if state == null or sent_at <= state.fox_order_done:
+		return
+	state.fox_order_done = sent_at
+	# Rozkaz starszy niz 6 h przepada - lis nie wyskakuje po tygodniu.
+	if Time.get_unix_time_from_system() - sent_at > 6.0 * 3600.0:
+		return
+	if state.fox_visit_left > 0.0 or state.fox_lurk_left > 0.0:
+		return
+	_summon_fox()
+
+
+## Lis od razu siada w krzakach (dalej wszystko jak przy zwyklej wizycie).
+func _summon_fox() -> void:
 	state.fox_lurk_left = maxf(1.0, state.fox_lurk_seconds())
 	# 13.0.1: bez sygnalu lis nie pokazywal sie w krzakach - wyskakiwal
 	# dopiero po kilkunastu sekundach, prosto na wybieg.

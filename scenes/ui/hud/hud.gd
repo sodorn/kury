@@ -17,7 +17,36 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 	_make_admin_bar()
+	_make_night_label()
 	_refresh()
+
+
+## 13.0.6 (wlasciciel 29.11): w nocy pod licznikami widac, ze kury spia
+## i pasza nie schodzi - zeby nie trzeba bylo sie martwic w nocy.
+var _night_label: Label
+
+
+func _make_night_label() -> void:
+	_night_label = Label.new()
+	_night_label.name = "NightSleep"
+	_night_label.text = tr("HUD_NIGHT_SLEEP")
+	_night_label.add_theme_font_size_override("font_size", 26)
+	_night_label.add_theme_color_override("font_color", Color(0.85, 0.88, 1.0))
+	_night_label.add_theme_color_override("font_outline_color", Color(0.1, 0.1, 0.25))
+	_night_label.add_theme_constant_override("outline_size", 8)
+	_night_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_night_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_night_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_night_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_night_label.offset_top = 150
+	_root.add_child(_night_label)
+	_night_label.visible = false
+
+
+func _process(_delta: float) -> void:
+	if _night_label != null:
+		_night_label.visible = Game.state != null and Daylight.is_night_now() \
+				and not Game.state.chickens.is_empty()
 
 
 func _refresh() -> void:
@@ -30,6 +59,37 @@ func _refresh() -> void:
 	_eggs.set_value(state.egg_count())
 	_feed.set_value(floor(state.feed))
 	_animals.set_value_of(state.coop_occupied(), state.coop_capacity())
+
+
+## 13.0.6: admin wpisuje numer fermy, na ktora wyslac lisa.
+func _ask_fox_farm() -> void:
+	var old := _root.get_node_or_null("FoxFarmAsk")
+	if old != null:
+		old.queue_free()
+	var panel := PanelContainer.new()
+	panel.name = "FoxFarmAsk"
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.custom_minimum_size = Vector2(620, 0)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 16)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = tr("ADMIN_FOX_ELSEWHERE_TITLE")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(title)
+	var keypad := CodeKeypad.new()
+	box.add_child(keypad)
+	keypad.submitted.connect(func(code: String) -> void:
+		panel.queue_free()
+		Game.admin_fox_elsewhere(code))
+	var cancel := Button.new()
+	cancel.text = tr("ADMIN_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
+	_root.add_child(panel)
 
 
 ## Odsuwa pasek od wyciecia na aparat / paska statusu telefonu.
@@ -55,6 +115,7 @@ func _make_admin_bar() -> void:
 	var actions := {
 		"+1000 zł": func() -> void: Game.admin_add_money(1000.0),
 		"Przywołaj lisa": func() -> void: Game.admin_call_fox(),
+		"Lis na innej fermie": func() -> void: _ask_fox_farm(),
 		"Zabij psa": func() -> void: Game.admin_kill_dog(),
 		"Wywołaj zarazę": func() -> void: Game.admin_outbreak(),
 		"Dzień": func() -> void: Daylight.force = 0,
