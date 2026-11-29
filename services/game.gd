@@ -1136,8 +1136,8 @@ func poke_lurking_fox() -> bool:
 	if state.dog_level >= 4:
 		Simulation.fox_leaves(state)
 		_fox_comes_back_soon()
-		Events.fox_chased.emit()
-		Events.notice.emit(tr("HINT_FOX_LURK_DOG"))
+		# 13.2.0: bez napisu - pies naprawde biegnie, a lis ucieka.
+		Events.fox_dog_rush.emit()
 		return true
 	if state.fox_lurk_taps <= 0:
 		state.fox_lurk_taps = 1

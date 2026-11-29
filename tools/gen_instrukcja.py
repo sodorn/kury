@@ -454,9 +454,12 @@ raw("""
   JAK PRZYCHODZI
     najpierw CZAI SIE w krzakach na polnoc albo na poludnie od wybiegu
     (%g-%g s - zza krzaka widac uszy), potem idzie pod plot (%g s).
-    Mozesz go klikac juz w krzakach - ale po kazdym trafieniu lis jednym
-    dlugim susem przeskakuje do innego krzaka i trzeba go szukac. Wygoniony
-    z krzakow wraca NA PEWNO po %g-%g minutach.
+    Lis w krzaku bywa calkiem schowany albo wystaja mu uszy. KLIKNIJ KRZAK:
+    krzak sie trzesie, a jesli lis tam siedzi - wyskakuje na widok. Wtedy
+    bij go palcem (pasek zycia); po kazdym trafieniu jednym dlugim susem
+    przeskakuje do innego krzaka i znow sie chowa. Z owczarkiem albo
+    kangalem pies od razu rzuca sie na wyploszonego lisa i przegania go.
+    Wygoniony z krzakow wraca NA PEWNO po %g-%g minutach.
     W NOCY lis nie biega po pustym wybiegu, tylko wchodzi do kurnika: z
     drzwi sypia sie piora i tryska krew. Pies wbiega za nim i walczy w
     srodku.

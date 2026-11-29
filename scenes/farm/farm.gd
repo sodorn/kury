@@ -88,6 +88,7 @@ func _ready() -> void:
 	Events.fox_lurking.connect(_on_fox_lurking)
 	Events.fox_arrived.connect(_on_fox_arrived)
 	Events.fox_repelled.connect(_on_fox_repelled)
+	Events.fox_dog_rush.connect(_on_fox_dog_rush)
 	_center_world()
 	_sync_night()
 	_sync_livestock()
@@ -335,6 +336,84 @@ func _fox_routes() -> Array[Dictionary]:
 				_run.position.y + 40.0 if north else _run.end.y - 45.0)
 		routes.append({"bush": hide, "fence": fence, "inside": inside})
 	return routes
+
+
+## 13.2.0 (wlasciciel 29.11): krzaki sa klikalne. Klik trzesie krzakiem;
+## jesli siedzi w nim lis - wyskakuje na widok. Dziala tez na ozdobnych
+## krzakach (tam lisa nigdy nie ma).
+const BUSH_TAP_RADIUS := 105.0
+var _bush_touch := -1
+var _bush_touch_at := Vector2.ZERO
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch == null:
+		return
+	if touch.pressed:
+		_bush_touch = touch.index
+		_bush_touch_at = touch.position
+		return
+	if touch.index != _bush_touch or touch.position.distance_to(_bush_touch_at) > 30.0:
+		return
+	_bush_touch = -1
+	var world: Vector2 = _objects.get_global_transform_with_canvas().affine_inverse() * touch.position
+	# Lis na widoku ma pierwszenstwo - jego klika sie palcem, nie krzak.
+	var fox := _current_fox()
+	if fox != null and fox.is_flushed() and fox.position.distance_to(world) < 90.0:
+		return
+	var bush := _bush_at(world)
+	if bush == null:
+		return
+	get_viewport().set_input_as_handled()
+	tap_bush(bush)
+
+
+## Krzak (lisowy albo ozdobny) pod punktem swiata farmy.
+func _bush_at(world: Vector2) -> Node2D:
+	var best: Node2D = null
+	var best_d := BUSH_TAP_RADIUS
+	for child in _objects.get_children():
+		var n := child as Node2D
+		if n == null or not (BUSHES.has(String(n.name)) or String(n.name).begins_with("Shrub")):
+			continue
+		var center := n.position + Vector2(0.0, -55.0) * n.scale.y
+		var d := center.distance_to(world)
+		if d < best_d * maxf(0.8, n.scale.y):
+			best_d = d
+			best = n
+	return best
+
+
+## Trzesie krzakiem i wyplasza lisa, jesli tam siedzi. Zwraca true, gdy lis
+## wyskoczyl.
+func tap_bush(bush: Node2D) -> bool:
+	if not bush.has_meta("shaking") or not bool(bush.get_meta("shaking")):
+		bush.set_meta("shaking", true)
+		var shake := create_tween()
+		for angle: float in [0.09, -0.08, 0.06, -0.04, 0.0]:
+			shake.tween_property(bush, "rotation", angle, 0.06)
+		shake.tween_callback(func() -> void: bush.set_meta("shaking", false))
+	var fox := _current_fox()
+	if fox == null:
+		return false
+	# Lis chowa sie tuz za krzakiem (patrz _fox_routes: +-26 px w bok).
+	if fox.hides_at(bush.position, 60.0):
+		return fox.flush()
+	return false
+
+
+## Pies rzuca sie na lisa w krzakach - naprawde biegnie za nim.
+func _on_fox_dog_rush() -> void:
+	var fox := _current_fox()
+	if _dog == null or not is_instance_valid(_dog):
+		return
+	if fox == null:
+		for node in _objects.get_children():
+			if node is FarmFox and (node as FarmFox).phase == FarmFox.Phase.LEAVE:
+				fox = node
+	if fox != null:
+		_dog.chase(fox, _run)
 
 
 func _current_fox() -> FarmFox:
