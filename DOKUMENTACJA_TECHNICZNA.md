@@ -1,13 +1,13 @@
-==============================================================================
-  SYMULATOR HODOWLI KURCZAKOW - DOKUMENTACJA TECHNICZNA
-  gra w wersji 13.7.0   *   format zapisu w wersji 8   *   Godot 4.7.2
-==============================================================================
+# Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-  Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
-  oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
-  graczy. Plik generuje tools/gen_dokumentacja.py - nie poprawiaj go recznie.
-  Wszystkie wartosci w tabelach sa wziete z plikow gry w chwili generowania.
+gra w wersji 13.8.0 * format zapisu w wersji 8 * Godot 4.7.2
 
+Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
+oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
+graczy. Plik generuje tools/gen_dokumentacja.py - nie poprawiaj go recznie.
+Wszystkie wartosci w tabelach sa wziete z plikow gry w chwili generowania.
+
+```
   SPIS TRESCI
      1. Z czego sklada sie gra
      2. Katalogi i pliki
@@ -26,11 +26,11 @@
     15. Narzedzia w tools/
     16. Przepisy: typowe zmiany krok po kroku
     17. Znane ryzyka i ograniczenia
+```
 
-==============================================================================
- 1. Z CZEGO SKLADA SIE GRA
-==============================================================================
+## 1. Z czego sklada sie gra
 
+```
    +------------------+   pobiera gre    +--------------------------------+
    |  PRZEGLADARKA    | <--------------- |  GitHub Pages                  |
    |  gracza          |   (HTTPS)        |  galaz gh-pages repo sodorn/   |
@@ -51,20 +51,20 @@
    |  REST (PostgREST)|                  |  zrodla gry + data/*.json      |
    |  tabela "saves"  |                  +--------------------------------+
    +------------------+
+```
 
-  Gra to projekt Godot 4.7.2 w GDScript, eksportowany do przegladarki
-  (WebAssembly, bez watkow, bez rozszerzen GDExtension). Uklad pionowy
-  1080x1920, renderer GL Compatibility. Nie ma wlasnego serwera aplikacji: gra
-  jest zestawem plikow statycznych na GitHub Pages, a stan farm lezy w bazie
-  PostgreSQL w Supabase, do ktorej przegladarka gada bezposrednio przez REST.
+Gra to projekt Godot 4.7.2 w GDScript, eksportowany do przegladarki
+(WebAssembly, bez watkow, bez rozszerzen GDExtension). Uklad pionowy
+1080x1920, renderer GL Compatibility. Nie ma wlasnego serwera aplikacji: gra
+jest zestawem plikow statycznych na GitHub Pages, a stan farm lezy w bazie
+PostgreSQL w Supabase, do ktorej przegladarka gada bezposrednio przez REST.
 
-  Cala logika gry dziala w przegladarce gracza. Serwer tylko przechowuje
-  zapisy - niczego nie liczy i niczego nie sprawdza.
+Cala logika gry dziala w przegladarce gracza. Serwer tylko przechowuje
+zapisy - niczego nie liczy i niczego nie sprawdza.
 
-==============================================================================
- 2. KATALOGI I PLIKI
-==============================================================================
+## 2. Katalogi i pliki
 
+```
   project.godot          ustawienia projektu, WERSJA GRY (config/version),
                          lista autoloadow
   export_presets.cfg     ustawienia eksportu (Web, Android)
@@ -100,21 +100,25 @@
                          godot --headless --path . tests/fox_lab.tscn
     bot_24h.gd           bot gra pierwsza dobe trzema stylami (pomiar balansu,
                          poza CI): ... --path . tests/bot_24h.tscn
-                         wyniki 12.18: docs/BOT_24H_12.18.txt
   tools/                 skrypty pomocnicze (rozdzial 15)
   docs/supabase.sql      definicja tabeli i polityk w bazie
   kopie/                 codzienne kopie wszystkich farm z serwera (JSON)
   .github/workflows/     automaty GitHub Actions (rozdzial 13)
-  INSTRUKCJA.txt         instrukcja dla gracza (generowana)
-  DOKUMENTACJA_TECHNICZNA.txt  ten plik (generowany)
+  README.md              krotka mapa repozytorium
+  ZADANIA.md             kolejka zadan (zatwierdzone, nastepne)
+  POMYSLY.md             pomysly bez decyzji
+  PROJECT_STATE.md       stan projektu i zasady pracy (krotko)
+  PODRECZNIK_GRACZA.txt  podrecznik dla gracza (generowany)
+  PODRECZNIK_ADMINA.md   dla wlasciciela: ferma admina, Actions, serwer, kopie
+  DOKUMENTACJA_TECHNICZNA.md  ten plik (generowany)
+  release_notes/         co nowego w kazdej wersji
+```
 
-==============================================================================
- 3. START GRY KROK PO KROKU
-==============================================================================
+## 3. Start gry krok po kroku
 
-  Autoloady (w tej kolejnosci tworzy je Godot)
-  --------------------------------------------
+### Autoloady (w tej kolejnosci tworzy je Godot)
 
+```
   +=========+===========================+
   | nazwa   | plik                      |
   +=========+===========================+
@@ -123,15 +127,16 @@
   | Game    | res://services/game.gd    |
   | Updater | res://services/updater.gd |
   +---------+---------------------------+
+```
 
-  Autoload to wezel tworzony przez silnik przed scena glowna i dostepny z
-  kazdego skryptu po nazwie (Game.state, Cloud.push(...)). Kolejnosc ma
-  znaczenie: Game korzysta z Cloud i Events w swoim _ready, wiec musza istniec
-  wczesniej.
+Autoload to wezel tworzony przez silnik przed scena glowna i dostepny z
+kazdego skryptu po nazwie (Game.state, Cloud.push(...)). Kolejnosc ma
+znaczenie: Game korzysta z Cloud i Events w swoim _ready, wiec musza istniec
+wczesniej.
 
-  Sekwencja
-  ---------
+### Sekwencja
 
+```
   1. Cloud._ready      czyta data/backend.json i kod fermy
                       z user://player_id.txt
   2. Game._ready      Game.load_or_start():
@@ -150,54 +155,54 @@
                       wejsciu trzeba wpisac kod (Game.must_enter_code)
   6. Cloud.pulled     odpowiedz serwera -> Game._on_cloud_pulled()
                       (zasady scalania w rozdziale 11)
+```
 
-  Dopoki panel startowy jest otwarty, symulacja stoi (Game.pause_simulation).
-  Czas, ktory minal, nie przepada - zostaje rozliczony po zamknieciu panelu.
+Dopoki panel startowy jest otwarty, symulacja stoi (Game.pause_simulation).
+Czas, ktory minal, nie przepada - zostaje rozliczony po zamknieciu panelu.
 
-==============================================================================
- 4. CZAS: NATURA, TEMPO, ZEGAR, NIEOBECNOSC
-==============================================================================
+## 4. Czas: natura, tempo, zegar, nieobecnosc
 
-  Od 13.7.0 jest JEDEN system czasu (core/util/czas.gd, klasa Czas). Wszystkie
-  czasy w danych - data/czas.json oraz budowa i zycie psa w
-  data/rozbudowy.json - to czas W NATURZE. Gra liczy na prawdziwym zegarze, a
-  kazda grupa zdarzen biegnie tempo_gry x tempo[grupa] razy szybciej niz
-  natura.
+Od 13.7.0 jest JEDEN system czasu (core/util/czas.gd, klasa Czas). Wszystkie
+czasy w danych - data/czas.json oraz budowa i zycie psa w
+data/rozbudowy.json - to czas W NATURZE. Gra liczy na prawdziwym zegarze, a
+kazda grupa zdarzen biegnie tempo_gry x tempo[grupa] razy szybciej niz
+natura.
 
+```
   czas na zegarku  =  czas natury / (tempo_gry x tempo[grupa])
   tempo_gry z pliku = 48   (1 = jak w naturze)
   grupy: jaja,pasza,inkubacja,dorastanie,psucie,lis,choroba,budowy,pies
+```
 
-  Stan gry trzyma liczniki w czasie natury (postep jajka, wylegu, dorastania,
-  budowy, liczniki lisa i choroby, wiek jaj i psa). Simulation.advance(state,
-  delta) dostaje sekundy ZEGARA; Simulation._step pyta Czas.factors_at(chwila)
-  i kazda mechanike posuwa o krok x mnoznik jej grupy. Zmiana tempa w trakcie
-  gry niczego nie przeskakuje.
+Stan gry trzyma liczniki w czasie natury (postep jajka, wylegu, dorastania,
+budowy, liczniki lisa i choroby, wiek jaj i psa). Simulation.advance(state,
+delta) dostaje sekundy ZEGARA; Simulation._step pyta Czas.factors_at(chwila)
+i kazda mechanike posuwa o krok x mnoznik jej grupy. Zmiana tempa w trakcie
+gry niczego nie przeskakuje.
 
-  Akcja na zywo NIE jest czasem biologicznym i idzie zawsze zwyklym zegarem:
-  wizyta lisa, czajenie w krzakach, odstepy zabijania, proby psa. Noc to
-  prawdziwy wschod i zachod slonca nad Polska (Daylight) - tempo jej nie
-  zmienia. Licznik dni to dni KALENDARZOWE od zalozenia fermy
-  (FarmState.founded_day).
+Akcja na zywo NIE jest czasem biologicznym i idzie zawsze zwyklym zegarem:
+wizyta lisa, czajenie w krzakach, odstepy zabijania, proby psa. Noc to
+prawdziwy wschod i zachod slonca nad Polska (Daylight) - tempo jej nie
+zmienia. Licznik dni to dni KALENDARZOWE od zalozenia fermy
+(FarmState.founded_day).
 
-  Tempo od admina - dla calej gry
-  -------------------------------
+### Tempo od admina - dla calej gry
 
-  Ferma admina (000000), Opcje -> Tempo gry: tempo glowne i kazdej grupy
-  osobno. "Zapisz dla wszystkich" dopisuje wpis {od, tempo_gry, tempo} do
-  historii w wierszu "ustawienia_gry" tabeli saves. Kazda ferma pobiera go co
-  minute (Cloud.fetch_settings) i trzyma kopie w user://ustawienia_gry.json.
-  Dzieki historii nieobecnosc rozlicza sie odcinkami - kazdy tempem, ktore
-  wtedy obowiazywalo. Brak wiersza = tempo z czas.json. Uwaga: wiersz da sie
-  zmienic samym kluczem publicznym (do uszczelnienia z logowaniem).
+Ferma admina (000000), Opcje -> Tempo gry: tempo glowne i kazdej grupy
+osobno. "Zapisz dla wszystkich" dopisuje wpis {od, tempo_gry, tempo} do
+historii w wierszu "ustawienia_gry" tabeli saves. Kazda ferma pobiera go co
+minute (Cloud.fetch_settings) i trzyma kopie w user://ustawienia_gry.json.
+Dzieki historii nieobecnosc rozlicza sie odcinkami - kazdy tempem, ktore
+wtedy obowiazywalo. Brak wiersza = tempo z czas.json. Uwaga: wiersz da sie
+zmienic samym kluczem publicznym (do uszczelnienia z logowaniem).
 
-  Tabele w rozdziale 7 podaja dawne klucze czasu przeliczone na ZEGAR przy
-  tempie z pliku (tools/dane.py legacy_time_keys) - zrodlem prawdy jest
-  data/czas.json.
+Tabele w rozdziale 7 podaja dawne klucze czasu przeliczone na ZEGAR przy
+tempie z pliku (tools/dane.py legacy_time_keys) - zrodlem prawdy jest
+data/czas.json.
 
-  Petla czasu w Game._process
-  ---------------------------
+### Petla czasu w Game._process
 
+```
   co klatke:  elapsed = teraz - _last_tick         (ZEGAR, Time.get_unix_time)
               Game.apply_gap(elapsed, okno_aktywne)
                 okno aktywne    -> rozlicz _away_seconds + elapsed:
@@ -206,37 +211,38 @@
                 okno nieaktywne -> NIE liczy, tylko dopisuje do
                                    _away_seconds (dlug czasu)
               autozapis co 8.0 s ZEGARA (Game.AUTOSAVE_SECONDS)
+```
 
-  Dlug czasu (_away_seconds) jedzie razem z zapisem: SaveGame.to_dict(state,
-  unpaid_seconds) zapisuje saved_at = teraz - dlug. Pole saved_at oznacza wiec
-  OSTATNIA POLICZONA chwile gospodarstwa, a nie moment zapisu pliku. Do wersji
-  12.11 kazdy autozapis wbijal swiezy stempel i noc spedzona z karta w tle
-  przepadala.
+Dlug czasu (_away_seconds) jedzie razem z zapisem: SaveGame.to_dict(state,
+unpaid_seconds) zapisuje saved_at = teraz - dlug. Pole saved_at oznacza wiec
+OSTATNIA POLICZONA chwile gospodarstwa, a nie moment zapisu pliku. Do wersji
+12.11 kazdy autozapis wbijal swiezy stempel i noc spedzona z karta w tle
+przepadala.
 
-  Nieobecnosc (gra w tle, zamknieta karta)
-  ----------------------------------------
+### Nieobecnosc (gra w tle, zamknieta karta)
 
+```
   przy wczytaniu zapisu:   elapsed = teraz - saved_at        (ZEGAR)
   Game._apply_elapsed:     ogranicz do offline.max_hours = 72 h
                            Simulation.advance(state, elapsed,
                                               offline = true)
+```
 
-  Tryb offline zmienia trzy rzeczy: (1) lis nie czai sie w krzakach, cala
-  wizyta rozgrywa sie od razu i lis znika, bez bezpiecznika strat (od 12.21),
-  (2) jaja ida prosto do magazynu, nie na trawe, (3) straty z glodu, choroby i
-  lisa RAZEM sa ograniczone do hunger.offline_max_share stada (loss_budget).
-  Lis przy grze w tle rozgrywa cala wizyte od razu - z psem, ale bez klikania
-  (Simulation._fox_visit_offline).
+Tryb offline zmienia trzy rzeczy: (1) lis nie czai sie w krzakach, cala
+wizyta rozgrywa sie od razu i lis znika, bez bezpiecznika strat (od 12.21),
+(2) jaja ida prosto do magazynu, nie na trawe, (3) straty z glodu, choroby i
+lisa RAZEM sa ograniczone do hunger.offline_max_share stada (loss_budget).
+Lis przy grze w tle rozgrywa cala wizyte od razu - z psem, ale bez klikania
+(Simulation._fox_visit_offline).
 
-  Dlugi krok jest dzielony na kawalki: Simulation.STEP = 1 s zegara, przy
-  przerwie dluzszej niz 600 s krok rosnie do najwyzej MAX_STEP = 10 s zegara.
+Dlugi krok jest dzielony na kawalki: Simulation.STEP = 1 s zegara, przy
+przerwie dluzszej niz 600 s krok rosnie do najwyzej MAX_STEP = 10 s zegara.
 
-==============================================================================
- 5. PETLA SYMULACJI
-==============================================================================
+## 5. Petla symulacji
 
-  Simulation._step(state, krok) - kolejnosc ma znaczenie i jest celowa:
+Simulation._step(state, krok) - kolejnosc ma znaczenie i jest celowa:
 
+```
    0. Czas.factors_at        mnozniki tempa grup w tej chwili
    1. _advance_days          licznik dni (dni kalendarzowe)
    2. JESLI JEST PASZA:
@@ -256,53 +262,51 @@
    8. _advance_disease       choroba: przebieg u chorych + kostka
    9. brak paszy?            koniec kroku (glodne kury nie znosza)
   10. _lay_eggs              znoszenie jaj
+```
 
-  Rozbudowa kurnika, magazynu i inkubatora trwa build_minutes minut zegara
-  (5-60). Game.upgrade_building placi od razu i wpisuje
-  FarmState.construction[id] = [zostalo, calosc]; budynek dziala na starym
-  poziomie. Budowa idzie takze w tle i przezywa zapis (klucz "construction").
-  Plot i pies nie maja build_minutes - sa od razu. Na fermie nad budynkiem
-  wisi tabliczka z zegarem (farm.gd _sync_construction).
+Rozbudowa kurnika, magazynu i inkubatora trwa build_minutes minut zegara
+(5-60). Game.upgrade_building placi od razu i wpisuje
+FarmState.construction[id] = [zostalo, calosc]; budynek dziala na starym
+poziomie. Budowa idzie takze w tle i przezywa zapis (klucz "construction").
+Plot i pies nie maja build_minutes - sa od razu. Na fermie nad budynkiem
+wisi tabliczka z zegarem (farm.gd _sync_construction).
 
-  Transakcje, ktore kiedys pytaly "na pewno?", i cala rozbudowa to SUWAK
-  (scenes/ui/panels/slide_button.gd, klasa SlideButton dziedziczy po Button).
-  Zwykle dotkniecie jest polykane w _gui_input, a sygnal pressed leci dopiero
-  po przeciagnieciu do konca - kod podlaczony do pressed nic nie wie o suwaku.
-  Zwykle przyciski zostaly przy sprzedazy jaj, paszy i wkladaniu jaj do
-  inkubatora (klika sie je co chwile).
+Transakcje, ktore kiedys pytaly "na pewno?", i cala rozbudowa to SUWAK
+(scenes/ui/panels/slide_button.gd, klasa SlideButton dziedziczy po Button).
+Zwykle dotkniecie jest polykane w _gui_input, a sygnal pressed leci dopiero
+po przeciagnieciu do konca - kod podlaczony do pressed nic nie wie o suwaku.
+Zwykle przyciski zostaly przy sprzedazy jaj, paszy i wkladaniu jaj do
+inkubatora (klika sie je co chwile).
 
-  Wynik Simulation.advance to slownik licznikow (eggs_laid, hatched, grown_up,
-  died_hunger, died_disease, got_sick, fox_took, fox_arrived, fox_blocked,
-  fox_chased, fox_killed, rotted, eggs_spoiled ...). Game zamienia go na
-  komunikaty i sygnaly (Game._report).
+Wynik Simulation.advance to slownik licznikow (eggs_laid, hatched, grown_up,
+died_hunger, died_disease, got_sick, fox_took, fox_arrived, fox_blocked,
+fox_chased, fox_killed, rotted, eggs_spoiled ...). Game zamienia go na
+komunikaty i sygnaly (Game._report).
 
-==============================================================================
- 6. MECHANIKI ZDARZEN - SZCZEGOLOWO
-==============================================================================
+## 6. Mechaniki zdarzen - szczegolowo
 
-  6.1 Znoszenie jaj
-  -----------------
+### 6.1 Znoszenie jaj
 
-  Kazda kura ma licznik since_last_egg (s GRY). Po przekroczeniu egg_seconds
-  swojej rasy znosi jajo. NIE znosza: koguty, chore kury, kury rasy bez koguta
-  na fermie, cale stado przy braku paszy. Jajo w grze aktywnej laduje na
-  trawie (do run.max_eggs_on_ground), reszta i wszystko przy grze w tle - w
-  magazynie. Magazyn ma limit (FarmState.egg_capacity): jajo, ktore sie nie
-  miesci, przepada. FarmState.add_egg zwraca, ile faktycznie weszlo.
+Kazda kura ma licznik since_last_egg (s GRY). Po przekroczeniu egg_seconds
+swojej rasy znosi jajo. NIE znosza: koguty, chore kury, kury rasy bez koguta
+na fermie, cale stado przy braku paszy. Jajo w grze aktywnej laduje na
+trawie (do run.max_eggs_on_ground), reszta i wszystko przy grze w tle - w
+magazynie. Magazyn ma limit (FarmState.egg_capacity): jajo, ktore sie nie
+miesci, przepada. FarmState.add_egg zwraca, ile faktycznie weszlo.
 
-  Gnicie: FarmState.egg_ages trzyma wiek jaj kazdej rasy (ZEGAR). Jajo starsze
-  niz economy.egg_spoil_hours (4.0 h) znika. Sklep sprzedaje partiami po
-  economy.egg_sale_lot (100) - FarmState.oldest_eggs wybiera NAJSTARSZE jaja
-  ze wszystkich ras, bo te zgnija najpierw.
+Gnicie: FarmState.egg_ages trzyma wiek jaj kazdej rasy (ZEGAR). Jajo starsze
+niz economy.egg_spoil_hours (4.0 h) znika. Sklep sprzedaje partiami po
+economy.egg_sale_lot (100) - FarmState.oldest_eggs wybiera NAJSTARSZE jaja
+ze wszystkich ras, bo te zgnija najpierw.
 
-  6.1a Pasza: dwa przyciski, znizka za wielkosc opakowania
-  --------------------------------------------------------
+### 6.1a Pasza: dwa przyciski, znizka za wielkosc opakowania
 
-  W sklepie sa przyciski z data/rozbudowy.json -> pasza_do_kupienia (zwykle
-  przyciski, bez suwaka). Cena = kg * pasza_zl_kg * (1 - znizka_proc/100).
-  Magazyn ceny NIE zmienia (od 12.26). W tekstach gry nie ma slow "rabat" ani
-  "hurt" (wlasciciel 25.11).
+W sklepie sa przyciski z data/rozbudowy.json -> pasza_do_kupienia (zwykle
+przyciski, bez suwaka). Cena = kg * pasza_zl_kg * (1 - znizka_proc/100).
+Magazyn ceny NIE zmienia (od 12.26). W tekstach gry nie ma slow "rabat" ani
+"hurt" (wlasciciel 25.11).
 
+```
   +============+=======+========+=======+==========+
   | opakowanie |    kg | znizka | zl/kg |     cena |
   +============+=======+========+=======+==========+
@@ -310,23 +314,25 @@
   | big-bag    |   500 |    20% |  1.60 |   800.00 |
   | cysterna   | 10000 |    20% |  1.60 | 16000.00 |
   +------------+-------+--------+-------+----------+
+```
 
-  6.2 Pasza i glod
-  ----------------
+### 6.2 Pasza i glod
 
+```
   zuzycie na sekunde GRY = (dorosle + pisklęta * chick_feed_multiplier)
                            * feed_per_hen_minute / 60
   brak paszy:
     przez grace_minutes (9.0 min GRY = 9.0 min zegara) nic sie nie dzieje
     potem co  death_interval_seconds / max(1, stado / reference_hens)
              = 150.0 s GRY / max(1, stado / 10)   pada jedna losowa kura
+```
 
-  Bez paszy stoi tez inkubator i odchow - inaczej stado odnawialoby sie
-  szybciej, niz gloduje.
+Bez paszy stoi tez inkubator i odchow - inaczej stado odnawialoby sie
+szybciej, niz gloduje.
 
-  6.3 Choroba (od 12.20: ogniska)
-  -------------------------------
+### 6.3 Choroba (od 12.20: ogniska)
 
+```
   karencja:   pierwsze 30.0 min ZEGARA fermy - nic
   kostka:     co 60.0 s ZEGARA (gra aktywna i w tle tak samo)
               szansa = rate_per_hour(stado) * 60.0 / 3600
@@ -344,15 +350,16 @@
   szczepienie: vaccine_price + vaccine_price_per_hen * zdrowe bez
               szczepienia = 0 + 5 * n zl; chroni zdrowe do konca
               zycia, chorych NIE leczy
+```
 
-  Stan ogniska (outbreak_on, outbreak_left, outbreak_timer, outbreak_dead,
-  outbreak_breed, outbreak_survive, outbreak_saved) i spokoj (disease_calm)
-  ida do zapisu. Przy grze w tle zaraza staje, gdy straty plus chore dobija do
-  loss_budget - po powrocie gracza ognisko rusza dalej.
+Stan ogniska (outbreak_on, outbreak_left, outbreak_timer, outbreak_dead,
+outbreak_breed, outbreak_survive, outbreak_saved) i spokoj (disease_calm)
+ida do zapisu. Przy grze w tle zaraza staje, gdy straty plus chore dobija do
+loss_budget - po powrocie gracza ognisko rusza dalej.
 
-  6.4 Lis - maszyna stanow
-  ------------------------
+### 6.4 Lis - maszyna stanow
 
+```
    [BRAK LISA]
        |  co klatke: fox_roll_timer += krok (ZEGAR)
        |  karencja 30.0 min ZEGARA i stado >= 5, inaczej czekaj
@@ -384,24 +391,25 @@
    RZEZ: przy wejsciu na ferme BEZ psa z szansa massacre_chance (0.05)
    lup = cale stado, odstepy * massacre_pace_factor (0.25), wizyta
    wydluzona tak, zeby zdazyl. Przegonienie palcem ja przerywa.
+```
 
-  Przy grze w tle ta sama wizyta jest rozgrywana natychmiast na osi czasu
-  (_fox_visit_offline): kolejne zabojstwa i rzuty psa sa ukladane w kolejnosci
-  ich czasow, wygrywa wczesniejsze zdarzenie. Nie ma tylko klikania.
+Przy grze w tle ta sama wizyta jest rozgrywana natychmiast na osi czasu
+(_fox_visit_offline): kolejne zabojstwa i rzuty psa sa ukladane w kolejnosci
+ich czasow, wygrywa wczesniejsze zdarzenie. Nie ma tylko klikania.
 
-  Na raz moze byc tylko jeden lis. Scena lisa (scenes/farm/fox.gd) trzyma
-  wlasny zegar zycia, ale zawsze slucha sygnalow fox_scared / fox_chased /
-  fox_killed - bez tego skrocona wizyta zostawiala lisa na wybiegu (blad z
-  12.x: trzy niesmiertelne lisy).
+Na raz moze byc tylko jeden lis. Scena lisa (scenes/farm/fox.gd) trzyma
+wlasny zegar zycia, ale zawsze slucha sygnalow fox_scared / fox_chased /
+fox_killed - bez tego skrocona wizyta zostawiala lisa na wybiegu (blad z
+12.x: trzy niesmiertelne lisy).
 
-  6.5 Pies i plot
-  ---------------
+### 6.5 Pies i plot
 
-  Plot i pies dzialaja niezaleznie. PLOT decyduje, czy lis w ogole wejdzie
-  (block_chance). PIES skraca wizyte lisa, ktory juz wszedl. Pies stoi w
-  FarmState.dog_level (0 = brak, 1 = kundel, 2 = owczarek), plot w guard_level
-  (0-4).
+Plot i pies dzialaja niezaleznie. PLOT decyduje, czy lis w ogole wejdzie
+(block_chance). PIES skraca wizyte lisa, ktory juz wszedl. Pies stoi w
+FarmState.dog_level (0 = brak, 1 = kundel, 2 = owczarek), plot w guard_level
+(0-4).
 
+```
   +======+============+=========+========+=========+
   | poz. |       cena | rzut co | szansa | zagryza |
   +======+============+=========+========+=========+
@@ -411,44 +419,117 @@
   |    4 |  5000.0 zl |   1.8 s |    75% |    100% |
   |    5 | 11000.0 zl |   0.2 s |   100% |    100% |
   +------+------------+---------+--------+---------+
+```
 
-  Nazwy psow: rozbudowy.json -> pies (rozdzial 7).
+Nazwy psow: rozbudowy.json -> pies (rozdzial 7).
 
-  6.6 Inkubator i odchow
-  ----------------------
+### 6.6 Inkubator i odchow
 
-  Game.incubate(rasa) zabiera eggs_per_chick (3) jaja i zajmuje jedno miejsce
-  na incubate_seconds rasy (s GRY). Wykluty pisklak rosnie przez grow_seconds
-  i staje sie kura albo kogutem. Pisklę, dla ktorego brak miejsca w kurniku,
-  czeka. Bez paszy oba liczniki stoja.
+Game.incubate(rasa) zabiera eggs_per_chick (3) jaja i zajmuje jedno miejsce
+na incubate_seconds rasy (s GRY). Wykluty pisklak rosnie przez grow_seconds
+i staje sie kura albo kogutem. Pisklę, dla ktorego brak miejsca w kurniku,
+czeka. Bez paszy oba liczniki stoja.
 
-  6.7 Wygrana
-  -----------
+### 6.7 Wygrana
 
-  Simulation.check_win: pieniadze >= win.money (2500000 zl), a przy
-  win.collection = true takze komplet ras. Wygrana ustawia state.won i
-  pokazuje panel.
+Simulation.check_win: pieniadze >= win.money (2500000 zl), a przy
+win.collection = true takze komplet ras. Wygrana ustawia state.won i
+pokazuje panel.
 
-==============================================================================
- 7. KONFIGURACJA - WSZYSTKIE ZMIENNE
-==============================================================================
+### 6.8 Lis w nocy (13.8.0)
 
-  Cala liczbowa konfiguracja jest w data/balance.json i data/breeds.json. Kod
-  nie ma wpisanych na sztywno cen ani czasow - zmiana liczby w pliku zmienia
-  gre. Klucze zaczynajace sie od podkreslnika ("_opis") to komentarze; gra je
-  pomija.
+```
+  kiedy:     najwyzej raz na noc (FarmState.fox_night_key = Daylight.night_key)
+             kostka k6: fox.night_chance (0.1667) bez wzgledu na stado
+  plot:      NIE dziala (kury w kurniku) - Simulation._fox_at_fence
+  pies:      spi (dog_off_visit = true, scena chowa psa w nocy)
+  kurnik:    zatrzymuje z szansa night_coop_block() =
+             min((coop_level + 1) * 0.1, 0.98)  -> poziom 10 = 0.98
+  lup:       roll_night_share(): z szansa 0.05 rowno 30%, z taka sama 100%
+             (rzez), inaczej Gauss 65 / 15 % przyciety do 30..100%
+```
 
+W dzien wszystko jak w 6.4; dodatkowo (A9) ferma bez psa i bez plotu ma
+wizyte fox.unguarded_visit_factor (2.0) razy dluzsza.
+
+### 6.9 Zaraza a szczepienie i pisklęta (13.8.0)
+
+```
+  Z1  szczepiona kura NIGDY nie choruje: _pick_for_infection pomija
+      vaccinated na kazdej drodze (start, roznoszenie, mutacja, admin
+      _summon_outbreak, nadrabianie w tle). Pisklęta NIE dziedzicza
+      szczepienia - po dorosnieciu sa nieszczepione.
+  Z2  ognisko zaczyna sie zawsze od DOROSLEJ kury (start i mutacja).
+  Z3  Chick.sick: pisklę rasy ogniska zaraza sie tylko, gdy jest chora
+      dorosla kura tej rasy (FarmState.has_sick_adult); losowanie rowne
+      dla doroslych i pisklat. Chore pisklę nie rosnie i po
+      death_seconds ZAWSZE pada (bez outbreak_survive), zwloki "disease".
+      Cel ogniska (outbreak_left) liczy dorosle + pisklęta rasy.
+```
+
+### 6.10 Drobne zasady 13.8.0
+
+```
+  A2  Doplata z ARiMR - Game.check_subsidy(): brak kur (bez pisklat i jaj
+      w inkubatorze), pieniadze < 2 kury + kogut najtanszej rasy ->
+      subsidy.hens kur + subsidy.roosters kogutow rasy subsidy.breed
+      + worek paszy (feed_pack(0)); raz na dzien (FarmState.subsidy_day).
+      Sprawdzane przed game over.
+  A6  zwloki leza hunger.corpse_seconds ZEGARA (doba); lopata w HUD
+      (ShovelButton) -> Game.bury_corpses(). Ofiary zarazy: sprajt
+      hen_dead_sick.svg (cala kura, bez krwi) + zielonkawy odcien.
+  A8  FarmState.egg_spoil_slowdown(): jaja starzeja sie o czas / mnoznik,
+      1 na poziomie 0 .. spoil_slowdown_max na najwyzszym (liniowo).
+  M1  magazyn rozbudowuje sie z jajami i pasza (bez warunku pustego).
+  B2c Daylight.configure(fixed, od, do): stale godziny dnia w czasie
+      polskim (CET/CEST); FarmState.fixed_hours / day_start_hour /
+      day_end_hour, ustawiane w Opcjach. Dzien musi obejmowac poludnie
+      (od <= 12, do >= 13) - noc liczy sie od poludnia do poludnia.
+  B3  samouczek (scenes/ui/panels/tutorial_panel.gd): 8 okienek,
+      FarmState.tutorial_seen (nowa ferma false, stare zapisy true).
+  T1  panel tempa admina: "+"/"-" o 1, x2 / /2 zaokraglane, min. 1.
+```
+
+## 7. KONFIGURACJA - wszystkie zmienne
+
+Cala liczbowa konfiguracja jest w data/balance.json i data/breeds.json. Kod
+nie ma wpisanych na sztywno cen ani czasow - zmiana liczby w pliku zmienia
+gre. Klucze zaczynajace sie od podkreslnika ("_opis") to komentarze; gra je
+pomija.
+
+```
   JEDNOSTKI:   ZEGAR = czas rzeczywisty     GRA = czas gry (rozdzial 4)
                0-1   = prawdopodobienstwo (0.25 = 25%)
                zl, kg, szt., px - jak w nazwie
+```
 
-  Plik JSON nie znosi literowek: kazdy klucz w cudzyslowie, przecinek miedzy
-  elementami, brak przecinka po ostatnim, kropka (nie przecinek) w liczbach
-  dziesietnych. Zly plik = gra sie nie uruchomi - dlatego automat na GitHubie
-  najpierw uruchamia testy i przy bledzie NIC nie wdraza.
+Plik JSON nie znosi literowek: kazdy klucz w cudzyslowie, przecinek miedzy
+elementami, brak przecinka po ostatnim, kropka (nie przecinek) w liczbach
+dziesietnych. Zly plik = gra sie nie uruchomi - dlatego automat na GitHubie
+najpierw uruchamia testy i przy bledzie NIC nie wdraza.
 
-  balance.json -> start
-  ---------------------
+### balance.json -> subsidy
+
+```
+  subsidy.breed
+      = leghorn [id rasy]
+      13.8.0 (A2): rasa w darmowym zestawie z ARiMR.
+      uzycie: Game.check_subsidy
+
+  subsidy.hens
+      = 2 [szt.]
+      Ile kur w zestawie z ARiMR.
+      uzycie: Game.check_subsidy
+
+  subsidy.roosters
+      = 1 [szt.]
+      Ile kogutow w zestawie z ARiMR (plus worek paszy).
+      uzycie: Game.check_subsidy
+```
+
+### balance.json -> start
+
+```
   start.money
       = 150 [zl]
       Pieniadze nowej fermy.
@@ -473,9 +554,11 @@
       = ["leghorn"] [lista id ras]
       Koguty nowej fermy. Bez koguta danej rasy jej kury nie znosza.
       uzycie: Game.new_game
+```
 
-  balance.json -> economy
-  -----------------------
+### balance.json -> economy
+
+```
   economy.rooster_price_multiplier
       = 2.5 [mnoznik]
       Cena koguta = cena kury tej samej rasy razy ta liczba. 2.5 oznacza 250%.
@@ -503,9 +586,11 @@
       Po tylu godzinach niesprzedane jajo w magazynie gnije i znika. 0 wylacza
       gnicie. Wiek jaj trzyma FarmState.egg_ages.
       uzycie: Simulation._advance_egg_spoilage, FarmState.age_eggs
+```
 
-  balance.json -> run
-  -------------------
+### balance.json -> run
+
+```
   run.max_eggs_on_ground
       = 40 [szt.]
       Ile jaj moze lezec naraz na trawie do zebrania palcem. Nadmiar idzie
@@ -542,9 +627,11 @@
       = 300 [px]
       Dotkniecie zbiera wszystkie jaja w tym promieniu, a nie tylko jedno.
       uzycie: scenes/farm/ground_egg.gd
+```
 
-  balance.json -> offline
-  -----------------------
+### balance.json -> offline
+
+```
   offline.max_hours
       = 72 [h ZEGARA]
       Najdluzsza przerwa rozliczana po powrocie. Dluzsza nieobecnosc liczy sie
@@ -563,9 +650,11 @@
       wolniej od zegara. Zmiana przelicza WSZYSTKIE czasy oznaczone GRA -
       zmieniaj ostroznie.
       uzycie: GameData.time_scale, wszedzie
+```
 
-  balance.json -> incubator
-  -------------------------
+### balance.json -> incubator
+
+```
   incubator.eggs_per_chick
       = 3 [szt.]
       Ile jaj tej samej rasy idzie na jedno pisklę.
@@ -577,9 +666,11 @@
       pol. Plec losowana przy wykluciu, zapisywana w pisklęciu ("rooster" w
       zapisie).
       uzycie: Chick.roll_rooster, Simulation._advance_incubator
+```
 
-  balance.json -> hunger
-  ----------------------
+### balance.json -> hunger
+
+```
   hunger.offline_max_share
       = 0.5 [0-1]
       Przy nadrabianiu nieobecnosci stado moze stracic najwyzej taki ulamek
@@ -606,12 +697,16 @@
       uzycie: Simulation._advance_hunger
 
   hunger.corpse_seconds
-      = 900.0 [s GRY]
-      Jak dlugo zwloki (z glodu, choroby, lisa) leza na wybiegu.
+      = 86400.0 [s ZEGARA]
+      13.8.0 (A6): jak dlugo zwloki (z glodu, choroby, lisa) leza na wybiegu -
+      czas zegara, bez tempa (czas.json psucie.zwloki_leza_na_zegarku, doba).
+      Lopata (Game.bury_corpses) chowa wszystkie.
       uzycie: core/model/corpse.gd
+```
 
-  balance.json -> disease
-  -----------------------
+### balance.json -> disease
+
+```
   disease.vaccine_price
       = 0 [zl]
       Stala czesc ceny szczepienia calego stada (niezalezna od liczby kur).
@@ -709,9 +804,11 @@
       = 12.0 [h ZEGARA]
       Najdluzszy spokoj po ognisku. Losowany z przedzialu min..max.
       uzycie: Simulation._end_outbreak
+```
 
-  balance.json -> fox
-  -------------------
+### balance.json -> fox
+
+```
   fox.min_hens
       = 5 [szt.]
       Przy mniejszym stadzie lis nie przychodzi.
@@ -799,21 +896,10 @@
       odstepy kill_interval_* sa skracane, zeby sie zmiescil.
       uzycie: Simulation._fox_arrives (fox_kill_speed)
 
-  fox.night_chance_per_hen
-      = 0.01 [ulamek]
-      Noc (13.1.0): lis przychodzi najwyzej raz na noc; szansa na te noc =
-      tyle na kazdego ptaka (0,01 = 10 kur 10%).
-      uzycie: FarmState.night_fox_chance, Simulation._advance_fox
-
-  fox.night_chance_max
-      = 0.9 [ulamek]
-      Najwieksza szansa nocnego lisa (0,9 = 90%).
-      uzycie: FarmState.night_fox_chance
-
   fox.night_coop_block_per_level
       = 0.1 [ulamek]
-      W nocy zamiast plotu chroni kurnik: tyle na poziom (poziom 1 = 10% ...
-      10 = 100%).
+      W nocy plot nie dziala i pies spi - chroni kurnik: tyle na poziom
+      (poziom 1 = 10% ... 9 = 90%).
       uzycie: FarmState.night_coop_block
 
   fox.visit_max_minutes
@@ -859,6 +945,39 @@
       szybciej).
       uzycie: Simulation._fox_kill_gap
 
+  fox.night_chance
+      = 0.1667 [ulamek]
+      Noc (13.8.0): lis przychodzi najwyzej raz na noc - kostka k6, szansa 1/6
+      bez wzgledu na wielkosc stada.
+      uzycie: FarmState.night_fox_chance, Simulation._advance_fox
+
+  fox.unguarded_visit_factor
+      = 2.0 [x]
+      13.8.0 (A9): ferma bez psa i bez plotu - wizyta lisa tyle razy dluzsza.
+      uzycie: Simulation._fox_arrives
+
+  fox.night_coop_block_max
+      = 0.98 [ulamek]
+      Gorna granica ochrony kurnika w nocy (0,98 na poziomie 10 - lis zawsze
+      ma 2%).
+      uzycie: FarmState.night_coop_block
+
+  fox.night_kill_mean
+      = 65 [%]
+      Lis w kurniku w nocy: srodek Gaussa lupu (procent stada).
+      uzycie: FarmState.roll_night_share
+
+  fox.night_kill_sd
+      = 15 [%]
+      Odchylenie Gaussa nocnego lupu (punkty procentowe).
+      uzycie: FarmState.roll_night_share
+
+  fox.night_kill_edge_chance
+      = 0.05 [ulamek]
+      Szansa na krance nocnego lupu: tyle na rowno 30% i tyle samo na 100%
+      stada.
+      uzycie: FarmState.roll_night_share
+
   fox.roll_minutes
       = 60.0 [min ZEGARA]
       Co tyle minut leci kostka na przyjscie lisa - w grze i w tle tak samo
@@ -880,9 +999,11 @@
       = 6.0 [min]
       Najdluzszy czas powrotu lisa wygonionego z krzakow.
       uzycie: Game.poke_lurking_fox
+```
 
-  balance.json -> win
-  -------------------
+### balance.json -> win
+
+```
   win.money
       = 2500000 [zl]
       Wygrana po uzbieraniu tylu pieniedzy.
@@ -892,9 +1013,21 @@
       = false [tak/nie]
       true = wygrana takze za zebranie wszystkich ras.
       uzycie: Simulation.check_win
+```
 
-  balance.json -> session
-  -----------------------
+### balance.json -> buildings
+
+```
+  buildings.storage.spoil_slowdown_max
+      = 3.0 [x]
+      13.8.0 (A8): na najwyzszym poziomie magazynu jaja psuja sie tyle razy
+      wolniej (liniowo od poziomu 0 = x1).
+      uzycie: FarmState.egg_spoil_slowdown
+```
+
+### balance.json -> session
+
+```
   session.require_code
       = true [tak/nie]
       true = przy wejsciu do gry trzeba wpisac kod fermy, a stan przychodzi z
@@ -905,18 +1038,19 @@
       = 0.0 [min ZEGARA]
       0 = kod przy KAZDYM wejsciu. Liczba > 0 = dopiero po takiej przerwie.
       uzycie: Game.must_enter_code
+```
 
-  rozbudowy.json - poziomy budynkow (plik do recznej edycji)
-  ----------------------------------------------------------
+### rozbudowy.json - poziomy budynkow (plik do recznej edycji)
 
-  Od 12.22 wszystkie poziomy kurnika, magazynu, inkubatora, plotu i psa sa w
-  jednym pliku data/rozbudowy.json: polskie klucze, nazwy zwyklym tekstem (bez
-  strings.csv). Na gorze pliku jest instrukcja "_jak_edytowac".
-  GameData.apply_upgrades przepisuje go przy starcie gry na
-  balance.buildings.coop/storage/guard/dog, balance.incubator i
-  economy.feed_options/feed_pack_size/price - reszta kodu czyta stare pola.
-  Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
+Od 12.22 wszystkie poziomy kurnika, magazynu, inkubatora, plotu i psa sa w
+jednym pliku data/rozbudowy.json: polskie klucze, nazwy zwyklym tekstem (bez
+strings.csv). Na gorze pliku jest instrukcja "_jak_edytowac".
+GameData.apply_upgrades przepisuje go przy starcie gry na
+balance.buildings.coop/storage/guard/dog, balance.incubator i
+economy.feed_options/feed_pack_size/price - reszta kodu czyta stare pola.
+Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
 
+```
   kurnik[].poziom   [nr]
       Numer poziomu, 0 = start. Kolejne liczby od 0 - inaczej gra zglasza blad
       (test).
@@ -1074,10 +1208,11 @@
       Najdluzsze zycie psa. Po nim pies umiera (Simulation._advance_dog), plot
       zostaje.
       uzycie: FarmState.roll_dog_life
+```
 
-  rozbudowy.json - aktualne wartosci
-  ----------------------------------
+### rozbudowy.json - aktualne wartosci
 
+```
   KURNIK:
     0. budka z palet po dziadku - 20 miejsc, 0 zl, 0.0 min
     1. szopa kryta papą z dobudówką z desek - 35 miejsc, 800 zl, 5.0 min
@@ -1143,10 +1278,11 @@
     zagryza 100%
     5. kangal — turecki pogromca wilków - 11000 zl, co 0.2 s, przegania 100%,
     zagryza 100%
+```
 
-  breeds.json - pola kazdej rasy
-  ------------------------------
+### breeds.json - pola kazdej rasy
 
+```
   id                 [tekst]
       Identyfikator rasy. Uzywany w zapisach graczy - NIE ZMIENIAC
       istniejacych.
@@ -1216,10 +1352,11 @@
       Kazda DOROSLA kura tej rasy na fermie przyspiesza inkubator: predkosc =
       1 + suma bonusow, najwyzej 2,5 raza (FarmState.incubation_speed). Ma je
       jedwabista - kwoka.
+```
 
-  breeds.json - aktualne wartosci
-  -------------------------------
+### breeds.json - aktualne wartosci
 
+```
   +=============+======+======+======+=======+=======+=======+=======+=====+
   | id          | cena | sprz | jajo | j/rok | j.min | wyl.h | ros.h | lvl |
   +=============+======+======+======+=======+=======+=======+=======+=====+
@@ -1241,43 +1378,41 @@
   | dongtao     | 2500 | 1750 |   58 |    60 | 182.6 |  10.5 | 105.0 |   8 |
   | cemani      | 4000 | 2800 |   93 |    80 | 137.0 |  10.5 |  91.0 |   9 |
   +-------------+------+------+------+-------+-------+-------+-------+-----+
+```
 
-  Czasy w tej tabeli sa na ZEGARKU przy tempie z data/czas.json (tempo_gry x
-  tempo grupy). W naturze: jaja wg jaj/rok, wyleg i dorastanie wg czas.json
-  rasy.*.
+Czasy w tej tabeli sa na ZEGARKU przy tempie z data/czas.json (tempo_gry x
+tempo grupy). W naturze: jaja wg jaj/rok, wyleg i dorastanie wg czas.json
+rasy.*.
 
-  buildings.json
-  --------------
+### buildings.json
 
-  Lista budynkow stojacych na fermie: id (coop, incubator, storage, shop) i
-  klucze tekstow nazwy i opisu. Liczby budynkow sa w data/rozbudowy.json
-  (wyzej). Wyglad budynku zmienia sie na poziomach 3 i 6 (scenes/farm/farm.gd:
-  LOOK_STEPS, grafiki z tools/gen_buildings.py).
+Lista budynkow stojacych na fermie: id (coop, incubator, storage, shop) i
+klucze tekstow nazwy i opisu. Liczby budynkow sa w data/rozbudowy.json
+(wyzej). Wyglad budynku zmienia sie na poziomach 3 i 6 (scenes/farm/farm.gd:
+LOOK_STEPS, grafiki z tools/gen_buildings.py).
 
-  strings.csv
-  -----------
+### strings.csv
 
-  Wszystkie teksty gry: kolumna keys (klucz) i pl (tekst). Tekst z %s albo %d
-  to szablon - liczbe wstawia kod. Po zmianie tego pliku Godot musi przeliczyc
-  tlumaczenie: godot --headless --path . --import (automat robi to sam). Bez
-  tego gra pokazuje stare teksty.
+Wszystkie teksty gry: kolumna keys (klucz) i pl (tekst). Tekst z %s albo %d
+to szablon - liczbe wstawia kod. Po zmianie tego pliku Godot musi przeliczyc
+tlumaczenie: godot --headless --path . --import (automat robi to sam). Bez
+tego gra pokazuje stare teksty.
 
-  backend.json
-  ------------
+### backend.json
 
+```
   enabled           true       false = gra tylko lokalnie, bez serwera
   url               https://xrhehgxmaspopvvflcrn.supabase.co
   api_key           sb_publishable_...  klucz PUBLIKOWALNY (rozdzial 10)
   table             saves
   timeout_seconds   20
+```
 
-==============================================================================
- 8. MODEL DANYCH
-==============================================================================
+## 8. Model danych
 
-  FarmState (core/model/farm_state.gd) - najwazniejsze pola
-  ---------------------------------------------------------
+### FarmState (core/model/farm_state.gd) - najwazniejsze pola
 
+```
   money                 float   pieniadze (zl z groszami)
   feed                  float   pasza (kg)
   eggs                  {rasa: szt.}       jaja w magazynie
@@ -1302,15 +1437,18 @@
   rooster_hints         {rasa: ile razy pokazano "brak koguta"} (max 3)
   intro_seen            gracz przeszedl ekran powitalny
   won / win_reason      wygrana
+```
 
-  Chicken (core/model/chicken.gd)
-  -------------------------------
+### Chicken (core/model/chicken.gd)
 
+```
   breed_id, is_rooster, since_last_egg (s GRY), sick, sick_seconds (s GRY),
   vaccinated
+```
 
-  Sygnaly (services/events.gd)
-  ----------------------------
+### Sygnaly (services/events.gd)
+
+```
   resources_changed
   building_tapped(building_id: String, picture: Texture2D)
   eggs_laid(count: int)
@@ -1334,16 +1472,16 @@
   alert(title: String, message: String)
   game_over()
   away_report(report: Dictionary)
+```
 
-==============================================================================
- 9. ZAPIS GRY - FORMAT I MIGRACJE
-==============================================================================
+## 9. Zapis gry - format i migracje
 
-  Zapis to jeden dokument JSON (SaveGame.to_dict). Lokalnie lezy w
-  user://save.json - w przegladarce Godot mapuje user:// na IndexedDB strony.
-  Ten sam dokument jedzie na serwer jako pole payload. Aktualna wersja
-  formatu: 8 (SaveGame.VERSION).
+Zapis to jeden dokument JSON (SaveGame.to_dict). Lokalnie lezy w
+user://save.json - w przegladarce Godot mapuje user:// na IndexedDB strony.
+Ten sam dokument jedzie na serwer jako pole payload. Aktualna wersja
+formatu: 8 (SaveGame.VERSION).
 
+```
   {
     "version": 8,                 wersja FORMATU (nie gry)
     "saved_at": 1795508306.0,     ostatnia POLICZONA chwila (unix, ZEGAR)
@@ -1358,37 +1496,37 @@
     "fox_*", "disease_timer", "hunger_seconds", "rooster_hints",
     "intro_seen": true, "won": false, ...
   }
+```
 
-  Migracje (SaveGame._migrate) podnosza stary zapis krok po kroku do aktualnej
-  wersji: 1 -> 2 inkubator, piskleta, dni; 2 -> 3 jaja wedlug rasy, choroby,
-  glod, lis; 3 -> 4 poziomy budynkow; 4 -> 5 koguty (kazda rasa dostaje
-  jednego w prezencie); 5 -> 6 obrona rozbita na plot i psa (stary poziom 0-5
-  przeliczony hojnie na pare plot+pies).
+Migracje (SaveGame._migrate) podnosza stary zapis krok po kroku do aktualnej
+wersji: 1 -> 2 inkubator, piskleta, dni; 2 -> 3 jaja wedlug rasy, choroby,
+glod, lis; 3 -> 4 poziomy budynkow; 4 -> 5 koguty (kazda rasa dostaje
+jednego w prezencie); 5 -> 6 obrona rozbita na plot i psa (stary poziom 0-5
+przeliczony hojnie na pare plot+pies).
 
-  ZASADA: dodajesz pole do zapisu -> czytaj je w from_dict z wartoscia
-  domyslna. Zmieniasz znaczenie istniejacego pola -> podnies SaveGame.VERSION
-  i dopisz krok w _migrate. Zapisy graczy nie moga przestac sie wczytywac.
+ZASADA: dodajesz pole do zapisu -> czytaj je w from_dict z wartoscia
+domyslna. Zmieniasz znaczenie istniejacego pola -> podnies SaveGame.VERSION
+i dopisz krok w _migrate. Zapisy graczy nie moga przestac sie wczytywac.
 
-==============================================================================
- 10. SERWER: SUPABASE OD PODSTAW
-==============================================================================
+## 10. Serwer: Supabase od podstaw
 
-  Co to jest
-  ----------
+### Co to jest
 
-  Supabase to uslugowa baza PostgreSQL z gotowym interfejsem REST. Postgres to
-  zwykla baza SQL: dane sa w tabelach, tabela ma kolumny o stalych typach,
-  wiersze to rekordy. Supabase dodaje do niej PostgREST - program, ktory kazda
-  tabele wystawia pod adresem HTTP. Dzieki temu gra nie potrzebuje wlasnego
-  serwera: wysyla zwykle zapytania HTTPS prosto do bazy.
+Supabase to uslugowa baza PostgreSQL z gotowym interfejsem REST. Postgres to
+zwykla baza SQL: dane sa w tabelach, tabela ma kolumny o stalych typach,
+wiersze to rekordy. Supabase dodaje do niej PostgREST - program, ktory kazda
+tabele wystawia pod adresem HTTP. Dzieki temu gra nie potrzebuje wlasnego
+serwera: wysyla zwykle zapytania HTTPS prosto do bazy.
 
+```
   projekt:  https://xrhehgxmaspopvvflcrn.supabase.co
   tabela:   public.saves
   panel:    https://supabase.com/dashboard -> projekt -> Table Editor
+```
 
-  Tabela saves
-  ------------
+### Tabela saves
 
+```
   kolumna      typ      znaczenie
   -----------  -------  --------------------------------------------------
   player_id    text     KOD FERMY, 6 cyfr. PRIMARY KEY = unikalny; jeden
@@ -1399,36 +1537,36 @@
   updated_at   bigint   czas ostatniego zapisu, unix (sekundy). MUSI byc
                         bigint - gra wysyla liczbe, kolumna timestamptz
                         odrzucilaby zapis kodem 400.
+```
 
-  Pelna definicja tabeli i polityk: docs/supabase.sql (wklejana w Supabase ->
-  SQL Editor -> Run).
+Pelna definicja tabeli i polityk: docs/supabase.sql (wklejana w Supabase ->
+SQL Editor -> Run).
 
-  Klucze i bezpieczenstwo (RLS)
-  -----------------------------
+### Klucze i bezpieczenstwo (RLS)
 
-  Supabase daje dwa rodzaje kluczy. Klucz PUBLIKOWALNY (sb_publishable_...,
-  dawniej anon) jest przeznaczony do siedzenia w aplikacji u gracza - jest w
-  data/backend.json i w kazdej kopii gry. Klucz SEKRETNY (sb_secret_...,
-  dawniej service_role) omija wszystkie zabezpieczenia i NIGDY nie moze trafic
-  do repozytorium ani do gry.
+Supabase daje dwa rodzaje kluczy. Klucz PUBLIKOWALNY (sb_publishable_...,
+dawniej anon) jest przeznaczony do siedzenia w aplikacji u gracza - jest w
+data/backend.json i w kazdej kopii gry. Klucz SEKRETNY (sb_secret_...,
+dawniej service_role) omija wszystkie zabezpieczenia i NIGDY nie moze trafic
+do repozytorium ani do gry.
 
-  Co wolno kluczowi publikowalnemu, decyduje RLS (Row Level Security) - reguly
-  zapisane w bazie przy tabeli. Bez zadnej polityki tabela jest dla niego
-  zamknieta: odczyt zwraca pusta liste, zapis konczy sie 401/403. Tabela saves
-  ma trzy polityki dla roli anon: SELECT using (true), INSERT with check
-  (true), UPDATE using (true). DELETE nie ma - przez API nie da sie skasowac
-  fermy.
+Co wolno kluczowi publikowalnemu, decyduje RLS (Row Level Security) - reguly
+zapisane w bazie przy tabeli. Bez zadnej polityki tabela jest dla niego
+zamknieta: odczyt zwraca pusta liste, zapis konczy sie 401/403. Tabela saves
+ma trzy polityki dla roli anon: SELECT using (true), INSERT with check
+(true), UPDATE using (true). DELETE nie ma - przez API nie da sie skasowac
+fermy.
 
-  W praktyce znaczy to: KAZDY, kto ma klucz z gry, moze przeczytac WSZYSTKIE
-  fermy i nadpisac dowolna z nich. To swiadomy kompromis (gra bez logowania,
-  kod fermy jako jedyny identyfikator). Ochrona przed utrata danych to
-  codzienne kopie (rozdzial 13). Uwaga: komentarz w tools/supabase_setup.sql
-  twierdzil kiedys, ze polityki nie pozwalaja listowac cudzych farm - to
-  nieprawda, using (true) pozwala.
+W praktyce znaczy to: KAZDY, kto ma klucz z gry, moze przeczytac WSZYSTKIE
+fermy i nadpisac dowolna z nich. To swiadomy kompromis (gra bez logowania,
+kod fermy jako jedyny identyfikator). Ochrona przed utrata danych to
+codzienne kopie (rozdzial 13). Uwaga: komentarz w dawnym
+tools/supabase_setup.sql twierdzil kiedys, ze polityki nie pozwalaja
+listowac cudzych farm - to nieprawda, using (true) pozwala.
 
-  Zapytania, ktore wysyla gra (services/cloud.gd)
-  -----------------------------------------------
+### Zapytania, ktore wysyla gra (services/cloud.gd)
 
+```
   Naglowki przy kazdym zapytaniu:
     apikey: <klucz>
     Authorization: Bearer <klucz>
@@ -1445,10 +1583,11 @@
     body: [ {"player_id": "130090", "payload": {...},
              "updated_at": 1795508306} ]
     -> 201 albo 204 = zapisane
+```
 
-  To samo z wiersza polecen (curl)
-  --------------------------------
+### To samo z wiersza polecen (curl)
 
+```
   URL=https://xrhehgxmaspopvvflcrn.supabase.co
   KEY=$(python3 -c "import json;print(json.load(
         open('data/backend.json'))['api_key'])")
@@ -1460,10 +1599,11 @@
   # lista wszystkich kodow z data zapisu
   curl -s "$URL/rest/v1/saves?select=player_id,updated_at" \
        -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
+```
 
-  Przydatne SQL (Supabase -> SQL Editor)
-  --------------------------------------
+### Przydatne SQL (Supabase -> SQL Editor)
 
+```
   -- fermy od najbogatszej, z liczba ptakow i data zapisu
   select player_id,
          (payload->>'money')::numeric            as kasa,
@@ -1478,23 +1618,23 @@
   update saves
      set payload = jsonb_set(payload, '{money}', '5000'::jsonb)
    where player_id = '130090';
+```
 
-  Operator ->> wyciaga pole JSON jako tekst, -> jako JSON; jsonb_set podmienia
-  jedno pole. Uwaga przy recznej edycji: otwarta u gracza gra przy nastepnym
-  autozapisie nadpisze zmiane swoim stanem. Gracz musi miec zamknieta gre, a
-  po zmianie wczytac ferme kodem.
+Operator ->> wyciaga pole JSON jako tekst, -> jako JSON; jsonb_set podmienia
+jedno pole. Uwaga przy recznej edycji: otwarta u gracza gra przy nastepnym
+autozapisie nadpisze zmiane swoim stanem. Gracz musi miec zamknieta gre, a
+po zmianie wczytac ferme kodem.
 
-  Darmowy plan i keepalive
-  ------------------------
+### Darmowy plan i keepalive
 
-  Darmowy projekt Supabase jest wstrzymywany po tygodniu bez ruchu. Workflow
-  supabase-keepalive.yml raz dziennie robi jedno zapytanie, zeby do tego nie
-  doszlo. Wstrzymany projekt wznawia sie recznie w panelu Supabase - dane nie
-  gina.
+Darmowy projekt Supabase jest wstrzymywany po tygodniu bez ruchu. Workflow
+supabase-keepalive.yml raz dziennie robi jedno zapytanie, zeby do tego nie
+doszlo. Wstrzymany projekt wznawia sie recznie w panelu Supabase - dane nie
+gina.
 
-  Odtwarzanie fermy z kopii
-  -------------------------
+### Odtwarzanie fermy z kopii
 
+```
   kopie/saves-RRRR-MM-DD.json = lista wierszy {player_id, payload, updated_at}
 
   python3 - <<'PY'
@@ -1508,27 +1648,27 @@
        -H "Content-Type: application/json" \
        -H "Prefer: resolution=merge-duplicates,return=minimal" \
        --data @/tmp/przywroc.json
+```
 
-  Gracz musi miec zamknieta gre, a potem wczytac ferme kodem. Z tego
-  srodowiska (Claude) adres supabase.co jest zablokowany - takie operacje robi
-  sie z wlasnego komputera albo przez workflow GitHub Actions.
+Gracz musi miec zamknieta gre, a potem wczytac ferme kodem. Z tego
+srodowiska (Claude) adres supabase.co jest zablokowany - takie operacje robi
+sie z wlasnego komputera albo przez workflow GitHub Actions.
 
-==============================================================================
- 11. SYNCHRONIZACJA Z SERWEREM
-==============================================================================
+## 11. Synchronizacja z serwerem
 
-  Kiedy gra wysyla stan (Game.save -> Cloud.push)
-  -----------------------------------------------
+### Kiedy gra wysyla stan (Game.save -> Cloud.push)
 
+```
   - autozapis co 8.0 s ZEGARA (odliczany zegarem, nie klatkami)
   - odejscie od karty / okna (FOCUS_OUT) - natychmiast
   - zamkniecie gry, pauza aplikacji, wyjscie ze sceny
   - po kazdym wczytaniu fermy z serwera
   - przed przeladowaniem przy aktualizacji (Updater)
+```
 
-  Kiedy NIE wysyla (Game.may_push_to_cloud - cztery bezpieczniki)
-  ---------------------------------------------------------------
+### Kiedy NIE wysyla (Game.may_push_to_cloud - cztery bezpieczniki)
 
+```
   1. trwa wczytywanie fermy po kodzie (_force_pull) - lokalny stan jest
      jeszcze stary i nadpisalby ferme, na ktora gracz czeka
   2. kod urzadzenia (Cloud.player_id) nie jest kodem, ktory ta sesja
@@ -1538,28 +1678,28 @@
      zanim gracz wybierze "Nowa ferma" albo wpisze kod
   4. ferma jest pusta (zero ptakow, zero pieniedzy...) - pusta ferma
      nigdy nie nadpisze prawdziwej
+```
 
-  Zasady scalania przy odczycie (Game._on_cloud_pulled)
-  -----------------------------------------------------
+### Zasady scalania przy odczycie (Game._on_cloud_pulled)
 
+```
   start gry (Cloud.pull):     serwer wygrywa TYLKO gdy jego saved_at jest
                               nowszy niz lokalnego zapisu
   wpisany kod (restore):      serwer wygrywa ZAWSZE; dopiero po udanej
                               odpowiedzi urzadzenie przyjmuje ten kod
   brak fermy / brak sieci:    komunikat, stan lokalny bez zmian
+```
 
-  Kod fermy: 6 cyfr, losowany przy "Nowa ferma" (Cloud.new_player_id,
-  100000..999999), trzymany w user://player_id.txt. Wyczyszczenie danych
-  strony kasuje go - dlatego gracz musi zapisac kod. Zakres przyjmuje tez
-  stare 12-znakowe kody (LEGACY_*).
+Kod fermy: 6 cyfr, losowany przy "Nowa ferma" (Cloud.new_player_id,
+100000..999999), trzymany w user://player_id.txt. Wyczyszczenie danych
+strony kasuje go - dlatego gracz musi zapisac kod. Zakres przyjmuje tez
+stare 12-znakowe kody (LEGACY_*).
 
-==============================================================================
- 12. BUDOWANIE, WDRAZANIE, AKTUALIZACJE W OTWARTYCH KARTACH
-==============================================================================
+## 12. Budowanie, wdrazanie, aktualizacje w otwartych kartach
 
-  tools/build_web.sh <katalog>
-  ----------------------------
+### tools/build_web.sh <katalog>
 
+```
   1. godot --export-release "Web"   -> index.html, index.js, index.wasm,
                                        index.pck, ikony, worklety audio
   2. index.wasm (~40 MB) -> gzip -> engine-<wersja Godota>.txt (~10 MB)
@@ -1569,22 +1709,22 @@
   4. skrypty dostaja ?v=<wersja> w adresie
   5. version.json  {"version": "<wersja gry>"}
   6. kazda podmiana jest sprawdzana grepem - brak = build przerwany
+```
 
-  Nazwy z numerem wersji sa po to, zeby przegladarka nie podala starej gry z
-  pamieci podrecznej. Silnik ma w nazwie wersje GODOTA, wiec 10 MB pobiera sie
-  tylko przy zmianie silnika.
+Nazwy z numerem wersji sa po to, zeby przegladarka nie podala starej gry z
+pamieci podrecznej. Silnik ma w nazwie wersje GODOTA, wiec 10 MB pobiera sie
+tylko przy zmianie silnika.
 
-  tools/deploy_pages.sh <katalog>
-  -------------------------------
+### tools/deploy_pages.sh <katalog>
 
-  Klonuje galaz gh-pages, podmienia pliki, zostawia TRZY ostatnie pack-*.txt
-  (index.html z pamieci podrecznej sprzed kilku minut musi dalej znalezc swoj
-  pakiet), commit, push. Zmienne: DEPLOY_REMOTE (adres repo z tokenem w
-  Actions), DEPLOY_AUTHOR.
+Klonuje galaz gh-pages, podmienia pliki, zostawia TRZY ostatnie pack-*.txt
+(index.html z pamieci podrecznej sprzed kilku minut musi dalej znalezc swoj
+pakiet), commit, push. Zmienne: DEPLOY_REMOTE (adres repo z tokenem w
+Actions), DEPLOY_AUTHOR.
 
-  Aktualizacja w otwartej karcie (services/updater.gd)
-  ----------------------------------------------------
+### Aktualizacja w otwartej karcie (services/updater.gd)
 
+```
   co 60 s ZEGARA i przy powrocie do karty:
      GET version.json?t=<teraz>
      inna wersja niz GameData.VERSION?
@@ -1596,23 +1736,22 @@
         -> brak ekranu z kodem, komunikat "zaktualizowano"
   bezpiecznik: 2 nieudane proby tej samej wersji -> prosba o reczne
      odswiezenie zamiast petli przeladowan
+```
 
-  Cofniecie wersji (reset galezi gh-pages na starszy commit) tez dociera do
-  otwartych kart - updater reaguje na kazda roznice numeru, w gore i w dol.
+Cofniecie wersji (reset galezi gh-pages na starszy commit) tez dociera do
+otwartych kart - updater reaguje na kazda roznice numeru, w gore i w dol.
 
-  Numer wersji
-  ------------
+### Numer wersji
 
-  Bazowy numer siedzi w DWOCH miejscach i musza byc rowne: project.godot
-  (config/version) i core/util/game_data.gd (VERSION). Automat na GitHubie
-  dokleja do niego numer przebiegu (np. 12.15 -> 12.15.37) tylko w kopii do
-  budowania - dzieki temu KAZDE wdrozenie ma inna wersje i otwarte karty
-  zawsze je zauwaza, takze gdy zmieniles sama cene bez podbijania numeru.
+Bazowy numer siedzi w DWOCH miejscach i musza byc rowne: project.godot
+(config/version) i core/util/game_data.gd (VERSION). Automat na GitHubie
+dokleja do niego numer przebiegu (np. 12.15 -> 12.15.37) tylko w kopii do
+budowania - dzieki temu KAZDE wdrozenie ma inna wersje i otwarte karty
+zawsze je zauwaza, takze gdy zmieniles sama cene bez podbijania numeru.
 
-==============================================================================
- 13. GITHUB ACTIONS
-==============================================================================
+## 13. GitHub Actions
 
+```
   buduj-i-wdroz.yml
       Buduj i wdroz gre
       uruchamia sie: push na main, recznie
@@ -1620,6 +1759,10 @@
   kopia-farm.yml
       Kopia zapasowa farm
       uruchamia sie: cron 41 3 * * * (UTC), recznie
+
+  przywroc-ferme.yml
+      Przywroc ferme
+      uruchamia sie: recznie
 
   rozkaz-dla-fermy.yml
       Rozkaz dla fermy
@@ -1636,78 +1779,78 @@
   supabase-keepalive.yml
       Utrzymaj baze Supabase przy zyciu
       uruchamia sie: cron 17 4 * * * (UTC), recznie
+```
 
-  buduj-i-wdroz.yml - kroki
-  -------------------------
+### buduj-i-wdroz.yml - kroki
 
+```
   1. pobierz Godota 4.7.2 i szablon web_nothreads (pamiec podreczna
      Actions - pobiera sie raz, potem z cache)
   2. godot --import            (tlumaczenia z strings.csv)
-  3. gen_instrukcja.py, gen_dokumentacja.py --check-keys
+  3. gen_podrecznik.py, gen_dokumentacja.py
   4. testy logiki              -> musi byc "0 BLEDOW"
   5. test dymny (xvfb + opengl3) -> musi byc "TEST DYMNY: OK"
-  6. przegenerowane INSTRUKCJA/DOKUMENTACJA -> commit na main
+  6. przegenerowane PODRECZNIK/DOKUMENTACJA -> commit na main
   7. numer wersji + numer przebiegu -> build_web.sh -> deploy_pages.sh
   Ktorykolwiek krok sie wysypie = NIC nie trafia do graczy.
+```
 
-  Nie uruchamia sie przy zmianach w kopie/, w plikach .md/.TXT ani w samych
-  wygenerowanych dokumentach - codzienna kopia farm nie wdraza gry. Wynik:
-  zakladka Actions w repozytorium na GitHubie.
+Nie uruchamia sie przy zmianach w kopie/, w plikach .md/.TXT ani w samych
+wygenerowanych dokumentach - codzienna kopia farm nie wdraza gry. Wynik:
+zakladka Actions w repozytorium na GitHubie.
 
-  Pozostale
-  ---------
+### Pozostale
 
-  kopia-farm.yml - codziennie zrzuca cala tabele saves do
-  kopie/saves-RRRR-MM-DD.json i commituje. sprawdz-ferme.yml - recznie,
-  podajesz kod, dostajesz podsumowanie fermy i liste wszystkich farm.
-  supabase-keepalive.yml - codzienne zapytanie podtrzymujace darmowy projekt.
-  Wszystkie biora adres i klucz z data/backend.json.
+kopia-farm.yml - codziennie zrzuca cala tabele saves do
+kopie/saves-RRRR-MM-DD.json i commituje. sprawdz-ferme.yml - recznie,
+podajesz kod, dostajesz podsumowanie fermy i liste wszystkich farm.
+supabase-keepalive.yml - codzienne zapytanie podtrzymujace darmowy projekt.
+Wszystkie biora adres i klucz z data/backend.json.
 
-==============================================================================
- 14. TESTY I REGULY PILNOWANE W KONFIGURACJI
-==============================================================================
+## 14. Testy i reguly pilnowane w konfiguracji
 
+```
   testy logiki:  godot --headless --path . --quit-after 2000 tests/tests.tscn
                  ostatnia linia: "TESTY: N OK, 0 BLEDOW"
   test dymny:    xvfb-run -a godot --path . --rendering-driver opengl3 \
                      --quit-after 40000 tests/smoke_ui.tscn \
                      [-- katalog_na_zrzuty]
                  ostatnia linia: "TEST DYMNY: OK"
+```
 
-  Testy logiki (~1300 sprawdzen) uruchamiaja core/ bez grafiki: zakupy,
-  symulacje, lis, psy, choroby, glod, zapis i migracje, bezpieczniki
-  synchronizacji, updater. Test dymny uruchamia cala gre z grafika, klika
-  przyciski, wywoluje lisa i robi zrzuty ekranu.
+Testy logiki (~1300 sprawdzen) uruchamiaja core/ bez grafiki: zakupy,
+symulacje, lis, psy, choroby, glod, zapis i migracje, bezpieczniki
+synchronizacji, updater. Test dymny uruchamia cala gre z grafika, klika
+przyciski, wywoluje lisa i robi zrzuty ekranu.
 
-  Testy nie dotykaja bazy produkcyjnej (od 12.17)
-  -----------------------------------------------
+### Testy nie dotykaja bazy produkcyjnej (od 12.17)
 
-  Oba zestawy testow na starcie wolaja Cloud.use_test_server(), ktore
-  podmienia adres Supabase na http://127.0.0.1:9 (nic tam nie slucha, kazde
-  zapytanie od razu sie nie udaje), i sprawdzaja Cloud.is_test_server().
-  Workflow ustawia dodatkowo zmienna KURY_BEZ_SERWERA=1, ktora robi to samo
-  juz w _ready() autoloadu Cloud. Przed 12.17 testy w CI pisaly do prawdziwej
-  bazy - zostaly po tym fermy 399975 i 439267 (smieci) i zmieniona ferma
-  327733.
+Oba zestawy testow na starcie wolaja Cloud.use_test_server(), ktore
+podmienia adres Supabase na http://127.0.0.1:9 (nic tam nie slucha, kazde
+zapytanie od razu sie nie udaje), i sprawdzaja Cloud.is_test_server().
+Workflow ustawia dodatkowo zmienna KURY_BEZ_SERWERA=1, ktora robi to samo
+juz w _ready() autoloadu Cloud. Przed 12.17 testy w CI pisaly do prawdziwej
+bazy - zostaly po tym fermy 399975 i 439267 (smieci) i zmieniona ferma
+327733.
 
-  tests/bot_24h.tscn to tez pomiar: bot gra pierwsza dobe nowej fermy na
-  prawdziwej logice (Simulation.advance + akcje Game) w trzech stylach -
-  zaangazowany (sesja co 1,5 h), niedzielny (5 sesji) i maniak (16 h). Po "--"
-  mozna podac katalog z innymi balance.json/breeds.json, zeby porownac dwie
-  ekonomie. Wynik: wartosc fermy co godzine, przychody, pasza, straty, godzina
-  pierwszego zakupu kazdego ulepszenia.
+tests/bot_24h.tscn to tez pomiar: bot gra pierwsza dobe nowej fermy na
+prawdziwej logice (Simulation.advance + akcje Game) w trzech stylach -
+zaangazowany (sesja co 1,5 h), niedzielny (5 sesji) i maniak (16 h). Po "--"
+mozna podac katalog z innymi balance.json/breeds.json, zeby porownac dwie
+ekonomie. Wynik: wartosc fermy co godzine, przychody, pasza, straty, godzina
+pierwszego zakupu kazdego ulepszenia.
 
-  tests/fox_lab.tscn to nie test, tylko pomiar: 60 prob po 24 h na kilku
-  fermach (bez obrony, plot, owczarek, oba), dwa style gry. Wypisuje
-  pierwszego lisa, lisy na dobe, kury na lisa i na dobe. Trwa okolo 12 minut,
-  nie jest uruchamiany w CI.
+tests/fox_lab.tscn to nie test, tylko pomiar: 60 prob po 24 h na kilku
+fermach (bez obrony, plot, owczarek, oba), dwa style gry. Wypisuje
+pierwszego lisa, lisy na dobe, kury na lisa i na dobe. Trwa okolo 12 minut,
+nie jest uruchamiany w CI.
 
-  Reguly konfiguracji, ktore zatrzymaja wdrozenie
-  -----------------------------------------------
+### Reguly konfiguracji, ktore zatrzymaja wdrozenie
 
-  Od wersji 12.15 testy NIE trzymaja konkretnych cen ani czasow - mozna je
-  zmieniac. Pilnuja tylko, zeby konfiguracja miala sens:
+Od wersji 12.15 testy NIE trzymaja konkretnych cen ani czasow - mozna je
+zmieniac. Pilnuja tylko, zeby konfiguracja miala sens:
 
+```
   - kazda rasa: price > sell_price > 0, 0 < egg_value < price
   - economy.rooster_price_multiplier miedzy 1 a 20
   - plot: dokladnie 4 poziomy (tyle jest grafik), kazdy drozszy
@@ -1728,35 +1871,35 @@
   - skup, szczepienie: cena > 0; leku nie ma
   - KAZDY klucz balance.json, rozbudowy.json i breeds.json ma opis
     w tym dokumencie
+```
 
-==============================================================================
- 15. NARZEDZIA W TOOLS/
-==============================================================================
+## 15. Narzedzia w tools/
 
+```
   build_web.sh          budowa wersji przegladarkowej (rozdzial 12)
   deploy_pages.sh       wdrozenie na GitHub Pages (rozdzial 12)
   web/wasm_gz_loader.js rozpakowuje silnik w przegladarce
-  gen_instrukcja.py     INSTRUKCJA.txt z danych gry
+  gen_podrecznik.py     PODRECZNIK_GRACZA.txt z danych gry
   gen_dokumentacja.py   ten dokument
+  dane.py               wspolne czytanie danych dla generatorow
+  przywroc_ferme.py     przywrocenie fermy z kopii godzinowej (D4,
+                        workflow przywroc-ferme.yml)
   gen_buildings.py      warianty grafik budynkow na poziomy 3 i 6
   gen_fence.py          grafiki plotu, poziomy 1-4
   gen_roosters.py       grafiki kogutow
   gen_ground.py         tlo / trawa
   pastel_pass.py        ujednolicenie palety grafik
-  economy_model.py      model ekonomii: jajka + hodowla, tempo rozbudowy
-  upgrade_pacing.py     starszy model tempa (tylko jajka)
-  balance_model.py      wczesny model balansu
   mock_backend.py       udawany Supabase do testow (np. odpowiedzi gzip)
-  supabase_setup.sql    starsza wersja definicji tabeli; aktualna:
-                        docs/supabase.sql
+  Definicja tabeli i polityk: docs/supabase.sql. Modele ekonomii
+  (balance_model, economy_model, upgrade_pacing) usuniete w 13.8.0 -
+  liczyly stary czas gry; sa w historii git.
+```
 
-==============================================================================
- 16. PRZEPISY: TYPOWE ZMIANY KROK PO KROKU
-==============================================================================
+## 16. Przepisy: typowe zmiany krok po kroku
 
-  Zmiana ceny / czasu / szansy - przez przegladarke, bez instalowania niczego
-  ---------------------------------------------------------------------------
+### Zmiana ceny / czasu / szansy - przez przegladarke, bez instalowania niczego
 
+```
   1. https://github.com/sodorn/kury/blob/main/data/rozbudowy.json
      (nazwy i ceny budynkow, plot, pies, pasza w magazynie)
      albo data/balance.json (reszta mechanik), data/breeds.json (rasy)
@@ -1770,62 +1913,60 @@
                    ktory sie wysypal; linie "BLAD: ..." mowia, co nie
                    pasuje (np. "plot 3 drozszy od poprzedniego").
                    Popraw plik tak samo (krok 1-4).
+```
 
-  To samo z wlasnego komputera
-  ----------------------------
+### To samo z wlasnego komputera
 
+```
   git pull
   (edycja data/balance.json)
   git commit -am "Psy drozsze"
   git push
+```
 
-  Przed pushem warto zrobic git pull: automat sam dopisuje na main
-  przegenerowane dokumenty, wiec lokalna kopia moze byc o commit w tyle.
+Przed pushem warto zrobic git pull: automat sam dopisuje na main
+przegenerowane dokumenty, wiec lokalna kopia moze byc o commit w tyle.
 
-  Nowa rasa
-  ---------
+### Nowa rasa
 
+```
   1. data/breeds.json - nowy wpis (wszystkie pola z rozdzialu 7, nowe id)
   2. data/strings.csv - klucze name, desc, lore
   3. grafiki: assets/sprites/animals/hen_*.svg, rooster_*.svg,
      zdjecie assets/photos/<id>.jpg
   4. testy maja na sztywno liczbe ras (17) i opis rasy w sklepie -
      do poprawy w tests/run_tests.gd
+```
 
-  Nowy poziom budynku
-  -------------------
+### Nowy poziom budynku
 
-  Dopisz wpis na koncu listy w data/rozbudowy.json (te same pola, kolejny
-  numer "poziom"). Kurnik, magazyn, inkubator - dowolna liczba poziomow, ale
-  testy pilnuja teraz dokladnie 10 (do poprawy w tests/run_tests.gd). Plot i
-  pies - nie, bo maja grafike na kazdy poziom. Nie usuwaj poziomow ze srodka:
-  zapis gry pamieta numer poziomu.
+Dopisz wpis na koncu listy w data/rozbudowy.json (te same pola, kolejny
+numer "poziom"). Kurnik, magazyn, inkubator - dowolna liczba poziomow, ale
+testy pilnuja teraz dokladnie 10 (do poprawy w tests/run_tests.gd). Plot i
+pies - nie, bo maja grafike na kazdy poziom. Nie usuwaj poziomow ze srodka:
+zapis gry pamieta numer poziomu.
 
-  Nowe pole w zapisie gry
-  -----------------------
+### Nowe pole w zapisie gry
 
-  FarmState: nowe pole z wartoscia domyslna. SaveGame.to_dict: zapisz.
-  SaveGame.from_dict: odczytaj z domyslna (stare zapisy go nie maja). Jesli
-  zmieniasz znaczenie starego pola: SaveGame.VERSION + 1 i krok w _migrate.
-  Test w run_tests.gd: zapis -> odczyt -> to samo.
+FarmState: nowe pole z wartoscia domyslna. SaveGame.to_dict: zapisz.
+SaveGame.from_dict: odczytaj z domyslna (stare zapisy go nie maja). Jesli
+zmieniasz znaczenie starego pola: SaveGame.VERSION + 1 i krok w _migrate.
+Test w run_tests.gd: zapis -> odczyt -> to samo.
 
-  Nowy tekst
-  ----------
+### Nowy tekst
 
-  Wiersz w data/strings.csv (KLUCZ,"tekst"), w kodzie tr("KLUCZ"). Potem
-  import (automat robi sam).
+Wiersz w data/strings.csv (KLUCZ,"tekst"), w kodzie tr("KLUCZ"). Potem
+import (automat robi sam).
 
-  Nowa wersja Godota
-  ------------------
+### Nowa wersja Godota
 
-  Zmien 4.7.2 w .github/workflows/buduj-i-wdroz.yml (zmienna GODOT_VERSION i
-  klucz cache). Silnik dostanie nowa nazwe pliku sam (build_web.sh czyta
-  wersje z godot --version).
+Zmien 4.7.2 w .github/workflows/buduj-i-wdroz.yml (zmienna GODOT_VERSION i
+klucz cache). Silnik dostanie nowa nazwe pliku sam (build_web.sh czyta
+wersje z godot --version).
 
-==============================================================================
- 17. ZNANE RYZYKA I OGRANICZENIA
-==============================================================================
+## 17. Znane ryzyka i ograniczenia
 
+```
   - Kazdy z kluczem z gry moze czytac i nadpisac kazda ferme (RLS
     using(true)). Ochrona: codzienne kopie w kopie/.
   - Kod fermy jest losowany bez sprawdzania, czy juz istnieje. Przy N
@@ -1843,7 +1984,6 @@
     serwer ma stan z chwili odejscia od karty.
   - Darmowy Supabase: wstrzymanie po tygodniu bez ruchu (keepalive),
     limity miejsca i ruchu planu darmowego.
+```
 
-==============================================================================
-  koniec dokumentu  *  wygenerowano z wersji 13.7.0
-==============================================================================
+Koniec dokumentu - wygenerowano z wersji 13.8.0.

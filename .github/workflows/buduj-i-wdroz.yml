@@ -8,7 +8,7 @@
 # dopiero potem build i wdrozenie. Ktorykolwiek krok sie wysypie - NIC nie
 # trafia do graczy, a w zakladce Actions widac linie "BLAD: ...".
 #
-# Opis calego procesu: DOKUMENTACJA_TECHNICZNA.txt, rozdzialy 12-13.
+# Opis calego procesu: DOKUMENTACJA_TECHNICZNA.md, rozdzialy 12-13.
 name: Buduj i wdroz gre
 
 on:
@@ -19,8 +19,7 @@ on:
       - "kopie/**"
       - "**.md"
       - "**.TXT"
-      - "INSTRUKCJA.txt"
-      - "DOKUMENTACJA_TECHNICZNA.txt"
+      - "PODRECZNIK_GRACZA.txt"
   workflow_dispatch:
 
 # Dwa wdrozenia naraz pokloci by sie o galaz gh-pages. Drugie czeka.
@@ -85,9 +84,9 @@ jobs:
           xvfb-run -a "$GODOT_BIN" --headless --path . --import > /tmp/import.log 2>&1 || {
             tail -40 /tmp/import.log; exit 1; }
 
-      - name: Instrukcja i dokumentacja z aktualnych danych
+      - name: Podrecznik gracza i dokumentacja z aktualnych danych
         run: |
-          python3 -I tools/gen_instrukcja.py
+          python3 -I tools/gen_podrecznik.py
           python3 -I tools/gen_dokumentacja.py
 
       - name: Testy logiki
@@ -107,7 +106,7 @@ jobs:
         run: |
           git config user.name "kury-automat"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add INSTRUKCJA.txt DOKUMENTACJA_TECHNICZNA.txt
+          git add PODRECZNIK_GRACZA.txt DOKUMENTACJA_TECHNICZNA.md
           if git diff --cached --quiet; then
             echo "Dokumenty aktualne."
             exit 0

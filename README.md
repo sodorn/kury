@@ -1,23 +1,32 @@
-# Chicken Farm Simulator
+# Symulator Hodowli Kurczaków (Chicken Farm Simulator)
 
-Gra 2D na Androida (Godot 4.7.2 stable, wersja standard — nie .NET).
-Stan prac, architektura i decyzje: [PROJECT_STATE.md](PROJECT_STATE.md).
+Gra 2D w przeglądarce (Godot 4.7.2). Grasz tu: https://sodorn.github.io/kury/
 
-## Jak uruchomic gre na PC
+## Mapa repozytorium
 
-1. `git pull`
-2. Uruchom Godota, kliknij **Import** i wskaz plik `project.godot` z tego katalogu.
-3. Poczekaj, az pasek na dole skonczy importowac zasoby (pierwszy raz trwa chwile).
-4. Wcisnij **F5**.
+| plik / katalog | co to jest |
+|---|---|
+| `PODRECZNIK_GRACZA.txt` | podręcznik dla gracza (generowany z danych gry) |
+| `PODRECZNIK_ADMINA.md` | dla właściciela: ferma admina, Actions, wersje, serwer, kopie |
+| `DOKUMENTACJA_TECHNICZNA.md` | dla programisty: budowa gry, mechaniki, każda liczba (generowana) |
+| `ZADANIA.md` | kolejka zadań |
+| `POMYSLY.md` | pomysły bez decyzji |
+| `PROJECT_STATE.md` | stan projektu i zasady pracy (krótko) |
+| `release_notes/` | co nowego w każdej wersji |
+| `data/` | wszystkie liczby i teksty: balance.json, rozbudowy.json, czas.json, breeds.json, strings.csv |
+| `core/` | logika bez grafiki (symulacja, zapis, model) |
+| `services/` | autoloady: Game, Cloud, Events, Updater |
+| `scenes/` | ferma i interfejs |
+| `assets/` | grafiki SVG, czcionki |
+| `tests/` | testy logiki i test dymny |
+| `tools/` | generatory dokumentów i grafik, build, przywracanie fermy |
+| `docs/supabase.sql` | definicja tabeli i polityk w bazie |
+| `.github/workflows/` | automaty (wdrożenie, kopie, rozkazy, przywracanie) |
 
-To, co widac w oknie edytora, nie jest gra — gre widac dopiero po F5.
-Mysz dziala w grze tak jak palec na telefonie.
+## Uruchomienie na PC
 
-## Jak otworzyc mape fermy w edytorze
-
-W panelu po lewej: `scenes` > `farm` > `farm.tscn` (dwuklik).
-Zakladka **2D** u gory pokazuje cala ferme: budynki, wybieg, drzewa.
-Klawisz `F` wysrodkowuje widok na zaznaczonym obiekcie.
+1. Godot 4.7.2 (standard) → **Import** → `project.godot` → **F5**.
+2. Mysz działa w grze tak jak palec na telefonie.
 
 ## Testy
 

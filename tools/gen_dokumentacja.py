@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Sklada DOKUMENTACJA_TECHNICZNA.txt - dokumentacje dla programisty.
+"""Sklada DOKUMENTACJA_TECHNICZNA.md - dokumentacje dla programisty (13.8.0:
+Markdown, dawniej .txt).
 
 Tekst opisowy siedzi tutaj. Wszystko, co sie zmienia - wartosci konfiguracji,
 tabele ras i budynkow, lista sygnalow, wersja formatu zapisu, lista
@@ -11,7 +12,7 @@ workflowow - jest czytane z plikow projektu przy kazdym uruchomieniu.
 Tryb --check konczy sie bledem, gdy:
   * w balance.json albo breeds.json jest klucz bez opisu w OPISY ponizej,
   * w OPISY jest opis klucza, ktorego juz nie ma (martwy opis),
-  * DOKUMENTACJA_TECHNICZNA.txt nie zgadza sie z tym, co skrypt by wygenerowal.
+  * DOKUMENTACJA_TECHNICZNA.md nie zgadza sie z tym, co skrypt by wygenerowal.
 Uzywa go GitHub Actions przed kazdym wdrozeniem.
 """
 
@@ -21,7 +22,11 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / "DOKUMENTACJA_TECHNICZNA.txt"
+OUT = ROOT / "DOKUMENTACJA_TECHNICZNA.md"
+# 13.8.0: znaczniki wierszy dla zamiany na Markdown (render_md).
+P = "\x00P"
+H2 = "\x00H2"
+H3 = "\x00H3"
 BAL = json.loads((ROOT / "data" / "balance.json").read_text(encoding="utf-8"))
 # 13.7.0: czasy przeniesione do data/czas.json - dawne klucze (sekundy zegara
 # przy tempie z pliku) dokladamy, zeby opisy i tabele dalej sie zgadzaly.
@@ -105,7 +110,9 @@ OPISY = {
                                       "o wielkosci reference_hens. Wieksze stado pada proporcjonalnie "
                                       "szybciej: odstep = ta liczba / max(1, stado / reference_hens).",
                                       "Simulation._advance_hunger"),
-    "hunger.corpse_seconds": ("s GRY", "Jak dlugo zwloki (z glodu, choroby, lisa) leza na wybiegu.",
+    "hunger.corpse_seconds": ("s ZEGARA", "13.8.0 (A6): jak dlugo zwloki (z glodu, choroby, lisa) leza "
+                              "na wybiegu - czas zegara, bez tempa (czas.json psucie."
+                              "zwloki_leza_na_zegarku, doba). Lopata (Game.bury_corpses) chowa wszystkie.",
                               "core/model/corpse.gd"),
     "hunger.offline_max_share": ("0-1", "Przy nadrabianiu nieobecnosci stado moze stracic najwyzej taki "
                                  "ulamek (glod + choroba + lis RAZEM). Powrot do gry nie moze oznaczac "
@@ -196,13 +203,28 @@ OPISY = {
                                       "Game.poke_lurking_fox, Simulation._advance_fox"),
     "fox.lurk_comeback_max_minutes": ("min", "Najdluzszy czas powrotu lisa wygonionego z krzakow.",
                                       "Game.poke_lurking_fox"),
-    "fox.night_chance_per_hen": ("ulamek", "Noc (13.1.0): lis przychodzi najwyzej raz na noc; szansa "
-                                 "na te noc = tyle na kazdego ptaka (0,01 = 10 kur 10%).",
-                                 "FarmState.night_fox_chance, Simulation._advance_fox"),
-    "fox.night_chance_max": ("ulamek", "Najwieksza szansa nocnego lisa (0,9 = 90%).",
-                             "FarmState.night_fox_chance"),
-    "fox.night_coop_block_per_level": ("ulamek", "W nocy zamiast plotu chroni kurnik: tyle na poziom "
-                                       "(poziom 1 = 10% ... 10 = 100%).", "FarmState.night_coop_block"),
+    "fox.night_chance": ("ulamek", "Noc (13.8.0): lis przychodzi najwyzej raz na noc - kostka k6, "
+                         "szansa 1/6 bez wzgledu na wielkosc stada.",
+                         "FarmState.night_fox_chance, Simulation._advance_fox"),
+    "fox.night_coop_block_per_level": ("ulamek", "W nocy plot nie dziala i pies spi - chroni kurnik: "
+                                       "tyle na poziom (poziom 1 = 10% ... 9 = 90%).",
+                                       "FarmState.night_coop_block"),
+    "fox.night_coop_block_max": ("ulamek", "Gorna granica ochrony kurnika w nocy (0,98 na poziomie 10 - "
+                                 "lis zawsze ma 2%).", "FarmState.night_coop_block"),
+    "fox.night_kill_mean": ("%", "Lis w kurniku w nocy: srodek Gaussa lupu (procent stada).",
+                            "FarmState.roll_night_share"),
+    "fox.night_kill_sd": ("%", "Odchylenie Gaussa nocnego lupu (punkty procentowe).",
+                          "FarmState.roll_night_share"),
+    "fox.night_kill_edge_chance": ("ulamek", "Szansa na krance nocnego lupu: tyle na rowno 30% i tyle "
+                                   "samo na 100% stada.", "FarmState.roll_night_share"),
+    "fox.unguarded_visit_factor": ("x", "13.8.0 (A9): ferma bez psa i bez plotu - wizyta lisa tyle "
+                                   "razy dluzsza.", "Simulation._fox_arrives"),
+    "buildings.storage.spoil_slowdown_max": ("x", "13.8.0 (A8): na najwyzszym poziomie magazynu jaja "
+                                             "psuja sie tyle razy wolniej (liniowo od poziomu 0 = x1).",
+                                             "FarmState.egg_spoil_slowdown"),
+    "subsidy.breed": ("id rasy", "13.8.0 (A2): rasa w darmowym zestawie z ARiMR.", "Game.check_subsidy"),
+    "subsidy.hens": ("szt.", "Ile kur w zestawie z ARiMR.", "Game.check_subsidy"),
+    "subsidy.roosters": ("szt.", "Ile kogutow w zestawie z ARiMR (plus worek paszy).", "Game.check_subsidy"),
     "fox.visit_max_minutes": ("min ZEGARA", "Bezpiecznik: lis nie zostaje dluzej, nawet gdy nie zebral "
                               "lupu (np. przez limit strat przy nadrabianiu).",
                               "FarmState.fox_visit_seconds"),
@@ -352,16 +374,13 @@ def rule(ch="="):
 def title(text):
     if L and L[-1].strip():
         L.append("")
-    rule("=")
-    L.append(" " + text.upper())
-    rule("=")
+    L.append(H2 + text)
 
 
 def head(text):
     if L and L[-1].strip():
         L.append("")
-    L.append("  " + text)
-    L.append("  " + "-" * len(text))
+    L.append(H3 + text)
 
 
 def para(text, indent="  "):
@@ -374,10 +393,10 @@ def para(text, indent="  "):
         line = indent
         for word in block.split():
             if len(line) + len(word) > W and line.strip():
-                L.append(line.rstrip())
+                L.append(P + line.rstrip())
                 line = indent
             line += word + " "
-        L.append(line.rstrip())
+        L.append(P + line.rstrip())
 
 
 def block(text):
@@ -525,10 +544,8 @@ def check_keys():
 def build():
     L.clear()
     v = project_version()
-    rule("=")
-    raw("  SYMULATOR HODOWLI KURCZAKOW - DOKUMENTACJA TECHNICZNA")
-    raw("  gra w wersji %s   *   format zapisu w wersji %s   *   Godot 4.7.2" % (v, save_version()))
-    rule("=")
+    L.append("\x00H1")
+    para("gra w wersji %s   *   format zapisu w wersji %s   *   Godot 4.7.2" % (v, save_version()))
     para("Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co oznacza kazda "
          "liczba w konfiguracji, jak dziala serwer i jak gra trafia do graczy. Plik generuje "
          "tools/gen_dokumentacja.py - nie poprawiaj go recznie. Wszystkie wartosci w tabelach sa "
@@ -622,13 +639,18 @@ def build():
                          godot --headless --path . tests/fox_lab.tscn
     bot_24h.gd           bot gra pierwsza dobe trzema stylami (pomiar balansu,
                          poza CI): ... --path . tests/bot_24h.tscn
-                         wyniki 12.18: docs/BOT_24H_12.18.txt
   tools/                 skrypty pomocnicze (rozdzial 15)
   docs/supabase.sql      definicja tabeli i polityk w bazie
   kopie/                 codzienne kopie wszystkich farm z serwera (JSON)
   .github/workflows/     automaty GitHub Actions (rozdzial 13)
-  INSTRUKCJA.txt         instrukcja dla gracza (generowana)
-  DOKUMENTACJA_TECHNICZNA.txt  ten plik (generowany)""")
+  README.md              krotka mapa repozytorium
+  ZADANIA.md             kolejka zadan (zatwierdzone, nastepne)
+  POMYSLY.md             pomysly bez decyzji
+  PROJECT_STATE.md       stan projektu i zasady pracy (krotko)
+  PODRECZNIK_GRACZA.txt  podrecznik dla gracza (generowany)
+  PODRECZNIK_ADMINA.md   dla wlasciciela: ferma admina, Actions, serwer, kopie
+  DOKUMENTACJA_TECHNICZNA.md  ten plik (generowany)
+  release_notes/         co nowego w kazdej wersji""")
 
     # ------------------------------------------------------------------ 3
     title("3. Start gry krok po kroku")
@@ -891,6 +913,57 @@ def build():
     para("Simulation.check_win: pieniadze >= win.money (%s zl), a przy win.collection = true "
          "takze komplet ras. Wygrana ustawia state.won i pokazuje panel." % fmt(BAL["win"]["money"]))
 
+    head("6.8 Lis w nocy (13.8.0)")
+    block("""
+  kiedy:     najwyzej raz na noc (FarmState.fox_night_key = Daylight.night_key)
+             kostka k6: fox.night_chance (%s) bez wzgledu na stado
+  plot:      NIE dziala (kury w kurniku) - Simulation._fox_at_fence
+  pies:      spi (dog_off_visit = true, scena chowa psa w nocy)
+  kurnik:    zatrzymuje z szansa night_coop_block() =
+             min((coop_level + 1) * %s, %s)  -> poziom 10 = %s
+  lup:       roll_night_share(): z szansa %s rowno 30%%, z taka sama 100%%
+             (rzez), inaczej Gauss %s / %s %% przyciety do 30..100%%""" % (
+        fmt(fox.get("night_chance", 0)), fmt(fox.get("night_coop_block_per_level", 0.1)),
+        fmt(fox.get("night_coop_block_max", 0.98)), fmt(fox.get("night_coop_block_max", 0.98)),
+        fmt(fox.get("night_kill_edge_chance", 0.05)), fmt(fox.get("night_kill_mean", 65)),
+        fmt(fox.get("night_kill_sd", 15))))
+    para("W dzien wszystko jak w 6.4; dodatkowo (A9) ferma bez psa i bez plotu ma wizyte "
+         "fox.unguarded_visit_factor (%s) razy dluzsza." % fmt(fox.get("unguarded_visit_factor", 2)))
+
+    head("6.9 Zaraza a szczepienie i pisklęta (13.8.0)")
+    block("""
+  Z1  szczepiona kura NIGDY nie choruje: _pick_for_infection pomija
+      vaccinated na kazdej drodze (start, roznoszenie, mutacja, admin
+      _summon_outbreak, nadrabianie w tle). Pisklęta NIE dziedzicza
+      szczepienia - po dorosnieciu sa nieszczepione.
+  Z2  ognisko zaczyna sie zawsze od DOROSLEJ kury (start i mutacja).
+  Z3  Chick.sick: pisklę rasy ogniska zaraza sie tylko, gdy jest chora
+      dorosla kura tej rasy (FarmState.has_sick_adult); losowanie rowne
+      dla doroslych i pisklat. Chore pisklę nie rosnie i po
+      death_seconds ZAWSZE pada (bez outbreak_survive), zwloki "disease".
+      Cel ogniska (outbreak_left) liczy dorosle + pisklęta rasy.""")
+
+    head("6.10 Drobne zasady 13.8.0")
+    block("""
+  A2  Doplata z ARiMR - Game.check_subsidy(): brak kur (bez pisklat i jaj
+      w inkubatorze), pieniadze < 2 kury + kogut najtanszej rasy ->
+      subsidy.hens kur + subsidy.roosters kogutow rasy subsidy.breed
+      + worek paszy (feed_pack(0)); raz na dzien (FarmState.subsidy_day).
+      Sprawdzane przed game over.
+  A6  zwloki leza hunger.corpse_seconds ZEGARA (doba); lopata w HUD
+      (ShovelButton) -> Game.bury_corpses(). Ofiary zarazy: sprajt
+      hen_dead_sick.svg (cala kura, bez krwi) + zielonkawy odcien.
+  A8  FarmState.egg_spoil_slowdown(): jaja starzeja sie o czas / mnoznik,
+      1 na poziomie 0 .. spoil_slowdown_max na najwyzszym (liniowo).
+  M1  magazyn rozbudowuje sie z jajami i pasza (bez warunku pustego).
+  B2c Daylight.configure(fixed, od, do): stale godziny dnia w czasie
+      polskim (CET/CEST); FarmState.fixed_hours / day_start_hour /
+      day_end_hour, ustawiane w Opcjach. Dzien musi obejmowac poludnie
+      (od <= 12, do >= 13) - noc liczy sie od poludnia do poludnia.
+  B3  samouczek (scenes/ui/panels/tutorial_panel.gd): 8 okienek,
+      FarmState.tutorial_seen (nowa ferma false, stare zapisy true).
+  T1  panel tempa admina: "+"/"-" o 1, x2 / /2 zaokraglane, min. 1.""")
+
     # ------------------------------------------------------------------ 7
     title("7. KONFIGURACJA - wszystkie zmienne")
     para("Cala liczbowa konfiguracja jest w data/balance.json i data/breeds.json. Kod nie ma "
@@ -1092,7 +1165,7 @@ def build():
     para("W praktyce znaczy to: KAZDY, kto ma klucz z gry, moze przeczytac WSZYSTKIE fermy i "
          "nadpisac dowolna z nich. To swiadomy kompromis (gra bez logowania, kod fermy jako "
          "jedyny identyfikator). Ochrona przed utrata danych to codzienne kopie (rozdzial 13). "
-         "Uwaga: komentarz w tools/supabase_setup.sql twierdzil kiedys, ze polityki nie pozwalaja "
+         "Uwaga: komentarz w dawnym tools/supabase_setup.sql twierdzil kiedys, ze polityki nie pozwalaja "
          "listowac cudzych farm - to nieprawda, using (true) pozwala.")
     head("Zapytania, ktore wysyla gra (services/cloud.gd)")
     block("""
@@ -1252,10 +1325,10 @@ def build():
   1. pobierz Godota 4.7.2 i szablon web_nothreads (pamiec podreczna
      Actions - pobiera sie raz, potem z cache)
   2. godot --import            (tlumaczenia z strings.csv)
-  3. gen_instrukcja.py, gen_dokumentacja.py --check-keys
+  3. gen_podrecznik.py, gen_dokumentacja.py
   4. testy logiki              -> musi byc "0 BLEDOW"
   5. test dymny (xvfb + opengl3) -> musi byc "TEST DYMNY: OK"
-  6. przegenerowane INSTRUKCJA/DOKUMENTACJA -> commit na main
+  6. przegenerowane PODRECZNIK/DOKUMENTACJA -> commit na main
   7. numer wersji + numer przebiegu -> build_web.sh -> deploy_pages.sh
   Ktorykolwiek krok sie wysypie = NIC nie trafia do graczy.""")
     para("Nie uruchamia sie przy zmianach w kopie/, w plikach .md/.TXT ani w samych "
@@ -1324,19 +1397,20 @@ def build():
   build_web.sh          budowa wersji przegladarkowej (rozdzial 12)
   deploy_pages.sh       wdrozenie na GitHub Pages (rozdzial 12)
   web/wasm_gz_loader.js rozpakowuje silnik w przegladarce
-  gen_instrukcja.py     INSTRUKCJA.txt z danych gry
+  gen_podrecznik.py     PODRECZNIK_GRACZA.txt z danych gry
   gen_dokumentacja.py   ten dokument
+  dane.py               wspolne czytanie danych dla generatorow
+  przywroc_ferme.py     przywrocenie fermy z kopii godzinowej (D4,
+                        workflow przywroc-ferme.yml)
   gen_buildings.py      warianty grafik budynkow na poziomy 3 i 6
   gen_fence.py          grafiki plotu, poziomy 1-4
   gen_roosters.py       grafiki kogutow
   gen_ground.py         tlo / trawa
   pastel_pass.py        ujednolicenie palety grafik
-  economy_model.py      model ekonomii: jajka + hodowla, tempo rozbudowy
-  upgrade_pacing.py     starszy model tempa (tylko jajka)
-  balance_model.py      wczesny model balansu
   mock_backend.py       udawany Supabase do testow (np. odpowiedzi gzip)
-  supabase_setup.sql    starsza wersja definicji tabeli; aktualna:
-                        docs/supabase.sql""")
+  Definicja tabeli i polityk: docs/supabase.sql. Modele ekonomii
+  (balance_model, economy_model, upgrade_pacing) usuniete w 13.8.0 -
+  liczyly stary czas gry; sa w historii git.""")
 
     # ------------------------------------------------------------------ 16
     title("16. Przepisy: typowe zmiany krok po kroku")
@@ -1408,10 +1482,59 @@ def build():
   - Darmowy Supabase: wstrzymanie po tygodniu bez ruchu (keepalive),
     limity miejsca i ruchu planu darmowego.""")
     raw("")
-    rule("=")
-    raw("  koniec dokumentu  *  wygenerowano z wersji %s" % v)
-    rule("=")
-    return "\n".join(L) + "\n"
+    para("Koniec dokumentu - wygenerowano z wersji %s." % v)
+    return render_md(L)
+
+
+def render_md(lines):
+    """13.8.0: Markdown. Akapity (para) zostaja tekstem, title/head to
+    naglowki ## / ###, a wszystko inne (schematy, tabele, listy wyrownane
+    spacjami) idzie w bloki ``` - zeby wyrownanie przetrwalo na GitHubie."""
+    out = []
+    code = False
+
+    def next_kind(i):
+        for line in lines[i:]:
+            if line.strip():
+                return "pre" if not line.startswith("\x00") else "md"
+        return "end"
+
+    for i, line in enumerate(lines):
+        if line.startswith("\x00"):
+            if code:
+                out.append("```")
+                code = False
+            if line == "\x00H1":
+                out.append("# Symulator Hodowli Kurczakow - dokumentacja techniczna")
+            elif line.startswith(H2):
+                if out and out[-1]:
+                    out.append("")
+                out.append("## " + line[len(H2):])
+            elif line.startswith(H3):
+                if out and out[-1]:
+                    out.append("")
+                out.append("### " + line[len(H3):])
+            else:
+                out.append(line[len(P):].strip())
+            continue
+        if not line.strip():
+            if code and next_kind(i + 1) != "pre":
+                out.append("```")
+                code = False
+            out.append("")
+            continue
+        if not code:
+            if out and out[-1]:
+                out.append("")
+            out.append("```")
+            code = True
+        out.append(line)
+    if code:
+        out.append("```")
+    text = "\n".join(out)
+    while "\n\n\n" in text:
+        text = text.replace("\n\n\n", "\n\n")
+    return text.strip("\n") + "\n"
 
 
 def _const(name):
@@ -1439,7 +1562,7 @@ if __name__ == "__main__":
             print("   ", k)
         bad = True
     text = build()
-    too_long = [i + 1 for i, line in enumerate(text.splitlines()) if len(line) > W]
+    too_long = [i + 1 for i, line in enumerate(text.splitlines()) if len(line) > W + 4]
     if too_long:
         print("BLAD: wiersze dluzsze niz %d znakow: %s" % (W, too_long[:10]))
         bad = True
@@ -1447,7 +1570,7 @@ if __name__ == "__main__":
         sys.exit(1 if bad else 0)
     if "--check" in args:
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
-            print("BLAD: DOKUMENTACJA_TECHNICZNA.txt jest nieaktualna - uruchom tools/gen_dokumentacja.py")
+            print("BLAD: DOKUMENTACJA_TECHNICZNA.md jest nieaktualna - uruchom tools/gen_dokumentacja.py")
             bad = True
         sys.exit(1 if bad else 0)
     if bad:

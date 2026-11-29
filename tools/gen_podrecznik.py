@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Sklada INSTRUKCJA.txt z prawdziwych danych gry.
+"""Sklada PODRECZNIK_GRACZA.txt z prawdziwych danych gry (13.8.0: dawniej
+INSTRUKCJA.txt i tools/gen_instrukcja.py).
 
 Instrukcja pisana recznie rozjedzie sie z gra przy pierwszej zmianie ceny.
 Dlatego wszystkie liczby - ceny, pojemnosci, czasy, tabela ras - sa czytane
@@ -8,9 +9,9 @@ opisowy siedzi tutaj, w tym pliku.
 
 Po KAZDEJ zmianie balansu:
 
-    python3 -I tools/gen_instrukcja.py
+    python3 -I tools/gen_podrecznik.py
 
-Sprawdza to test `_test_instrukcja_aktualna` - jesli zapomnisz, testy
+Sprawdza to test `_test_podrecznik_aktualny` - jesli zapomnisz, testy
 zapala sie na czerwono.
 """
 
@@ -186,9 +187,9 @@ def wersja() -> str:
     return "?"
 
 
-para("INSTRUKCJA OBSLUGI  ***  gra w wersji %s" % wersja())
+para("PODRECZNIK GRACZA  ***  gra w wersji %s" % wersja())
 para("Gra dziala w przegladarce: https://sodorn.github.io/kury/")
-para("Plik generowany automatycznie przez tools/gen_instrukcja.py - nie poprawiaj go recznie, bo kolejne uruchomienie skryptu nadpisze zmiany.")
+para("Plik generowany automatycznie przez tools/gen_podrecznik.py - nie poprawiaj go recznie, bo kolejne uruchomienie skryptu nadpisze zmiany.")
 raw("")
 
 title("1. O CO CHODZI W TEJ GRZE")
@@ -245,6 +246,29 @@ Ferma moze dostac prezent pieniezny od innej fermy. Pieniadze wpadaja same,
 a okienko mowi, od ktorej fermy przyszly. Na razie prezenty wysyla tylko
 admin; dawanie prezentow miedzy graczami jest w planach.
 """)
+head("OPCJE - ZEBATKA W PRAWYM GORNYM ROGU")
+raw("""
+    Wersja gry, kod i nazwa fermy   - do odczytania; NAZWIJ FERME
+    WCZYTAJ FERME Z KODU            - wpisujesz kod INNEJ fermy (np. swojej
+                                      z innego telefonu) i przechodzisz na nia
+    GODZINY DNIA I NOCY             - tryb "wedlug slonca" albo stale godziny
+                                      (np. dzien 7:00-20:00, czas polski)
+    ? SAMOUCZEK                     - kilka okienek o grze, od jaj do nocy
+    PRZYCISKI: SUWAK CZY KLIK       - osobno dla kazdego rodzaju przycisku
+""".rstrip("\n"))
+para("""
+SAMOUCZEK pokazuje sie sam na nowej fermie: jaja, sklep, pasza, kogut,
+inkubator, lis, zaraza i noc. "Pomin" zamyka go od razu; obejrzysz go
+jeszcze raz w Opcjach.
+""")
+head("DOPLATA Z ARiMR")
+para("""
+Gdy na fermie nie zostanie zadna kura (pisklęta i jaja w inkubatorze tez sie
+licza), a pieniedzy nie starczy na 2 kury i koguta najtanszej rasy, Agencja
+przysyla za darmo zestaw: %d kury %s, koguta i worek paszy. Raz na dobe
+kalendarzowa. Dopiero gdy doplata z dzisiaj juz byla, a ferma znow jest
+bankrutem, gra konczy sie plansza GAME OVER.
+""" % (BAL.get("subsidy", {}).get("hens", 2), BAL.get("subsidy", {}).get("breed", "leghorn")))
 head("ZAPIS NA SERWERZE (od 13.6.0)")
 para("""
 Gra zapisuje ferme na serwerze co kilka sekund. Jesli grasz na dwoch
@@ -279,9 +303,15 @@ raw("""
   +------------------------------------------------------------------------+
 """.rstrip())
 para("""
-Pies, jesli go kupisz, stoi przy kurniku. Plot widac dookola wybiegu - zmienia
-wyglad przy kazdej rozbudowie.
+Pies, jesli go kupisz, stoi przy kurniku (w nocy spi i go nie widac). Plot
+widac dookola wybiegu - zmienia wyglad przy kazdej rozbudowie.
 """)
+para("""
+LOPATA (brazowe kolko w lewym dolnym rogu) pojawia sie, gdy na wybiegu leza
+padle ptaki. Jedno dotkniecie zakopuje wszystkie. Bez lopaty zwloki leza
+%s (czas przy zegarku), potem same znikaja. Ofiary zarazy leza cale
+i zielonkawe, bez krwi.
+""" % czas(float(BAL["hunger"]["corpse_seconds"])))
 
 title("4. PETLA GRY - OD CZEGO ZACZAC")
 para("""
@@ -291,7 +321,8 @@ i kazda rozbudowa to SUWAK: przeciagnij palcem w prawo. Wystarczy 2/3 drogi
 nic nie robi - nie kupisz nic przypadkiem. W sklepie kazda rasa ma dwie
 kolumny: po lewej KUP KURE i KUP KOGUTA, po prawej SPRZEDAJ KURE
 i SPRZEDAJ KOGUTA. Sprzedaz jaj i wkladanie jaj do inkubatora to zwykle
-przyciski, bo klika sie je co chwile.
+przyciski, bo klika sie je co chwile. W Opcjach (PRZYCISKI: SUWAK CZY KLIK)
+kazdy rodzaj przycisku przestawisz na zwykle klikniecie.
 """)
 raw("""
   1. ZBIERAJ JAJA z wybiegu. Dotknij jajka palcem, idzie do magazynu.
@@ -339,8 +370,10 @@ po prostu przepadaja. Limit podnosisz rozbudowa magazynu.
 """)
 para("""
 JAJA GNIJA. Niesprzedane jajko psuje sie po %g godzinach
-i znika z magazynu. Nie da sie zrobic zapasu na tydzien.
-""" % ECO["egg_spoil_hours"])
+i znika z magazynu. Lepszy magazyn przechowuje dluzej: kazdy poziom wydluza
+ten czas, a najwyzszy - %g razy (%g h). Nie da sie zrobic zapasu na tydzien.
+""" % (round(ECO["egg_spoil_hours"], 1), BAL["buildings"]["storage"].get("spoil_slowdown_max", 3.0),
+       round(ECO["egg_spoil_hours"] * BAL["buildings"]["storage"].get("spoil_slowdown_max", 3.0), 1)))
 
 title("6. PASZA I GLOD")
 para("""
@@ -443,8 +476,10 @@ title("10. MAGAZYN")
 st = BAL["buildings"]["storage"]
 poziomy(st, lambda c, u: "limit %s jaj" % num((u or c)["egg_capacity"]), "limit jaj")
 para("""
-Rozbudowa magazynu podnosi limit jaj. Ceny paszy nie zmienia - tansza jest
-tylko wieksza paczka (big-bag). Magazyn zmienia wyglad na poziomie 4 i 7.
+Rozbudowa magazynu podnosi limit jaj i wydluza przechowywanie jaj (na
+najwyzszym poziomie 3 razy dluzej). Magazynu NIE trzeba oprozniac przed
+rozbudowa. Ceny paszy nie zmienia - tansza jest tylko wieksza paczka
+(big-bag). Magazyn zmienia wyglad na poziomie 4 i 7.
 """)
 
 title("11. INKUBATOR")
@@ -480,9 +515,7 @@ raw("""
     przeskakuje do innego krzaka i znow sie chowa. Z owczarkiem albo
     kangalem pies od razu rzuca sie na wyploszonego lisa i przegania go.
     Wygoniony z krzakow wraca NA PEWNO po %g-%g minutach.
-    W NOCY lis nie biega po pustym wybiegu, tylko wchodzi do kurnika: z
-    drzwi sypia sie piora i tryska krew. Pies wbiega za nim i walczy w
-    srodku.
+    W NOCY (13.8.0) jest inaczej - patrz LIS W NOCY nizej.
     Pod plotem plot losuje, czy lisa zatrzyma. Jesli tak - lis drapie,
     zawraca i znika w krzakach. Jesli nie - przeskakuje plot.
 
@@ -490,7 +523,8 @@ raw("""
     zabija %g-%g%% stada (zwykle okolo %g%%), po jednej kurze co %g-%g
     sekund REALNYCH - przy duzym stadzie szybciej, bo caly lup bierze
     w okolo %g sekund. Psy i palec skracaja jego wizyte.
-    bezpiecznik: nie zostaje dluzej niz %g minut
+    bezpiecznik: nie zostaje dluzej niz %g minut; na fermie BEZ psa
+    i BEZ plotu grasuje %g razy dluzej
 
   JAK GO PRZEGONIC RECZNIE
     KLIKAJ W NIEGO. Lis ma %d-%d punktow zycia (zwykle %d), kazde
@@ -503,6 +537,17 @@ raw("""
     wpada w szal: zabija %g razy szybciej i nie odchodzi, dopoki nie
     wybije CALEGO stada. Ratunek: klikac (do konca paska) albo
     miec psa - przy psie rzezi nie ma wcale.
+
+  LIS W NOCY
+    przychodzi najwyzej RAZ na noc: rzut kostka k6 - tylko "jedynka"
+    (szansa 1/6), bez wzgledu na wielkosc stada.
+    Kury sa w kurniku, wiec PLOT NIE DZIALA, a PIES SPI (w nocy go nie
+    widac). Chroni tylko KURNIK: poziom 1 zatrzymuje lisa w 10%%,
+    poziom 2 w 20%% ... poziom 9 w 90%%, poziom 10 w %.0f%%.
+    Nawet najlepszy kurnik przepuszcza lisa w %.0f%% nocy.
+    Lis w kurniku zabija od 30%% do 100%% kur - najczesciej okolo
+    polowy; z szansa %.0f%% dokladnie 30%%, z taka sama - WSZYSTKIE.
+    Z drzwi kurnika sypia sie piora i tryska krew.
 """.rstrip() % (
     fox["roll_minutes"], fox["chance"] * 100,
     fox["grace_minutes"], fox["min_hens"],
@@ -510,9 +555,11 @@ raw("""
     fox["lurk_comeback_min_minutes"], fox["lurk_comeback_max_minutes"],
     fox["kill_share_min"], fox["kill_share_max"], fox["kill_share_mean"],
     fox["kill_interval_min"], fox["kill_interval_max"], fox["kill_all_seconds"],
-    fox["visit_max_minutes"],
+    fox["visit_max_minutes"], fox.get("unguarded_visit_factor", 2.0),
     fox["hp_min"], fox["hp_max"], fox["hp_mean"], 1.0 / fox["hand_return_factor"],
-    fox["massacre_chance"] * 100, round(1.0 / fox["massacre_pace_factor"], 1)))
+    fox["massacre_chance"] * 100, round(1.0 / fox["massacre_pace_factor"], 1),
+    fox.get("night_coop_block_max", 0.98) * 100, 100 - fox.get("night_coop_block_max", 0.98) * 100,
+    fox.get("night_kill_edge_chance", 0.05) * 100))
 
 title("13. PSY I PLOT")
 dogs = BAL["buildings"]["dog"]["upgrades"]
@@ -545,6 +592,8 @@ para("""
 Plot dziala INACZEJ niz pies: nie wygania lisa z wybiegu, tylko z takim
 prawdopodobienstwem w ogole go nie wpuszcza. Plot i pies licza sie osobno,
 wiec najlepiej miec oba. Plot zmienia wyglad na kazdym poziomie.
+Plot i pies chronia TYLKO W DZIEN. W nocy kury siedza w kurniku, pies spi
+- broni tylko kurnik (rozdzial LIS, "Lis w nocy").
 """)
 
 title("14. ZARAZA")
@@ -576,9 +625,15 @@ raw("""
   JAKA RASA      zaraza atakuje JEDNA rase naraz, losowo.
                  Inne rasy sa odporne - im wiecej ras, tym mniej tracisz.
 
-  JAK SIE SZERZY pierwszy ptak choruje od razu, potem zaraza przechodzi
-                 na kolejnego zdrowego, NIEZASZCZEPIONEGO ptaka tej rasy
-                 co %g s - az przejdzie przez cala rase. Potem wygasa.
+  JAK SIE SZERZY pierwszy ptak (zawsze DOROSLY) choruje od razu, potem
+                 zaraza przechodzi na kolejnego zdrowego, NIEZASZCZEPIONEGO
+                 ptaka tej rasy co %g s - az przejdzie przez cala rase.
+                 Potem wygasa. SZCZEPIONE NIGDY NIE CHORUJA.
+
+  PISKLĘTA       ognisko nie zaczyna sie od piskląt, ale pisklę moze
+                 zlapac zaraze od chorej kury SWOJEJ rasy. Chore pisklę
+                 nie rosnie i ZAWSZE pada (panel inkubatora: "Chore -
+                 padnie za ...").
 
   CHORY PTAK     nie znosi. Po %g minutach pada albo zdrowieje: przezywa
                  od %.0f%% do %.0f%% chorych (losowane przy wybuchu, co
@@ -619,8 +674,9 @@ dorasta %s. Wszystkie czasy w tej instrukcji i W GRZE (panele, budowy,
        czas(dane.load_breeds()[0]["grow_seconds"])))
 para("""
 Tempo moze zmienic admin gry - wtedy wszystkie czasy w grze skracaja sie albo
-wydluzaja. Noc jest prawdziwa (wschod i zachod slonca nad Polska), a dzien
-gospodarstwa to dzien kalendarzowy.
+wydluzaja. Noc jest prawdziwa (wschod i zachod slonca nad Polska) albo - po
+zmianie w Opcjach - w stalych godzinach (np. dzien 7:00-20:00, czas polski;
+dzien musi obejmowac poludnie). Dzien gospodarstwa to dzien kalendarzowy.
 """)
 para("""
 Gra liczy czas TAK SAMO, gdy grasz i gdy nie grasz. Zostawiona na noc ferma
@@ -639,7 +695,8 @@ inkubator caly czas pelny i sprzedawaj odchowane sztuki. Jaja sprzedawaj na
 biezaco, zeby bylo na pasze.
 """ % zl(BAL["win"]["money"]))
 para("""
-GAME OVER. Gdy na fermie nie zostanie zadna para kura + kogut tej samej rasy,
+GAME OVER. Najpierw przychodzi DOPLATA Z ARiMR (rozdzial 2) - raz na dobe.
+Gdy na fermie nie zostanie zadna para kura + kogut tej samej rasy,
 inkubator i odchow stoja puste, w magazynie nie ma jaj na wyleg, a za cala
 gotowke (z jajami i ptakami na sprzedaz) nie da sie dokupic brakujacej pary
 - gra konczy sie plansza GAME OVER: "Niestety, jesteś marnym hodowcą.
@@ -667,7 +724,10 @@ raw("""
   Kury zielenieja i padaja     -> ZARAZA: szczep zdrowe, chore do McDonalda
   Pisklę nie wyrasta           -> brak paszy albo pelny kurnik
   Lis na wybiegu               -> KLIKAJ W NIEGO (%d razy), kup psa i plot
-  Nie moge wrocic do fermy     -> potrzebny KOD, zapisz go sobie poza gra
+  Lis w nocy wybil kurnik      -> w nocy chroni tylko KURNIK - rozbuduj go
+  Padle ptaki na wybiegu       -> LOPATA w lewym dolnym rogu
+  Ferma bez kur i bez kasy     -> poczekaj na DOPLATE Z ARiMR (raz na dobe)
+  Nie moge wrocic do fermy     -> potrzebny KOD: Opcje -> WCZYTAJ FERME Z KODU
   Gra wyglada na cofnieta      -> odswiez z Ctrl+Shift+R
 """.rstrip() % (ECO["egg_spoil_hours"], fox["scare_taps"]))
 
@@ -676,5 +736,5 @@ rule("=")
 raw("  Milej hodowli. Lis i tak przyjdzie.")
 rule("=")
 
-(ROOT / "INSTRUKCJA.txt").write_text("\n".join(L) + "\n", encoding="utf-8")
-print("zapisano INSTRUKCJA.txt (%d wierszy)" % len(L))
+(ROOT / "PODRECZNIK_GRACZA.txt").write_text("\n".join(L) + "\n", encoding="utf-8")
+print("zapisano PODRECZNIK_GRACZA.txt (%d wierszy)" % len(L))
