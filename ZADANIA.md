@@ -79,6 +79,22 @@ P4. Male rzeczy:
     A9  Lis bez psa i plotu grasuje 2 x dluzej.
     B2a "Wczytaj ferme z kodu" z panelu kurnika do Opcji.
     B2c Opcja "Stale godziny dnia i nocy" (7:00-20:00, do zmiany).
+    T1  (wlasciciel 29.11 23:07) Panel "Tempo gry" (admin): przyciski
+        "-" / "+" maja zmieniac tempo o DOKLADNIE 1 (dzis x0,8 / x1,25 -
+        wychodza nierowne liczby jak x59). Wartosci zawsze calkowite;
+        ÷2 / x2 tez zaokraglane do calosci (najmniej 1). Test.
+    Z1  (wlasciciel 29.11 23:07, "mam doniesienia, ze jest inaczej")
+        Zaraza NIGDY nie dotyka szczepionych kur. Sprawdzic wszystkie
+        drogi: start ogniska, zarazanie, mutacja na inna rase, admin
+        "Wywolaj zaraze" / "Rzuc urok" (Game._summon_outbreak), nadrabianie
+        nieobecnosci. Podejrzenie do sprawdzenia: pisklęta szczepionej
+        fermy dorastaja NIESZCZEPIONE - gracz moze myslec, ze cale stado
+        jest szczepione. Test na kazda droge.
+    Z2  Zaraza nigdy nie ZACZYNA sie od pisklat (ognisko tylko w doroslych).
+    Z3  Pisklęta moga sie zarazic od chorych kur SWOJEJ rasy (to samo
+        zarazanie co u doroslych); zarazone pisklę ZAWSZE zdycha (po
+        czasie choroby, bez szansy na wyzdrowienie). Pokazac chore pisklę
+        na wybiegu/w panelu; zwloki jak u kur. Testy.
     M1  (wlasciciel 29.11 17:14) Rozbudowa magazynu NIE wymaga juz
         oproznienia magazynu z jaj - za bardzo utrudnia gre. Usunac warunek
         z Game.upgrade_block_reason (noc i inne blokady zostaja), poprawic
@@ -93,7 +109,7 @@ CHECKLISTA WDROZENIA 13.8.0
   [ ] obrazki kur od wlasciciela (miniaturki) dostarczone
   [ ] P2 grafiki kur i kogutow podmienione, zrzut sklepu i wybiegu
   [ ] P3 portrety: GPT 1:1 dla dwoch ras, reszta - powiekszona miniaturka
-  [ ] P4 A6, A8, A9, B2a, B2c, M1 + testy logiki do kazdego
+  [ ] P4 A6, A8, A9, B2a, B2c, M1, T1, Z1, Z2, Z3 + testy logiki do kazdego
   [ ] P1 nowe pliki, generatory (gen_podrecznik.py, gen_dokumentacja -> .md),
       test "podrecznik aktualny", CI (buduj-i-wdroz.yml: nazwy plikow,
       paths-ignore), usuniete smieci, brak martwych odnosnikow (grep)
