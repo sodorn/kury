@@ -1,44 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="140" height="130" viewBox="0 0 140 130">
   <defs>
-    <radialGradient id="jsBody" cx="58" cy="58" r="64" gradientUnits="userSpaceOnUse">
+    <radialGradient id="jsBody" cx="58" cy="60" r="62" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="0.65" stop-color="#FBF5EC"/>
-      <stop offset="1" stop-color="#E8DCCB"/>
+      <stop offset="0.65" stop-color="#FBF6EE"/>
+      <stop offset="1" stop-color="#E9DFD0"/>
     </radialGradient>
-    <radialGradient id="jsPuff" cx="92" cy="18" r="30" gradientUnits="userSpaceOnUse">
+    <radialGradient id="jsHead" cx="100" cy="36" r="28" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#EFE5D6"/>
+      <stop offset="1" stop-color="#F1E8DA"/>
     </radialGradient>
   </defs>
   <g stroke="#8A6A55" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-    <ellipse cx="66" cy="121" rx="42" ry="7" fill="#6B8F4E" fill-opacity="0.28" stroke="none"/>
-    <!-- nogi: szare, opierzone, 5 palcow -->
-    <path d="M56 104v12M56 116h-9M56 116h8M56 116l-6-5" stroke="#7D8794"/>
-    <path d="M80 104v12M80 116h-9M80 116h8M80 116l-6-5" stroke="#7D8794"/>
-    <path d="M46 104q4-10 10-6q6-6 10 2q-2 10-10 9q-8 2-10-5Z" fill="#F6EFE4"/>
-    <path d="M70 104q4-10 10-6q6-6 10 2q-2 10-10 9q-8 2-10-5Z" fill="#F6EFE4"/>
-    <!-- puchaty ogon -->
-    <path d="M28 60q-14-6-12 8q-12 2-6 14q-6 10 8 12q8 4 14-6Z" fill="url(#jsBody)"/>
-    <!-- tulow: miekki, falisty brzeg jak futro -->
-    <path d="M30 70q-4-14 10-18q4-12 18-10q10-8 22-2q14-2 18 10q12 6 8 18q6 12-4 20q0 12-14 12q-8 8-20 4q-12 6-22-2q-14 0-14-12q-10-8-2-20Z" fill="url(#jsBody)"/>
-    <!-- skrzydlo z puchu -->
-    <path d="M48 70q8-10 20-6q12 0 16 10q-4 12-18 12q-14 0-18-8Z" fill="#F4ECDF"/>
-    <path d="M56 74q8 4 18 0" fill="none" stroke-width="3"/>
-    <!-- glowa: czarna twarz w puchu -->
-    <path d="M78 46q-6-14 6-20q10-4 18 2q12 2 12 14q4 12-6 18q-10 6-20 2q-10-4-10-16Z" fill="url(#jsPuff)"/>
-    <ellipse cx="106" cy="42" rx="8" ry="8" fill="#4A3A40"/>
-    <!-- pompon na glowie -->
-    <path d="M80 26q-6-12 6-16q4-10 16-6q12-2 14 10q8 8-2 14q-6 6-16 2q-14 6-18-4Z" fill="url(#jsPuff)"/>
-    <path d="M90 14q4 6 10 4M100 22q6 0 8-6" fill="none" stroke-width="2.5"/>
-    <!-- zielononiebieskie uszko i ciemny grzebien-orzech -->
-    <ellipse cx="100" cy="48" rx="3.2" ry="2.8" fill="#3FC4C8" stroke-width="2"/>
-    <path d="M106 31q4-4 8 0q-2 4-8 0Z" fill="#6A3F52" stroke-width="2.5"/>
+    <ellipse cx="66" cy="121" rx="40" ry="7" fill="#6B8F4E" fill-opacity="0.28" stroke="none"/>
+    <!-- szare nogi, lekko opierzone -->
+    <path d="M58 104v12M58 116h-9M58 116h9" stroke="#7D8794"/>
+    <path d="M80 104v12M80 116h-9M80 116h9" stroke="#7D8794"/>
+    <!-- poduszka ogona, podniesiona -->
+    <path d="M30 66q-14-8-12-22q8-8 18 0q6 10 4 22Z" fill="url(#jsBody)"/>
+    <!-- tulow: okragly, puszysty brzeg -->
+    <path d="M24 74q-2-14 10-20q6-10 20-8q12-8 24-2q14 0 18 12q10 8 6 20q2 14-10 18q-6 10-20 8q-10 6-22 0q-14 2-18-10q-10-6-8-18Z" fill="url(#jsBody)"/>
+    <!-- puchate portki -->
+    <path d="M50 100q4-8 10-4q6-2 6 6q-4 6-10 6q-6 0-6-8Z" fill="#F7F1E7" stroke-width="3"/>
+    <path d="M72 100q4-8 10-4q6-2 6 6q-4 6-10 6q-6 0-6-8Z" fill="#F7F1E7" stroke-width="3"/>
+    <!-- skrzydlo -->
+    <path d="M44 70q10-10 24-6q12 2 14 12q-6 10-20 10q-14 0-18-16Z" fill="#F4EDE2"/>
+    <!-- glowa biala -->
+    <circle cx="100" cy="42" r="20" fill="url(#jsHead)"/>
+    <!-- pompon: okragly, zaczesany do tylu -->
+    <path d="M82 32q-6-14 6-18q6-8 16-4q10 0 10 8q2 8-6 10q-10 4-26 4Z" fill="url(#jsHead)"/>
+    <path d="M90 20q4 4 10 2" fill="none" stroke-width="2.5"/>
+    <!-- maly ciemny grzebien-orzech -->
+    <path d="M108 30q4-4 7 0q-2 4-7 0Z" fill="#6A3F52" stroke-width="2.5"/>
+    <!-- broda z puchu -->
+    <path d="M98 56q4 10 14 6q0 6-6 8q-8 0-8-14Z" fill="#F7F1E7" stroke-width="3"/>
+    <!-- turkusowe uszko -->
+    <ellipse cx="97" cy="47" rx="3" ry="2.6" fill="#3FC4C8" stroke-width="2"/>
     <!-- dziob szaroniebieski -->
-    <path d="M113 42l13 4-13 5Z" fill="#8C97A8"/>
-    <!-- oko -->
-    <circle cx="107" cy="40" r="3.6" fill="#1E1A1C" stroke="none"/>
-    <circle cx="108.3" cy="38.7" r="1.3" fill="#FFFFFF" stroke="none"/>
-    <!-- broda -->
-    <path d="M100 52q6 10 14 4q-2 6-8 8q-6 0-6-12Z" fill="#F6EFE4" stroke-width="3"/>
+    <path d="M117 42l14 4-14 6Z" fill="#8C97A8"/>
+    <!-- oko z ciemna obwodka (czarna skora) -->
+    <circle cx="108" cy="40" r="5.2" fill="#5A4650" stroke="none"/>
+    <circle cx="108" cy="40" r="3.4" fill="#1E1A1C" stroke="none"/>
+    <circle cx="109.2" cy="38.8" r="1.2" fill="#FFFFFF" stroke="none"/>
   </g>
 </svg>

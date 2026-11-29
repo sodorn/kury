@@ -9,6 +9,10 @@ var grown: float = 0.0
 ## wiecej tyle samo kogutkow co kurek (incubator.rooster_share, 0.5).
 ## Do 12.17 z inkubatora wychodzily same kury.
 var rooster: bool = false
+## 13.8.0 (Z3): pisklę zarazone od chorej kury SWOJEJ rasy. Nie rosnie i po
+## czasie choroby ZAWSZE pada - bez szansy na wyzdrowienie.
+var sick: bool = false
+var sick_seconds: float = 0.0
 
 
 static func create(breed_id: String, grown: float = 0.0, rooster: bool = false) -> Chick:

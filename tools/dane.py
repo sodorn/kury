@@ -84,7 +84,7 @@ def legacy_time_keys(bal: dict) -> dict:
     eco["chick_feed_multiplier"] = float(p["piskle_czesc_porcji"])
     hun["grace_minutes"] = real("pasza", p["glod_karencja"]) / 60.0
     hun["death_interval_seconds"] = real("pasza", p["glod_padniecie_co"])
-    hun["corpse_seconds"] = real("psucie", c["psucie"]["zwloki_znikaja_po"])
+    hun["corpse_seconds"] = parse(c["psucie"]["zwloki_leza_na_zegarku"])
     eco["egg_spoil_hours"] = real("psucie", c["psucie"]["jaja_psuja_sie_po"]) / 3600.0
     lis = c["lis"]
     fox["roll_minutes"] = real("lis", lis["losowanie_co"]) / 60.0

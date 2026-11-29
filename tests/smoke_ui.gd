@@ -380,10 +380,23 @@ func _test_options() -> void:
 	panel.add_child(tsheet)
 	await _frames(2)
 	tsheet.open()
+	var start_tempo := float(Czas.current()["tempo_gry"])
 	tsheet.scale_value("tempo_gry", 0.5)
 	await _frames(3)
-	_check(is_equal_approx(float(tsheet.pending_settings()["tempo_gry"]), float(Czas.current()["tempo_gry"]) * 0.5),
-			"tempo admina: ÷2 zmienia tempo w okienku")
+	_check(is_equal_approx(float(tsheet.pending_settings()["tempo_gry"]), maxf(1.0, round(start_tempo * 0.5))),
+			"tempo admina: ÷2 zmienia tempo w okienku (calkowite)")
+	var half := float(tsheet.pending_settings()["tempo_gry"])
+	var plus := tsheet.find_child("Row_tempo_gry", true, false).get_child(3) as Button
+	plus.pressed.emit()
+	await _frames(2)
+	_check(is_equal_approx(float(tsheet.pending_settings()["tempo_gry"]), half + 1.0),
+			"T1: przycisk + dodaje dokladnie 1")
+	var minus := tsheet.find_child("Row_tempo_gry", true, false).get_child(1) as Button
+	minus.pressed.emit()
+	minus.pressed.emit()
+	await _frames(2)
+	_check(is_equal_approx(float(tsheet.pending_settings()["tempo_gry"]), maxf(1.0, half - 1.0)),
+			"T1: przycisk - odejmuje dokladnie 1")
 	_check((tsheet.find_child("Example", true, false) as Label).text.contains("leghorna"), "tempo admina: przyklad czasow")
 	_shot("opcje_tempo_admin.png")
 	tsheet.queue_free()

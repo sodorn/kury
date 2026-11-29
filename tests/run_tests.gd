@@ -56,6 +56,7 @@ func _ready() -> void:
 	_test_upgrades_file()
 	_test_v13_basics()
 	_test_v131_rules()
+	_test_v138_rules()
 	_test_night()
 	_test_egg_spoilage()
 	_test_egg_capacity()
@@ -125,7 +126,8 @@ func _legacy_time() -> void:
 	bal["economy"]["egg_spoil_seconds"] = 4.0 * 3600.0 * s
 	bal["hunger"]["grace_seconds"] = 180.0
 	bal["hunger"]["death_interval_seconds"] = 50.0
-	bal["hunger"]["corpse_seconds"] = 300.0
+	# 13.8.0 (A6): zwloki leza czas ZEGARA - jak w prawdziwych danych.
+	bal["hunger"]["corpse_seconds"] = 86400.0
 	bal["fox"]["roll_seconds"] = 3600.0 * s
 	bal["fox"]["grace_seconds"] = 1800.0 * s
 	bal["fox"]["comeback_min_seconds"] = 120.0 * s
@@ -743,10 +745,12 @@ func _test_hunger() -> void:
 	var rotting := _fresh_state(["leghorn"], 100.0)
 	rotting.corpses.append(Corpse.create("leghorn", run.get_center()))
 	var total := rotting.corpses[0].total_seconds()
-	_advance(rotting, total * 0.5)
+	# 13.8.0: rozklad liczy sie zegarem (Simulation.advance, nie _advance).
+	rotting.chickens.clear()
+	Simulation.advance(rotting, total * 0.5)
 	_check(rotting.corpses.size() == 1, "w polowie rozkladu zwloki jeszcze leza")
 	_check(rotting.corpses[0].progress() > 0.3, "postep rozkladu rosnie")
-	_advance(rotting, total * 0.6)
+	Simulation.advance(rotting, total * 0.6)
 	_check(rotting.corpses.is_empty(), "po czasie rozkladu zwloki znikaja")
 
 	# Przy nadrabianiu czasu stado nie moze wyginac do zera.
@@ -1626,18 +1630,211 @@ func _test_guard_migration() -> void:
 		_check(pies == chciane[1], "obrona %d -> pies %d (jest %d)" % [stary, chciane[1], pies])
 
 
+## 13.8.0: zaraza (Z1-Z3), doplata ARiMR (A2), zwloki i lopata (A6),
+## magazyn a psucie (A8), lis bez ochrony (A9).
+func _test_v138_rules() -> void:
+	var fox_snap := _snapshot_event("fox")
+	_never_event("fox")
+	# --- Z1: szczepione nigdy nie choruja - start ogniska ---
+	var zly := 0
+	for i in 200:
+		var f := _fresh_state([], 1000.0)
+		for k in 10:
+			var hen := Chicken.create("leghorn")
+			hen.vaccinated = true
+			f.chickens.append(hen)
+		for k in 3:
+			f.chickens.append(Chicken.create("brahma"))
+		Simulation._start_outbreak(f, _empty_out(), 1 << 30)
+		for hen: Chicken in f.chickens:
+			if hen.vaccinated and hen.sick:
+				zly += 1
+		if f.outbreak_breed != "brahma":
+			zly += 1
+	_check(zly == 0, "Z1: ognisko nigdy nie zaczyna sie od szczepionej (%d)" % zly)
+	# Z1: cale stado szczepione - ogniska nie ma wcale (takze admin).
+	var all_vax := _fresh_state(["leghorn", "leghorn", "leghorn"], 1000.0)
+	for hen: Chicken in all_vax.chickens:
+		hen.vaccinated = true
+	var stary := Game.state
+	Game.state = all_vax
+	Game._summon_outbreak()
+	Game.state = stary
+	_check(not all_vax.outbreak_on and all_vax.sick_count() == 0, "Z1: urok/admin nie zaraza szczepionego stada")
+	# Z1: rozprzestrzenianie i mutacja w tle - szczepione dalej zdrowe.
+	var mix := _fresh_state([], 100000.0)
+	for k in 8:
+		mix.chickens.append(Chicken.create("leghorn"))
+	for breed_id: String in ["brahma", "marans"]:
+		for k in 6:
+			var hen := Chicken.create(breed_id)
+			hen.vaccinated = true
+			mix.chickens.append(hen)
+	Simulation._start_outbreak(mix, _empty_out(), 1 << 30)
+	mix.outbreak_survive = 0.0
+	var max_sick_vax := 0
+	for step in 200:
+		_advance(mix, 10.0, true)
+		for hen: Chicken in mix.chickens:
+			if hen.vaccinated and hen.sick:
+				max_sick_vax += 1
+	_check(max_sick_vax == 0 and not mix.owns_breed("leghorn") and mix.chickens.size() == 12,
+			"Z1: zaraza i mutacja w tle omijaja szczepione (%d chorych szczepionych, zostalo %d)"
+			% [max_sick_vax, mix.chickens.size()])
+	# --- Z2: ognisko nie zaczyna sie od pisklat ---
+	var tylko_male := _fresh_state([], 1000.0)
+	var vax_hen := Chicken.create("leghorn")
+	vax_hen.vaccinated = true
+	tylko_male.chickens.append(vax_hen)
+	for k in 5:
+		tylko_male.chicks.append(Chick.create("leghorn"))
+	Simulation._start_outbreak(tylko_male, _empty_out(), 1 << 30)
+	_check(not tylko_male.outbreak_on and tylko_male.sick_chick_count() == 0,
+			"Z2: bez niezaszczepionych doroslych nie ma ogniska (same pisklęta)")
+	var start_ok := true
+	for i in 100:
+		var f := _fresh_state(["leghorn", "leghorn"], 1000.0)
+		for k in 6:
+			f.chicks.append(Chick.create("leghorn"))
+		Simulation._start_outbreak(f, _empty_out(), 1 << 30)
+		if f.sick_count() != 1 or f.sick_chick_count() != 0:
+			start_ok = false
+	_check(start_ok, "Z2: ognisko zaczyna sie od doroslej kury, nie od pisklęcia")
+	# --- Z3: pisklęta lapia od chorych kur swojej rasy i zawsze padaja ---
+	var z3 := _fresh_state(["leghorn", "leghorn"], 100000.0)
+	for k in 3:
+		z3.chicks.append(Chick.create("leghorn"))
+	for k in 4:
+		z3.chicks.append(Chick.create("brahma"))
+	Simulation._start_outbreak(z3, _empty_out(), 1 << 30)
+	z3.outbreak_survive = 1.0  # dorosle zawsze zdrowieja, pisklęta i tak padna
+	var chick_sick_seen := 0
+	var brahma_sick := 0
+	for step in 300:
+		_advance(z3, 2.0)
+		chick_sick_seen = maxi(chick_sick_seen, z3.sick_chick_count())
+		for chick: Chick in z3.chicks:
+			if chick.breed_id == "brahma" and chick.sick:
+				brahma_sick += 1
+	var leghorn_chicks := 0
+	for chick: Chick in z3.chicks:
+		if chick.breed_id == "leghorn":
+			leghorn_chicks += 1
+	var chick_corpses := 0
+	for corpse: Corpse in z3.corpses:
+		if corpse.cause == "disease":
+			chick_corpses += 1
+	_check(chick_sick_seen > 0 and brahma_sick == 0, "Z3: chorują pisklęta tylko rasy ogniska")
+	_check(leghorn_chicks + chick_corpses == 3 and chick_corpses >= 1,
+			"Z3: zarazone pisklęta padaja mimo 100%% wyzdrowien u doroslych (%d padlo)" % chick_corpses)
+	_check(z3.sick_count() == 0, "Z3: dorosle przy outbreak_survive 1.0 wyzdrowialy")
+	# Bez chorej doroslej kury pisklę sie nie zaraza.
+	var bez := _fresh_state([], 1000.0)
+	for k in 3:
+		bez.chicks.append(Chick.create("leghorn"))
+	bez.outbreak_on = true
+	bez.outbreak_breed = "leghorn"
+	bez.outbreak_left = 3
+	Simulation._spread_outbreak(bez, _empty_out(), 1 << 30, 0.0)
+	_check(bez.sick_chick_count() == 0 and bez.outbreak_left == 0, "Z3: bez chorej kury pisklęta sa bezpieczne")
+	# Zapis chorego pisklęcia.
+	var zap := _fresh_state(["leghorn"], 10.0)
+	var sc := Chick.create("leghorn", 5.0)
+	sc.sick = true
+	sc.sick_seconds = 7.5
+	zap.chicks.append(sc)
+	var back: FarmState = SaveGame.from_dict(SaveGame.to_dict(zap))["state"]
+	_check(back.chicks.size() == 1 and back.chicks[0].sick and is_equal_approx(back.chicks[0].sick_seconds, 7.5),
+			"Z3: chore pisklę przetrwa zapis")
+	# --- A6: zwloki leza doba zegara, lopata chowa wszystkie ---
+	var cz: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/czas.json"))
+	_check(is_equal_approx(Czas.parse(cz["psucie"]["zwloki_leza_na_zegarku"]), 86400.0), "A6: zwloki leza dobe")
+	var trup := _fresh_state([], 10.0)
+	trup.corpses.append(Corpse.create("leghorn", Vector2(300, 1200), "disease"))
+	var limit := float(GameData.balance()["hunger"]["corpse_seconds"])
+	Simulation.advance(trup, limit - 2.0)
+	var still := trup.corpses.size() == 1
+	Simulation.advance(trup, 4.0)
+	_check(still and trup.corpses.is_empty(), "A6: zwloki znikaja po czasie ZEGARA, bez tempa")
+	trup.corpses.append(Corpse.create("leghorn", Vector2(300, 1200), "fox"))
+	trup.corpses.append(Corpse.create("brahma", Vector2(400, 1200), "disease"))
+	Game.state = trup
+	var pochowane := Game.bury_corpses()
+	Game.state = stary
+	_check(pochowane == 2 and trup.corpses.is_empty(), "A6: lopata chowa wszystkie zwloki")
+	# --- A8: wyzszy magazyn wolniej psuje jaja ---
+	var mag := _fresh_state([], 10.0)
+	var top := (GameData.balance()["buildings"]["storage"]["upgrades"] as Array).size()
+	_check(is_equal_approx(mag.egg_spoil_slowdown(), 1.0), "A8: magazyn 0 - psucie x1")
+	mag.storage_level = top
+	_check(is_equal_approx(mag.egg_spoil_slowdown(), 3.0), "A8: najwyzszy magazyn - psucie 3 x wolniej")
+	var spoil := float(GameData.balance()["economy"]["egg_spoil_seconds"])
+	mag.add_egg("leghorn", 10)
+	var aout := {}
+	Simulation._advance_egg_spoilage(mag, spoil * 2.5, aout)
+	var kept := mag.egg_count()
+	Simulation._advance_egg_spoilage(mag, spoil * 0.6, aout)
+	_check(kept == 10 and mag.egg_count() == 0, "A8: na najwyzszym magazynie jaja leza 3 x dluzej")
+	# --- A9: bez psa i plotu lis zostaje 2 x dluzej ---
+	Daylight.force = 0
+	var fox: Dictionary = GameData.balance()["fox"]
+	var visit := _herd(30)
+	var vout := _empty_out()
+	vout["fox_arrived"] = 0
+	vout["log"] = []
+	Simulation._fox_arrives(visit, vout, 1 << 30, false)
+	var bare := visit.fox_visit_left
+	Simulation.fox_leaves(visit)
+	visit.chickens = _herd(30).chickens
+	visit.guard_level = 1
+	Simulation._fox_arrives(visit, vout, 1 << 30, false)
+	var fenced := visit.fox_visit_left
+	Simulation.fox_leaves(visit)
+	_check(is_equal_approx(bare, visit.fox_visit_seconds() * float(fox.get("unguarded_visit_factor", 2.0)))
+			and is_equal_approx(fenced, visit.fox_visit_seconds()),
+			"A9: lis bez psa i plotu x2 (%.0f s), z plotem x1 (%.0f s)" % [bare, fenced])
+	Daylight.force = -1
+	# --- A2: doplata z ARiMR raz na dobe ---
+	var bieda := _fresh_state([], 0.0)
+	bieda.money = 0.0
+	var was_started: bool = Game._started
+	Game._started = true
+	Game.state = bieda
+	var now := 1795900000.0
+	var got := Game.check_subsidy(now)
+	var hens := 0
+	var cocks := 0
+	for bird: Chicken in bieda.chickens:
+		if bird.is_rooster:
+			cocks += 1
+		else:
+			hens += 1
+	_check(got and hens == 2 and cocks == 1 and bieda.feed >= 1.0, "A2: doplata - 2 kury, kogut i pasza")
+	bieda.chickens = bieda.chickens.filter(func(b: Chicken) -> bool: return b.is_rooster)
+	_check(not Game.check_subsidy(now + 60.0), "A2: drugi raz tego samego dnia nic")
+	_check(Game.check_subsidy(now + 86400.0), "A2: nastepnego dnia znow doplata")
+	bieda.chickens.clear()
+	bieda.money = 100000.0
+	_check(not Game.check_subsidy(now + 3 * 86400.0), "A2: kogo stac na kury, ten nie dostaje")
+	bieda.money = 0.0
+	bieda.chicks.append(Chick.create("leghorn"))
+	_check(not Game.check_subsidy(now + 4 * 86400.0), "A2: z piskletami nie ma doplaty")
+	Game.state = stary
+	Game._started = was_started
+	_restore_event("fox", fox_snap)
+
+
 ## 13.0: blokada inkubatora w trakcie rozbudowy, zycie psa, ferma admina.
 ## 13.1.0 (wlasciciel 29.11): zasady z notatki "v13.1.0".
 func _test_v131_rules() -> void:
-	# --- lis w nocy: najwyzej raz, szansa wedlug liczby ptakow ---
+	# --- lis w nocy (13.8.0): najwyzej raz, kostka k6 bez wzgledu na stado ---
 	var f := _herd(30)
 	_past_grace(f)
-	_check(is_equal_approx(f.night_fox_chance(), 0.3), "30 ptakow = 30%% szansy na nocnego lisa")
+	_check(absf(f.night_fox_chance() - 1.0 / 6.0) < 0.001, "noc: szansa lisa 1/6 (k6)")
 	var duza := _herd(150)
-	_check(is_equal_approx(duza.night_fox_chance(), 0.9), "powyzej 90 ptakow najwyzej 90%%")
+	_check(is_equal_approx(duza.night_fox_chance(), f.night_fox_chance()), "noc: szansa nie zalezy od stada")
 	_arm_fox(f)
-	GameData.balance()["fox"]["night_chance_per_hen"] = 1.0
-	GameData.balance()["fox"]["night_chance_max"] = 1.0
+	GameData.balance()["fox"]["night_chance"] = 1.0
 	# Stala noc: 28.11.2026 21:00 UTC (22:00 w Polsce), 10 godzin krokami
 	# po minucie - prosto przez _advance_fox, z kontrolowanym zegarem.
 	Daylight.force = -1
@@ -1658,11 +1855,59 @@ func _test_v131_rules() -> void:
 			przyszedl += 1
 	_check(przyszedl == 1, "w jedna noc lis przychodzi najwyzej raz (%d)" % przyszedl)
 	Daylight.force = 1
-	# --- kurnik w nocy jak plot: poziom 10 = 100% ---
+	# --- kurnik w nocy: 10% na poziom, poziom 10 = 98% ---
 	f.coop_level = 9
-	_check(is_equal_approx(f.night_coop_block(), 1.0), "kurnik poziom 10 chroni w nocy w 100%%")
+	_check(is_equal_approx(f.night_coop_block(), 0.98), "kurnik poziom 10 chroni w nocy w 98%%")
+	f.coop_level = 8
+	_check(is_equal_approx(f.night_coop_block(), 0.9), "kurnik poziom 9 chroni w nocy w 90%%")
 	f.coop_level = 0
 	_check(is_equal_approx(f.night_coop_block(), 0.1), "kurnik poziom 1 chroni w nocy w 10%%")
+	# Plot w nocy nie dziala: najlepszy plot, kurnik 1 -> lis wchodzi czesto.
+	var p := _herd(30)
+	p.coop_level = 0
+	p.guard_level = 9
+	var pout := _empty_out()
+	pout["fox_blocked"] = 0
+	pout["fox_arrived"] = 0
+	pout["log"] = []
+	var pblok := 0
+	for i in 200:
+		pout["fox_blocked"] = 0
+		Simulation._fox_at_fence(p, pout, 1 << 30, true)
+		pblok += int(pout["fox_blocked"])
+		Simulation.fox_leaves(p)
+		p.chickens = _herd(30).chickens
+	_check(pblok < 50, "noc: plot nie chroni, tylko kurnik 10%% (%d/200 zatrzymanych)" % pblok)
+	# Lup w nocy: 5% rowno 30%, 5% cale stado, reszta posrodku.
+	var ile30 := 0
+	var ile100 := 0
+	var srodek := 0
+	for i in 4000:
+		var share := f.roll_night_share()
+		if is_equal_approx(share, 0.3):
+			ile30 += 1
+		elif is_equal_approx(share, 1.0):
+			ile100 += 1
+		elif share > 0.45 and share < 0.85:
+			srodek += 1
+	_check(ile30 > 120 and ile30 < 300 and ile100 > 120 and ile100 < 300,
+			"noc: ok. 5%% na 30%% i 5%% na cale stado (%d / %d z 4000)" % [ile30, ile100])
+	_check(srodek > 2400, "noc: najczesciej lup posrodku (%d z 4000)" % srodek)
+	# Pies w nocy spi: owczarek nie rusza, lis zabiera swoje.
+	var psia := _herd(40)
+	psia.dog_level = 4
+	psia.coop_level = 0
+	_past_grace(psia)
+	var dout := _empty_out()
+	dout["fox_blocked"] = 0
+	dout["fox_arrived"] = 0
+	dout["log"] = []
+	GameData.balance()["fox"]["night_coop_block_max"] = 0.0
+	Simulation._fox_arrives(psia, dout, 1 << 30, true)
+	GameData.balance()["fox"]["night_coop_block_max"] = 0.98
+	_check(int(dout.get("fox_night_raid", 0)) == 1 and int(dout.get("fox_killed", 0)) == 0
+			and int(dout.get("fox_chased", 0)) == 0 and int(dout["fox_took"]) >= 12,
+			"noc: pies spi, lis zabiera co najmniej 30%% (%d z 40)" % int(dout["fox_took"]))
 	var g := _herd(30)
 	g.coop_level = 9
 	g.guard_level = 0
@@ -1676,7 +1921,7 @@ func _test_v131_rules() -> void:
 		Simulation._fox_at_fence(g, out, 1 << 30, true)
 		blok += int(out["fox_blocked"])
 		Simulation.fox_leaves(g)
-	_check(blok == 50, "w nocy najlepszy kurnik zawsze zatrzymuje lisa (%d/50)" % blok)
+	_check(blok >= 44, "w nocy najlepszy kurnik prawie zawsze zatrzymuje lisa (%d/50)" % blok)
 	Daylight.force = 0
 	_disarm_fox()
 	# --- budowy tylko za dnia, magazyn tylko pusty ---
@@ -1688,12 +1933,10 @@ func _test_v131_rules() -> void:
 			"w nocy kurnika nie da sie rozbudowac")
 	_check(Game.upgrade_block_reason("dog").is_empty(), "psa mozna kupic w nocy")
 	Daylight.force = 0
-	_check(not Game.upgrade_block_reason("storage").is_empty(), "magazyn z pasza nie rusza")
-	Game.state.feed = 0.0
+	# 13.8.0 (M1): magazyn z jajami i pasza tez sie rozbudowuje.
 	Game.state.add_egg("leghorn", 3)
-	_check(not Game.upgrade_block_reason("storage").is_empty(), "magazyn z jajami nie rusza")
-	_empty_storage(Game.state)
-	_check(Game.upgrade_block_reason("storage").is_empty(), "pusty magazyn mozna rozbudowac")
+	_check(Game.state.feed >= 1.0 and Game.upgrade_block_reason("storage").is_empty(),
+			"M1: magazyn z pasza i jajami mozna rozbudowac")
 	# --- sprzedaj 80% kur: zostaje min. 3 kury i 1 kogut kazdej rasy ---
 	Game.state.chickens.clear()
 	for i in 20:

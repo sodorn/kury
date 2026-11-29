@@ -117,6 +117,13 @@ func _sync_night() -> void:
 	night = now
 	modulate = Color(0.55, 0.6, 0.85) if night else Color.WHITE
 	_sync_livestock()
+	_sync_dog_night()
+
+
+## 13.8.0 (wlasciciel 29.11): w nocy pies spi - znika z podworka.
+func _sync_dog_night() -> void:
+	if _dog != null and is_instance_valid(_dog):
+		_dog.visible = not night
 
 
 # --- 13.4.0: pochod kur (wlasciciel 29.11) ------------------------------
@@ -345,7 +352,9 @@ func _sync_livestock() -> void:
 	_sync_animals(false, false, {}, true)
 	_sync_animals(false, false, {}, false)
 	_parade_budget = maxi(1, PARADE_MAX - _total(shown_sick) - _total(sick_roosters))
-	_sync_animals(true, false, {} if night else _clamp_visible(_chicks_by_breed(), maxi(4, cap / 3)), false)
+	_sync_animals(true, false, {} if night else _clamp_visible(_chicks_by_breed(false), maxi(4, cap / 3)), false)
+	# 13.8.0 (Z3): chore pisklęta - osobne wezly z oznaczeniem choroby.
+	_sync_animals(true, true, {} if night else _chicks_by_breed(true), false)
 	_sync_eggs(Game.ground_eggs_by_breed())
 	_sync_corpses()
 
@@ -378,9 +387,11 @@ func _clamp_visible(counts: Dictionary, budget: int) -> Dictionary:
 	return scaled
 
 
-func _chicks_by_breed() -> Dictionary:
+func _chicks_by_breed(sick: bool) -> Dictionary:
 	var counts := {}
 	for chick: Chick in Game.state.chicks:
+		if chick.sick != sick:
+			continue
 		counts[chick.breed_id] = int(counts.get(chick.breed_id, 0)) + 1
 	return counts
 
@@ -659,11 +670,9 @@ func _on_fox_arrived(_count: int, seconds: float) -> void:
 	fox.coop_door = coop_door()
 	fox.enter_run(seconds)
 	# Gluchy kundel w ogole nie rusza - spi pod kurnikiem.
-	if _dog != null and not Game.state.dog_off_visit:
-		if night:
-			_dog.raid(fox, coop_door())
-		else:
-			_dog.chase(fox, _run)
+	# 13.8.0: w nocy pies spi (niewidoczny) - nie rusza na lisa.
+	if _dog != null and not Game.state.dog_off_visit and not night:
+		_dog.chase(fox, _run)
 
 
 ## Drzwi kurnika (swiat farmy) - tu lis i pies wchodza w nocy.
@@ -690,6 +699,7 @@ func _sync_dog() -> void:
 		_dog.position = DOG_HOME
 		_objects.add_child(_dog)
 		_dog.show_breed(Game.state.dog_level)
+		_dog.visible = not night
 	elif _dog != null:
 		_dog.queue_free()
 		_dog = null

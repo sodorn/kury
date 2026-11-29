@@ -20,6 +20,8 @@ var days: int = 0
 ## 13.7.0 (wlasciciel 29.11: "dzien to dzien astronomiczny"): numer dnia
 ## kalendarzowego (czas polski) zalozenia fermy; `days` = ile dob minelo.
 var founded_day: int = -1
+## 13.8.0 (A2): dzien (day_index) ostatniej doplaty z ARiMR - raz na dobe.
+var subsidy_day: int = -1
 
 
 ## Numer dnia kalendarzowego czasu polskiego (zimowego, jak Daylight).
@@ -119,19 +121,38 @@ static func disease_size_factor(flock: int) -> float:
 
 
 ## Ochrona kurnika w nocy: poziom 1 = 10% ... poziom 10 = 100%.
+## 13.8.0 (wlasciciel 29.11 23:51): w nocy chroni TYLKO kurnik. Poziom
+## kurnika 1..9 (coop_level 0..8) = 10..90%, poziom 10 = 98%. Nawet na
+## ostatnim poziomie lis ma 2% szansy.
 func night_coop_block() -> float:
-	var per := float(GameData.balance().get("fox", {}).get("night_coop_block_per_level", 0.1))
-	return clampf((coop_level + 1) * per, 0.0, 1.0)
+	var fox: Dictionary = GameData.balance().get("fox", {})
+	var per := float(fox.get("night_coop_block_per_level", 0.1))
+	return clampf((coop_level + 1) * per, 0.0, float(fox.get("night_coop_block_max", 0.98)))
 
 
-## Szansa lisa na te noc: 1% na kazdego ptaka, najwyzej 90%.
+## 13.8.0: szansa lisa na te noc - kostka k6 (1/6), niezaleznie od stada.
 func night_fox_chance() -> float:
 	var fox: Dictionary = GameData.balance().get("fox", {})
 	# Lis wylaczony w pliku (chance 0) nie przychodzi tez w nocy.
 	if float(fox.get("chance", 0.3333)) <= 0.0:
 		return 0.0
-	return clampf(chickens.size() * float(fox.get("night_chance_per_hen", 0.01)),
-			0.0, float(fox.get("night_chance_max", 0.9)))
+	return clampf(float(fox.get("night_chance", 1.0 / 6.0)), 0.0, 1.0)
+
+
+## 13.8.0: lup lisa w kurniku w nocy (czesc stada 0..1). Z szansa
+## night_kill_edge_chance dokladnie 30%, z taka sama 100% (cale stado),
+## inaczej Gauss wokol night_kill_mean, przyciety do 30-100%.
+func roll_night_share() -> float:
+	var fox: Dictionary = GameData.balance().get("fox", {})
+	var low := clampf(float(fox.get("kill_share_min", 30)) / 100.0, 0.0, 1.0)
+	var edge := clampf(float(fox.get("night_kill_edge_chance", 0.05)), 0.0, 0.5)
+	var r := randf()
+	if r < edge:
+		return low
+	if r < edge * 2.0:
+		return 1.0
+	return clampf(randfn(float(fox.get("night_kill_mean", 65)) / 100.0,
+			float(fox.get("night_kill_sd", 15)) / 100.0), low, 1.0)
 ## Mnoznik odstepow miedzy ofiarami przy tej wizycie (<= 1, bez zapisu).
 var fox_kill_speed: float = 1.0
 
@@ -362,6 +383,23 @@ func sick_count() -> int:
 	return count
 
 
+## 13.8.0 (Z3): chore pisklęta (zawsze padna).
+func sick_chick_count() -> int:
+	var count := 0
+	for chick: Chick in chicks:
+		if chick.sick:
+			count += 1
+	return count
+
+
+## Czy jest chora DOROSLA kura danej rasy - tylko od niej zarazaja sie pisklęta.
+func has_sick_adult(breed_id: String) -> bool:
+	for hen: Chicken in chickens:
+		if hen.sick and hen.breed_id == breed_id:
+			return true
+	return false
+
+
 func vaccinated_count() -> int:
 	var count := 0
 	for hen: Chicken in chickens:
@@ -499,6 +537,18 @@ func egg_capacity() -> int:
 		return maxi(1, int(storage.get("egg_capacity", 200)))
 	return maxi(1, int(current_building_upgrade("storage").get(
 			"egg_capacity", storage.get("egg_capacity", 200))))
+
+
+## 13.8.0 (A8): lepszy magazyn wolniej psuje jaja. Poziom 0 = x1, najwyzszy
+## = x`spoil_slowdown_max` (3), miedzy nimi liniowo. Jaja starzeja sie
+## o czas / ten mnoznik.
+func egg_spoil_slowdown() -> float:
+	var storage: Dictionary = GameData.balance().get("buildings", {}).get("storage", {})
+	var top := (storage.get("upgrades", []) as Array).size()
+	var most := maxf(1.0, float(storage.get("spoil_slowdown_max", 3.0)))
+	if top <= 0:
+		return 1.0
+	return 1.0 + (most - 1.0) * clampf(float(storage_level) / top, 0.0, 1.0)
 
 
 ## Ile jaj jeszcze sie zmiesci.

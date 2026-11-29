@@ -24,7 +24,7 @@
 		"pasza": "jedzenie paszy i glod",
 		"inkubacja": "wysiadywanie jaj w inkubatorze",
 		"dorastanie": "dorastanie pisklat do doroslej kury",
-		"psucie": "psucie sie jaj w magazynie i znikanie zwlok",
+		"psucie": "psucie sie jaj w magazynie (zwloki leza czas ZEGARA - psucie.zwloki_leza_na_zegarku)",
 		"lis": "jak czesto przychodzi lis (nie dotyczy nocy - noc jest prawdziwa)",
 		"choroba": "wybuchy i przebieg zarazy",
 		"budowy": "czas budowy kurnika, magazynu, inkubatora",
@@ -127,7 +127,7 @@
 	},
 	"psucie": {
 		"jaja_psuja_sie_po": "8 d",
-		"zwloki_znikaja_po": "12 h"
+		"zwloki_leza_na_zegarku": "24 h"
 	},
 	"lis": {
 		"losowanie_co": "48 h",

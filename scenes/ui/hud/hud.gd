@@ -20,6 +20,10 @@ func _ready() -> void:
 	_make_admin_bar()
 	_make_night_label()
 	_make_options()
+	# 13.8.0 (A6): lopata do zakopania zwlok, pod panelami.
+	var shovel := ShovelButton.new()
+	_root.add_child(shovel)
+	_root.move_child(shovel, _root.get_node("AchievementsPanel").get_index())
 	_refresh()
 
 

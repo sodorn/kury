@@ -34,7 +34,8 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		batches.append({"breed": batch.breed_id, "elapsed": batch.elapsed, "count": batch.count})
 	var chicks := []
 	for chick: Chick in state.chicks:
-		chicks.append({"breed": chick.breed_id, "grown": chick.grown, "rooster": chick.rooster})
+		chicks.append({"breed": chick.breed_id, "grown": chick.grown, "rooster": chick.rooster,
+				"sick": chick.sick, "sick_s": chick.sick_seconds})
 	var corpses := []
 	for corpse: Corpse in state.corpses:
 		corpses.append(corpse.to_dict())
@@ -47,6 +48,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"feed": state.feed,
 		"days": state.days,
 		"founded_day": state.founded_day,
+		"subsidy_day": state.subsidy_day,
 		"played_real": state.played_real,
 		"button_modes": state.button_modes,
 		"unlocked": state.unlocked_breeds,
@@ -111,6 +113,7 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	# 13.7.0: dzien kalendarzowy. Stary zapis: licznik dni idzie dalej od
 	# tego, co gracz mial, a od dzis rosnie o polnocy.
 	state.founded_day = int(data.get("founded_day", -1))
+	state.subsidy_day = int(data.get("subsidy_day", -1))
 	if state.founded_day < 0:
 		state.founded_day = FarmState.day_index(Time.get_unix_time_from_system()) - state.days
 	state.played_real = maxf(0.0, float(data.get("played_real", 0.0)))
@@ -253,8 +256,11 @@ static func from_dict(data: Dictionary) -> Dictionary:
 		if GameData.breed(breed_id).is_empty():
 			continue
 		# Zapisy sprzed 12.18 nie znaly plci piskląt - wtedy kazde bylo kurka.
-		state.chicks.append(Chick.create(breed_id, float(entry.get("grown", 0.0)),
-				bool(entry.get("rooster", false))))
+		var chick := Chick.create(breed_id, float(entry.get("grown", 0.0)),
+				bool(entry.get("rooster", false)))
+		chick.sick = bool(entry.get("sick", false))
+		chick.sick_seconds = float(entry.get("sick_s", 0.0))
+		state.chicks.append(chick)
 	for entry: Dictionary in data.get("corpses", []):
 		if GameData.breed(String(entry.get("breed", ""))).is_empty():
 			continue
