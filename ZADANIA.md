@@ -32,59 +32,75 @@ wlasciciela). Wczesniej 13.2 (magazyny skokami: 200 / 1 000 / 3 000 /
 
 ---------------------------------------------------------------------------
 
-## PLAN 13.8.0 — DO AKCEPTACJI WLASCICIELA (29.11, 16:15)
+## PROGRAM WDROZENIA 13.8.0 (zaakceptowany z uwagami 29.11, 16:34)
 
-Zamowione 29.11 15:54. Nic z tego nie jest jeszcze zrobione.
+Wlasciciel: "Jeszcze nic nie wdrazamy" - ponizej program i checklista.
+Wdrozenie dopiero na jego sygnal.
 
-P1. PORZADEK W DOKUMENTACJI (przeglad zrobiony 29.11):
-    Docelowo:
+CO ZMIENIAMY
+P1. Dokumentacja (przeglad zrobiony 29.11):
       README.md                   krotko: co to jest, mapa plikow
       ZADANIA.md                  tylko kolejka: zatwierdzone, nastepne
       POMYSLY.md                  pomysly bez decyzji (C2-C7, F, G, A11,
                                   stare POMYSLY 3-7, SKRZYNKA bez decyzji)
-      PODRECZNIK_GRACZA.txt       zamiast INSTRUKCJA.txt; ASCII; przejrzany
-                                  w calosci; nowe: nazwy ferm, Opcje,
-                                  suwak/klik, czas natury i tempo, prezenty
-      DOKUMENTACJA_TECHNICZNA.md  zamiast .txt; Markdown; wszystkie 17
+      PODRECZNIK_GRACZA.txt       zamiast INSTRUKCJA.txt (ASCII, generator
+                                  tools/gen_podrecznik.py), caly przejrzany;
+                                  nowe: nazwy ferm, Opcje, suwak/klik, czas
+                                  natury i tempo, prezenty i uroki
+      DOKUMENTACJA_TECHNICZNA.md  zamiast .txt (Markdown), wszystkie 17
                                   rozdzialow przejrzane; czas.json opisany
                                   wprost (bez warstwy zgodnosci w dane.py);
                                   rozkazy, ustawienia_gry, zapis warunkowy,
                                   nazwy, suwak/klik
-      PODRECZNIK_ADMINA.md        NOWY: scalone SCIAGAWKA.md +
-                                  INSTRUKCJA_SERWER.md + WERSJE.md: ferma
+      PODRECZNIK_ADMINA.md        NOWY: SCIAGAWKA.md + INSTRUKCJA_SERWER.md
+                                  + WERSJE.md + docs/SNAPSHOTY.md: ferma
                                   000000, Actions, cofanie wersji, pliki do
                                   samodzielnej edycji, serwer, kopie
-      PROJECT_STATE.md            odchudzony z 1845 do ok. 100 wierszy:
-                                  stan, zasady pracy, wskazniki (historia
-                                  zostaje w git i release_notes/)
-      release_notes/              bez zmian
-    Do usuniecia: UWAGI.md (uwagi do 6.0, zalatwione; otwarte -> POMYSLY),
-      WERSJE.md, SCIAGAWKA.md, INSTRUKCJA_SERWER.md (scalone),
-      docs/BOT_24H_12.18.txt (raport bota z 12.18), docs/supabase.sql
-      (starsza kopia tools/supabase_setup.sql), tools/balance_model.py,
-      tools/economy_model.py, tools/upgrade_pacing.py (modele starego
-      czasu, nie dzialaja od 13.7.0).
-P2. MINIATURKI W SKLEPIE (= postac na wybiegu): nowe kury jedwabista,
-    pawlowska, szabo wg zdjec (projekty pokazane 29.11). Do tego pasujace
-    koguty. Szabo (chabo): bardzo krotkie nogi, wielki pionowy ogon wyzej
-    niz glowa, duzy grzebien, skrzydla do ziemi. Jedwabista: puch jak
-    futro, pompon, ciemna twarz, turkusowe uszka, opierzone szare nogi.
-    Pawlowska: zlota z czarnymi cetkami, pionowy czubek, broda i baczki,
-    opierzone nogi, grzebien w ksztalcie V.
-P3. DUZE PORTRETY W OSIAGNIECIACH: do wymiany w calosci (wlasciciel szuka
-    zdjec). Do czasu zdjec: zamiast portretu powiekszona miniaturka ze
-    sklepu.
-P4. Male rzeczy z kolejki:
+      PROJECT_STATE.md            z 1845 do ok. 100 wierszy (stan, zasady
+                                  pracy, wskazniki; historia w git
+                                  i release_notes/)
+    Usuwamy: UWAGI.md, WERSJE.md, SCIAGAWKA.md, INSTRUKCJA_SERWER.md,
+      docs/BOT_24H_12.18.txt, tools/supabase_setup.sql (STARSZA kopia -
+      aktualna jest docs/supabase.sql), tools/balance_model.py,
+      tools/economy_model.py, tools/upgrade_pacing.py, INSTRUKCJA.txt,
+      DOKUMENTACJA_TECHNICZNA.txt, propozycje/ (po wdrozeniu grafik).
+P2. Miniaturki (sklep + wybieg): szabo wg projektu v1 (zaakceptowany);
+    jedwabista i pawlowska - uproszczone wersje obrazkow GPT od
+    wlasciciela (pokazac do akceptacji przed wdrozeniem). Uwagi 29.11:
+    jedwabista "wyglada jak muflon" (v2 bez ciemnej twarzy w
+    propozycje/porownanie_v2.png), pawlowska - bez mocnych czarnych kresek
+    (v2: delikatne cetki). Do tego pasujace koguty.
+P3. Portrety w Osiagnieciach: obrazki GPT od wlasciciela DOKLADNIE tak jak
+    sa (jedwabista, pawlowska) - przy wdrozeniu 13.8.0. CZEKA NA PLIKI
+    (nie doszly 29.11). Pozostale portrety: do czasu zdjec powiekszona
+    miniaturka ze sklepu zamiast obecnego portretu.
+P4. Male rzeczy:
     A6  Martwe kury leza do doby; lopata = pochowaj wszystkie; ofiary
         zarazy zielonkawe, bez krwi.
     A8  Wyzszy magazyn wydluza psucie jaj (do 3 x na najwyzszym).
     A9  Lis bez psa i plotu grasuje 2 x dluzej.
     B2a "Wczytaj ferme z kodu" z panelu kurnika do Opcji.
     B2c Opcja "Stale godziny dnia i nocy" (7:00-20:00, do zmiany).
-P5. POZNIEJ (wlasciciel: "o backupach pomyslimy pozniej"): snapshoty co
-    godzine w Supabase (pg_cron + tabela historii, 7 dni wstecz) - wymaga
-    jednorazowego wklejenia SQL w Supabase SQL Editor przez wlasciciela;
-    do tego D4 "Przywroc ferme".
+P5. Snapshoty co godzine: robi WLASCICIEL wg docs/SNAPSHOTY.md (SQL
+    sprawdzony na lokalnym PostgreSQL 16; pg_cron sprawdzi krok 6).
+    Po nich: D4 "Przywroc ferme" jako GitHub Action (wymaga klucza
+    serwisowego w sekretach GitHuba) - w kolejnej wersji.
+
+CHECKLISTA WDROZENIA 13.8.0
+  [ ] wlasciciel: pliki GPT (jedwabista, pawlowska) w czacie
+  [ ] uproszczone miniaturki z GPT pokazane i zaakceptowane
+  [ ] P2 grafiki kur i kogutow podmienione, zrzut sklepu i wybiegu
+  [ ] P3 portrety: GPT 1:1 dla dwoch ras, reszta - powiekszona miniaturka
+  [ ] P4 A6, A8, A9, B2a, B2c + testy logiki do kazdego
+  [ ] P1 nowe pliki, generatory (gen_podrecznik.py, gen_dokumentacja -> .md),
+      test "podrecznik aktualny", CI (buduj-i-wdroz.yml: nazwy plikow,
+      paths-ignore), usuniete smieci, brak martwych odnosnikow (grep)
+  [ ] wersja 13.8.0 w game_data.gd i project.godot
+  [ ] testy logiki 0 bledow (takze KURY_BEZ_SERWERA=1), test dymny OK
+  [ ] release_notes/13.8.0_<data>_<godzina>.md, PROJECT_STATE.md
+  [ ] commit + push, galaz v13.8.0-..., CI zielone
+  [ ] version.json na gh-pages = 13.8.0.N, paczka zawiera nowe pliki
+  [ ] krotka odpowiedz dla wlasciciela
 
 ## PLAN WDROZENIA 29.11 (z notatki wlasciciela "v13.1.0" + przeglad tygodnia)
 
