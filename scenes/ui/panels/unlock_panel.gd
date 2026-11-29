@@ -120,7 +120,7 @@ func _fill(breed: Dictionary) -> void:
 		tr("UNLOCK_PRICE") % NumberFormat.money(float(breed.get("price", 0))),
 		tr("UNLOCK_EGG" if breed.get("rarity", "") == "RARITY_COMMON" else "UNLOCK_EGG_HATCH") % [
 			NumberFormat.small_money(float(breed.get("egg_value", 0))),
-			NumberFormat.duration(float(breed.get("egg_seconds", 0)) / GameData.time_scale())],
+			NumberFormat.duration(Czas.to_real("jaja", float(breed.get("egg_seconds", 0))))],
 	]
 	_portrait.texture = _breed_image(breed)
 

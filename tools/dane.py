@@ -9,6 +9,7 @@ co gra.
 
 import json
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -22,9 +23,89 @@ def rozbudowy() -> dict:
     return load_json("rozbudowy.json")
 
 
+# ---------------------------------------------------------------- 13.7.0
+# Czas: data/czas.json trzyma czasy NATURY, gra dzieli je przez tempo
+# (tempo_gry x tempo grupy). Generatory dokumentow pisza czasy na ZEGARKU przy
+# tempie z pliku, wiec tlumaczymy je tu na dawne klucze w sekundach/minutach
+# zegara (offline.scale = 1: "sekunda gry" = sekunda zegara).
+
+_UNITS = {"": 1, "s": 1, "sek": 1, "min": 60, "m": 60, "h": 3600, "godz": 3600,
+          "d": 86400, "dni": 86400, "dzien": 86400, "doba": 86400, "tyg": 604800,
+          "mies": 2592000, "rok": 31536000, "lat": 31536000}
+
+
+def parse(value) -> float:
+    """Jak Czas.parse w grze: "30 s", "15 min", "6 h 24 min", "21 d", "18 tyg"."""
+    if isinstance(value, (int, float)):
+        return float(value)
+    total = 0.0
+    for num, unit in re.findall(r"([0-9]+(?:[.,][0-9]+)?)\s*([a-ząćęłńóśźż]*)", str(value).lower()):
+        total += float(num.replace(",", ".")) * _UNITS.get(unit, 0)
+    return total
+
+
+def czas_cfg() -> dict:
+    return load_json("czas.json")
+
+
+def tempo(group: str) -> float:
+    c = czas_cfg()
+    return float(c.get("tempo_gry", 1)) * float(c.get("tempo", {}).get(group, 1))
+
+
+def real(group: str, nature) -> float:
+    """Czas natury -> sekundy zegara przy tempie z pliku."""
+    return parse(nature) / tempo(group)
+
+
+def load_breeds() -> list:
+    """breeds.json + czasy z czas.json w SEKUNDACH ZEGARA (tempo z pliku)."""
+    breeds = load_json("breeds.json")
+    rasy = czas_cfg()["rasy"]
+    for b in breeds:
+        r = rasy[b["id"]]
+        b["eggs_per_year"] = float(r["jaj_rocznie"])
+        b["egg_seconds"] = 365.25 * 86400 / float(r["jaj_rocznie"]) / tempo("jaja")
+        b["incubate_seconds"] = real("inkubacja", r["wysiadywanie"])
+        b["grow_seconds"] = real("dorastanie", r["dojrzewanie"])
+    return breeds
+
+
+def legacy_time_keys(bal: dict) -> dict:
+    """Dawne klucze czasu (zegar przy tempie z pliku) - dla generatorow."""
+    c = czas_cfg()
+    eco = bal.setdefault("economy", {})
+    hun = bal.setdefault("hunger", {})
+    fox = bal.setdefault("fox", {})
+    dis = bal.setdefault("disease", {})
+    bal.setdefault("offline", {})["scale"] = 1.0
+    p = c["pasza"]
+    eco["feed_per_hen_minute"] = float(p["kura_dziennie_kg"]) * tempo("pasza") / 1440.0
+    eco["chick_feed_multiplier"] = float(p["piskle_czesc_porcji"])
+    hun["grace_minutes"] = real("pasza", p["glod_karencja"]) / 60.0
+    hun["death_interval_seconds"] = real("pasza", p["glod_padniecie_co"])
+    hun["corpse_seconds"] = real("psucie", c["psucie"]["zwloki_znikaja_po"])
+    eco["egg_spoil_hours"] = real("psucie", c["psucie"]["jaja_psuja_sie_po"]) / 3600.0
+    lis = c["lis"]
+    fox["roll_minutes"] = real("lis", lis["losowanie_co"]) / 60.0
+    fox["grace_minutes"] = real("lis", lis["karencja_na_starcie"]) / 60.0
+    fox["lurk_comeback_min_minutes"] = real("lis", lis["powrot_z_krzakow_min"]) / 60.0
+    fox["lurk_comeback_max_minutes"] = real("lis", lis["powrot_z_krzakow_max"]) / 60.0
+    ch = c["choroba"]
+    dis["roll_seconds"] = real("choroba", ch["losowanie_co"])
+    dis["rate_per_hour"] = [[n, r * tempo("choroba") / 24.0] for n, r in ch["szansa_na_dobe"]]
+    dis["grace_minutes"] = real("choroba", ch["karencja_na_starcie"]) / 60.0
+    dis["death_minutes"] = real("choroba", ch["smierc_chorej_po"]) / 60.0
+    dis["spread_seconds"] = real("choroba", ch["zarazanie_co"])
+    dis["spread_min_seconds"] = real("choroba", ch["zarazanie_najszybciej_co"])
+    dis["calm_hours_min"] = real("choroba", ch["spokoj_po_ognisku_min"]) / 3600.0
+    dis["calm_hours_max"] = real("choroba", ch["spokoj_po_ognisku_max"]) / 3600.0
+    return bal
+
+
 def _common(lv: dict) -> dict:
     return {"name": lv["nazwa"], "price": float(lv.get("cena", 0)),
-            "build_minutes": float(lv.get("budowa_min", 0))}
+            "build_minutes": real("budowy", lv.get("budowa", 0)) / 60.0}
 
 
 def apply_upgrades(bal: dict, plik: dict) -> dict:
@@ -66,14 +147,15 @@ def apply_upgrades(bal: dict, plik: dict) -> dict:
          "damage_min": int(lv["obrazenia_min"]), "damage_max": int(lv["obrazenia_max"]),
          "deaf_chance": float(lv["nie_slyszy_proc"]) / 100.0,
          "quit_chance": float(lv["tchorzy_proc"]) / 100.0, "quit_after": float(lv["tchorzy_po_s"]),
-         "life_days_min": float(lv["zyje_dni_min"]), "life_days_max": float(lv["zyje_dni_max"])}
+         "life_days_min": real("pies", lv["zyje_min"]) / 86400.0,
+         "life_days_max": real("pies", lv["zyje_max"]) / 86400.0}
         for lv in plik["pies"]]
     return bal
 
 
 def load_balance() -> dict:
     """balance.json z nalozonymi poziomami z rozbudowy.json - tak jak w grze."""
-    return apply_upgrades(load_json("balance.json"), rozbudowy())
+    return legacy_time_keys(apply_upgrades(load_json("balance.json"), rozbudowy()))
 
 
 def weight(kg: float) -> str:

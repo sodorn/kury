@@ -24,9 +24,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import dane  # noqa: E402  (poziomy budynkow z data/rozbudowy.json)
 
 BAL = dane.load_balance()
-BREEDS = json.loads((ROOT / "data" / "breeds.json").read_text(encoding="utf-8"))
-if isinstance(BREEDS, dict):
-    BREEDS = BREEDS["breeds"]
+BREEDS = dane.load_breeds()
 
 W = 78  # szerokosc ramki
 
@@ -340,7 +338,7 @@ MAGAZYN MA LIMIT. Przy pelnym magazynie kury przestaja odkladac jaja - nowe
 po prostu przepadaja. Limit podnosisz rozbudowa magazynu.
 """)
 para("""
-JAJA GNIJA. Niesprzedane jajko psuje sie po %g godzinach REALNEGO czasu
+JAJA GNIJA. Niesprzedane jajko psuje sie po %g godzinach
 i znika z magazynu. Nie da sie zrobic zapasu na tydzien.
 """ % ECO["egg_spoil_hours"])
 
@@ -610,11 +608,20 @@ raw("""
 
 title("15. CZAS W GRZE")
 para("""
-Czas gry plynie %g razy wolniej od zegarka: jedna minuta przy zegarku to okolo
-%d sekund w grze. Wszystkie czasy w tej instrukcji i W GRZE (panele, budowy,
-"pasza starczy na", wiek gospodarstwa) sa podane przy zegarku - w czasie
-ziemskim. Gra nie pokazuje juz "dni gospodarstwa".
-""" % (round(1.0 / SCALE, 2), round(60 * SCALE)))
+Czasy w grze sa wziete z natury: kura znosi tyle jaj rocznie co prawdziwa,
+jaja wysiaduje sie 21 dni, pisklę dorasta tyle tygodni co w zyciu. Gra
+biegnie jednak %s razy szybciej niz natura (tempo gry). Przy tym tempie
+leghorn znosi jajko co ok. %s, wyleg trwa %s, a pisklę leghorna
+dorasta %s. Wszystkie czasy w tej instrukcji i W GRZE (panele, budowy,
+"pasza starczy na") sa podane przy zegarku.
+""" % (zl(dane.czas_cfg()["tempo_gry"]).replace(" zl", ""),
+       czas(dane.load_breeds()[0]["egg_seconds"]), czas(dane.load_breeds()[0]["incubate_seconds"]),
+       czas(dane.load_breeds()[0]["grow_seconds"])))
+para("""
+Tempo moze zmienic admin gry - wtedy wszystkie czasy w grze skracaja sie albo
+wydluzaja. Noc jest prawdziwa (wschod i zachod slonca nad Polska), a dzien
+gospodarstwa to dzien kalendarzowy.
+""")
 para("""
 Gra liczy czas TAK SAMO, gdy grasz i gdy nie grasz. Zostawiona na noc ferma
 znosi jaja, zjada pasze, choruje i goszczy lisa. Po powrocie gra nadrabia

@@ -17,9 +17,20 @@ var eggs_on_ground: Array[String] = []
 var feed: float = 0.0
 ## Liczba dni gospodarstwa — rosnie z czasem gry, takze offline.
 var days: int = 0
-## Ulamek biezacego dnia (0.0 - 1.0); trzymany osobno, zeby dni liczyly sie
-## tak samo przy grze na zywo i przy nadrabianiu czasu.
-var day_fraction: float = 0.0
+## 13.7.0 (wlasciciel 29.11: "dzien to dzien astronomiczny"): numer dnia
+## kalendarzowego (czas polski) zalozenia fermy; `days` = ile dob minelo.
+var founded_day: int = -1
+
+
+## Numer dnia kalendarzowego czasu polskiego (zimowego, jak Daylight).
+static func day_index(unix: float) -> int:
+	return int(floor((unix + 3600.0) / 86400.0))
+## 13.7.0: ile sekund ZEGARA farma istnieje w symulacji (karencje lisa
+## i choroby na starcie gry).
+var played_real: float = 0.0
+## 13.7.0 (wlasciciel 29.11): suwak czy zwykly przycisk - osobno dla
+## kazdego rodzaju akcji (Game.BUTTON_KINDS), osobno dla kazdej fermy.
+var button_modes: Dictionary = {}
 
 ## Cale stado: kury i koguty razem. `Chicken.is_rooster` rozstrzyga, kto jest kim.
 var chickens: Array[Chicken] = []
@@ -234,6 +245,7 @@ var win_reason: String = ""
 ## Tworzy stan nowej gry z sekcji "start" pliku data/balance.json.
 static func from_start_config(start: Dictionary) -> FarmState:
 	var state := FarmState.new()
+	state.founded_day = day_index(Time.get_unix_time_from_system())
 	state.money = float(start.get("money", 0))
 	state.feed = float(start.get("feed", 0))
 	for breed_id: String in start.get("hens", []):
@@ -371,7 +383,7 @@ func unvaccinated_count() -> int:
 ## Szansa na wybuch choroby na GODZINE realna przy danym stadzie. Krzywa
 ## z `disease.rate_per_hour` — pary [liczba ptakow, szansa na godzine],
 ## miedzy punktami liniowo, ponizej pierwszego i powyzej ostatniego plasko.
-static func disease_rate_per_hour(flock: int) -> float:
+static func disease_rate_per_day(flock: int) -> float:
 	# 13.1.0: powyzej exp_from_hens krzywa nie rosnie liniowo, tylko
 	# wykladniczo od wartosci w tym punkcie.
 	var start := int(GameData.balance().get("disease", {}).get("exp_from_hens", 50))
@@ -381,7 +393,7 @@ static func disease_rate_per_hour(flock: int) -> float:
 
 
 static func _disease_curve(flock: int) -> float:
-	var points: Array = GameData.balance().get("disease", {}).get("rate_per_hour", [])
+	var points: Array = GameData.balance().get("disease", {}).get("rate_per_day", [])
 	if points.is_empty():
 		return 0.0
 	var first: Array = points[0]
@@ -410,12 +422,9 @@ func is_unlocked(_breed_id: String) -> bool:
 	return true
 
 
-## Ile czasu gry uplynelo od zalozenia farmy, w sekundach. Liczone z licznika
-## dni, wiec nie wymaga osobnego pola w zapisie. Lis i choroba daja farmie
-## spokoj przez pierwsze pol godziny i wlasnie to tu sprawdzaja.
+## Ile sekund ZEGARA farma istnieje w symulacji (13.7.0).
 func played_seconds() -> float:
-	var day_seconds := float(GameData.balance().get("day", {}).get("seconds", 600.0))
-	return (float(days) + day_fraction) * day_seconds
+	return played_real
 
 
 ## Czy gracz ma po jednej kurze kazdej rasy w grze.
@@ -480,10 +489,6 @@ func eggs_value() -> float:
 	return total
 
 
-## Do ilu sekund realnych jaja z jednego "wiaderka" sa traktowane razem.
-## Godzina wystarcza: przy szesciogodzinnym terminie przydatnosci daje to
-## najwyzej siedem wiaderek na rase, a nie tysiac wpisow po jednym jaju.
-const EGG_BUCKET_SECONDS := 3600.0
 
 
 ## Limit jaj w magazynie. Bez niego gra przechodzila sie sama: wystarczylo
@@ -511,12 +516,18 @@ func add_egg(breed_id: String, count: int = 1) -> int:
 	# Rownolegle prowadzimy metryke wieku, zeby wiedziec, ktore jaja sie
 	# zestarzaly. Najmlodsze wiaderko dobieramy, dopoki nie ma godziny.
 	var buckets: Array = egg_ages.get(breed_id, [])
-	if buckets.is_empty() or float(buckets[buckets.size() - 1][1]) >= EGG_BUCKET_SECONDS:
+	if buckets.is_empty() or float(buckets[buckets.size() - 1][1]) >= egg_bucket_seconds():
 		buckets.append([count, 0.0])
 	else:
 		buckets[buckets.size() - 1][0] = int(buckets[buckets.size() - 1][0]) + count
 	egg_ages[breed_id] = buckets
 	return count
+
+
+## 13.7.0: szerokosc wiaderka wieku jaj = 1/8 terminu przydatnosci (czas
+## natury). Dawniej stala godzina zegara przy terminie 4 h.
+static func egg_bucket_seconds() -> float:
+	return maxf(1.0, float(GameData.balance().get("economy", {}).get("egg_spoil_seconds", 0.0)) / 8.0)
 
 
 ## Zabiera `count` jaj danej rasy z magazynu. Zwraca, ile udalo sie zabrac.
@@ -573,13 +584,18 @@ func age_eggs(real: float, spoil_seconds: float) -> int:
 	return spoiled
 
 
-## Ile paszy zjada cale stado w ciagu minuty. Kazda kura je tyle samo,
-## niezaleznie od rasy; pisklęta jedza polowe porcji doroslej kury.
-func feed_per_minute() -> float:
+## Ile kg paszy zjada cale stado na DOBE natury (13.7.0). Kazda kura tyle
+## samo, pisklęta czesc porcji. Na zegarku: x tempo grupy "pasza" / 86400.
+func feed_per_day() -> float:
 	var economy: Dictionary = GameData.balance().get("economy", {})
-	var per_hen := float(economy.get("feed_per_hen_minute", 0.085))
+	var per_hen := float(economy.get("feed_per_hen_day", 0.12))
 	var chick_share := float(economy.get("chick_feed_multiplier", 0.5))
 	return chickens.size() * per_hen + chicks.size() * per_hen * chick_share
+
+
+## Ile kg paszy stado zjada na GODZINE zegara przy obecnym tempie (dzien).
+func feed_per_real_hour() -> float:
+	return feed_per_day() * Czas.factor("pasza") / 24.0
 
 
 ## Mnoznik predkosci inkubatora. Kury jedwabiste slyna z tego, ze chetnie
@@ -619,19 +635,21 @@ func upgrade_entry(building_id: String) -> Dictionary:
 	return next_building_upgrade(building_id)
 
 
-## Ile sekund REALNYCH trwa budowa nastepnego poziomu (0 = od razu).
+## Ile trwa budowa nastepnego poziomu - CZAS NATURY (0 = od razu). Na
+## zegarku: / tempo grupy "budowy" (Czas.to_real).
 func build_seconds(building_id: String) -> float:
-	return maxf(0.0, float(upgrade_entry(building_id).get("build_minutes", 0.0)) * 60.0)
+	return maxf(0.0, float(upgrade_entry(building_id).get("build_seconds", 0.0)))
 
 
 func is_building(building_id: String) -> bool:
 	return construction.has(building_id)
 
 
-## Sekundy realne do konca budowy (0, gdy nic sie nie buduje).
+## Sekundy ZEGARA do konca budowy przy obecnym tempie (0 = nic sie nie
+## buduje). Stan trzyma czas natury.
 func construction_left(building_id: String) -> float:
 	var job: Array = construction.get(building_id, [])
-	return float(job[0]) if job.size() >= 2 else 0.0
+	return Czas.to_real("budowy", float(job[0])) if job.size() >= 2 else 0.0
 
 
 ## Postep budowy 0..1.
@@ -689,10 +707,10 @@ func roll_dog_life() -> void:
 	if ups.is_empty():
 		return
 	var cfg: Dictionary = ups[mini(dog_level, ups.size()) - 1]
-	var low := float(cfg.get("life_days_min", 10.0))
-	var high := maxf(low, float(cfg.get("life_days_max", 10.0)))
-	var days := clampf(randfn((low + high) / 2.0, maxf(0.01, (high - low) / 4.0)), low, high)
-	dog_life = days * 86400.0
+	# 13.7.0: czas natury (sekundy), na zegarku / tempo grupy "pies".
+	var low := float(cfg.get("life_seconds_min", 864000.0))
+	var high := maxf(low, float(cfg.get("life_seconds_max", 864000.0)))
+	dog_life = clampf(randfn((low + high) / 2.0, maxf(1.0, (high - low) / 4.0)), low, high)
 
 
 ## Opis nastepnego ulepszenia budynku albo pusty slownik, gdy to juz maksimum.

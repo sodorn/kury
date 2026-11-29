@@ -62,7 +62,8 @@ func _ready() -> void:
 
 
 func _zmierz(farma: Array, styl: Array) -> void:
-	var scale := GameData.time_scale()
+	# 13.7.0: advance bierze sekundy zegara.
+	var scale := 1.0
 	var pierwsze: Array[float] = []
 	var nigdy := 0
 	var wejscia := 0

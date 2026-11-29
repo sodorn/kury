@@ -335,7 +335,8 @@ func _build_incubator() -> void:
 						return ""
 					var batch: EggBatch = Game.state.incubating[index]
 					return "%d%% · %s" % [int(batch.progress() * 100.0),
-							_countdown(batch.total_seconds() - batch.elapsed)])
+							_countdown(batch.total_seconds() - batch.elapsed, "inkubacja",
+									Game.state.incubation_speed())])
 
 	_add_group("PANEL_CHICKS_GROUP", func() -> bool: return not Game.state.chicks.is_empty())
 	for slot in 6:
@@ -355,7 +356,7 @@ func _build_incubator() -> void:
 						return ""
 					var chick: Chick = Game.state.chicks[index]
 					return "%d%% · %s" % [int(chick.progress() * 100.0),
-							_countdown(chick.total_seconds() - chick.grown)])
+							_countdown(chick.total_seconds() - chick.grown, "dorastanie")])
 	_add_dynamic_row(
 			func() -> String: return tr("PANEL_CHICKS_MORE") if Game.state.chicks.size() > 6 else "",
 			func() -> String: return str(Game.state.chicks.size() - 6))
@@ -428,7 +429,7 @@ func _build_shop() -> void:
 	# Pasza: worek, big-bag i 10 t (ta ostatnia suwakiem - to 16 000 zl).
 	for option in FarmState.feed_option_count():
 		var big := option >= 2
-		var feed_button: Button = _grid_slide(&"BuyButton") if big else _grid_button(&"BuyButton")
+		var feed_button: Button = _grid_kind("duza_pasza" if big else "pasza", &"BuyButton")
 		feed_button.name = "Feed%d" % option
 		feed_button.pressed.connect(func() -> void: _on_buy_feed(option))
 		buy_col.add_child(feed_button)
@@ -443,7 +444,7 @@ func _build_shop() -> void:
 			feed_button.text = text)
 
 	# Jaja: partia (100), 80% i wszystkie.
-	var sell_lot := _grid_button(&"SellButton")
+	var sell_lot := _grid_kind("sprzedaz_jaj", &"SellButton")
 	sell_lot.name = "SellEggs"
 	sell_lot.pressed.connect(_on_sell_eggs)
 	sell_col.add_child(sell_lot)
@@ -453,7 +454,7 @@ func _build_shop() -> void:
 		sell_lot.text = tr("PANEL_SELL_EGGS") % [NumberFormat.eggs(n if n > 0 else Game.egg_sale_lot()),
 				NumberFormat.money(FarmState.eggs_worth(Game.state.oldest_eggs(n)))])
 	# 13.0 (wlasciciel 26.11): sprzedaj 80% jaj z magazynu.
-	var sell_most := _grid_button(&"SellButton")
+	var sell_most := _grid_kind("sprzedaz_jaj", &"SellButton")
 	sell_most.name = "SellEggsMost"
 	sell_most.pressed.connect(_on_sell_eggs_share)
 	sell_col.add_child(sell_most)
@@ -463,7 +464,7 @@ func _build_shop() -> void:
 		sell_most.text = tr("PANEL_SELL_EGGS_SHARE") % [NumberFormat.compact(n),
 				NumberFormat.money(FarmState.eggs_worth(Game.state.oldest_eggs(n)))])
 	# 13.1.0: sprzedaj wszystkie jaja.
-	var sell_all := _grid_button(&"SellButton")
+	var sell_all := _grid_kind("sprzedaz_jaj", &"SellButton")
 	sell_all.name = "SellEggsAll"
 	sell_all.pressed.connect(_on_sell_eggs_all)
 	sell_col.add_child(sell_all)
@@ -475,7 +476,7 @@ func _build_shop() -> void:
 
 	# 13.1.0 (wlasciciel 29.11): sprzedaj 80% kur i kogutow kazdej rasy
 	# (zostaja min. 3 kury i 1 kogut kazdej rasy). Suwakiem - to cale stado.
-	var sell_flock := _grid_slide(&"SellButton")
+	var sell_flock := _grid_kind("sprzedaz_stada", &"SellButton")
 	sell_flock.name = "SellFlockMost"
 	sell_flock.pressed.connect(_on_sell_flock_share)
 	_actions.add_child(sell_flock)
@@ -486,7 +487,7 @@ func _build_shop() -> void:
 
 	# Weterynaria: leku nie ma (12.20) — szczepienie chroni zdrowe stado.
 	# Od 12.25 zwykly przycisk, bez suwaka (wlasciciel 25.11).
-	var vaccine := _grid_button(&"")
+	var vaccine := _grid_kind("szczepienie", &"")
 	vaccine.name = "Vaccine"
 	vaccine.pressed.connect(_on_buy_vaccine)
 	_actions.add_child(vaccine)
@@ -516,7 +517,8 @@ func _disease_text() -> String:
 		if state.outbreak_left > 0:
 			return tr("PANEL_DISEASE_ON") % [rasa, state.outbreak_left, state.sick_count()]
 		return tr("PANEL_DISEASE_ON_DONE") % state.sick_count()
-	var rate := FarmState.disease_rate_per_hour(state.chickens.size())
+	# Szansa na GODZINE zegara przy obecnym tempie (progi jak dotad).
+	var rate := FarmState.disease_rate_per_day(state.chickens.size()) * Czas.factor("choroba") / 24.0
 	var level := 0
 	if rate > 0.0:
 		level = 1
@@ -633,7 +635,7 @@ func _add_action(primary: bool, enabled_provider: Callable, text_provider: Calla
 		if button.disabled and price_provider.is_valid() and Game.state != null:
 			var brak: float = float(price_provider.call()) - Game.state.money
 			if brak > 0.0:
-				if button is SlideButton and (button as SlideButton).compact:
+				if button.has_meta("compact"):
 					base += " · " + tr("PANEL_MISSING_SHORT") % NumberFormat.money(brak)
 				else:
 					base += "\n" + tr("PANEL_MISSING_MONEY") % NumberFormat.money(brak)
@@ -681,8 +683,8 @@ func _add_upgrade(building_id: String, effect_provider: Callable) -> void:
 				if Game.state.is_building(building_id):
 					return 0.0
 				return float(Game.state.upgrade_entry(building_id).get("price", 0)),
-			_upgrades, true)
-	_make_compact(slide as SlideButton)
+			_upgrades, Game.use_slider("rozbudowy"))
+	_compact(slide)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	var head := HBoxContainer.new()
@@ -735,8 +737,8 @@ func _add_purchase(building_id: String, slide_key: String, effect_provider: Call
 			func() -> void: _on_upgrade(building_id),
 			func() -> bool: return not Game.state.next_building_upgrade(building_id).is_empty(),
 			func() -> float: return float(Game.state.next_building_upgrade(building_id).get("price", 0)),
-			_upgrades, true)
-	_make_compact(slide as SlideButton)
+			_upgrades, Game.use_slider("pies_plot"))
+	_compact(slide)
 
 
 ## Maly szary opis nad suwakiem (nazwa i dzialanie tego, co sie kupuje).
@@ -759,7 +761,7 @@ func _owned_name(building_id: String, level: int) -> String:
 
 ## Czas budowy nastepnego poziomu w zwyklym zdaniu ("budowa 12 min").
 func _build_time_text(building_id: String) -> String:
-	var seconds := Game.state.build_seconds(building_id)
+	var seconds := Czas.to_real("budowy", Game.state.build_seconds(building_id))
 	return tr("PANEL_UPGRADE_TIME") % NumberFormat.duration(seconds) if seconds > 0.0 else ""
 
 
@@ -779,26 +781,23 @@ func _level_name(building_id: String) -> String:
 func _add_feed_time_rows() -> void:
 	_add_row("PANEL_FEED_BURN",
 			func() -> String:
-				var per_hour := Game.state.feed_per_minute() * 60.0 * GameData.time_scale()
+				var per_hour := Game.state.feed_per_real_hour()
 				return tr("PANEL_FEED_BURN_VALUE") % NumberFormat.amount_only(per_hour))
 	_add_row("PANEL_FEED_LASTS",
 			func() -> String:
-				var per_min := Game.state.feed_per_minute()
+				var per_hour := Game.state.feed_per_real_hour()
 				if Game.state.feed <= 0.0:
 					return tr("PANEL_FEED_GONE")
-				if per_min <= 0.0:
+				if per_hour <= 0.0:
 					return "—"
-				# feed_per_minute jest na minute GRY; zamieniamy na zegar.
-				var game_seconds := Game.state.feed / per_min * 60.0
 				# 13.0.6: noce sie nie licza - kury wtedy nie jedza.
 				return NumberFormat.duration(Daylight.clock_for_day_seconds(
-						game_seconds / GameData.time_scale())))
+						Game.state.feed / per_hour * 3600.0)))
 
 
-## Ile czasu ZIEMSKIEGO minelo na farmie (z licznika dni gry).
+## Ile czasu ZIEMSKIEGO minelo na farmie (13.7.0: dni kalendarzowe).
 func _farm_age() -> float:
-	var day := float(GameData.balance().get("day", {}).get("seconds", 600.0))
-	return (Game.state.days + Game.state.day_fraction) * day / maxf(0.0001, GameData.time_scale())
+	return float(Game.state.days) * 86400.0
 
 
 func _refresh() -> void:
@@ -1083,11 +1082,10 @@ func _building_levels(building_id: String) -> int:
 	return upgrades.size() + 1
 
 
-## Sekundy GRY zamienione na czas, ktory gracz naprawde odczeka, i zapisane
-## po polsku. Czas w grze plynie wolniej niz zegarek, wiec bez tego dzielenia
-## "jeszcze 2 min" klamaloby o trzykrotnosc.
-func _countdown(game_seconds: float) -> String:
-	return NumberFormat.duration(game_seconds / maxf(0.001, GameData.time_scale()))
+## 13.7.0: czas NATURY grupy `group` zamieniony na czas, ktory gracz naprawde
+## odczeka przy obecnym tempie (Czas), zapisany po polsku.
+func _countdown(nature_seconds: float, group: String, speed: float = 1.0) -> String:
+	return NumberFormat.duration(Czas.to_real(group, nature_seconds) / maxf(0.001, speed))
 
 
 ## Karta rasy w sklepie: zdjecie (albo rysunek), nazwa, rzadkosc i przycisk.
@@ -1175,13 +1173,13 @@ func _add_breed_card(breed: Dictionary) -> void:
 	# (wyszarzona, gdy nie ma czego sprzedac), zeby kolumny sie nie rozjezdzaly.
 	# 12.22 (wlasciciel 25.11): suwak tylko przy KUPNIE; sprzedaz to zwykly
 	# niski przycisk - jedno dotkniecie, jedna sztuka.
-	var buy := _grid_slide(&"BuyButton")
+	var buy := _grid_kind("kupno_ptakow", &"BuyButton")
 	buy.pressed.connect(func() -> void: _on_buy_hen(breed_id, breed_name))
-	var sell := _grid_button(&"SellButton")
+	var sell := _grid_kind("sprzedaz_ptakow", &"SellButton")
 	sell.pressed.connect(func() -> void: _on_sell_hen(breed_id, breed_name))
-	var buy_rooster := _grid_slide(&"BuyButton")
+	var buy_rooster := _grid_kind("kupno_ptakow", &"BuyButton")
 	buy_rooster.pressed.connect(func() -> void: _on_buy_hen(breed_id, breed_name, true))
-	var sell_rooster := _grid_button(&"SellButton")
+	var sell_rooster := _grid_kind("sprzedaz_ptakow", &"SellButton")
 	sell_rooster.pressed.connect(func() -> void: _on_sell_hen(breed_id, breed_name, true))
 	for pair: Array in [[buy, sell], [buy_rooster, sell_rooster]]:
 		var row := HBoxContainer.new()
@@ -1194,7 +1192,7 @@ func _add_breed_card(breed: Dictionary) -> void:
 	# Chora sztuke mozna oddac do skupu za drobne - leku nie ma (12.20).
 	# To swiadomy zart wlasciciela, nie przeoczenie. To tez sprzedaz, wiec
 	# od 12.22 zwykly przycisk, bez suwaka.
-	var cull := _grid_button(&"CullButton")
+	var cull := _grid_kind("sprzedaz_ptakow", &"CullButton")
 	cull.pressed.connect(func() -> void: _on_cull_hen(breed_id, breed_name))
 	card.add_child(cull)
 
@@ -1244,7 +1242,7 @@ func _add_breed_card(breed: Dictionary) -> void:
 				else "PANEL_BREED_NUMBERS_HATCH"
 		numbers.text = tr(egg_key) % [
 			NumberFormat.small_money(FarmState.egg_value(breed_id)),
-			NumberFormat.duration(float(breed.get("egg_seconds", 0)) / GameData.time_scale())])
+			NumberFormat.duration(Czas.to_real("jaja", float(breed.get("egg_seconds", 0))))])
 
 
 ## Suwak do siatki kupna i sprzedazy na karcie rasy: pol szerokosci karty.
@@ -1310,7 +1308,27 @@ func _grid_button(variation: StringName) -> Button:
 
 ## Niski suwak na jedna linijke tekstu (wlasciciel 25.11: "male slajdery na
 ## jedna linijke"). Bez zawijania, mniejsza czcionka, wysokosc ~72 px.
+## 13.7.0 (wlasciciel 29.11): suwak albo zwykly przycisk - wedlug wyboru
+## gracza w Opcjach dla rodzaju akcji (Game.BUTTON_KINDS).
+func _grid_kind(kind: String, variation: StringName) -> Button:
+	return _grid_slide(variation) if Game.use_slider(kind) else _grid_button(variation)
+
+
+## Jedna linijka - dla suwaka i dla zwyklego przycisku.
+func _compact(button: Button) -> void:
+	if button is SlideButton:
+		_make_compact(button as SlideButton)
+		return
+	button.set_meta("compact", true)
+	button.autowrap_mode = TextServer.AUTOWRAP_OFF
+	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.add_theme_font_size_override("font_size", 30)
+	button.custom_minimum_size.y = 72.0
+
+
 func _make_compact(slide: SlideButton) -> void:
+	slide.set_meta("compact", true)
 	slide.compact = true
 	slide.autowrap_mode = TextServer.AUTOWRAP_OFF
 	slide.clip_text = true

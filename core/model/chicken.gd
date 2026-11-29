@@ -45,8 +45,9 @@ func progress() -> float:
 func seconds_to_death() -> float:
 	if not sick:
 		return 0.0
-	var minutes := float(GameData.balance().get("disease", {}).get("death_minutes", 7.0))
-	return maxf(0.0, minutes * 60.0 - sick_seconds)
+	# 13.7.0: czas natury -> sekundy zegara przy obecnym tempie choroby.
+	var total := float(GameData.balance().get("disease", {}).get("death_seconds", 14400.0))
+	return Czas.to_real("choroba", maxf(0.0, total - sick_seconds))
 
 
 func to_dict() -> Dictionary:

@@ -11,11 +11,12 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "13.6.0"
+const VERSION := "13.7.0"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
 static var _breeds: Array = []
+static var _czas: Dictionary = {}
 static var _loaded := false
 
 
@@ -53,10 +54,10 @@ static func breed(id: String) -> Dictionary:
 	return {}
 
 
-## Ile sekund gry przypada na sekunde zegara sciennego. Jedna skala na
-## wszystko: granie i nieobecnosc licza sie tak samo.
-static func time_scale() -> float:
-	return clampf(float(balance().get("offline", {}).get("scale", 1.0)), 0.001, 10.0)
+## 13.7.0: data/czas.json - wszystkie czasy gry (czas w naturze) i tempo.
+static func czas() -> Dictionary:
+	_ensure_loaded()
+	return _czas
 
 
 ## Wymusza ponowne wczytanie plikow (uzywane w testach).
@@ -74,6 +75,67 @@ static func _ensure_loaded() -> void:
 		push_error("GameData: rozbudowy.json: %s" % problem)
 	_buildings = _load_json("buildings.json", [])
 	_breeds = _load_json("breeds.json", [])
+	_czas = _load_json("czas.json", {})
+	for problem in apply_czas(_balance, _breeds, _czas):
+		push_error("GameData: czas.json: %s" % problem)
+
+
+## 13.7.0: przepisuje czasy z czas.json (czas w naturze, sekundy) do kluczy,
+## ktore czyta symulacja. Symulacja mnozy krok zegara przez tempo grupy
+## (Czas.factor) i porownuje z tymi wartosciami.
+static func apply_czas(bal: Dictionary, breeds_list: Array, cfg: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	var rasy: Dictionary = cfg.get("rasy", {})
+	for breed: Dictionary in breeds_list:
+		var id := String(breed.get("id", ""))
+		var entry: Dictionary = rasy.get(id, {})
+		if entry.is_empty():
+			problems.append("brak rasy '%s' w sekcji rasy" % id)
+			continue
+		var per_year := float(entry.get("jaj_rocznie", 0))
+		breed["eggs_per_year"] = per_year
+		breed["egg_seconds"] = 365.25 * 86400.0 / per_year if per_year > 0.0 else 0.0
+		breed["incubate_seconds"] = _need(entry, "wysiadywanie", "rasy.%s" % id, problems)
+		breed["grow_seconds"] = _need(entry, "dojrzewanie", "rasy.%s" % id, problems)
+	var pasza: Dictionary = cfg.get("pasza", {})
+	var economy: Dictionary = bal.get_or_add("economy", {})
+	economy["feed_per_hen_day"] = maxf(0.0, float(pasza.get("kura_dziennie_kg", 0.12)))
+	economy["chick_feed_multiplier"] = maxf(0.0, float(pasza.get("piskle_czesc_porcji", 0.5)))
+	var hunger: Dictionary = bal.get_or_add("hunger", {})
+	hunger["grace_seconds"] = _need(pasza, "glod_karencja", "pasza", problems)
+	hunger["death_interval_seconds"] = _need(pasza, "glod_padniecie_co", "pasza", problems)
+	var psucie: Dictionary = cfg.get("psucie", {})
+	economy["egg_spoil_seconds"] = _need(psucie, "jaja_psuja_sie_po", "psucie", problems)
+	hunger["corpse_seconds"] = _need(psucie, "zwloki_znikaja_po", "psucie", problems)
+	var lis: Dictionary = cfg.get("lis", {})
+	var fox: Dictionary = bal.get_or_add("fox", {})
+	fox["roll_seconds"] = _need(lis, "losowanie_co", "lis", problems)
+	fox["grace_seconds"] = _need(lis, "karencja_na_starcie", "lis", problems)
+	fox["comeback_min_seconds"] = _need(lis, "powrot_z_krzakow_min", "lis", problems)
+	fox["comeback_max_seconds"] = maxf(float(fox["comeback_min_seconds"]),
+			_need(lis, "powrot_z_krzakow_max", "lis", problems))
+	var choroba: Dictionary = cfg.get("choroba", {})
+	var disease: Dictionary = bal.get_or_add("disease", {})
+	disease["roll_seconds"] = _need(choroba, "losowanie_co", "choroba", problems)
+	disease["rate_per_day"] = choroba.get("szansa_na_dobe", [])
+	disease["grace_seconds"] = _need(choroba, "karencja_na_starcie", "choroba", problems)
+	disease["death_seconds"] = _need(choroba, "smierc_chorej_po", "choroba", problems)
+	disease["spread_seconds"] = _need(choroba, "zarazanie_co", "choroba", problems)
+	disease["spread_min_seconds"] = _need(choroba, "zarazanie_najszybciej_co", "choroba", problems)
+	disease["calm_seconds_min"] = _need(choroba, "spokoj_po_ognisku_min", "choroba", problems)
+	disease["calm_seconds_max"] = maxf(float(disease["calm_seconds_min"]),
+			_need(choroba, "spokoj_po_ognisku_max", "choroba", problems))
+	return problems
+
+
+static func _need(section: Dictionary, key: String, where: String, problems: Array[String]) -> float:
+	if not section.has(key):
+		problems.append("brak %s.%s" % [where, key])
+		return 0.0
+	var seconds := Czas.parse(section[key])
+	if seconds <= 0.0 and str(section[key]).strip_edges() not in ["0", "0 s"]:
+		problems.append("%s.%s: nie rozumiem czasu '%s'" % [where, key, str(section[key])])
+	return seconds
 
 
 ## ROZBUDOWY (12.22, wlasciciel 25.11): wszystkie poziomy budynkow - nazwy,
@@ -159,8 +221,8 @@ static func apply_upgrades(bal: Dictionary, file: Dictionary) -> Array[String]:
 				"quit_after": maxf(0.0, float(lv.get("tchorzy_po_s", 0))),
 				"damage_min": maxi(1, int(lv.get("obrazenia_min", 5))),
 				"damage_max": maxi(1, int(lv.get("obrazenia_max", 5))),
-				"life_days_min": maxf(0.1, float(lv.get("zyje_dni_min", 10))),
-				"life_days_max": maxf(0.1, float(lv.get("zyje_dni_max", 10))),
+				"life_seconds_min": maxf(1.0, Czas.parse(lv.get("zyje_min", "10 d"))),
+				"life_seconds_max": maxf(1.0, Czas.parse(lv.get("zyje_max", "10 d"))),
 			})
 	return problems
 
@@ -195,7 +257,7 @@ static func _common(lv: Dictionary) -> Dictionary:
 	return {
 		"name": String(lv.get("nazwa", "")),
 		"price": float(lv.get("cena", 0)),
-		"build_minutes": float(lv.get("budowa_min", 0)),
+		"build_seconds": Czas.parse(lv.get("budowa", 0)),
 	}
 
 
