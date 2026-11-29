@@ -64,12 +64,10 @@ P1. Dokumentacja (przeglad zrobiony 29.11):
       aktualna jest docs/supabase.sql), tools/balance_model.py,
       tools/economy_model.py, tools/upgrade_pacing.py, INSTRUKCJA.txt,
       DOKUMENTACJA_TECHNICZNA.txt, propozycje/ (po wdrozeniu grafik).
-P2. Miniaturki (sklep + wybieg): szabo wg projektu v1 (zaakceptowany);
-    jedwabista i pawlowska - uproszczone wersje obrazkow GPT od
-    wlasciciela (pokazac do akceptacji przed wdrozeniem). Uwagi 29.11:
-    jedwabista "wyglada jak muflon" (v2 bez ciemnej twarzy w
-    propozycje/porownanie_v2.png), pawlowska - bez mocnych czarnych kresek
-    (v2: delikatne cetki). Do tego pasujace koguty.
+P2. Miniaturki (sklep + wybieg): moje projekty odrzucone (29.11 17:20:
+    "tragiczne, nie uwzglednione uwagi"). Wlasciciel przygotuje obrazki
+    sam i je przysle - wtedy je wstawiam (sklep, wybieg, koguty).
+    Katalog propozycje/ do usuniecia.
 P3. Portrety w Osiagnieciach: obrazki GPT od wlasciciela DOKLADNIE tak jak
     sa (jedwabista, pawlowska) - przy wdrozeniu 13.8.0. CZEKA NA PLIKI
     (nie doszly 29.11). Pozostale portrety: do czasu zdjec powiekszona
@@ -92,7 +90,7 @@ P5. Snapshoty co godzine: robi WLASCICIEL wg docs/SNAPSHOTY.md (SQL
 
 CHECKLISTA WDROZENIA 13.8.0
   [ ] wlasciciel: pliki GPT (jedwabista, pawlowska) w czacie
-  [ ] uproszczone miniaturki z GPT pokazane i zaakceptowane
+  [ ] obrazki kur od wlasciciela (miniaturki) dostarczone
   [ ] P2 grafiki kur i kogutow podmienione, zrzut sklepu i wybiegu
   [ ] P3 portrety: GPT 1:1 dla dwoch ras, reszta - powiekszona miniaturka
   [ ] P4 A6, A8, A9, B2a, B2c, M1 + testy logiki do kazdego
