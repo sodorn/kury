@@ -1745,6 +1745,14 @@ func _test_v13_basics() -> void:
 	_check(Game.state.fox_lurk_left <= 0.0, "rozkaz sprzed 7 h przepada")
 	var zapis_rozkazu := SaveGame.to_dict(Game.state)
 	_check(is_equal_approx(float(zapis_rozkazu.get("fox_order_done", 0.0)), teraz - 30.0), "rozkaz zapisany w grze")
+	# 13.0.7: rozkaz zarazy.
+	Game._on_order("zaraza", teraz - 20.0)
+	_check(Game.state.outbreak_on and is_equal_approx(Game.state.plague_order_done, teraz - 20.0),
+			"rozkaz admina wywoluje zaraze")
+	Game.state.outbreak_on = false
+	Game._on_order("zaraza", teraz - 20.0)
+	_check(not Game.state.outbreak_on, "ten sam rozkaz zarazy nie dziala drugi raz")
+	_check(SaveGame.to_dict(Game.state).has("plague_order_done"), "rozkaz zarazy zapisany")
 	Game.state = przed_rozkazem
 	# 13.0.6: pasza "wystarczy na" pomija noce.
 	Daylight.force = 0

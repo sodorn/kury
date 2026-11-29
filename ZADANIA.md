@@ -224,7 +224,7 @@ F8. Zdjęcia ras w sklepie — brak plików.
 - (13.0.6) Wlasciciel zglosil, ze kury jedza pasze w nocy. Kod wdrozony
   tego nie robi (sprawdzone na paczce z serwera). Jesli dalej widac
   spadek paszy w nocy: zrzut ekranu + godzina + numer wersji z gry.
-- (13.0.6) Wiersze lis_<kod> w tabeli saves trafiaja tez do dziennych
+- (13.0.6/13.0.7) Wiersze lis_<kod> i zaraza_<kod> w tabeli saves trafiaja tez do dziennych
   kopii - nieszkodliwe; przy etapie D przeniesc rozkazy do osobnej tabeli.
 
 - (13.0.4) Lup lisa 30-100% stada jest bardzo ciezki dla ekonomii - puscic

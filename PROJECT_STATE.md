@@ -4,7 +4,13 @@ Trwaly punkt odniesienia miedzy sesjami. Aktualizowany po kazdym etapie.
 
 ## Stan
 
-- Aktualny etap: **ETAP 11** (wersja 13.0.6, wlasciciel 29.11): (1) Zgloszenie
+- Aktualny etap: **ETAP 11** (wersja 13.0.7, wlasciciel 29.11): admin
+  "Zaraza na innej fermie" - rozkazy uogolnione: Cloud.send_order(kind,
+  kod) / check_order(kind), kind "lis" albo "zaraza" (wiersze lis_<kod>,
+  zaraza_<kod>), Game._on_order, FarmState.plague_order_done w zapisie.
+  Naprawione: przycisk "Wywolaj zaraze" sypal bledem (brak licznikow
+  got_sick/died_hunger w slowniku) - wspolne Game._summon_outbreak.
+- Poprzednio (wersja 13.0.6, wlasciciel 29.11): (1) Zgloszenie
   "kury jedza w nocy": sprawdzone kodem wdrozonej paczki 13.0.5.28 -
   Simulation._step nie zjada paszy w nocy (na zywo i offline), test
   potwierdza. Dodane: napis w HUD "Noc - kury spia, pasza nie schodzi"
