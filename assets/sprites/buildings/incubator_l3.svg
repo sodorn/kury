@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440">
+  <!-- Inkubator poziom 4. Generator: tools/gen_levels.py -->
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D9DFE3"/></linearGradient></defs>
+  <g stroke="#6B4A2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="248" cy="404" rx="140" ry="26" fill="#4F7D2D" fill-opacity="0.26" stroke="none"/>
+    <rect x="115.0" y="344.0" width="250.0" height="10.0" fill="#B98A57" />
+    <rect x="123.0" y="354.0" width="10.0" height="50.0" fill="#A07446" />
+    <rect x="347.0" y="354.0" width="10.0" height="50.0" fill="#A07446" />
+    <rect x="125.0" y="202" width="230" height="142" rx="12" fill="url(#g1)"/>
+    <rect x="137.0" y="216.0" width="128.8" height="114.0" fill="#CFE9F3" rx="8"/>
+    <ellipse cx="151.0" cy="277.0" rx="9" ry="12" fill="#FFF7E8"/>
+    <ellipse cx="177.2" cy="277.0" rx="9" ry="12" fill="#FFF7E8"/>
+    <ellipse cx="203.4" cy="277.0" rx="9" ry="12" fill="#FFF7E8"/>
+    <ellipse cx="229.6" cy="277.0" rx="9" ry="12" fill="#FFF7E8"/>
+    <ellipse cx="255.8" cy="277.0" rx="9" ry="12" fill="#FFF7E8"/>
+    <rect x="317.0" y="220.0" width="26.0" height="16.0" fill="#2E3A40" />
+    <text x="330.0" y="233" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#7CF29A" stroke="none">37.8</text>
+  </g>
+</svg>

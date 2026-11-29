@@ -13,7 +13,8 @@ Zasady:
 - Zrobione pozycje przenosimy do PROJECT_STATE.md i usuwamy stąd.
 - Kolejność etapów: od najmniejszej roboty i największego zysku.
 
-Stan na 29.11.2026: wersja 13.4.0 (pochod kur, drzwi kurnika).
+Stan na 29.11.2026: wersja 13.5.0 (wyglad budynkow wedlug poziomow).
+Wczesniej 13.4.0 (pochod kur, drzwi kurnika).
 Wczesniej 13.3.0 (owczarek i kangal, nazwy poziomow).
 Wczesniej 13.2.0 (lis schowany w krzakach). Wczesniej 13.1.0
 (zasady i przyciski) - szczegoly w release_notes/.
@@ -86,7 +87,7 @@ Juz bylo zrobione przed ta notatka (dla porzadku):
       otwarte; wieczorem kury wracaja i drzwi zamykaja sie po ostatniej
 
 ### 13.5.0 - wyglad budynkow wedlug poziomow (E1)
-- [ ] Kazdy z 10 poziomow kurnika, magazynu i inkubatora ma wlasny
+- [x] (13.5.0) Kazdy z 10 poziomow kurnika, magazynu i inkubatora ma wlasny
       rysunek pasujacy do nazwy (od budy z palet do palacyku)
 
 Dalej (bez zmian): A2, A3, A6, A8, A9?, A11, B (reszta), C, C2, C3, D, E1a,
@@ -244,10 +245,9 @@ D4. GitHub Action „Przywróć farmę” (pola: kod, data).
 
 ## ETAP E — grafiki (kilka sesji, właściciel zatwierdza wygląd)
 
-E1. Budynki: początkowe małe, proste, brzydkie, dziadowskie i śmiesznie
-    groteskowe (budka z palet to naprawdę budka z palet); każdy poziom
-    większy i ładniejszy, na górze pałacyki. Dalej pastelowo. Wygląd ma
-    odpowiadać nazwie z data/rozbudowy.json.
+(E1 ZROBIONE w 13.5.0: 30 rysunkow budynkow wedlug nazw poziomow,
+    tools/gen_levels.py. Do oceny wlasciciela - poprawki wygladu dopisywac
+    do SKRZYNKI.)
 E1a. Obrazek sklepu: handlarz trzymajacy kure za nogi do gory nogami
     (obecny wyglada zle).
 E1b. Pies jak lis: przy zmianie kierunku odwraca sie jak karta (w 13.0.3

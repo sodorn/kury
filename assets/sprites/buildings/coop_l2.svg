@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440">
+  <!-- Kurnik poziom 3. Generator: tools/gen_levels.py -->
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF6EA"/><stop offset="1" stop-color="#E2DCCD"/></linearGradient></defs>
+  <g stroke="#6B4A2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="248" cy="404" rx="164" ry="26" fill="#4F7D2D" fill-opacity="0.26" stroke="none"/>
+    <rect x="120.0" y="386.0" width="26.0" height="18.0" fill="#BDB5A6" />
+    <rect x="200.0" y="386.0" width="26.0" height="18.0" fill="#BDB5A6" />
+    <rect x="300.0" y="386.0" width="26.0" height="18.0" fill="#BDB5A6" />
+    <rect x="360.0" y="386.0" width="26.0" height="18.0" fill="#BDB5A6" />
+    <rect x="100" y="194" width="300" height="192" rx="40" fill="url(#g1)"/>
+    <rect x="100.0" y="284.0" width="300.0" height="20.0" fill="#E89A5C" stroke="none"/>
+    <rect x="100.0" y="306.0" width="300.0" height="8.0" fill="#7FB0C9" stroke="none"/>
+    <rect x="270.0" y="218.0" width="90.0" height="50.0" fill="#BFE3F2" />
+    <path d="M315.0 218.0L315.0 268.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M270.0 243.0L360.0 243.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <rect x="120.0" y="218.0" width="50.0" height="40.0" fill="#BFE3F2" />
+    <path d="M145.0 218.0L145.0 258.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M120.0 238.0L170.0 238.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M186 352v-36a32 32 0 0 1 64 0v36Z" fill="#B89A72"/>
+    <path d="M196 352v-34a22 22 0 0 1 44 0v34Z" fill="#7E4F2A" stroke="none"/>
+    <path d="M190 352h56l32 52H158Z" fill="#DAAF76"/>
+    <path d="M182.0 366.0L254.0 366.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+    <path d="M174.0 380.0L262.0 380.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+    <path d="M166.0 394.0L270.0 394.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+  </g>
+</svg>
