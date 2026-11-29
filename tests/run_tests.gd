@@ -2953,6 +2953,10 @@ func _test_time_gap() -> void:
 	# a ten test mierzy samo rozliczenie czasu.
 	var lis_noc := _snapshot_event("fox")
 	_never_event("fox")
+	# 13.6.0: zaraza tez wylaczona - losowo wybijala cale stado w tej
+	# nocy i test raz na kilka biegow padal (sprawdzone 6 biegami).
+	var zaraza_noc := _snapshot_event("disease")
+	_never_event("disease")
 	var noc := 8.0 * 3600.0
 	Game.apply_gap(noc, false)
 	var jaja_przed := Game.state.egg_count()
@@ -2969,6 +2973,7 @@ func _test_time_gap() -> void:
 	_check(Game.state.egg_count() > jaja_przed,
 			"po wczytaniu noc zostaje rozliczona, a nie wyrzucona")
 	_restore_event("fox", lis_noc)
+	_restore_event("disease", zaraza_noc)
 	_check(is_zero_approx(Game._away_seconds), "dlug czasu zostal spłacony przy wczytaniu")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(sciezka))
 
