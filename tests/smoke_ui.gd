@@ -359,6 +359,34 @@ func _test_options() -> void:
 	_check(not panel.is_renaming() and Game.state.farm_name == "Kurza Wolka",
 			"OK zapisuje nazwe (jest '%s')" % Game.state.farm_name)
 	_check(name_label.text == "Kurza Wolka", "nazwa widoczna w opcjach")
+	# 13.7.0: suwak czy klik.
+	(panel.find_child("ButtonModes", true, false) as Button).pressed.emit()
+	await _frames(5)
+	var bsheet := panel.find_child("ButtonsSheet", true, false) as ButtonsSheet
+	_check(bsheet != null and bsheet.visible, "Opcje -> suwak czy klik otwiera liste")
+	if bsheet != null:
+		var toggle := bsheet.find_child("Kind_kupno_ptakow", true, false) as Button
+		_check(toggle != null and toggle.text == "Suwak", "kupno kury domyslnie suwak")
+		_shot("opcje_przyciski.png")
+		toggle.pressed.emit()
+		await _frames(3)
+		_check(toggle.text == "Klik" and not Game.use_slider("kupno_ptakow"), "przelaczenie na klik")
+		toggle.pressed.emit()
+		await _frames(3)
+		bsheet.hide()
+	_check(not (panel.find_child("Tempo", true, false) as Button).visible, "zwykla ferma nie widzi tempa gry")
+	# Okienko tempa admina samo w sobie.
+	var tsheet := TempoSheet.new()
+	panel.add_child(tsheet)
+	await _frames(2)
+	tsheet.open()
+	tsheet.scale_value("tempo_gry", 0.5)
+	await _frames(3)
+	_check(is_equal_approx(float(tsheet.pending_settings()["tempo_gry"]), float(Czas.current()["tempo_gry"]) * 0.5),
+			"tempo admina: ÷2 zmienia tempo w okienku")
+	_check((tsheet.find_child("Example", true, false) as Label).text.contains("leghorna"), "tempo admina: przyklad czasow")
+	_shot("opcje_tempo_admin.png")
+	tsheet.queue_free()
 	panel.close()
 	await _frames(5)
 	# 13.6.0: admin - Prezent i Rzuc urok z lista ferm.
@@ -590,7 +618,11 @@ func _test_incubator_panel() -> void:
 	_check(joined.contains(tr("PANEL_LEVEL")), "panel pokazuje poziom inkubatora")
 	# Swieza partia stoi na zerze, i tak ma byc. Puszczamy czwiartke czasu
 	# wykluwania, zeby zobaczyc, czy pasek faktycznie rusza.
-	var quarter := float(GameData.breed("leghorn").get("incubate_seconds", 0.0)) * 0.25
+	# 13.7.0: wyleg i dorastanie trwaja godziny - na czas tej czesci testu
+	# te dwie grupy biegna 1000x szybciej (historia tempa jak u admina).
+	Czas.set_history([{"od": 0.0, "tempo_gry": 48.0, "tempo": {"inkubacja": 1000.0, "dorastanie": 1000.0}}], false)
+	var quarter := Czas.to_real("inkubacja", float(GameData.breed("leghorn").get("incubate_seconds", 0.0))) \
+			* 0.25 / Game.state.incubation_speed()
 	Simulation.advance(Game.state, quarter)
 	await _frames(30)
 	var has_bar := false
@@ -604,7 +636,7 @@ func _test_incubator_panel() -> void:
 
 	# Przyspieszamy czas, zeby zobaczyc pisklę i dorosla kure na wybiegu.
 	var breed_id: String = Game.state.incubating[0].breed_id
-	Simulation.advance(Game.state, float(GameData.breed(breed_id).get("incubate_seconds", 0)) + 1.0)
+	Simulation.advance(Game.state, Czas.to_real("inkubacja", float(GameData.breed(breed_id).get("incubate_seconds", 0))) + 1.0)
 	await _frames(40)
 	_check(Game.state.chicks.size() == 1, "pisklę sie wykluło")
 	var with_chick := await _wait_for_nodes("FarmChicken", Game.state.hen_count() + 1)
@@ -613,7 +645,8 @@ func _test_incubator_panel() -> void:
 	_shot("pisklę.png")
 
 	var hens_before: int = Game.state.hen_count()
-	Simulation.advance(Game.state, float(GameData.breed(breed_id).get("grow_seconds", 0)) + 1.0)
+	Simulation.advance(Game.state, Czas.to_real("dorastanie", float(GameData.breed(breed_id).get("grow_seconds", 0))) + 1.0)
+	Czas.set_history([], false)
 	await _frames(40)
 	_check(Game.state.hen_count() == hens_before + 1, "pisklę wyroslo w kure")
 	var grown := await _wait_for_nodes("FarmChicken", Game.state.hen_count())

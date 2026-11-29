@@ -157,7 +157,8 @@ func _one_day(sesje: Array) -> Dictionary:
 	_log = {"wygrana_godz": 99.0}
 	_first = {}
 	_attacks = 0
-	var scale := GameData.time_scale()
+	# 13.7.0: advance bierze sekundy zegara; tempo liczy Czas.
+	var scale := 1.0
 	var godz := {}
 	var t := 0.0
 	var koniec := 24.0 * 3600.0
@@ -201,7 +202,7 @@ func _one_day(sesje: Array) -> Dictionary:
 			if DEBUG and _now < 4.0 * 3600.0:
 				print("    tlo %5.2f h +%.0f s: pasza %.0f -> %.0f, ptaki %d -> %d, piskleta %d, na min %.2f" % [
 						_now / 3600.0, gap, f0, _state.feed, b0, _state.chickens.size(), _state.chicks.size(),
-						_state.feed_per_minute()])
+						_state.feed_per_real_hour()])
 			_count(out)
 			t += gap
 		while t >= float(nastepna_godz) * 3600.0 and nastepna_godz <= 24:
@@ -314,9 +315,9 @@ func _doctor() -> void:
 ## w drodze (jaja w inkubatorze i piskleta) - w czasie przerwy dorosna
 ## i zaczna jesc. Bez tego bot kupowal pasze na 11 ptakow, a wracal do 29.
 func _feed_need(minutes: float) -> float:
-	var per_hen := float(GameData.balance()["economy"].get("feed_per_hen_minute", 0.3))
+	var per_hen_h := float(GameData.balance()["economy"].get("feed_per_hen_day", 0.12)) * Czas.factor("pasza") / 24.0
 	var mouths := _state.chickens.size() + _state.chicks.size() + _state.incubating.size()
-	return per_hen * mouths * minutes * GameData.time_scale()
+	return per_hen_h * mouths * minutes / 60.0
 
 
 func _keep_feed(minutes_real: float) -> void:
@@ -400,13 +401,12 @@ func _best_layer() -> String:
 	var best := "leghorn"
 	var best_v := -INF
 	var feed_kg := float(_state.feed_pack()["per_kg"])
-	var per_h := float(GameData.balance()["economy"].get("feed_per_hen_minute", 0.3)) * 60.0 \
-			* GameData.time_scale()
+	var per_h := float(GameData.balance()["economy"].get("feed_per_hen_day", 0.12)) * Czas.factor("pasza") / 24.0
 	for b: Dictionary in GameData.breeds():
 		var id := String(b["id"])
 		if not Game.breed_allowed(id):
 			continue
-		var eggs_h := 3600.0 * GameData.time_scale() / float(b.get("egg_seconds", 99.0))
+		var eggs_h := 3600.0 / Czas.to_real("jaja", float(b.get("egg_seconds", 99.0)))
 		var v := eggs_h * float(b.get("egg_value", 0.0)) - per_h * feed_kg
 		if v > best_v:
 			best_v = v

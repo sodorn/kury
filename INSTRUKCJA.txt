@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  INSTRUKCJA OBSLUGI *** gra w wersji 13.6.0
+  INSTRUKCJA OBSLUGI *** gra w wersji 13.7.0
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -161,17 +161,17 @@
   MAGAZYN MA LIMIT. Przy pelnym magazynie kury przestaja odkladac jaja - nowe
   po prostu przepadaja. Limit podnosisz rozbudowa magazynu.
 
-  JAJA GNIJA. Niesprzedane jajko psuje sie po 4 godzinach REALNEGO czasu i
-  znika z magazynu. Nie da sie zrobic zapasu na tydzien.
+  JAJA GNIJA. Niesprzedane jajko psuje sie po 4 godzinach i znika z magazynu.
+  Nie da sie zrobic zapasu na tydzien.
 
 ==============================================================================
  6. PASZA I GLOD
 ==============================================================================
 
-  Kazdy dorosly ptak zjada 13 kg paszy na godzine, pisklę 0.5 tego. Na starcie
-  kilogram paszy kosztuje 2.00 zl (cena jak w sklepie rolniczym). W sklepie sa
-  dwa przyciski: worek 20 kg za 40 zl i big-bag 500 kg za 800 zl i cysterna 10
-  t za 16 000 zl. Wieksze opakowanie jest tansze za kilogram.
+  Kazdy dorosly ptak zjada 0.24 kg paszy na godzine, pisklę 0.5 tego. Na
+  starcie kilogram paszy kosztuje 2.00 zl (cena jak w sklepie rolniczym). W
+  sklepie sa dwa przyciski: worek 20 kg za 40 zl i big-bag 500 kg za 800 zl i
+  cysterna 10 t za 16 000 zl. Wieksze opakowanie jest tansze za kilogram.
 
   ZANIM WYJDZIESZ Z GRY: kup paszy na cala przerwe. Kury jedza tez wtedy, gdy
   nie grasz, a magazyn trzyma tylko tyle jaj, ile sie w nim miesci - reszta
@@ -207,23 +207,23 @@
   +==================+==========+==========+==========+=======+========+=====+
   | rasa             |    kupno |  sprzed. |    jajko | znosi | odchow | lvl |
   +==================+==========+==========+==========+=======+========+=====+
-  | Leghorn          |    35 zl |    24 zl |  0,70 zl |   12s |   7m30 |   0 |
-  | Rhode Island     |    45 zl |    31 zl |  0,80 zl |   14s |   8m57 |   0 |
-  | Kura szabo       |    70 zl |    49 zl |  2,60 zl |   45s |  10m48 |   0 |
-  | Kura nagoszyja   |    90 zl |    63 zl |  5,80 zl |   19s |  12m45 |   1 |
-  | Marans           |   120 zl |    84 zl |  5,80 zl |   19s |  15m06 |   1 |
-  | Araukana         |   150 zl |   105 zl |  5,90 zl |   17s |  17m48 |   2 |
-  | Kura jedwabista  |   180 zl |   126 zl | 12,00 zl |   34s |  20m54 |   2 |
-  | Serama           |   220 zl |   154 zl | 11,00 zl |   28s |  24m21 |   3 |
-  | Brahma olbrzymia |   250 zl |   175 zl |  8,50 zl |   23s |  28m45 |   3 |
-  | Czubatka polska  |   280 zl |   196 zl | 15,00 zl |   34s |  33m36 |   4 |
-  | Kura pawłowska   |   400 zl |   280 zl | 19,00 zl |   45s |  39m27 |   4 |
-  | Feniks           |   500 zl |   350 zl | 20,00 zl |   45s |  45m54 |   5 |
-  | Totleger         |   600 zl |   420 zl |  6,70 zl |   15s |  53m15 |   5 |
-  | Sułtanka         |   800 zl |   560 zl | 19,00 zl |   34s |   1h02 |   6 |
-  | Onagadori        | 1 500 zl | 1 050 zl | 39,00 zl |   48s |   1h12 |   7 |
-  | Dong Tao         | 2 500 zl | 1 750 zl | 58,00 zl |   56s |   1h23 |   8 |
-  | Ayam Cemani      | 4 000 zl | 2 800 zl | 93,00 zl |   42s |   1h37 |   9 |
+  | Leghorn          |    35 zl |    24 zl |  0,70 zl | 39m08 |  73h30 |   0 |
+  | Rhode Island     |    45 zl |    31 zl |  0,80 zl | 44m00 |  80h30 |   0 |
+  | Kura szabo       |    70 zl |    49 zl |  2,60 zl |  2h26 |  94h30 |   0 |
+  | Kura nagoszyja   |    90 zl |    63 zl |  5,80 zl |  1h00 |  87h30 |   1 |
+  | Marans           |   120 zl |    84 zl |  5,80 zl |  1h00 |  94h30 |   1 |
+  | Araukana         |   150 zl |   105 zl |  5,90 zl | 54m47 |  94h30 |   2 |
+  | Kura jedwabista  |   180 zl |   126 zl | 12,00 zl |  1h49 | 136h30 |   2 |
+  | Serama           |   220 zl |   154 zl | 11,00 zl |  1h31 |  80h30 |   3 |
+  | Brahma olbrzymia |   250 zl |   175 zl |  8,50 zl |  1h13 | 108h30 |   3 |
+  | Czubatka polska  |   280 zl |   196 zl | 15,00 zl |  1h49 |  94h30 |   4 |
+  | Kura pawłowska   |   400 zl |   280 zl | 19,00 zl |  2h26 | 101h30 |   4 |
+  | Feniks           |   500 zl |   350 zl | 20,00 zl |  2h26 | 101h30 |   5 |
+  | Totleger         |   600 zl |   420 zl |  6,70 zl | 48m55 |  87h30 |   5 |
+  | Sułtanka         |   800 zl |   560 zl | 19,00 zl |  1h49 | 101h30 |   6 |
+  | Onagadori        | 1 500 zl | 1 050 zl | 39,00 zl |  2h36 | 101h30 |   7 |
+  | Dong Tao         | 2 500 zl | 1 750 zl | 58,00 zl |  3h02 | 115h30 |   8 |
+  | Ayam Cemani      | 4 000 zl | 2 800 zl | 93,00 zl |  2h16 | 101h30 |   9 |
   +------------------+----------+----------+----------+-------+--------+-----+
 
   "lvl" to poziom kurnika, od ktorego rasa jest w ogole dostepna w sklepie.
@@ -443,10 +443,16 @@
  15. CZAS W GRZE
 ==============================================================================
 
-  Czas gry plynie 3 razy wolniej od zegarka: jedna minuta przy zegarku to
-  okolo 20 sekund w grze. Wszystkie czasy w tej instrukcji i W GRZE (panele,
-  budowy, "pasza starczy na", wiek gospodarstwa) sa podane przy zegarku - w
-  czasie ziemskim. Gra nie pokazuje juz "dni gospodarstwa".
+  Czasy w grze sa wziete z natury: kura znosi tyle jaj rocznie co prawdziwa,
+  jaja wysiaduje sie 21 dni, pisklę dorasta tyle tygodni co w zyciu. Gra
+  biegnie jednak 48 razy szybciej niz natura (tempo gry). Przy tym tempie
+  leghorn znosi jajko co ok. 39 min 08 s, wyleg trwa 10 h 30 min, a pisklę
+  leghorna dorasta 63 h 00 min. Wszystkie czasy w tej instrukcji i W GRZE
+  (panele, budowy, "pasza starczy na") sa podane przy zegarku.
+
+  Tempo moze zmienic admin gry - wtedy wszystkie czasy w grze skracaja sie
+  albo wydluzaja. Noc jest prawdziwa (wschod i zachod slonca nad Polska), a
+  dzien gospodarstwa to dzien kalendarzowy.
 
   Gra liczy czas TAK SAMO, gdy grasz i gdy nie grasz. Zostawiona na noc ferma
   znosi jaja, zjada pasze, choruje i goszczy lisa. Po powrocie gra nadrabia

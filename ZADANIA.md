@@ -13,7 +13,7 @@ Zasady:
 - Zrobione pozycje przenosimy do PROJECT_STATE.md i usuwamy stąd.
 - Kolejność etapów: od najmniejszej roboty i największego zysku.
 
-Stan na 29.11.2026: wersja 13.6.0 (nazwy ferm, prezent, urok, bezpieczny zapis).
+Stan na 29.11.2026: wersja 13.7.0 (nowy system czasu, tempo admina, suwak/klik). Wczesniej 13.6.0 (nazwy ferm, prezent, urok, bezpieczny zapis).
 Wczesniej 13.5.0 (wyglad budynkow wedlug poziomow). Wczesniej 13.4.0 (pochod kur, drzwi kurnika).
 Wczesniej 13.3.0 (owczarek i kangal, nazwy poziomow).
 Wczesniej 13.2.0 (lis schowany w krzakach). Wczesniej 13.1.0
@@ -292,7 +292,7 @@ F6. Dwie mapy, minigra z głuszcem — dopiero po wszystkim powyżej.
 F7. APK na Androida — brak Android SDK w środowisku Claude.
 F8. Zdjęcia ras w sklepie — brak plików.
 
-## ETAP T — nowy system czasu (propozycja 29.11, CZEKA NA DECYZJE)
+## ETAP T — nowy system czasu — ZROBIONE w 13.7.0 (wariant A, tempo 48)
 
 Zgloszenie wlasciciela 29.11 13:35/13:40: spowolnic cala gre; "dzien to
 dzien astronomiczny"; jedno pokretlo tempa + podobna kontrola kazdego

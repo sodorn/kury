@@ -23,11 +23,16 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "DOKUMENTACJA_TECHNICZNA.txt"
 BAL = json.loads((ROOT / "data" / "balance.json").read_text(encoding="utf-8"))
+# 13.7.0: czasy przeniesione do data/czas.json - dawne klucze (sekundy zegara
+# przy tempie z pliku) dokladamy, zeby opisy i tabele dalej sie zgadzaly.
+
 sys.path.insert(0, str(ROOT / "tools"))
 import dane  # noqa: E402  (data/rozbudowy.json nalozone na balance - tak jak w grze)
+dane.legacy_time_keys(BAL)
+BAL["offline"]["scale"] = 1.0
 ROZ = dane.rozbudowy()
 BALX = dane.load_balance()
-BREEDS = json.loads((ROOT / "data" / "breeds.json").read_text(encoding="utf-8"))
+BREEDS = dane.load_breeds()
 BACKEND = json.loads((ROOT / "data" / "backend.json").read_text(encoding="utf-8"))
 SCALE = float(BAL["offline"]["scale"])
 W = 78
@@ -87,8 +92,6 @@ OPISY = {
                       "razy wolniej od zegara. Zmiana przelicza WSZYSTKIE czasy oznaczone GRA - "
                       "zmieniaj ostroznie.", "GameData.time_scale, wszedzie"),
     # ------------------------------------------------------------------ day
-    "day.seconds": ("s GRY", "Dlugosc doby gospodarstwa (licznik dni w interfejsie).",
-                    "Simulation._advance_days"),
     # ------------------------------------------------------------ incubator
     "incubator.eggs_per_chick": ("szt.", "Ile jaj tej samej rasy idzie na jedno pisklę.",
                                  "Game.incubate"),
@@ -243,12 +246,15 @@ OPISY_RAS = {
                  "nowej rasy. Pierwszy wybor przed zdjeciem i rysunkiem z wybiegu."),
     "facts": ("lista kluczy tekstu", "Trzy ciekawostki o rasie w oknie nowej rasy (sprawdzone "
               "w zrodlach)."),
-    "egg_seconds": ("s GRY", "Co tyle sekund gry kura znosi jajo."),
+    "egg_seconds": ("s ZEGARA", "Co tyle sekund zegara kura znosi jajo przy tempie z data/czas.json "
+                    "(liczone z czas.json rasy.*.jaj_rocznie; w breeds.json tego pola nie ma)."),
+    "eggs_per_year": ("szt./rok", "Niesnosc w naturze (czas.json rasy.*.jaj_rocznie)."),
     "egg_value": ("zl", "Cena sprzedazy jednego jaja."),
     "price": ("zl", "Cena kupna kury. Kogut = price * economy.rooster_price_multiplier."),
     "sell_price": ("zl", "Cena sprzedazy zdrowej doroslej sztuki. Zwyczajowo 70% price."),
-    "incubate_seconds": ("s GRY", "Czas w inkubatorze do wyklucia."),
-    "grow_seconds": ("s GRY", "Czas odchowu pisklecia do doroslej sztuki."),
+    "incubate_seconds": ("s ZEGARA", "Czas w inkubatorze przy tempie z pliku (czas.json "
+                         "rasy.*.wysiadywanie)."),
+    "grow_seconds": ("s ZEGARA", "Odchow pisklecia przy tempie z pliku (czas.json rasy.*.dojrzewanie)."),
     "coop_level": ("poziom", "Od tego poziomu kurnika rasa jest w sklepie."),
     "egg_tint": ("kolor #RRGGBB, opcjonalne", "Kolor skorupki jaja tej rasy na wybiegu. Brak pola = "
                  "jajo biale."),
@@ -273,7 +279,8 @@ OPISY_ROZ = {
                         "blad (test).", "GameData.apply_upgrades"),
     "kurnik[].nazwa": ("tekst", "Nazwa poziomu kurnika, pokazywana w panelu i kronice.", "panel kurnika"),
     "kurnik[].cena": ("zl", "Cena przejscia NA ten poziom (poziom 0: pomijana).", "Game.upgrade_building"),
-    "kurnik[].budowa_min": ("min ZEGARA", "Ile minut REALNYCH trwa budowa (5-60, rosnaco - test). "
+    "kurnik[].budowa": ("czas NATURY", "Ile trwa budowa (np. \"4 h\"); na zegarku / tempo "
+                        "(tempo_gry x tempo.budowy z czas.json). Przy tempie 48: 5-60 min, rosnaco - test. "
                             "Placi sie od razu, w trakcie budynek dziala na starym poziomie.",
                             "Simulation._advance_construction"),
     "kurnik[].miejsc": ("szt.", "Dorosle ptaki (kury i koguty), ktore mieszcza sie w kurniku.",
@@ -281,7 +288,7 @@ OPISY_ROZ = {
     "magazyn[].poziom": ("nr", "Numer poziomu, 0 = start.", "GameData.apply_upgrades"),
     "magazyn[].nazwa": ("tekst", "Nazwa poziomu magazynu.", "panel magazynu"),
     "magazyn[].cena": ("zl", "Cena przejscia NA ten poziom.", "Game.upgrade_building"),
-    "magazyn[].budowa_min": ("min ZEGARA", "Czas budowy jak w kurniku.", "Simulation._advance_construction"),
+    "magazyn[].budowa": ("czas NATURY", "Czas budowy jak w kurniku.", "Simulation._advance_construction"),
     "magazyn[].jaj": ("szt.", "Limit jaj w magazynie; nadmiar przepada przy znoszeniu.",
                       "FarmState.egg_capacity"),
     "pasza_zl_kg": ("zl", "Cena kilograma paszy bez znizki.", "FarmState.feed_pack"),
@@ -294,7 +301,7 @@ OPISY_ROZ = {
     "inkubator[].poziom": ("nr", "Numer poziomu, 0 = start.", "GameData.apply_upgrades"),
     "inkubator[].nazwa": ("tekst", "Nazwa poziomu inkubatora.", "panel inkubatora"),
     "inkubator[].cena": ("zl", "Cena przejscia NA ten poziom.", "Game.upgrade_building"),
-    "inkubator[].budowa_min": ("min ZEGARA", "Czas budowy jak w kurniku.", "Simulation._advance_construction"),
+    "inkubator[].budowa": ("czas NATURY", "Czas budowy jak w kurniku.", "Simulation._advance_construction"),
     "inkubator[].jaj": ("szt.", "Ile jaj grzeje sie naraz. Miejsca (pisklęta naraz) = jaj / "
                         "incubator.eggs_per_chick, w dol.", "FarmState.incubator_slots"),
     "plot[].poziom": ("nr", "Numer plotu, od 1 (na starcie plotu nie ma). Musza byc 4 - tyle jest "
@@ -325,10 +332,11 @@ OPISY_ROZ = {
                              "FarmState.dog_damage, Simulation"),
     "pies[].obrazenia_max": ("pkt", "Najmocniejsze ugryzienie (losowo rowno z przedzialu).",
                              "FarmState.dog_damage"),
-    "pies[].zyje_dni_min": ("dni", "Najkrotsze zycie psa (dni prawdziwe, 24 h). Losowane przy zakupie "
+    "pies[].zyje_min": ("czas NATURY", "Najkrotsze zycie psa (np. \"288 d\"; na zegarku / tempo "
+                        "psa z czas.json). Losowane przy zakupie "
                             "rozkladem Gaussa: srodek przedzialu, odchylenie 1/4 szerokosci.",
                             "FarmState.roll_dog_life"),
-    "pies[].zyje_dni_max": ("dni", "Najdluzsze zycie psa. Po nim pies umiera (Simulation._advance_dog), "
+    "pies[].zyje_max": ("czas NATURY", "Najdluzsze zycie psa. Po nim pies umiera (Simulation._advance_dog), "
                             "plot zostaje.", "FarmState.roll_dog_life"),
 }
 
@@ -653,16 +661,33 @@ def build():
          "minal, nie przepada - zostaje rozliczony po zamknieciu panelu.")
 
     # ------------------------------------------------------------------ 4
-    title("4. Czas: zegar, czas gry, nieobecnosc")
-    para("W grze sa DWA zegary i trzeba je rozrozniac przy kazdej liczbie w konfiguracji:")
+    title("4. Czas: natura, tempo, zegar, nieobecnosc")
+    cz = dane.czas_cfg()
+    para("Od 13.7.0 jest JEDEN system czasu (core/util/czas.gd, klasa Czas). Wszystkie czasy w "
+         "danych - data/czas.json oraz budowa i zycie psa w data/rozbudowy.json - to czas W NATURZE. "
+         "Gra liczy na prawdziwym zegarze, a kazda grupa zdarzen biegnie tempo_gry x tempo[grupa] "
+         "razy szybciej niz natura.")
     block("""
-  ZEGAR   czas rzeczywisty, ten ze zegarka.
-  GRA     czas swiata gry. Plynie wolniej:  1 s zegara = %s s gry
-          czyli:   X s GRY  =  X / %s s ZEGARA  =  X * %g s ZEGARA""" % (fmt(SCALE), fmt(SCALE), round(1 / SCALE, 4)))
-    para("Funkcja Simulation.advance(state, delta) przyjmuje sekundy GRY. Mechaniki, ktore wlasciciel "
-         "opisal w czasie rzeczywistym (lis, psy, choroba, gnicie jaj, karencje), same przeliczaja "
-         "krok na zegar: real = step / GameData.time_scale(). Dlatego w rozdziale 7 przy kazdej "
-         "zmiennej jest napisane, w ktorym zegarze sie liczy.")
+  czas na zegarku  =  czas natury / (tempo_gry x tempo[grupa])
+  tempo_gry z pliku = %s   (1 = jak w naturze)
+  grupy: %s""" % (fmt(cz["tempo_gry"]), ",".join(cz["tempo"].keys())))
+    para("Stan gry trzyma liczniki w czasie natury (postep jajka, wylegu, dorastania, budowy, "
+         "liczniki lisa i choroby, wiek jaj i psa). Simulation.advance(state, delta) dostaje "
+         "sekundy ZEGARA; Simulation._step pyta Czas.factors_at(chwila) i kazda mechanike posuwa o "
+         "krok x mnoznik jej grupy. Zmiana tempa w trakcie gry niczego nie przeskakuje.")
+    para("Akcja na zywo NIE jest czasem biologicznym i idzie zawsze zwyklym zegarem: wizyta lisa, "
+         "czajenie w krzakach, odstepy zabijania, proby psa. Noc to prawdziwy wschod i zachod "
+         "slonca nad Polska (Daylight) - tempo jej nie zmienia. Licznik dni to dni KALENDARZOWE od "
+         "zalozenia fermy (FarmState.founded_day).")
+    head("Tempo od admina - dla calej gry")
+    para("Ferma admina (000000), Opcje -> Tempo gry: tempo glowne i kazdej grupy osobno. "
+         "\"Zapisz dla wszystkich\" dopisuje wpis {od, tempo_gry, tempo} do historii w wierszu "
+         "\"ustawienia_gry\" tabeli saves. Kazda ferma pobiera go co minute (Cloud.fetch_settings) "
+         "i trzyma kopie w user://ustawienia_gry.json. Dzieki historii nieobecnosc rozlicza sie "
+         "odcinkami - kazdy tempem, ktore wtedy obowiazywalo. Brak wiersza = tempo z czas.json. "
+         "Uwaga: wiersz da sie zmienic samym kluczem publicznym (do uszczelnienia z logowaniem).")
+    para("Tabele w rozdziale 7 podaja dawne klucze czasu przeliczone na ZEGAR przy tempie z pliku "
+         "(tools/dane.py legacy_time_keys) - zrodlem prawdy jest data/czas.json.")
     head("Petla czasu w Game._process")
     block("""
   co klatke:  elapsed = teraz - _last_tick         (ZEGAR, Time.get_unix_time)
@@ -682,7 +707,7 @@ def build():
     block("""
   przy wczytaniu zapisu:   elapsed = teraz - saved_at        (ZEGAR)
   Game._apply_elapsed:     ogranicz do offline.max_hours = %s h
-                           Simulation.advance(state, elapsed * scale,
+                           Simulation.advance(state, elapsed,
                                               offline = true)""" % fmt(BAL["offline"]["max_hours"]))
     para("Tryb offline zmienia trzy rzeczy: (1) lis nie czai sie w krzakach, cala wizyta "
          "rozgrywa sie od razu i lis znika, bez bezpiecznika strat (od 12.21), (2) jaja ida "
@@ -690,15 +715,15 @@ def build():
          "(3) straty z glodu, choroby i lisa RAZEM sa ograniczone do hunger.offline_max_share stada "
          "(loss_budget). Lis przy grze w tle rozgrywa cala wizyte od razu - z psem, ale bez "
          "klikania (Simulation._fox_visit_offline).")
-    para("Dlugi krok jest dzielony na kawalki: Simulation.STEP = 1 s gry, przy przerwie dluzszej "
-         "niz 600 s gry krok rosnie do najwyzej MAX_STEP = 10 s gry (zeby doba nieobecnosci "
-         "liczyla sie ulamek sekundy, a nie minute).")
+    para("Dlugi krok jest dzielony na kawalki: Simulation.STEP = 1 s zegara, przy przerwie dluzszej "
+         "niz 600 s krok rosnie do najwyzej MAX_STEP = 10 s zegara.")
 
     # ------------------------------------------------------------------ 5
     title("5. Petla symulacji")
     para("Simulation._step(state, krok) - kolejnosc ma znaczenie i jest celowa:")
     block("""
-   1. _advance_days          licznik dni (day.seconds)
+   0. Czas.factors_at        mnozniki tempa grup w tej chwili
+   1. _advance_days          licznik dni (dni kalendarzowe)
    2. JESLI JEST PASZA:
         _advance_incubator   partie w inkubatorze -> piskleta
         _advance_chicks      piskleta rosna -> dorosle ptaki
@@ -912,7 +937,8 @@ def build():
         L.append("  %s:" % lista.upper())
         for lv in ROZ[lista]:
             L.extend(wrap_into("%d. %s - %s %s, %s zl, %s min" % (
-                lv["poziom"], lv["nazwa"], fmt(lv[pole]), pole, fmt(lv["cena"]), fmt(lv["budowa_min"])),
+                lv["poziom"], lv["nazwa"], fmt(lv[pole]), pole, fmt(lv["cena"]),
+                fmt(round(dane.real("budowy", lv.get("budowa", 0)) / 60.0, 1))),
                 "    "))
     L.append("")
     L.append("  PLOT:")
@@ -934,10 +960,14 @@ def build():
     head("breeds.json - aktualne wartosci")
     rows = []
     for b in BREEDS:
-        rows.append([b["id"], b["price"], b["sell_price"], fmt(b["egg_value"]), fmt(b["egg_seconds"]),
-                     fmt(b["incubate_seconds"]), fmt(b["grow_seconds"]), b.get("coop_level", 0)])
-    table(["id", "price", "sell", "egg_val", "egg_s", "incub_s", "grow_s", "lvl"], rows, "lrrrrrrr")
-    para("Czasy w tej tabeli sa w sekundach GRY. Na zegar: pomnoz przez %g." % round(1 / SCALE, 4))
+        rows.append([b["id"], b["price"], b["sell_price"], fmt(b["egg_value"]),
+                     "%d" % b["eggs_per_year"], fmt(round(b["egg_seconds"] / 60.0, 1)),
+                     fmt(round(b["incubate_seconds"] / 3600.0, 1)), fmt(round(b["grow_seconds"] / 3600.0, 1)),
+                     b.get("coop_level", 0)])
+    table(["id", "cena", "sprz", "jajo", "j/rok", "j.min", "wyl.h", "ros.h", "lvl"],
+          rows, "lrrrrrrrr")
+    para("Czasy w tej tabeli sa na ZEGARKU przy tempie z data/czas.json (tempo_gry x tempo grupy). "
+         "W naturze: jaja wg jaj/rok, wyleg i dorastanie wg czas.json rasy.*.")
 
     head("buildings.json")
     para("Lista budynkow stojacych na fermie: id (coop, incubator, storage, shop) i klucze tekstow "

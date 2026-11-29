@@ -11,7 +11,7 @@ extends RefCounted
 
 const PATH := "user://save.json"
 ## Numer formatu zapisu. Podnosic przy KAZDEJ zmianie ukladu pol.
-const VERSION := 7
+const VERSION := 8
 
 
 ## Zamienia stan gry na slownik gotowy do zapisu.
@@ -45,8 +45,10 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"eggs": state.eggs,
 		"eggs_on_ground": state.eggs_on_ground,
 		"feed": state.feed,
-		"day_fraction": state.day_fraction,
 		"days": state.days,
+		"founded_day": state.founded_day,
+		"played_real": state.played_real,
+		"button_modes": state.button_modes,
 		"unlocked": state.unlocked_breeds,
 		"chickens": hens,
 		"incubating": batches,
@@ -105,8 +107,18 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	var state := FarmState.new()
 	state.money = float(data.get("money", 0))
 	state.feed = float(data.get("feed", 0.0))
-	state.days = int(data.get("days", 0))
-	state.day_fraction = clampf(float(data.get("day_fraction", 0.0)), 0.0, 1.0)
+	state.days = maxi(0, int(data.get("days", 0)))
+	# 13.7.0: dzien kalendarzowy. Stary zapis: licznik dni idzie dalej od
+	# tego, co gracz mial, a od dzis rosnie o polnocy.
+	state.founded_day = int(data.get("founded_day", -1))
+	if state.founded_day < 0:
+		state.founded_day = FarmState.day_index(Time.get_unix_time_from_system()) - state.days
+	state.played_real = maxf(0.0, float(data.get("played_real", 0.0)))
+	var modes: Variant = data.get("button_modes", {})
+	state.button_modes = {}
+	if typeof(modes) == TYPE_DICTIONARY:
+		for kind: Variant in modes:
+			state.button_modes[str(kind)] = bool(modes[kind])
 	state.incubator_level = maxi(0, int(data.get("incubator_level", 0)))
 	state.coop_level = maxi(0, int(data.get("coop_level", 0)))
 	state.storage_level = maxi(0, int(data.get("storage_level", 0)))
@@ -366,4 +378,75 @@ static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 		var psy := {0: 0, 1: 2, 2: 4}
 		data["dog_level"] = psy.get(clampi(int(data.get("dog_level", 0)), 0, 2), 0)
 		data["version"] = 7
+	if from_version < 8:
+		_migrate_to_nature_time(data)
+		data["version"] = 8
 	return data
+
+
+## 13.7.0: liczniki czasu przechodza na CZAS NATURY (Czas). Stare zapisy
+## mialy dwie miary: "sekundy gry" (zegar / 3: jaja, inkubator, piskleta,
+## zwloki, glod) i sekundy zegara (budowy, pies, psucie jaj, lis, choroba).
+## Czasy zdarzen w czas.json to dawne sekundy zegara x 48 (domyslne tempo
+## 48 = gra jak dotad), wiec sekundy zegara mnozymy przez 48. Postep jajka,
+## wylegu i dorastania przenosimy PROCENTOWO - biologia ma inne czasy.
+const OLD_REAL_TO_NATURE := 48.0
+const OLD_GAME_TO_NATURE := 144.0
+const OLD_EGG_SECONDS := {"leghorn": 4.0, "rhode": 4.5, "szabo": 14.9, "nagoszyja": 6.2, "marans": 6.2, "araukana": 5.6, "jedwabista": 11.2, "serama": 9.3, "brahma": 7.5, "czubatka": 11.2, "pavlovskaya": 14.9, "feniks": 14.9, "deathlayer": 5.0, "sultanka": 11.2, "onagadori": 16.0, "dongtao": 18.7, "cemani": 14.0}
+const OLD_INCUBATE_SECONDS := {"leghorn": 60, "rhode": 72, "szabo": 87, "nagoszyja": 104, "marans": 122, "araukana": 143, "jedwabista": 167, "serama": 194, "brahma": 229, "czubatka": 268, "pavlovskaya": 315, "feniks": 366, "deathlayer": 425, "sultanka": 493, "onagadori": 574, "dongtao": 654, "cemani": 758}
+const OLD_GROW_SECONDS := {"leghorn": 90, "rhode": 107, "szabo": 129, "nagoszyja": 151, "marans": 180, "araukana": 213, "jedwabista": 251, "serama": 293, "brahma": 346, "czubatka": 404, "pavlovskaya": 474, "feniks": 552, "deathlayer": 640, "sultanka": 749, "onagadori": 879, "dongtao": 1021, "cemani": 1190}
+
+
+static func _migrate_to_nature_time(data: Dictionary) -> void:
+	var r := OLD_REAL_TO_NATURE
+	for entry: Variant in data.get("chickens", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var breed_id := String(entry.get("breed", ""))
+		var share := _share(float(entry.get("egg", 0.0)), float(OLD_EGG_SECONDS.get(breed_id, 4.0)))
+		entry["egg"] = share * float(GameData.breed(breed_id).get("egg_seconds", 0.0))
+		entry["sick_s"] = float(entry.get("sick_s", 0.0)) * r
+	for entry: Variant in data.get("incubating", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var breed_id := String(entry.get("breed", ""))
+		var share := _share(float(entry.get("elapsed", 0.0)), float(OLD_INCUBATE_SECONDS.get(breed_id, 180.0)))
+		entry["elapsed"] = share * float(GameData.breed(breed_id).get("incubate_seconds", 0.0))
+	for entry: Variant in data.get("chicks", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var breed_id := String(entry.get("breed", ""))
+		var share := _share(float(entry.get("grown", 0.0)), float(OLD_GROW_SECONDS.get(breed_id, 240.0)))
+		entry["grown"] = share * float(GameData.breed(breed_id).get("grow_seconds", 0.0))
+	var corpse_total := float(GameData.balance().get("hunger", {}).get("corpse_seconds", 0.0))
+	for entry: Variant in data.get("corpses", []):
+		if typeof(entry) == TYPE_DICTIONARY:
+			entry["elapsed"] = _share(float(entry.get("elapsed", 0.0)), 90.0) * corpse_total
+	var jobs: Variant = data.get("construction", {})
+	if typeof(jobs) == TYPE_DICTIONARY:
+		for id: Variant in jobs:
+			var job: Variant = jobs[id]
+			if typeof(job) == TYPE_ARRAY and (job as Array).size() >= 2:
+				jobs[id] = [float(job[0]) * r, float(job[1]) * r]
+	var ages: Variant = data.get("egg_ages", {})
+	if typeof(ages) == TYPE_DICTIONARY:
+		for breed_id: Variant in ages:
+			var buckets: Variant = ages[breed_id]
+			if typeof(buckets) != TYPE_ARRAY:
+				continue
+			for bucket: Variant in buckets:
+				if typeof(bucket) == TYPE_ARRAY and (bucket as Array).size() >= 2:
+					bucket[1] = float(bucket[1]) * r
+	for key: String in ["dog_age", "dog_life", "fox_roll_timer", "fox_comeback_left",
+			"disease_timer", "disease_calm", "outbreak_timer"]:
+		if data.has(key):
+			data[key] = float(data[key]) * r
+	data["hunger_seconds"] = float(data.get("hunger_seconds", 0.0)) * OLD_GAME_TO_NATURE
+	# Dawny dzien = 600 s gry = 30 min zegara.
+	data["played_real"] = (float(data.get("days", 0)) + float(data.get("day_fraction", 0.0))) * 1800.0
+
+
+static func _share(done: float, total: float) -> float:
+	if total <= 0.0:
+		return 0.0
+	return clampf(done / total, 0.0, 1.0)

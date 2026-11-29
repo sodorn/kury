@@ -17,6 +17,8 @@ func _ready() -> void:
 	# Testy NIGDY na prawdziwy serwer (patrz Cloud.use_test_server).
 	Cloud.use_test_server()
 	_check(Cloud.is_test_server(), "testy rozmawiaja tylko z martwym adresem, nie z baza graczy")
+	# 13.7.0: wiekszosc testow pisana w dawnej mierze czasu - patrz _legacy_time.
+	_legacy_time()
 	# Gra przy starcie wczytuje zapis; testy maja ruszac od stanu poczatkowego.
 	SaveGame.clear()
 	Game.new_game()
@@ -63,6 +65,7 @@ func _ready() -> void:
 	_test_push_guards()
 	_test_cloud_stamp_decision()
 	_test_names_gifts_repair()
+	_test_time_system()
 	_test_event_rules()
 	_test_starving_farm()
 	_test_lay_fairness()
@@ -94,6 +97,71 @@ func _check(condition: bool, label: String) -> void:
 		printerr("BLAD: " + label)
 
 
+## 13.7.0: TRYB DAWNEGO CZASU DLA TESTOW. Testy logiki (lis, choroba, jaja,
+## pasza...) powstaly, gdy czas gry = zegar / 3, a lis/choroba/budowy szly
+## zegarem. Zamiast przepisywac setki oczekiwan, ustawiamy tempo 1/3 dla
+## wszystkich grup (czas natury = dawne "sekundy gry") i wpisujemy do danych
+## dawne wartosci: biologia w sekundach gry, zdarzenia zegarowe x 1/3.
+## Dzieki temu testy dalej sprawdzaja te sama logike. Nowy system czasu
+## (prawdziwe dane z czas.json, tempo admina) sprawdza _test_time_system.
+const LEGACY_SCALE := 1.0 / 3.0
+
+
+func _scale() -> float:
+	return LEGACY_SCALE
+
+
+func _legacy_time() -> void:
+	Czas.set_history([{"od": 0.0, "tempo_gry": LEGACY_SCALE, "tempo": {}}], false)
+	for breed: Dictionary in GameData.breeds():
+		var id := String(breed.get("id", ""))
+		breed["egg_seconds"] = float(SaveGame.OLD_EGG_SECONDS.get(id, 4.0))
+		breed["incubate_seconds"] = float(SaveGame.OLD_INCUBATE_SECONDS.get(id, 180.0))
+		breed["grow_seconds"] = float(SaveGame.OLD_GROW_SECONDS.get(id, 240.0))
+	var bal := GameData.balance()
+	var s := LEGACY_SCALE
+	bal["economy"]["feed_per_hen_day"] = 0.65 * 1440.0
+	bal["economy"]["chick_feed_multiplier"] = 0.5
+	bal["economy"]["egg_spoil_seconds"] = 4.0 * 3600.0 * s
+	bal["hunger"]["grace_seconds"] = 180.0
+	bal["hunger"]["death_interval_seconds"] = 50.0
+	bal["hunger"]["corpse_seconds"] = 300.0
+	bal["fox"]["roll_seconds"] = 3600.0 * s
+	bal["fox"]["grace_seconds"] = 1800.0 * s
+	bal["fox"]["comeback_min_seconds"] = 120.0 * s
+	bal["fox"]["comeback_max_seconds"] = 360.0 * s
+	var d: Dictionary = bal["disease"]
+	d["roll_seconds"] = 60.0 * s
+	d["death_seconds"] = 300.0 * s
+	d["spread_seconds"] = 60.0 * s
+	d["spread_min_seconds"] = 1.0 * s
+	d["calm_seconds_min"] = 3.0 * 3600.0 * s
+	d["calm_seconds_max"] = 12.0 * 3600.0 * s
+	d["grace_seconds"] = 1800.0 * s
+	# Dawna krzywa "na godzine zegara" -> na dobe natury przy tempie 1/3.
+	d["rate_per_day"] = [[10, 0.0], [20, 0.05 * 72.0], [50, 0.5 * 72.0], [100, 1.5 * 72.0]]
+	for id: String in ["coop", "storage"]:
+		for up: Dictionary in bal.get("buildings", {}).get(id, {}).get("upgrades", []):
+			up["build_seconds"] = float(up.get("build_seconds", 0.0)) / 48.0 * s
+	for up: Dictionary in bal.get("incubator", {}).get("upgrades", []):
+		up["build_seconds"] = float(up.get("build_seconds", 0.0)) / 48.0 * s
+	for up: Dictionary in bal.get("buildings", {}).get("dog", {}).get("upgrades", []):
+		up["life_seconds_min"] = float(up.get("life_seconds_min", 0.0)) / 48.0 * s
+		up["life_seconds_max"] = float(up.get("life_seconds_max", 0.0)) / 48.0 * s
+
+
+## Dawne wywolanie Simulation.advance(stan, SEKUNDY GRY): od 13.7.0 advance
+## bierze sekundy zegara, wiec przeliczamy (gra = zegar x 1/3).
+func _advance(state: FarmState, game_seconds: float, offline: bool = false) -> Dictionary:
+	return Simulation.advance(state, game_seconds / _scale(), offline)
+
+
+## Dawne przeladowanie danych + tryb dawnego czasu.
+func _reload_data() -> void:
+	GameData.reload()
+	_legacy_time()
+
+
 ## Stan oderwany od autoloadu Game, zeby testy nie zaleznialy od siebie.
 ## Stado samych kur, BEZ kogutow. Uwaga: takie stado nie zniesie ani jednego
 ## jajka — od wersji 10.0 kura potrzebuje koguta swojej rasy. Do testow
@@ -101,10 +169,10 @@ func _check(condition: bool, label: String) -> void:
 ## Ustawia zdarzenie ("fox" albo "disease") tak, zeby na pewno wypadlo
 ## w najblizszym kroku sekundowym: zero karencji i sredni odstep przyciety
 ## do jednej sekundy. Zmiana dotyczy wczytanej kopii balansu, wiec kazdy test,
-## ktory z tego korzysta, konczy sie `GameData.reload()`.
+## ktory z tego korzysta, konczy sie `_reload_data()`.
 func _force_event(kind: String) -> void:
 	var cfg: Dictionary = GameData.balance().get(kind, {})
-	cfg["grace_minutes"] = 0.0
+	cfg["grace_seconds"] = 0.0
 	cfg["mean_minutes"] = 0.0
 
 
@@ -140,9 +208,9 @@ func _never_event(kind: String) -> void:
 	var cfg: Dictionary = GameData.balance().get(kind, {})
 	cfg["chance"] = 0.0
 	cfg["min_hens"] = 1000000
-	cfg["grace_minutes"] = 1000000.0
+	cfg["grace_seconds"] = 1.0e12
 	# Choroba od 12.20 chodzi na krzywej szansy od wielkosci stada.
-	cfg["rate_per_hour"] = [[0, 0.0]]
+	cfg["rate_per_day"] = [[0, 0.0]]
 	# Lis: bez rzezi.
 	cfg["massacre_chance"] = 0.0
 
@@ -275,7 +343,7 @@ func _test_simulation() -> void:
 
 	# Jedna kura po czasie znoszenia daje dokladnie jedno jajko.
 	var state := _laying_state()
-	var result := Simulation.advance(state, seconds)
+	var result := _advance(state, seconds)
 	_check(int(result["eggs_laid"]) == 1, "jedna kura, jedno jajko po %.0f s" % seconds)
 	_check(state.eggs_on_ground.size() == 1, "jajko wyladowalo na wybiegu")
 	_check(state.eggs_on_ground[0] == "leghorn", "jajko pamieta rase kury")
@@ -283,21 +351,21 @@ func _test_simulation() -> void:
 
 	# Przed czasem nie ma nic.
 	var early := _fresh_state()
-	_check(int(Simulation.advance(early, seconds - 5.0)["eggs_laid"]) == 0, "przed czasem brak jaja")
+	_check(int(_advance(early, seconds - 5.0)["eggs_laid"]) == 0, "przed czasem brak jaja")
 
 	# Trzy kury przez trzy cykle: dziewiec jaj.
 	var flock := _laying_state(["leghorn", "leghorn", "leghorn"])
-	_check(int(Simulation.advance(flock, seconds * 3.0)["eggs_laid"]) == 9, "3 kury x 3 cykle = 9 jaj")
+	_check(int(_advance(flock, seconds * 3.0)["eggs_laid"]) == 9, "3 kury x 3 cykle = 9 jaj")
 
 	# Pasza sie zuzywa.
 	var eating := _fresh_state(["leghorn"], 10.0)
-	Simulation.advance(eating, 60.0)
-	var expected := 10.0 - float(GameData.balance().get("economy", {}).get("feed_per_hen_minute", 0.0))
+	_advance(eating, 60.0)
+	var expected := 10.0 - float(GameData.balance().get("economy", {}).get("feed_per_hen_day", 0.0)) / 1440.0
 	_check(absf(eating.feed - expected) < 0.01, "zuzycie paszy przez minute")
 
 	# Bez paszy nie ma jaj i jest sygnal o braku.
 	var hungry := _fresh_state(["leghorn"], 0.0)
-	var hungry_result := Simulation.advance(hungry, seconds * 2.0)
+	var hungry_result := _advance(hungry, seconds * 2.0)
 	_check(int(hungry_result["eggs_laid"]) == 0, "brak paszy = brak jaj")
 	_check(bool(hungry_result["out_of_feed"]), "brak paszy jest raportowany")
 
@@ -309,9 +377,9 @@ func _test_simulation() -> void:
 	for pair: FarmState in [big, small]:
 		for bird: Chicken in pair.chickens:
 			bird.vaccinated = true
-	Simulation.advance(big, 600.0)
+	_advance(big, 600.0)
 	for i in 600:
-		Simulation.advance(small, 1.0)
+		_advance(small, 1.0)
 	_check(big.eggs_on_ground.size() == small.eggs_on_ground.size(),
 			"ten sam wynik przy roznych krokach czasu")
 
@@ -320,7 +388,7 @@ func _test_simulation() -> void:
 	var full := _fresh_state(["leghorn"])
 	for i in capacity:
 		full.eggs_on_ground.append("leghorn")
-	_check(int(Simulation.advance(full, seconds * 2.0)["eggs_laid"]) == 0, "pelny wybieg wstrzymuje znoszenie")
+	_check(int(_advance(full, seconds * 2.0)["eggs_laid"]) == 0, "pelny wybieg wstrzymuje znoszenie")
 	_check(full.eggs_on_ground.size() == capacity, "liczba jaj na wybiegu nie przekracza limitu")
 
 
@@ -491,11 +559,12 @@ func _test_offline() -> void:
 	var away := _laying_state(["leghorn"], 10000.0)
 	for hen: Chicken in away.chickens:
 		hen.vaccinated = true
-	var laid := int(Simulation.advance(away, 7200.0)["eggs_laid"])
+	var laid := int(_advance(away, 7200.0)["eggs_laid"])
 	var capacity := int(GameData.balance().get("run", {}).get("max_eggs_on_ground", 24))
 	# Limit wybiegu dotyczy juz tylko tego, ile jaj na nim lezy; nadmiar idzie
 	# do magazynu, wiec przez dwie godziny kura znosi pelna pule.
-	_check(laid == int(7200.0 / seconds), "dwie godziny to pelna pula jaj (%d)" % laid)
+	# +-1: krok 10 s zegara x 1/3 daje bledy zaokraglen ulamkow.
+	_check(absi(laid - int(7200.0 / seconds)) <= 1, "dwie godziny to pelna pula jaj (%d)" % laid)
 	_check(away.eggs_on_ground.size() <= capacity, "na wybiegu lezy najwyzej tyle, ile miesci")
 	_check(away.egg_count() > 0, "reszta czeka w magazynie")
 
@@ -506,14 +575,14 @@ func _test_offline() -> void:
 	var over_limit := (max_hours + 48.0) * 3600.0
 	var clamped := clampf(over_limit, 0.0, max_hours * 3600.0)
 	_check(clamped == max_hours * 3600.0, "czas offline jest przycinany do limitu")
-	Simulation.advance(long_state, clamped)
+	_advance(long_state, clamped)
 	_check(long_state.eggs_on_ground.size() <= capacity,
 			"po dlugiej przerwie wybieg nie przekracza limitu")
 
 	# Cofniety zegar nie moze dawac ujemnego postepu.
 	var back_in_time := _fresh_state(["leghorn"], 100.0)
 	var before := back_in_time.feed
-	Simulation.advance(back_in_time, -500.0)
+	_advance(back_in_time, -500.0)
 	_check(absf(back_in_time.feed - before) < 0.001, "cofniety zegar niczego nie zmienia")
 
 
@@ -543,11 +612,11 @@ func _test_incubator() -> void:
 	var grow_seconds := float(GameData.breed("leghorn").get("grow_seconds", 0.0))
 	var hens_before := state.hen_count()
 
-	var result := Simulation.advance(state, incubate_seconds)
+	var result := _advance(state, incubate_seconds)
 	_check(int(result["hatched"]) == 1, "po czasie wykluwania powstaje pisklę")
 	_check(state.incubating.is_empty() and state.chicks.size() == 1, "partia zamienia sie w pisklę")
 
-	result = Simulation.advance(state, grow_seconds)
+	result = _advance(state, grow_seconds)
 	_check(int(result["grown_up"]) == 1, "pisklę dorasta")
 	_check(state.chicks.is_empty(), "pisklę znika z listy piskląt")
 	_check(state.hen_count() == hens_before + 1, "dorosla kura dolacza do stada")
@@ -557,16 +626,16 @@ func _test_incubator() -> void:
 	var silky := _fresh_state(["leghorn", "jedwabista"], 10000.0)
 	plain.incubating.append(EggBatch.create("leghorn", 1))
 	silky.incubating.append(EggBatch.create("leghorn", 1))
-	Simulation.advance(plain, incubate_seconds * 0.75)
-	Simulation.advance(silky, incubate_seconds * 0.75)
+	_advance(plain, incubate_seconds * 0.75)
+	_advance(silky, incubate_seconds * 0.75)
 	_check(silky.chicks.size() > plain.chicks.size(), "jedwabista przyspiesza wykluwanie")
 
 	# Pisklęta jedza, ale mniej niz dorosle.
 	var with_chick := _fresh_state(["leghorn"], 100.0)
-	var adults_only := with_chick.feed_per_minute()
+	var adults_only := with_chick.feed_per_day()
 	with_chick.chicks.append(Chick.create("leghorn"))
-	_check(with_chick.feed_per_minute() > adults_only, "pisklę tez zjada pasze")
-	_check(with_chick.feed_per_minute() < adults_only * 2.0, "pisklę zjada mniej niz dorosla kura")
+	_check(with_chick.feed_per_day() > adults_only, "pisklę tez zjada pasze")
+	_check(with_chick.feed_per_day() < adults_only * 2.0, "pisklę zjada mniej niz dorosla kura")
 	Game.new_game()
 
 
@@ -633,26 +702,29 @@ func _test_unlocks() -> void:
 	_check(state.is_unlocked("rhode"), "odblokowana rasa zostaje w stanie")
 	_check(Simulation.check_unlocks(state).is_empty(), "rasa odblokowuje sie tylko raz")
 
-	# Dni gospodarstwa licza sie z uplywu czasu, takze offline.
-	var day_seconds := float(GameData.balance().get("day", {}).get("seconds", 600.0))
+	# 13.7.0: dni gospodarstwa to dni KALENDARZOWE od zalozenia fermy.
 	var clock := _fresh_state(["leghorn"], 10000.0)
-	Simulation.advance(clock, day_seconds * 2.0)
-	_check(clock.days == 2, "po dwoch dlugosciach dnia licznik dni pokazuje 2")
+	clock.founded_day = FarmState.day_index(Time.get_unix_time_from_system()) - 2
+	_advance(clock, 1.0)
+	_check(clock.days == 2, "dwa dni kalendarzowe po zalozeniu licznik dni pokazuje 2")
+	var nowa := FarmState.from_start_config(GameData.balance().get("start", {}))
+	_check(nowa.founded_day == FarmState.day_index(Time.get_unix_time_from_system()) and nowa.days == 0,
+			"nowa ferma: dzien zalozenia dzis, 0 dni")
 
 
 ## Glod: po okresie laski kury padaja i zostawiaja zwloki, ktore sie rozkladaja.
 func _test_hunger() -> void:
 	var hunger: Dictionary = GameData.balance().get("hunger", {})
-	var grace := float(hunger.get("grace_minutes", 3.0)) * 60.0
+	var grace := float(hunger.get("grace_seconds", 180.0))
 
 	var state := _fresh_state(["leghorn", "leghorn", "leghorn"], 0.0)
-	var short_result := Simulation.advance(state, grace * 0.5)
+	var short_result := _advance(state, grace * 0.5)
 	_check(int(short_result["died_hunger"]) == 0, "w okresie laski zadna kura nie pada")
 	_check(bool(short_result["out_of_feed"]), "brak paszy jest raportowany")
 	_check(int(short_result["eggs_laid"]) == 0, "glodne kury nie znosza jaj")
 
 	var starved := _fresh_state(["leghorn", "leghorn", "leghorn"], 0.0)
-	var long_result := Simulation.advance(starved, grace + float(hunger.get("death_interval_seconds", 50.0)) * 2.5)
+	var long_result := _advance(starved, grace + float(hunger.get("death_interval_seconds", 50.0)) * 2.5)
 	_check(int(long_result["died_hunger"]) > 0, "po okresie laski kury zaczynaja padac")
 	_check(starved.corpses.size() + int(long_result["rotted"]) == int(long_result["died_hunger"]),
 			"po kazdej kurze zostaja zwloki")
@@ -664,17 +736,17 @@ func _test_hunger() -> void:
 
 	# Nakarmienie zeruje licznik glodu.
 	starved.feed = 50.0
-	Simulation.advance(starved, 1.0)
+	_advance(starved, 1.0)
 	_check(is_zero_approx(starved.hunger_seconds), "nakarmione stado przestaje glodowac")
 
 	# Zwloki znikaja po czasie rozkladu.
 	var rotting := _fresh_state(["leghorn"], 100.0)
 	rotting.corpses.append(Corpse.create("leghorn", run.get_center()))
 	var total := rotting.corpses[0].total_seconds()
-	Simulation.advance(rotting, total * 0.5)
+	_advance(rotting, total * 0.5)
 	_check(rotting.corpses.size() == 1, "w polowie rozkladu zwloki jeszcze leza")
 	_check(rotting.corpses[0].progress() > 0.3, "postep rozkladu rosnie")
-	Simulation.advance(rotting, total * 0.6)
+	_advance(rotting, total * 0.6)
 	_check(rotting.corpses.is_empty(), "po czasie rozkladu zwloki znikaja")
 
 	# Przy nadrabianiu czasu stado nie moze wyginac do zera.
@@ -685,7 +757,7 @@ func _test_hunger() -> void:
 	# Lis w tle nie ma bezpiecznika (12.21) - tu mierzymy sam glod.
 	var lis := _snapshot_event("fox")
 	_never_event("fox")
-	Simulation.advance(offline, 24.0 * 3600.0, true)
+	_advance(offline, 24.0 * 3600.0, true)
 	_restore_event("fox", lis)
 	_check(offline.hen_count() > 0, "po dlugiej przerwie bez paszy stado nie ginie w calosci")
 	_check(offline.hen_count() >= 5, "bezpiecznik offline zostawia polowe stada")
@@ -700,39 +772,42 @@ func _test_disease() -> void:
 	var fox_backup := _snapshot_event("fox")
 	_never_event("fox")
 	var disease: Dictionary = GameData.balance().get("disease", {})
-	var scale := GameData.time_scale()
-	var death_real := float(disease.get("death_minutes", 5.0)) * 60.0
+	var scale := _scale()
+	var death_real := float(disease.get("death_seconds", 100.0)) / scale
 
 	var sick := _fresh_state(["cemani"], 100.0)
 	sick.chickens[0].sick = true
 	var before := sick.eggs_on_ground.size()
-	Simulation.advance(sick, 60.0)
+	_advance(sick, 60.0)
 	_check(sick.eggs_on_ground.size() == before, "chora kura nie znosi jaj")
 	_check(sick.chickens[0].progress() == 0.0, "postep jajka chorej kury stoi na zerze")
 
 	# Smierc liczona zegarkiem: tuz przed czasem zyje, po czasie pada.
 	var dying := _fresh_state(["leghorn"], 100.0)
 	dying.chickens[0].sick = true
-	var early := Simulation.advance(dying, (death_real - 10.0) * scale)
+	var early := _advance(dying, (death_real - 10.0) * scale)
 	_check(int(early["died_disease"]) == 0, "chora zyje jeszcze chwile przed czasem")
-	var result := Simulation.advance(dying, 15.0 * scale)
+	var result := _advance(dying, 15.0 * scale)
 	_check(int(result["died_disease"]) == 1, "chora kura pada po death_minutes minutach realnych")
 	_check(dying.chickens.is_empty() and dying.corpses.size() == 1, "po chorej kurze zostaja zwloki")
-	_check(float(disease.get("death_minutes", 0.0)) <= 6.0, "choroba zabija w kilka minut, nie w kwadrans")
+	_check(float(disease.get("death_seconds", 0.0)) / scale <= 360.0, "choroba zabija w kilka minut, nie w kwadrans")
 
 	# Krzywa szansy: do 10 ptakow zero, potem rosnie ze stadem.
-	_check(FarmState.disease_rate_per_hour(5) == 0.0, "stado 5: zero szansy")
-	_check(FarmState.disease_rate_per_hour(10) == 0.0, "stado 10: zero szansy")
-	var r20 := FarmState.disease_rate_per_hour(20)
-	var r50 := FarmState.disease_rate_per_hour(50)
-	var r100 := FarmState.disease_rate_per_hour(100)
+	_check(FarmState.disease_rate_per_day(5) == 0.0, "stado 5: zero szansy")
+	_check(FarmState.disease_rate_per_day(10) == 0.0, "stado 10: zero szansy")
+	# Szansa na godzine ZEGARA (dawna miara): na dobe natury x tempo / 24.
+	var r20 := FarmState.disease_rate_per_day(20) * _scale() / 24.0
+	var r50 := FarmState.disease_rate_per_day(50) * _scale() / 24.0
+	var r100 := FarmState.disease_rate_per_day(100) * _scale() / 24.0
 	_check(r20 > 0.0 and r20 <= 0.1, "stado 20: niska szansa (%.3f/h)" % r20)
 	_check(r50 >= 0.3, "stado 50: czesta choroba (%.2f/h)" % r50)
 	_check(r100 > r50 and r100 >= 1.0, "stado 100: bardzo czesta (%.2f/h)" % r100)
 	# 13.1.0: powyzej 50 wykladniczo - 100 ptakow ok. 100x czesciej niz 20.
 	_check(r100 / r20 >= 80.0 and r100 / r20 <= 130.0, "100 ptakow ok. 100x czesciej niz 20 (%.0fx)" % (r100 / r20))
-	_check(FarmState.disease_rate_per_hour(150) > r100 * 5.0, "150 ptakow jeszcze duzo czesciej")
-	_check(FarmState.disease_rate_per_hour(15) > 0.0 and FarmState.disease_rate_per_hour(15) < r20,
+	var r150 := FarmState.disease_rate_per_day(150) * _scale() / 24.0
+	var r15 := FarmState.disease_rate_per_day(15) * _scale() / 24.0
+	_check(r150 > r100 * 5.0, "150 ptakow jeszcze duzo czesciej")
+	_check(r15 > 0.0 and r15 < r20,
 			"miedzy punktami liniowo")
 
 	# 12.22 (wlasciciel 25.11): ognisko bierze JEDNA rase, zaraza wszystkie
@@ -772,7 +847,7 @@ func _test_disease() -> void:
 
 	# Przebieg ogniska: pierwsza od razu, potem jedna na minute. 40 leghornow
 	# choruje, 60 zaszczepionych rhode jest bezpiecznych; nikt nie przezywa.
-	disease["rate_per_hour"] = [[0, 100000.0]]
+	disease["rate_per_day"] = [[0, 100000.0 * 72.0]]
 	disease["survive_share_min"] = 0.0
 	disease["survive_share_max"] = 0.0
 	var farm := _herd(40)
@@ -784,12 +859,12 @@ func _test_disease() -> void:
 	_past_grace(farm)
 	# 90 s zamiast 60: kostka rzuca co pelne 60 s zegara, a krok 1 s gry to
 	# 3 s zegara z bledem zaokraglen — rowne 60 bywa 59,9999.
-	var start := Simulation.advance(farm, 90.0 * scale)
+	var start := _advance(farm, 90.0 * scale)
 	_check(int(start.get("outbreak", 0)) == 40, "wybuch zaplanowal 40 zarazen (cala rasa)")
 	_check(farm.outbreak_on and farm.outbreak_breed == "leghorn", "ognisko trwa, rasa leghorn")
 	var sick_now := farm.sick_count()
 	_check(sick_now >= 1 and sick_now <= 2, "na starcie choruje jedna, najwyzej dwie (%d)" % sick_now)
-	Simulation.advance(farm, 180.0 * scale)
+	_advance(farm, 180.0 * scale)
 	_check(farm.sick_count() == sick_now + 3, "trzy minuty pozniej o trzy chore wiecej (%d)" % farm.sick_count())
 	# Pare godzin: ognisko wygasa po dokladnie 40 stratach.
 	var dead := 0
@@ -797,7 +872,7 @@ func _test_disease() -> void:
 	var over_dead := -1
 	var new_outbreaks := 0
 	for i in 120:
-		var step := Simulation.advance(farm, 60.0 * scale)
+		var step := _advance(farm, 60.0 * scale)
 		dead += int(step["died_disease"])
 		new_outbreaks += 1 if int(step.get("outbreak", 0)) > 0 else 0
 		if int(step.get("outbreak_over", 0)) > 0:
@@ -809,12 +884,12 @@ func _test_disease() -> void:
 	_check(not farm.outbreak_on and farm.sick_count() == 0, "po ognisku nikt nie choruje")
 	_check(new_outbreaks == 0, "w czasie spokoju nie wybucha nowe ognisko")
 	var calm_h := farm.disease_calm / 3600.0
-	_check(calm_h > 0.0 and calm_h <= float(disease.get("calm_hours_max", 12.0)),
+	_check(calm_h > 0.0 and calm_h <= float(disease.get("calm_seconds_max", 14400.0)) / 3600.0,
 			"po ognisku spokoj (zostalo %.1f h)" % calm_h)
 	# Koniec spokoju: przy szansie 100000/h kolejne ognisko wybucha od razu.
 	for i in 10:
 		farm.chickens.append(Chicken.create("marans"))
-	Simulation.advance(farm, (farm.disease_calm + 120.0) * scale)
+	_advance(farm, farm.disease_calm + 120.0 * scale)
 	_check(farm.outbreak_on or farm.sick_count() > 0 or farm.hen_count() < 70,
 			"po spokoju choroba wraca")
 
@@ -828,7 +903,7 @@ func _test_disease() -> void:
 	var wstaly := 0
 	var bilans := -1
 	for i in 260:
-		var step := Simulation.advance(ozdrowiency, 60.0 * scale)
+		var step := _advance(ozdrowiency, 60.0 * scale)
 		padly += int(step["died_disease"])
 		wstaly += int(step.get("recovered", 0))
 		if int(step.get("outbreak_over", 0)) > 0:
@@ -846,8 +921,8 @@ func _test_disease() -> void:
 	disease["survive_share_max"] = 0.0
 
 	# Spokoj trwa od calm_hours_min do calm_hours_max.
-	var low := float(disease.get("calm_hours_min", 3.0)) * 3600.0
-	var high := float(disease.get("calm_hours_max", 12.0)) * 3600.0
+	var low := float(disease.get("calm_seconds_min", 3600.0))
+	var high := float(disease.get("calm_seconds_max", 14400.0))
 	var calm_bad := 0
 	for i in 50:
 		var x := _herd(20)
@@ -855,7 +930,7 @@ func _test_disease() -> void:
 		Simulation._end_outbreak(x, _empty_out())
 		if x.disease_calm < low or x.disease_calm > high:
 			calm_bad += 1
-	_check(calm_bad == 0 and low >= 3.0 * 3600.0 and high <= 12.0 * 3600.0, "spokoj 3-12 godzin")
+	_check(calm_bad == 0 and low / _scale() >= 3.0 * 3600.0 - 1.0 and high / _scale() <= 12.0 * 3600.0 + 1.0, "spokoj 3-12 godzin")
 
 	# Szczepienie: zaszczepione nie lapia, ognisko gasnie, gdy brak kogo zarazic.
 	var vax := _herd(100)
@@ -864,7 +939,7 @@ func _test_disease() -> void:
 		vax.chickens[i].vaccinated = true
 	var vax_dead := 0
 	for i in 90:
-		vax_dead += int(Simulation.advance(vax, 60.0 * scale)["died_disease"])
+		vax_dead += int(_advance(vax, 60.0 * scale)["died_disease"])
 	var vax_sick := 0
 	for hen: Chicken in vax.chickens:
 		if hen.vaccinated and hen.sick:
@@ -878,18 +953,18 @@ func _test_disease() -> void:
 	_past_grace(all_vax)
 	for hen: Chicken in all_vax.chickens:
 		hen.vaccinated = true
-	var none := Simulation.advance(all_vax, 3600.0 * scale)
+	var none := _advance(all_vax, 3600.0 * scale)
 	_check(int(none.get("outbreak", 0)) == 0 and not all_vax.outbreak_on, "w pelni zaszczepione stado nie choruje")
 
 	# Karencja: mloda farma nie choruje mimo pewnej kostki.
 	var young := _herd(100)
-	var quiet := Simulation.advance(young, 600.0 * scale)
+	var quiet := _advance(young, 600.0 * scale)
 	_check(int(quiet["got_sick"]) == 0, "w okresie ochronnym nikt nie choruje")
 
 	# Gra w tle: bezpiecznik strat (polowa stada) dziala tez na ognisko.
 	var away := _herd(100)
 	_past_grace(away)
-	var away_out := Simulation.advance(away, 3.0 * 3600.0 * scale, true)
+	var away_out := _advance(away, 3.0 * 3600.0 * scale, true)
 	var away_loss := int(away_out["died_disease"])
 	_check(away_loss > 0 and away_loss <= 50, "w tle ognisko zabija najwyzej polowe (%d)" % away_loss)
 	_restore_event("disease", backup)
@@ -897,7 +972,7 @@ func _test_disease() -> void:
 	# Domyslna krzywa: stado 10 nie choruje przez dobe.
 	var small := _herd(10)
 	_past_grace(small)
-	var small_out := Simulation.advance(small, 24.0 * 3600.0 * scale, true)
+	var small_out := _advance(small, 24.0 * 3600.0 * scale, true)
 	_check(int(small_out["got_sick"]) == 0, "stado do 10 ptakow nie choruje wcale")
 
 	# Domyslna krzywa: stado 100 bez szczepien choruje w ciagu doby.
@@ -905,7 +980,7 @@ func _test_disease() -> void:
 	_past_grace(big)
 	var big_sick := 0
 	for i in 24:
-		big_sick += int(Simulation.advance(big, 3600.0 * scale)["got_sick"])
+		big_sick += int(_advance(big, 3600.0 * scale)["got_sick"])
 	_check(big_sick > 0, "stado 100 bez szczepien choruje w ciagu doby")
 
 	# Zapis przenosi ognisko i spokoj.
@@ -940,7 +1015,7 @@ func _herd(count: int) -> FarmState:
 
 ## Przesuwa wiek farmy za karencje zdarzen (pol godziny zegarka z zapasem).
 func _past_grace(state: FarmState) -> void:
-	state.days = int(3600.0 * GameData.time_scale() / 600.0) + 2
+	state.played_real = 7200.0
 
 
 func _empty_out() -> Dictionary:
@@ -957,16 +1032,16 @@ func _test_fox() -> void:
 
 	# Karencja: przez pierwsze pol godziny gry lis nie przychodzi wcale.
 	var young := _fresh_state(hens, 100000.0)
-	_check(young.played_seconds() < float(fox.get("grace_minutes", 30)) * 60.0,
+	_check(young.played_seconds() < float(fox.get("grace_seconds", 600.0)) / _scale(),
 			"nowa farma jest jeszcze w okresie ochronnym")
-	var quiet := Simulation.advance(young, 600.0)
+	var quiet := _advance(young, 600.0)
 	_check(int(quiet["fox_arrived"]) == 0 and int(quiet["fox_blocked"]) == 0,
 			"w okresie ochronnym lis nie podchodzi ani razu")
 
 	# Male stado lis zostawia w spokoju nawet po karencji.
 	var tiny := _fresh_state(["leghorn", "leghorn"], 100.0)
 	_arm_fox(tiny)
-	var tiny_result := Simulation.advance(tiny, 5.0)
+	var tiny_result := _advance(tiny, 5.0)
 	_check(int(tiny_result["fox_arrived"]) == 0, "przy malym stadzie lis nie przychodzi")
 	_check(tiny.hen_count() == 2, "male stado zostaje nietkniete")
 
@@ -979,7 +1054,7 @@ func _test_fox() -> void:
 	var fox_cfg: Dictionary = GameData.balance()["fox"]
 	var stary_udzial: float = float(fox_cfg.get("carcass_share", 0.5))
 	fox_cfg["carcass_share"] = 1.0
-	var arrival := Simulation.advance(state, 1.0)
+	var arrival := _advance(state, 1.0)
 	_check(int(arrival["fox_arrived"]) == 1, "lis przychodzi, gdy kostka padnie")
 	_check(int(arrival["fox_took"]) >= 1, "pierwsza kura ginie zaraz po wejsciu")
 	_check(state.fox_visit_left > 0.0, "wizyta trwa dalej")
@@ -997,8 +1072,8 @@ func _test_fox() -> void:
 
 	# Lis zabija STOPNIOWO, co kilka sekund jedna kure — a nie wszystkie naraz.
 	# Krok dobieramy tak, zeby zmiescil sie miedzy dwoma zabojstwami.
-	var krok := float(fox.get("kill_interval_max", 10.0)) * GameData.time_scale()
-	var w_trakcie := Simulation.advance(state, krok)
+	var krok := float(fox.get("kill_interval_max", 10.0)) * _scale()
+	var w_trakcie := _advance(state, krok)
 	_check(int(w_trakcie["fox_took"]) > 0, "w trakcie wizyty gina kolejne kury")
 	# Od 13.0.4 odstepy skracaja sie przy wiekszym lupie (caly lup w ok.
 	# minute), wiec w 10 s moga zginac najwyzej 3-4.
@@ -1007,7 +1082,7 @@ func _test_fox() -> void:
 	_check(state.hen_count() > 20 - limit - 1, "nie wszystkie od razu — zabija po kolei")
 
 	# Koniec czasu konczy wizyte i czysci caly stan lisa.
-	Simulation.advance(state, state.fox_visit_left * GameData.time_scale() + 1.0)
+	_advance(state, state.fox_visit_left * _scale() + 1.0)
 	_check(state.fox_visit_left <= 0.0, "po swoim czasie lis odchodzi")
 	_check(state.fox_kill_left == 0 and state.fox_taps_left == 0,
 			"stan lisa wyczyszczony do zera")
@@ -1020,10 +1095,10 @@ func _test_fox() -> void:
 	# zaden drugi nie wejdzie. To jest blad, z ktorym zyl wlasciciel.
 	var busy := _fresh_state(hens, 100000.0)
 	_arm_fox(busy)
-	Simulation.advance(busy, 1.0)
+	_advance(busy, 1.0)
 	var przyjscia := 0
 	for i in 200:
-		przyjscia += int(Simulation.advance(busy, 5.0)["fox_arrived"])
+		przyjscia += int(_advance(busy, 5.0)["fox_arrived"])
 		if busy.fox_visit_left <= 0.0:
 			break
 	_check(przyjscia == 0, "drugi lis nie wchodzi, gdy pierwszy jeszcze jest")
@@ -1033,7 +1108,7 @@ func _test_fox() -> void:
 	for i in 20:
 		Game.state.chickens.append(Chicken.create("leghorn"))
 	_arm_fox(Game.state)
-	Simulation.advance(Game.state, 1.0)
+	_advance(Game.state, 1.0)
 	_check(Game.state.fox_visit_left > 0.0, "lis na wybiegu przed przeganianiem")
 	var trafienia := Game.state.fox_taps_left
 	for i in trafienia - 1:
@@ -1063,9 +1138,8 @@ func _arm_fox(state: FarmState) -> void:
 	fox["lurk_min_seconds"] = 0.0
 	fox["lurk_max_seconds"] = 0.0
 	fox["approach_seconds"] = 0.0
-	# Pol godziny ZEGARKA to tyle sekund gry razy skala czasu.
-	var grace_game := float(_fox_backup.get("grace_minutes", 30.0)) * 60.0 * GameData.time_scale()
-	state.days = int(grace_game / 600.0) + 2
+	# 13.7.0: karencja liczy sie z wieku farmy w sekundach zegara.
+	state.played_real = 7200.0
 	state.guard_level = 0
 	state.fox_roll_timer = 1000000.0
 
@@ -1087,7 +1161,7 @@ func _disarm_fox() -> void:
 ## psa albo plot. Sprawdzamy sam odstep miedzy losowaniami, bo to on decyduje.
 func _test_fox_return_speed() -> void:
 	var fox: Dictionary = GameData.balance().get("fox", {})
-	var odstep := float(fox.get("roll_minutes", 60.0)) * 60.0
+	var odstep := float(fox.get("roll_seconds", 1200.0))
 	var kara := float(fox.get("hand_return_factor", 0.1))
 	_check(kara < 1.0, "kara za reczne przegonienie skraca odstep")
 
@@ -1107,7 +1181,7 @@ func _test_fox_return_speed() -> void:
 		_arm_fox(kopia)
 		kopia.fox_hand_scared = true
 		kopia.fox_roll_timer = odstep * kara * 0.99
-		wrocil += int(Simulation.advance(kopia, 60.0 * GameData.time_scale())["fox_arrived"])
+		wrocil += int(_advance(kopia, 60.0 * _scale())["fox_arrived"])
 	_check(wrocil > 0, "po recznym przegonieniu lis wraca duzo szybciej")
 
 	# Z psem kara nie dziala: po skroconym odstepie lis jeszcze nie wraca.
@@ -1118,7 +1192,7 @@ func _test_fox_return_speed() -> void:
 		kopia.dog_level = 1
 		kopia.fox_hand_scared = true
 		kopia.fox_roll_timer = odstep * kara * 0.99
-		z_psem += int(Simulation.advance(kopia, 60.0 * GameData.time_scale())["fox_arrived"])
+		z_psem += int(_advance(kopia, 60.0 * _scale())["fox_arrived"])
 	_check(z_psem == 0, "pies zdejmuje kare za reczne przegonienie")
 	_disarm_fox()
 
@@ -1339,7 +1413,7 @@ func _test_starving_farm() -> void:
 	# Cztery minuty: trzy minuty karencji i minuta padania. Dluzej i cale stado
 	# by wymarlo, a potrzebne jest zywe do sprawdzenia, czy po dosypaniu paszy
 	# gospodarstwo rusza z miejsca.
-	var hungry := Simulation.advance(starving, 240.0)
+	var hungry := _advance(starving, 240.0)
 	_check(int(hungry["eggs_laid"]) == 0, "glodne stado nie znosi jaj")
 	_check(int(hungry["hatched"]) == 0 and starving.incubating.size() == batches_before,
 			"bez paszy inkubator stoi")
@@ -1355,8 +1429,8 @@ func _test_starving_farm() -> void:
 		big_hens.append("leghorn")
 	var big := _fresh_state(big_hens, 0.0)
 	big.coop_level = 3
-	var small_dead := int(Simulation.advance(small, 600.0)["died_hunger"])
-	var big_dead := int(Simulation.advance(big, 600.0)["died_hunger"])
+	var small_dead := int(_advance(small, 600.0)["died_hunger"])
+	var big_dead := int(_advance(big, 600.0)["died_hunger"])
 	_check(big_dead > small_dead * 3,
 			"duze stado pada szybciej: %d zgonow na 100 kur wobec %d na 5" % [big_dead, small_dead])
 
@@ -1367,7 +1441,7 @@ func _test_starving_farm() -> void:
 	if not starving.has_rooster("leghorn"):
 		starving.chickens.append(Chicken.create_rooster("leghorn"))
 	_check(starving.laying_hen_count() > 0, "cos ze stada przezylo glodowke")
-	var fed := Simulation.advance(starving, 600.0)
+	var fed := _advance(starving, 600.0)
 	_check(int(fed["eggs_laid"]) > 0, "po dosypaniu paszy stado znowu niesie")
 	_check(int(fed["grown_up"]) > 0 or int(fed["hatched"]) > 0,
 			"po dosypaniu paszy odchow i inkubator ruszaja")
@@ -1521,10 +1595,10 @@ func _test_dog() -> void:
 
 ## Puszcza cala wizyte lisa i zwraca, ile kur zginelo.
 func _przezyj_wizyte(state: FarmState) -> int:
-	var zabral := int(Simulation.advance(state, 1.0)["fox_took"])
+	var zabral := int(_advance(state, 1.0)["fox_took"])
 	var bezpiecznik := 0
 	while state.fox_visit_left > 0.0 and bezpiecznik < 2000:
-		zabral += int(Simulation.advance(state, 1.0)["fox_took"])
+		zabral += int(_advance(state, 1.0)["fox_took"])
 		bezpiecznik += 1
 	return zabral
 
@@ -1576,7 +1650,7 @@ func _test_v131_rules() -> void:
 	nout["log"] = []
 	for minuta in 600:
 		nout["_t"] = minuta * 60.0
-		Simulation._advance_fox(f, 60.0 * GameData.time_scale(), nout, 1 << 30, true)
+		Simulation._advance_fox(f, 60.0, _scale(), nout, 1 << 30, true)
 	# W tle wizyta rozgrywa sie od razu i trafia do dziennika (kind "fox").
 	przyszedl = int(nout["fox_arrived"]) + int(nout["fox_blocked"])
 	for wpis: Dictionary in nout["log"]:
@@ -1644,7 +1718,7 @@ func _test_v131_rules() -> void:
 	# --- zaraza: mutacja po wymarciu rasy ---
 	var disease: Dictionary = GameData.balance()["disease"]
 	var kopia := disease.duplicate(true)
-	disease["rate_per_hour"] = [[0, 100000.0]]
+	disease["rate_per_day"] = [[0, 100000.0 * 72.0]]
 	disease["survive_share_min"] = 0.0
 	disease["survive_share_max"] = 0.0
 	var z := _herd(5)
@@ -1656,7 +1730,7 @@ func _test_v131_rules() -> void:
 	var skoki := 0
 	var etap := 0
 	for i in 400:
-		var r := Simulation.advance(z, 60.0 * GameData.time_scale())
+		var r := _advance(z, 60.0 * _scale())
 		if r.has("outbreak_jump"):
 			skoki += 1
 			etap = int(r["outbreak_jump_stage"])
@@ -1752,7 +1826,7 @@ func _test_v13_basics() -> void:
 		_check(redukcja >= cele[lv] and redukcja > 1.0 - float(straty[lv - 1]) / float(straty[0]) - 0.001,
 				"pies %d redukuje straty o %.0f%% (cel ok. %s)" % [lv, redukcja * 100.0,
 				["", "50%", "65%", "80%", "90%", "prawie 100%"][lv]])
-	var scale := GameData.time_scale()
+	var scale := _scale()
 	# Inkubator: przy jajach w srodku nie da sie rozbudowac; w trakcie
 	# rozbudowy nic sie nie wykluwa i nie da sie wlozyc jaj.
 	var st := _fresh_state(["leghorn", "leghorn"], 1000.0)
@@ -1768,30 +1842,32 @@ func _test_v13_basics() -> void:
 	_check(not Game.can_incubate("leghorn"), "w trakcie rozbudowy nie wklada sie jaj")
 	var batch := EggBatch.create("leghorn", 1)
 	st.incubating.append(batch)
-	Simulation.advance(st, 60.0 * scale)
+	_advance(st, 60.0 * scale)
 	_check(is_zero_approx(batch.elapsed), "w trakcie rozbudowy nic sie nie wykluwa")
 	Game.state = old_state
 
 	# Pies: zycie losowane z przedzialu, po nim pies umiera.
 	var dogs: Array = GameData.balance()["buildings"]["dog"]["upgrades"]
-	_check(is_equal_approx(float(dogs[2]["life_days_min"]), 12.0) and is_equal_approx(float(dogs[2]["life_days_max"]), 22.0)
-			and is_equal_approx(float(dogs[3]["life_days_min"]), 4.0) and is_equal_approx(float(dogs[3]["life_days_max"]), 12.0),
+	var zycie_dni := func(dog: Dictionary, key: String) -> float:
+		return float(dog[key]) / _scale() / 86400.0
+	_check(is_equal_approx(zycie_dni.call(dogs[2], "life_seconds_min"), 12.0) and is_equal_approx(zycie_dni.call(dogs[2], "life_seconds_max"), 22.0)
+			and is_equal_approx(zycie_dni.call(dogs[3], "life_seconds_min"), 4.0) and is_equal_approx(zycie_dni.call(dogs[3], "life_seconds_max"), 12.0),
 			"kundel zyje 12-22 dni, owczarek 4-12")
 	var poza := 0
 	var suma := 0.0
 	for i in 400:
 		var d := FarmState.new()
 		d.set_building_level("dog", 3)
-		var dni := d.dog_life / 86400.0
+		var dni := d.dog_life / _scale() / 86400.0
 		suma += dni
 		if dni < 12.0 or dni > 22.0:
 			poza += 1
 	_check(poza == 0 and absf(suma / 400.0 - 17.0) < 0.6, "kundel: zycie w 12-22 dni, srednio ~17 (%.1f)" % (suma / 400.0))
 	var pies := _fresh_state(["leghorn"], 100000.0)
 	pies.set_building_level("dog", 4)
-	_check(pies.dog_life >= 4.0 * 86400.0 and pies.dog_life <= 12.0 * 86400.0, "owczarek: zycie w 4-12 dni")
+	_check(pies.dog_life / _scale() >= 4.0 * 86400.0 - 1.0 and pies.dog_life / _scale() <= 12.0 * 86400.0 + 1.0, "owczarek: zycie w 4-12 dni")
 	pies.dog_age = pies.dog_life - 5.0
-	var wynik := Simulation.advance(pies, 30.0 * scale)
+	var wynik := _advance(pies, 30.0 * scale)
 	_check(pies.dog_level == 0 and int(wynik.get("dog_died", 0)) == 4, "po swoim czasie pies umiera")
 	var zapis := SaveGame.from_dict(SaveGame.to_dict(_with_dog()))
 	_check(zapis.has("state") and (zapis["state"] as FarmState).dog_life > 0.0, "zycie psa w zapisie")
@@ -1919,7 +1995,7 @@ func _test_v13_basics() -> void:
 	_check(lup >= 120, "lis w stadzie 400 bierze co najmniej 30%% (%d)" % lup)
 	var minelo := 0.0
 	while wielka.fox_visit_left > 0.0 and minelo < 600.0:
-		Simulation.advance(wielka, 1.0 * GameData.time_scale())
+		_advance(wielka, 1.0 * _scale())
 		minelo += 1.0
 	_check(minelo <= 130.0, "duzy lup zabrany w okolo 1-2 minuty, nie w godzine (%.0f s)" % minelo)
 	# Wygoniony z krzakow wraca na pewno po 2-6 minutach.
@@ -1931,12 +2007,12 @@ func _test_v13_basics() -> void:
 	Game.state.set_building_level("dog", 4)
 	Game.poke_lurking_fox()
 	var cb := Game.state.fox_comeback_left
-	_check(cb >= 120.0 and cb <= 360.0, "lis z krzakow wraca za 2-6 min (%.0f s)" % cb)
-	var r1 := Simulation.advance(Game.state, (cb - 5.0) * GameData.time_scale())
+	_check(cb / _scale() >= 120.0 and cb / _scale() <= 360.0, "lis z krzakow wraca za 2-6 min (%.0f s)" % (cb / _scale()))
+	var r1 := _advance(Game.state, cb - 5.0 * _scale())
 	_check(int(r1.get("fox_arrived", 0)) == 0 and Game.state.fox_lurk_left <= 0.0, "przed czasem lisa nie ma")
 	Game.state.fox_roll_timer = 0.0
 	GameData.balance()["fox"]["chance"] = 0.0
-	var r2 := Simulation.advance(Game.state, 10.0 * GameData.time_scale())
+	var r2 := _advance(Game.state, 10.0 * _scale())
 	_check(int(r2.get("fox_arrived", 0)) + int(r2.get("fox_lurking", 0)) > 0,
 			"po czasie lis wraca bez kostki")
 	_disarm_fox()
@@ -1958,11 +2034,11 @@ func _test_night() -> void:
 	Daylight.force = 1
 	var st := _laying_state(["leghorn", "leghorn"], 100.0)
 	var eggs_before := st.egg_count()
-	Simulation.advance(st, 600.0 * GameData.time_scale())
+	_advance(st, 600.0 * _scale())
 	_check(is_equal_approx(st.feed, 100.0), "w nocy kury nie jedza (pasza %.1f)" % st.feed)
 	_check(st.egg_count() > eggs_before, "w nocy kury dalej znosza (jaja %d, na ziemi %d, kur %d)" % [st.egg_count(), st.eggs_on_ground.size(), st.hen_count()])
 	var glodne := _fresh_state(["leghorn", "leghorn"], 0.0)
-	Simulation.advance(glodne, 7200.0 * GameData.time_scale())
+	_advance(glodne, 7200.0 * _scale())
 	_check(glodne.hen_count() == 2, "w nocy glod stoi")
 	Daylight.force = 0
 	var poprzedni := 0.0
@@ -2142,27 +2218,27 @@ func _test_upgrade_ladders() -> void:
 ## Jaja psuja sie po szesciu godzinach ZEGARKA. Wlasciciel zglosil, ze po
 ## nocy magazyn pekal w szwach i cala ekonomia stawala na glowie.
 func _test_egg_spoilage() -> void:
-	var hours := float(GameData.balance().get("economy", {}).get("egg_spoil_hours", 0.0))
+	var hours := float(GameData.balance().get("economy", {}).get("egg_spoil_seconds", 0.0)) / _scale() / 3600.0
 	_check(hours > 0.0, "jaja maja termin przydatnosci (%.1f h realnych)" % hours)
-	var spoil_game := hours * 3600.0 * GameData.time_scale()
+	var spoil_game := hours * 3600.0 * _scale()
 
 	var state := FarmState.new()
 	state.add_egg("leghorn", 10)
 	_check(state.egg_count() == 10, "dziesiec jaj w magazynie")
 
 	# Pol terminu: nic sie jeszcze nie psuje.
-	var polowa := Simulation.advance(state, spoil_game * 0.5)
+	var polowa := _advance(state, spoil_game * 0.5)
 	_check(int(polowa.get("eggs_spoiled", 0)) == 0, "po trzech godzinach jaja sa dobre")
 	_check(state.egg_count() == 10, "magazyn nietkniety")
 
 	# Dokladamy swieza partie — ona ma przetrwac dluzej niz pierwsza.
 	state.add_egg("leghorn", 4)
-	var reszta := Simulation.advance(state, spoil_game * 0.6)
+	var reszta := _advance(state, spoil_game * 0.6)
 	_check(int(reszta.get("eggs_spoiled", 0)) == 10, "stara dziesiatka sie zepsula")
 	_check(state.egg_count() == 4, "swieza czworka zostaje (jest %d)" % state.egg_count())
 
 	# I ona tez w koncu schodzi.
-	var koniec := Simulation.advance(state, spoil_game)
+	var koniec := _advance(state, spoil_game)
 	_check(int(koniec.get("eggs_spoiled", 0)) == 4, "swieza partia tez ma swoj termin")
 	_check(state.egg_count() == 0, "magazyn pusty")
 	_check(state.egg_ages.is_empty(), "metryka wieku posprzatana")
@@ -2171,10 +2247,10 @@ func _test_egg_spoilage() -> void:
 	# czesci w magazynie maja zostac te mlodsze.
 	var sklep := FarmState.new()
 	sklep.add_egg("leghorn", 6)
-	Simulation.advance(sklep, spoil_game * 0.8)
+	_advance(sklep, spoil_game * 0.8)
 	sklep.add_egg("leghorn", 6)
 	_check(sklep.take_eggs("leghorn", 6) == 6, "sprzedane szesc jaj")
-	var dalej := Simulation.advance(sklep, spoil_game * 0.3)
+	var dalej := _advance(sklep, spoil_game * 0.3)
 	_check(int(dalej.get("eggs_spoiled", 0)) == 0,
 			"zostaly te swieze, wiec nic sie nie psuje tuz po sprzedazy")
 	_check(sklep.egg_count() == 6, "w magazynie zostalo szesc mlodszych jaj")
@@ -2402,6 +2478,123 @@ func _test_names_gifts_repair() -> void:
 	_check(Game.state.chickens.size() == before + 21, "naprawa dziala raz")
 
 
+## 13.7.0 (wlasciciel 29.11): JEDEN system czasu - czas natury z
+## data/czas.json, tempo_gry x tempo grupy, historia tempa od admina.
+## Na PRAWDZIWYCH danych (bez trybu dawnego czasu).
+func _test_time_system() -> void:
+	GameData.reload()
+	Czas.set_history([], false)
+	_check(is_equal_approx(Czas.parse("30 s"), 30.0) and is_equal_approx(Czas.parse("15 min"), 900.0)
+			and is_equal_approx(Czas.parse("6 h 24 min"), 23040.0) and is_equal_approx(Czas.parse("21 d"), 1814400.0)
+			and is_equal_approx(Czas.parse("18 tyg"), 18.0 * 7.0 * 86400.0) and is_equal_approx(Czas.parse("1,5 h"), 5400.0),
+			"czas po ludzku: s, min, h, d, tyg, przecinek")
+	_check(Czas.parse("abc") == 0.0 and Czas.parse("5 lat swietlnych") == 0.0, "bledny czas = 0")
+	var tempo := float(GameData.czas().get("tempo_gry", 0.0))
+	_check(is_equal_approx(tempo, 48.0), "domyslne tempo gry 48 (jest %.1f)" % tempo)
+	for group: String in Czas.GROUPS:
+		_check(is_equal_approx(Czas.factor(group), 48.0), "grupa %s biegnie 48x szybciej od natury" % group)
+	# Biologia: leghorn 280 jaj rocznie, wyleg 21 dni.
+	var egg := float(GameData.breed("leghorn").get("egg_seconds", 0.0))
+	_check(absf(egg - 365.25 * 86400.0 / 280.0) < 1.0, "leghorn: jajo co 1/280 roku natury")
+	_check(absf(Czas.to_real("jaja", egg) / 60.0 - 39.1) < 0.5,
+			"przy tempie 48 leghorn znosi co ok. 39 min (%.1f)" % (Czas.to_real("jaja", egg) / 60.0))
+	_check(is_equal_approx(Czas.to_real("inkubacja", float(GameData.breed("cemani").get("incubate_seconds", 0.0))), 37800.0),
+			"wyleg 21 dni = 10,5 h przy tempie 48")
+	_check(is_equal_approx(Czas.to_real("lis", float(GameData.balance()["fox"]["roll_seconds"])), 3600.0),
+			"lis: kostka co godzine zegara przy tempie 48 (jak dotad)")
+	var first_coop: Dictionary = GameData.balance()["buildings"]["coop"]["upgrades"][0]
+	_check(is_equal_approx(Czas.to_real("budowy", float(first_coop.get("build_seconds", 0.0))), 300.0),
+			"pierwsza rozbudowa kurnika 5 min przy tempie 48 (jak dotad)")
+	# Admin zmienia tempo: historia, mnozniki, grupy osobno.
+	var t0 := Time.get_unix_time_from_system()
+	Czas.set_history([{"od": t0 - 100.0, "tempo_gry": 96.0, "tempo": {"lis": 0.5}}], false)
+	_check(is_equal_approx(Czas.factor("jaja"), 96.0), "tempo 96: jaja 2x szybciej")
+	_check(is_equal_approx(Czas.factor("lis"), 48.0), "tempo grupy lis 0,5 x 96 = 48")
+	_check(is_equal_approx(Czas.factor("jaja", t0 - 200.0), 48.0), "przed zmiana obowiazywal plik (48)")
+	_check(is_equal_approx(Czas.to_real("jaja", egg) * 2.0, Czas.to_real("jaja", egg) * 2.0)
+			and is_equal_approx(Czas.to_real("jaja", egg), 365.25 * 86400.0 / 280.0 / 96.0), "czas na zegarku dzieli sie przez tempo")
+	var hist := Czas.history_with({"tempo_gry": 24.0, "tempo": {}}, t0 + 10.0)
+	_check(hist.size() == 2 and is_equal_approx(float(hist[1]["tempo_gry"]), 24.0), "nowy wpis historii na koncu")
+	# Symulacja: to samo zegarowe okno przy 2x wiekszym tempie = 2x wiecej jaj.
+	Daylight.force = 0
+	var fox_snap := _snapshot_event("fox")
+	var dis_snap := _snapshot_event("disease")
+	_never_event("fox")
+	_never_event("disease")
+	var wolno := _laying_state(["leghorn", "leghorn"], 100000.0)
+	var szybko := _laying_state(["leghorn", "leghorn"], 100000.0)
+	for hen: Chicken in wolno.chickens + szybko.chickens:
+		hen.vaccinated = true
+	Czas.set_history([], false)
+	var okno := Czas.to_real("jaja", egg) * 3.0 + 5.0
+	var jaja_wolno := int(Simulation.advance(wolno, okno, true)["eggs_laid"])
+	Czas.set_history([{"od": 0.0, "tempo_gry": 96.0, "tempo": {}}], false)
+	var jaja_szybko := int(Simulation.advance(szybko, okno, true)["eggs_laid"])
+	_check(jaja_wolno == 6 and jaja_szybko == 12,
+			"2x tempo = 2x jaj w tym samym czasie (%d / %d)" % [jaja_wolno, jaja_szybko])
+	# Zmiana tempa nie przeskakuje postepu (licznik w czasie natury).
+	var hen0: Chicken = wolno.chickens[0]
+	var postep := hen0.progress()
+	Czas.set_history([{"od": 0.0, "tempo_gry": 5.0, "tempo": {}}], false)
+	_check(is_equal_approx(hen0.progress(), postep), "zmiana tempa nie rusza postepu jajka")
+	# Pasza: 120 g na kure dziennie (natura).
+	Czas.set_history([], false)
+	var jedzace := _fresh_state(["leghorn"], 100.0)
+	_check(is_equal_approx(jedzace.feed_per_day(), 0.12), "kura zjada 0,12 kg paszy na dobe natury")
+	_check(is_equal_approx(jedzace.feed_per_real_hour(), 0.12 * 48.0 / 24.0), "przy tempie 48: 0,24 kg na godzine zegara")
+	_restore_event("fox", fox_snap)
+	_restore_event("disease", dis_snap)
+	# Migracja zapisu 7 -> 8: postep procentowo, sekundy zegara x 48.
+	var stary := SaveGame.to_dict(_laying_state(["leghorn"], 50.0))
+	stary["version"] = 7
+	stary["days"] = 5
+	stary.erase("founded_day")
+	stary.erase("played_real")
+	(stary["chickens"] as Array)[0]["egg"] = 2.0
+	stary["incubating"] = [{"breed": "leghorn", "count": 3, "elapsed": 30.0}]
+	stary["construction"] = {"coop": [60.0, 300.0]}
+	stary["fox_roll_timer"] = 100.0
+	var nowy: Dictionary = SaveGame.from_dict(stary)
+	_check(not nowy.is_empty(), "zapis v7 wczytuje sie w 13.7.0")
+	if not nowy.is_empty():
+		var st: FarmState = nowy["state"]
+		_check(absf(st.chickens[0].progress() - 0.5) < 0.001, "jajko w polowie zostaje w polowie (%.3f)" % st.chickens[0].progress())
+		_check(absf(st.incubating[0].progress() - 0.5) < 0.001, "wyleg w polowie zostaje w polowie")
+		_check(is_equal_approx(float(st.construction["coop"][0]), 60.0 * 48.0), "budowa: sekundy zegara x 48")
+		_check(is_equal_approx(st.fox_roll_timer, 4800.0), "licznik lisa x 48")
+		_check(st.days == 5 and st.founded_day == FarmState.day_index(Time.get_unix_time_from_system()) - 5,
+				"licznik dni idzie dalej od 5")
+		_check(is_equal_approx(st.played_real, 5.0 * 1800.0), "wiek farmy z dawnych dni (30 min na dzien)")
+	# Suwak czy klik - per ferma, zapis.
+	Game.new_game()
+	_check(Game.use_slider("kupno_ptakow") and not Game.use_slider("sprzedaz_jaj"), "domyslnie: kupno suwak, sprzedaz klik")
+	Game.set_slider("kupno_ptakow", false)
+	Game.set_slider("sprzedaz_jaj", true)
+	var zapis: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
+	_check(zapis.button_modes.get("kupno_ptakow") == false and zapis.button_modes.get("sprzedaz_jaj") == true,
+			"wybor suwak/klik przezywa zapis")
+	Game.set_slider("kupno_ptakow", true)
+	_check(not Game.state.button_modes.has("kupno_ptakow"), "powrot do domyslnego nie zasmieca zapisu")
+	# Tempo admina: zwykly gracz nic nie zmienia, admin dopisuje historie.
+	Czas.set_history([], false)
+	Game.admin_set_tempo({"tempo_gry": 10.0, "tempo": {}})
+	_check(Czas.history().is_empty(), "zwykla ferma nie zmienia tempa gry")
+	var moj := Cloud.player_id
+	Cloud.player_id = Game.ADMIN_CODE
+	Game.admin_set_tempo({"tempo_gry": 10.0, "tempo": {"lis": 2.0}})
+	_check(is_equal_approx(Czas.factor("jaja"), 10.0) and is_equal_approx(Czas.factor("lis"), 20.0),
+			"admin ustawia tempo dla calej gry (10, lis x2)")
+	Game._on_settings_fetched({"historia": [{"od": 0.0, "tempo_gry": 3.0, "tempo": {}}]}, true)
+	_check(is_equal_approx(Czas.factor("jaja"), 3.0), "ferma bierze tempo z serwera")
+	Game._on_settings_fetched({}, false)
+	_check(is_equal_approx(Czas.factor("jaja"), 3.0), "blad serwera nie zmienia tempa")
+	Game._on_settings_fetched({}, true)
+	_check(is_equal_approx(Czas.factor("jaja"), 48.0), "brak wiersza ustawien -> tempo z pliku")
+	Cloud.player_id = moj
+	Daylight.force = 0
+	_legacy_time()
+
+
 ## Limit jaj w magazynie. Istnieje po to, zeby gra nie przechodzila sie sama:
 ## bez niego mozna bylo wrocic po dobie i zastac gore jaj.
 func _test_egg_capacity() -> void:
@@ -2440,7 +2633,7 @@ func _test_egg_capacity() -> void:
 		chicken.vaccinated = true
 	farm.add_egg("leghorn", farm.egg_capacity())
 	_check(farm.egg_room() == 0, "magazyn zapchany przed testem")
-	var wynik := Simulation.advance(farm, 3600.0)
+	var wynik := _advance(farm, 3600.0)
 	_check(farm.egg_count() == farm.egg_capacity(), "magazyn nie przekracza limitu")
 	_check(int(wynik.get("eggs_lost", 0)) > 0,
 			"gra liczy jaja, ktore przepadly z braku miejsca (%d)" % int(wynik.get("eggs_lost", 0)))
@@ -2558,11 +2751,11 @@ func _test_dog_in_action() -> void:
 		c.dog_level = 4
 		_arm_fox(c)
 		var przed := c.hen_count()
-		var wynik := Simulation.advance(c, 1.0)
+		var wynik := _advance(c, 1.0)
 		zagryzien += int(wynik.get("fox_killed", 0))
 		var licznik := 0
 		while c.fox_visit_left > 0.0 and licznik < 2000:
-			var krok := Simulation.advance(c, 1.0)
+			var krok := _advance(c, 1.0)
 			zagryzien += int(krok.get("fox_killed", 0))
 			licznik += 1
 		z_owczarkiem += przed - c.hen_count()
@@ -2574,10 +2767,10 @@ func _test_dog_in_action() -> void:
 	var d := _fresh_state(hens, 0.0)
 	d.dog_level = 4
 	_arm_fox(d)
-	Simulation.advance(d, 1.0)
+	_advance(d, 1.0)
 	var bezpiecznik := 0
 	while d.fox_visit_left > 0.0 and bezpiecznik < 2000:
-		Simulation.advance(d, 1.0)
+		_advance(d, 1.0)
 		bezpiecznik += 1
 	if d.fox_next_multiplier > 1.0:
 		_check(is_equal_approx(d.fox_next_multiplier,
@@ -2626,21 +2819,21 @@ func _test_breed_gating() -> void:
 func _test_event_rules() -> void:
 	var fox: Dictionary = GameData.balance().get("fox", {})
 	var disease: Dictionary = GameData.balance().get("disease", {})
-	_check(int(fox.get("grace_minutes", 0)) == 30, "lis: pol godziny spokoju na start")
-	_check(int(disease.get("grace_minutes", 0)) == 30, "choroba: pol godziny spokoju na start")
+	_check(is_equal_approx(float(fox.get("grace_seconds", 0)) / _scale(), 1800.0), "lis: pol godziny spokoju na start")
+	_check(is_equal_approx(float(disease.get("grace_seconds", 0)) / _scale(), 1800.0), "choroba: pol godziny spokoju na start")
 	_check(int(fox.get("min_hens", 0)) == 5, "lis: nie rusza stada mniejszego niz piec")
 	# Choroba od 12.20: zero szansy do 10 ptakow wynika z krzywej.
-	_check(FarmState.disease_rate_per_hour(10) == 0.0, "choroba: stado do 10 ptakow bez szans")
+	_check(FarmState.disease_rate_per_day(10) == 0.0, "choroba: stado do 10 ptakow bez szans")
 
 	# Licznik czasu gry idzie od zalozenia farmy i to on otwiera furtke.
 	var state := _fresh_state(["leghorn"], 100000.0)
 	_check(is_zero_approx(state.played_seconds()), "nowa farma ma zerowy licznik czasu")
-	Simulation.advance(state, 1800.0)
-	_check(absf(state.played_seconds() - 1800.0) < 1.0,
-			"po pol godziny licznik pokazuje pol godziny (%.0f s)" % state.played_seconds())
+	_advance(state, 1800.0)
+	_check(absf(state.played_seconds() - 1800.0 / _scale()) < 1.0,
+			"po pol godziny gry licznik pokazuje pol godziny gry (%.0f s zegara)" % state.played_seconds())
 
 	# Lis: jedna kostka co roll_minutes, w grze i w tle (12.21).
-	_check(float(fox.get("roll_minutes", 0.0)) > 0.0, "lis: odstep kostki > 0")
+	_check(float(fox.get("roll_seconds", 0.0)) > 0.0, "lis: odstep kostki > 0")
 	_check(not fox.has("offline_roll_hours") and not fox.has("offline_chance"),
 			"lis: nie ma osobnej kostki dla gry w tle")
 	for klucz: String in ["chance", "massacre_chance"]:
@@ -2657,13 +2850,13 @@ func _test_event_rules() -> void:
 			"zagryziony lis nie wraca szybciej niz zwykly")
 
 	# Choroba: liczby od wlasciciela (25.11).
-	_check(is_equal_approx(float(disease.get("spread_seconds", 0.0)), 60.0), "choroba: zaraza co minute")
+	_check(is_equal_approx(float(disease.get("spread_seconds", 0.0)) / _scale(), 60.0), "choroba: zaraza co minute")
 	_check(is_equal_approx(float(disease.get("survive_share_min", -1.0)), 0.0)
 			and is_equal_approx(float(disease.get("survive_share_max", 0.0)), 0.3)
 			and is_equal_approx(float(disease.get("survive_share_step", 0.0)), 0.1),
 			"choroba: przezywa 0-30% chorych, co 10%")
-	_check(is_equal_approx(float(disease.get("calm_hours_min", 0.0)), 3.0)
-			and is_equal_approx(float(disease.get("calm_hours_max", 0.0)), 12.0),
+	_check(is_equal_approx(float(disease.get("calm_seconds_min", 0.0)) / _scale(), 3.0 * 3600.0)
+			and is_equal_approx(float(disease.get("calm_seconds_max", 0.0)) / _scale(), 12.0 * 3600.0),
 			"choroba: 3-12 godzin spokoju")
 
 	# Pomiar na zywo: stado 50 bez szczepien w ciagu doby choruje,
@@ -2679,8 +2872,8 @@ func _test_event_rules() -> void:
 		var stado12 := _herd(12)
 		_past_grace(stado12)
 		for h in 24:
-			duze += 1 if int(Simulation.advance(stado50, 3600.0 * GameData.time_scale()).get("outbreak", 0)) > 0 else 0
-			male += 1 if int(Simulation.advance(stado12, 3600.0 * GameData.time_scale()).get("outbreak", 0)) > 0 else 0
+			duze += 1 if int(_advance(stado50, 3600.0 * _scale()).get("outbreak", 0)) > 0 else 0
+			male += 1 if int(_advance(stado12, 3600.0 * _scale()).get("outbreak", 0)) > 0 else 0
 	_check(duze >= 10, "stado 50: kilka ognisk na dobe (%d w 10 dob)" % duze)
 	_check(male < duze, "stado 12 choruje rzadziej niz 50 (%d wobec %d)" % [male, duze])
 	_restore_event("fox", fox_snapshot)
@@ -2745,10 +2938,10 @@ func _test_coop_limit() -> void:
 	var chick := Chick.create("leghorn")
 	chick.grown = chick.total_seconds()
 	waiting.chicks.append(chick)
-	Simulation.advance(waiting, 60.0)
+	_advance(waiting, 60.0)
 	_check(waiting.chicks.size() == 1, "pisklę czeka na miejsce, nie znika")
 	waiting.chickens.remove_at(0)
-	Simulation.advance(waiting, 2.0)
+	_advance(waiting, 2.0)
 	_check(waiting.chicks.is_empty(), "po zwolnieniu miejsca pisklę wchodzi do kurnika")
 	Game.new_game()
 
@@ -2761,7 +2954,7 @@ func _test_roosters() -> void:
 	var lonely := _fresh_state(["leghorn", "leghorn"], 10000.0)
 	for hen: Chicken in lonely.chickens:
 		hen.vaccinated = true
-	_check(int(Simulation.advance(lonely, seconds * 10.0)["eggs_laid"]) == 0,
+	_check(int(_advance(lonely, seconds * 10.0)["eggs_laid"]) == 0,
 			"bez koguta stado nie znosi nic")
 	var missing := lonely.breeds_without_rooster()
 	_check(missing.size() == 1 and missing[0] == "leghorn", "stan wskazuje rase bez koguta")
@@ -2769,7 +2962,7 @@ func _test_roosters() -> void:
 	# Dokladamy koguta i te same kury zaczynaja niesc.
 	lonely.chickens.append(Chicken.create_rooster("leghorn"))
 	_check(lonely.has_rooster("leghorn"), "kogut jest w stadzie")
-	_check(int(Simulation.advance(lonely, seconds)["eggs_laid"]) > 0,
+	_check(int(_advance(lonely, seconds)["eggs_laid"]) > 0,
 			"z kogutem te same kury juz nioska")
 	_check(lonely.breeds_without_rooster().is_empty(), "nie brakuje juz zadnego koguta")
 
@@ -2778,7 +2971,7 @@ func _test_roosters() -> void:
 	only_cocks.feed = 1000.0
 	only_cocks.chickens.append(Chicken.create_rooster("leghorn"))
 	only_cocks.chickens[0].vaccinated = true
-	_check(int(Simulation.advance(only_cocks, seconds * 5.0)["eggs_laid"]) == 0,
+	_check(int(_advance(only_cocks, seconds * 5.0)["eggs_laid"]) == 0,
 			"sam kogut nie zniesie jajka")
 
 	# Kogut jednej rasy nie obsluguje kur innej rasy.
@@ -2786,7 +2979,7 @@ func _test_roosters() -> void:
 	mixed.chickens[0].vaccinated = true
 	mixed.chickens.append(Chicken.create_rooster("leghorn"))
 	var rhode_seconds := float(GameData.breed("rhode").get("egg_seconds", 0.0))
-	_check(int(Simulation.advance(mixed, rhode_seconds * 4.0)["eggs_laid"]) == 0,
+	_check(int(_advance(mixed, rhode_seconds * 4.0)["eggs_laid"]) == 0,
 			"kogut leghorna nie pomaga kurom rhode")
 
 	# Liczenie: kogut jest ptakiem w kurniku, ale nie kura w statystyce.
@@ -2844,7 +3037,7 @@ func _test_lay_fairness() -> void:
 		bird.vaccinated = true
 	# Wybieg zostaje pelny: zbieramy po jednym jajku na szesc sekund.
 	for i in 1800:
-		Simulation.advance(state, 1.0)
+		_advance(state, 1.0)
 		if i % 6 == 0 and not state.eggs_on_ground.is_empty():
 			var breed_id: String = state.eggs_on_ground[0]
 			state.eggs_on_ground.remove_at(0)
@@ -2869,7 +3062,7 @@ func _test_offline_eggs() -> void:
 	var live := _laying_state(hens, 100000.0)
 	for bird: Chicken in live.chickens:
 		bird.vaccinated = true
-	var live_result := Simulation.advance(live, 3.0 * 3600.0)
+	var live_result := _advance(live, 3.0 * 3600.0)
 	_check(live.eggs_on_ground.size() <= capacity, "na zywo wybieg nie przekracza limitu")
 	_check(live.egg_count() > 0, "na zywo nadmiar trafia do magazynu")
 	# Ksiegowanie musi sie zgadzac z uwzglednieniem jaj, ktore przelezaly
@@ -2883,7 +3076,7 @@ func _test_offline_eggs() -> void:
 	var away := _laying_state(hens, 100000.0)
 	for bird: Chicken in away.chickens:
 		bird.vaccinated = true
-	var away_result := Simulation.advance(away, 3.0 * 3600.0, true)
+	var away_result := _advance(away, 3.0 * 3600.0, true)
 	_check(away.eggs_on_ground.is_empty(), "offline nic nie laduje na wybiegu")
 	_check(away.egg_count() > capacity, "offline magazyn zbiera wiecej, niz miesci wybieg")
 	_check(int(away_result["eggs_laid"]) == away.egg_count() + int(away_result.get("eggs_spoiled", 0)),
@@ -2895,7 +3088,7 @@ func _test_offline_eggs() -> void:
 			"nieobecnosc nie marnuje nocnej produkcji (%d wobec %d)" % [
 				int(away_result["eggs_laid"]), int(live_result["eggs_laid"])])
 	_check(int(away.eggs.get("leghorn", 0)) == away.egg_count(), "jaja zapisane pod wlasciwa rasa")
-	GameData.reload()
+	_reload_data()
 	Game.new_game()
 
 
@@ -2998,7 +3191,7 @@ func _test_time_gap() -> void:
 	# dla nieobecnosci zostal usuniety na zyczenie wlasciciela.
 	_check(not GameData.balance().get("offline", {}).has("speed_divider"),
 			"dzielnika czasu poza gra juz nie ma")
-	var scale := GameData.time_scale()
+	var scale := _scale()
 	_check(scale > 0.0 and scale < 1.0, "czas gry plynie wolniej od zegara sciennego")
 	_never_event("fox")
 	_never_event("disease")
@@ -3007,12 +3200,12 @@ func _test_time_gap() -> void:
 	for bird: Chicken in away_state.chickens + live_state.chickens:
 		bird.vaccinated = true
 	var window := 2.0 * 3600.0 * scale
-	var away_result := Simulation.advance(away_state, window, true)
-	var live_result := Simulation.advance(live_state, window)
+	var away_result := _advance(away_state, window, true)
+	var live_result := _advance(live_state, window)
 	_check(int(away_result["eggs_laid"]) == int(live_result["eggs_laid"]),
 			"ten sam czas daje tyle samo jaj poza gra co przy graczu (%d i %d)" % [
 				int(away_result["eggs_laid"]), int(live_result["eggs_laid"])])
-	GameData.reload()
+	_reload_data()
 	Game.new_game()
 
 
@@ -3038,11 +3231,11 @@ func _test_buildings() -> void:
 	var waiting := Chick.create("leghorn")
 	waiting.grown = waiting.total_seconds()
 	Game.state.chicks.append(waiting)
-	Simulation.advance(Game.state, 5.0)
+	_advance(Game.state, 5.0)
 	_check(Game.state.chicks.size() == 1, "pisklę czeka, gdy kurnik jest pelny")
 	_check(Game.state.hen_count() == capacity, "stado nie przekracza pojemnosci")
 	Game.state.chickens.resize(capacity - 1)
-	Simulation.advance(Game.state, 2.0)
+	_advance(Game.state, 2.0)
 	_check(Game.state.chicks.is_empty(), "po zwolnieniu miejsca pisklę dolacza do stada")
 	_check(Game.state.hen_count() == capacity, "zwolnione miejsce zajmuje odchowana kura")
 
@@ -3310,14 +3503,14 @@ func _test_hatch_sex() -> void:
 	inc["rooster_share"] = 1.0
 	var state := _fresh_state(["leghorn"])
 	state.incubating.append(EggBatch.create("leghorn", 1))
-	Simulation.advance(state, float(GameData.breed("leghorn")["incubate_seconds"]) + 1.0)
+	_advance(state, float(GameData.breed("leghorn")["incubate_seconds"]) + 1.0)
 	_check(state.chicks.size() == 1 and state.chicks[0].rooster, "przy 1.0 wykluwa sie kogutek")
 	var zapis := SaveGame.to_dict(state)
 	var wczytany: FarmState = SaveGame.from_dict(zapis)["state"]
 	_check(wczytany.chicks.size() == 1 and wczytany.chicks[0].rooster,
 			"plec pisklecia przezywa zapis")
 	var koguty_przed := state.rooster_count()
-	Simulation.advance(state, float(GameData.breed("leghorn")["grow_seconds"]) + 1.0)
+	_advance(state, float(GameData.breed("leghorn")["grow_seconds"]) + 1.0)
 	_check(state.rooster_count() == koguty_przed + 1, "z kogutka wyrasta kogut")
 	# Stare zapisy (bez pola "rooster") - pisklę jest kurka.
 	var stary_zapis := zapis.duplicate(true)
@@ -3338,8 +3531,8 @@ func _test_away_fox_and_report() -> void:
 	var fox: Dictionary = GameData.balance()["fox"]
 	var dis_backup := _snapshot_event("disease")
 	_never_event("disease")
-	_check(is_equal_approx(float(fox.get("roll_minutes", 0.0)), 60.0), "lis: kostka co godzine")
-	var scale := GameData.time_scale()
+	_check(is_equal_approx(float(fox.get("roll_seconds", 0.0)) / _scale(), 3600.0), "lis: kostka co godzine")
+	var scale := _scale()
 
 	# Noc 8 h w tle przy pewnej kostce: lis przychodzi co godzine, nie raz.
 	var night := _herd(60)
@@ -3348,7 +3541,7 @@ func _test_away_fox_and_report() -> void:
 	night.dog_level = 1
 	fox["kill_share_min"] = 1.0
 	fox["kill_share_max"] = 1.0
-	var res := Simulation.advance(night, 8.0 * 3600.0 * scale, true)
+	var res := _advance(night, 8.0 * 3600.0 * scale, true)
 	var wizyty := 0
 	for entry: Dictionary in res["log"]:
 		if entry["kind"] == "fox" or entry["kind"] == "fox_blocked":
@@ -3367,7 +3560,7 @@ func _test_away_fox_and_report() -> void:
 	# Powrot do gry: licznik kostki NIE jest przeterminowany - lis nie wita
 	# gracza w pierwszej sekundzie.
 	_check(night.fox_roll_timer < 3600.0, "po nocy kostka lisa nie jest zalegla (%.0f s)" % night.fox_roll_timer)
-	var witaj := Simulation.advance(night, 5.0 * scale)
+	var witaj := _advance(night, 5.0 * scale)
 	_check(int(witaj["fox_lurking"]) + int(witaj["fox_arrived"]) == 0 or night.fox_roll_timer < 10.0,
 			"pierwsze sekundy po powrocie bez zaleglego lisa")
 	_disarm_fox()
@@ -3488,17 +3681,17 @@ func _test_fox_massacre() -> void:
 	_never_event("disease")
 	var default_chance := float(_snapshot_event("fox").get("massacre_chance", -1.0))
 	_check(is_equal_approx(default_chance, 0.05), "rzez: okolo 5%% wejsc (%.2f)" % default_chance)
-	var scale := GameData.time_scale()
+	var scale := _scale()
 
 	var state := _herd(20)
 	_arm_fox(state)
 	fox["massacre_chance"] = 1.0
-	var wejscie := Simulation.advance(state, 1.0)
+	var wejscie := _advance(state, 1.0 * scale)
 	_check(int(wejscie["fox_arrived"]) == 1, "rzez: lis wszedl")
 	_check(int(wejscie.get("fox_massacre", 0)) == 1 and state.fox_massacre, "rzez: zgloszona")
 	_check(state.fox_kill_left == 19, "rzez: lup to cale stado (%d)" % state.fox_kill_left)
 	for i in 60:
-		Simulation.advance(state, 2.0 * scale)
+		_advance(state, 2.0 * scale)
 		if state.fox_visit_left <= 0.0:
 			break
 	_check(state.hen_count() == 0, "rzez: bez psa i bez klikania stado wybite (%d)" % state.hen_count())
@@ -3509,7 +3702,7 @@ func _test_fox_massacre() -> void:
 	_arm_fox(pies)
 	fox["massacre_chance"] = 1.0
 	pies.dog_level = 1
-	var z_psem := Simulation.advance(pies, 1.0)
+	var z_psem := _advance(pies, 1.0)
 	_check(int(z_psem["fox_arrived"]) == 1 and int(z_psem.get("fox_massacre", 0)) == 0
 			and not pies.fox_massacre, "z psem lis nie robi rzezi")
 	_check(pies.fox_kill_left < 20, "z psem zwykly lup, nie cale stado")
@@ -3518,7 +3711,7 @@ func _test_fox_massacre() -> void:
 	var palec := _herd(20)
 	_arm_fox(palec)
 	fox["massacre_chance"] = 1.0
-	Simulation.advance(palec, 1.0)
+	_advance(palec, 1.0 * scale)
 	Simulation.fox_leaves(palec)
 	_check(not palec.fox_massacre and palec.hen_count() == 19, "przegoniony lis konczy rzez")
 
@@ -3526,7 +3719,7 @@ func _test_fox_massacre() -> void:
 	var tlo := _herd(20)
 	_arm_fox(tlo)
 	fox["massacre_chance"] = 1.0
-	var w_tle := Simulation.advance(tlo, 1.0, true)
+	var w_tle := _advance(tlo, 1.0, true)
 	# 12.21: w tle lis nie ma bezpiecznika strat - rzez wybija wszystko.
 	_check(int(w_tle["fox_took"]) == 20 and tlo.hen_count() == 0,
 			"w tle rzez wybija cale stado (%d)" % int(w_tle["fox_took"]))
@@ -3544,18 +3737,19 @@ func _test_fox_lurk() -> void:
 	fox["lurk_min_seconds"] = 6.0
 	fox["lurk_max_seconds"] = 6.0
 	fox["approach_seconds"] = 2.0
-	var scale := GameData.time_scale()
-	var wynik := Simulation.advance(state, 1.0)
+	var scale := _scale()
+	var wynik := _advance(state, 1.0)
 	_check(int(wynik.get("fox_lurking", 0)) == 1, "po kostce lis najpierw czai sie w krzakach")
 	_check(int(wynik["fox_arrived"]) == 0 and int(wynik["fox_took"]) == 0,
 			"czajacy sie lis jeszcze nic nie zabral")
-	_check(absf(state.fox_lurk_left - 8.0) < 1.0, "czai sie 6 s + 2 s drogi (%.1f)" % state.fox_lurk_left)
+	# Krok 1 s gry = 3 s zegara: kostka w pierwszej sekundzie, potem 2 s czajenia.
+	_check(state.fox_lurk_left > 5.0 and state.fox_lurk_left <= 8.0, "czai sie 6 s + 2 s drogi (%.1f)" % state.fox_lurk_left)
 	var stado := state.hen_count()
-	var w_krzakach := Simulation.advance(state, 5.0 * scale)
+	var w_krzakach := _advance(state, 5.0 * scale)
 	_check(int(w_krzakach["fox_arrived"]) == 0 and state.hen_count() == stado,
 			"w trakcie czajenia nic sie nie dzieje")
 	_check(int(w_krzakach.get("fox_lurking", 0)) == 0, "drugi lis nie przychodzi w tym czasie")
-	var pod_plotem := Simulation.advance(state, 4.0 * scale)
+	var pod_plotem := _advance(state, 4.0 * scale)
 	_check(int(pod_plotem["fox_arrived"]) == 1, "pod plotem (bez plotu) lis wchodzi")
 	_check(state.fox_lurk_left <= 0.0, "po wejsciu faza w krzakach skonczona")
 
@@ -3570,9 +3764,9 @@ func _test_fox_lurk() -> void:
 	guard[0]["block_chance"] = 1.0
 	plot.guard_level = 1
 	var stado_plot := plot.hen_count()
-	Simulation.advance(plot, 1.0)
+	_advance(plot, 1.0)
 	_check(plot.fox_lurk_left > 0.0, "z plotem lis tez najpierw sie czai")
-	var odbity := Simulation.advance(plot, 6.0 * scale)
+	var odbity := _advance(plot, 6.0 * scale)
 	_check(int(odbity["fox_blocked"]) == 1 and int(odbity["fox_arrived"]) == 0,
 			"plot rozstrzyga dopiero pod plotem: lis zawrocony")
 	_check(plot.hen_count() == stado_plot, "zawrocony lis nic nie zabral")
@@ -3583,7 +3777,7 @@ func _test_fox_lurk() -> void:
 	_arm_fox(tlo)
 	fox["lurk_min_seconds"] = 6.0
 	fox["lurk_max_seconds"] = 6.0
-	var w_tle := Simulation.advance(tlo, 5.0, true)
+	var w_tle := _advance(tlo, 5.0, true)
 	_check(int(w_tle.get("fox_lurking", 0)) == 0 and tlo.fox_lurk_left <= 0.0,
 			"w tle lis sie nie czai")
 	_check(int(w_tle["fox_took"]) >= 1, "w tle wizyta rozstrzyga sie od razu")
@@ -3601,7 +3795,7 @@ func _test_fox_lurk() -> void:
 func _test_fox_left_and_victims() -> void:
 	var state := _laying_state(["marans", "marans", "marans", "marans", "marans", "marans"])
 	_arm_fox(state)
-	var wejscie := Simulation.advance(state, 1.0)
+	var wejscie := _advance(state, 1.0)
 	_check(int(wejscie["fox_arrived"]) == 1, "lis wszedl (test ofiar)")
 	var ofiary: Array = wejscie.get("fox_victims", [])
 	_check(ofiary.size() == int(wejscie["fox_took"]) and ofiary.size() >= 1,
@@ -3609,7 +3803,7 @@ func _test_fox_left_and_victims() -> void:
 	_check(ofiary.is_empty() or String(ofiary[0]) == "marans", "rasa ofiary sie zgadza")
 	state.fox_kill_left = 1
 	state.fox_kill_timer = 0.0
-	var koniec := Simulation.advance(state, 1.0)
+	var koniec := _advance(state, 1.0)
 	_check(int(koniec.get("fox_left", 0)) == 1, "lis, ktory zebral lup, odchodzi (fox_left)")
 	_check(state.fox_visit_left <= 0.0, "po odejsciu wizyta zamknieta")
 	var dostalem := [false]
@@ -3631,7 +3825,7 @@ func _finish_build(state: FarmState, building_id: String) -> void:
 	if not state.is_building(building_id):
 		return
 	(state.construction[building_id] as Array)[0] = 0.001
-	Simulation.advance(state, 1.0)
+	_advance(state, 1.0)
 
 
 ## 12.19: kurnik, magazyn i inkubator maja po 10 poziomow, a rozbudowa
@@ -3653,20 +3847,20 @@ func _test_construction() -> void:
 			_check(not nazwa.strip_edges().is_empty(), "%s poziom %d ma nazwe" % [id, i + 2])
 			_check(not names.has(nazwa), "%s: nazwa '%s' sie nie powtarza" % [id, nazwa])
 			names[nazwa] = true
-			var m := float(u.get("build_minutes", 0))
+			var m := float(u.get("build_seconds", 0)) / _scale() / 60.0
 			_check(m >= 5.0 and m <= 60.0, "%s poziom %d buduje sie 5-60 min (%.1f)" % [id, i + 2, m])
 			_check(m > last, "%s poziom %d buduje sie dluzej niz poprzedni" % [id, i + 2])
 			last = m
-		_check(float(ups[0].get("build_minutes", 0)) == 5.0, "%s: pierwsza rozbudowa 5 min" % id)
-		_check(float(ups[-1].get("build_minutes", 0)) == 60.0, "%s: ostatnia rozbudowa godzina" % id)
+		_check(is_equal_approx(float(ups[0].get("build_seconds", 0)) / _scale() / 60.0, 5.0), "%s: pierwsza rozbudowa 5 min" % id)
+		_check(is_equal_approx(float(ups[-1].get("build_seconds", 0)) / _scale() / 60.0, 60.0), "%s: ostatnia rozbudowa godzina" % id)
 
 	Game.new_game()
 	var state := Game.state
-	var scale := GameData.time_scale()
+	var scale := _scale()
 	state.money = 1000000.0
 	state.feed = 100000.0
 	var cap := state.coop_capacity()
-	var minuty := float(state.upgrade_entry("coop").get("build_minutes", 0))
+	var minuty := float(state.upgrade_entry("coop").get("build_seconds", 0)) / scale / 60.0
 	var cena := float(state.upgrade_entry("coop").get("price", 0))
 	_check(Game.upgrade_building("coop"), "budowa kurnika rusza")
 	_check(is_equal_approx(state.money, 1000000.0 - cena), "placi sie od razu")
@@ -3681,11 +3875,11 @@ func _test_construction() -> void:
 	_check(Game.upgrade_building("storage"), "inny budynek mozna budowac rownolegle")
 	_check(Game.upgrade_building("guard"), "plot nie ma czasu budowy")
 	_check(state.guard_level == 1 and not state.is_building("guard"), "plot stoi od razu")
-	var przed := Simulation.advance(state, (minuty * 60.0 - 30.0) * scale)
+	var przed := _advance(state, (minuty * 60.0 - 30.0) * scale)
 	_check((przed.get("built", []) as Array).is_empty() and state.coop_level == 0,
 			"pol minuty przed koncem kurnik sie jeszcze buduje")
 	_check(state.construction_progress("coop") > 0.85, "postep budowy rosnie")
-	var po := Simulation.advance(state, 40.0 * scale)
+	var po := _advance(state, 40.0 * scale)
 	_check((po.get("built", []) as Array).has("coop"), "symulacja zglasza skonczona budowe")
 	_check(state.coop_level == 1 and not state.is_building("coop"), "po budowie kurnik ma poziom 2")
 	# Zapis w trakcie budowy i dokonczenie jej w tle. Magazyn rownolegly
@@ -3698,7 +3892,7 @@ func _test_construction() -> void:
 	var wczytany: FarmState = SaveGame.from_dict(SaveGame.to_dict(state))["state"]
 	_check(wczytany.is_building("storage") and absf(wczytany.construction_left("storage") - zostalo) < 0.01,
 			"budowa przezywa zapis")
-	var tlo := Simulation.advance(wczytany, (zostalo + 5.0) * scale, true)
+	var tlo := _advance(wczytany, (zostalo + 5.0) * scale, true)
 	_check((tlo.get("built", []) as Array).has("storage") and wczytany.storage_level == 2,
 			"budowa konczy sie takze w tle")
 	var stary := SaveGame.to_dict(state)

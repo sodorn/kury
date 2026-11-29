@@ -4,7 +4,18 @@ Trwaly punkt odniesienia miedzy sesjami. Aktualizowany po kazdym etapie.
 
 ## Stan
 
-- Aktualny etap: **ETAP 11** (wersja 13.6.0, wlasciciel 29.11 12:29):
+- Aktualny etap: **ETAP 11** (wersja 13.7.0, wlasciciel 29.11 13:35-15:54):
+  CZAS: core/util/czas.gd (Czas) + data/czas.json (czas natury, tempo_gry 48,
+  tempo grup). GameData.apply_czas przepisuje na klucze balance (sekundy
+  natury). Simulation.advance bierze sekundy ZEGARA, _step mnozy krok przez
+  Czas.factors_at(chwila); akcja lisa/psa zwyklym zegarem. Zapis v8
+  (_migrate_to_nature_time, OLD_* tabele). Dni kalendarzowe (founded_day),
+  played_real. Tempo admina: wiersz "ustawienia_gry" (historia), Cloud.
+  fetch_settings/save_settings, Game.admin_set_tempo, TempoSheet. Suwak/klik:
+  Game.BUTTON_KINDS, FarmState.button_modes, ButtonsSheet, building_panel
+  _grid_kind/_compact. Testy: tryb dawnego czasu (_legacy_time, tempo 1/3)
+  + _test_time_system na prawdziwych danych. tools/dane.py legacy_time_keys.
+- Poprzednio (wersja 13.6.0, wlasciciel 29.11 12:29):
   ZAPIS WARUNKOWY - Cloud.base_updated_at (stempel wiersza, -1 = brak),
   pulled_updated_at, push: PATCH ...&updated_at=eq.<base> albo (base -1)
   POST resolution=ignore-duplicates, oba return=representation; 0 wierszy

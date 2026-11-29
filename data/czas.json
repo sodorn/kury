@@ -1,0 +1,167 @@
+{
+	"_jak_edytowac": [
+		"TU SA WSZYSTKIE CZASY GRY. Czasy pisane po ludzku: 30 s, 15 min, 6 h, 21 d, 18 tyg (mozna laczyc: 6 h 24 min).",
+		"Wartosci to czas W NATURZE (tempo 1). Gra dzieli je przez tempo: tempo_gry 48 = 48 razy szybciej niz w naturze.",
+		"Czas trwania w grze = czas z tego pliku / (tempo_gry x tempo grupy). Czestosc zdarzen rosnie tak samo.",
+		"UWAGA: admin moze ustawic tempo w grze (ferma 000000, Opcje -> Tempo gry). Ustawienie admina ma pierwszenstwo przed tempem z tego pliku.",
+		"Czasy budowy i zycia psa sa w rozbudowy.json (budowa, zyje) - tez czas w naturze, grupy 'budowy' i 'pies'.",
+		"Akcja na zywo (lis biegnacy po wybiegu, pies, czajenie w krzakach) idzie zawsze w zwyklym tempie - to nie jest czas biologiczny."
+	],
+	"tempo_gry": 48,
+	"tempo": {
+		"jaja": 1.0,
+		"pasza": 1.0,
+		"inkubacja": 1.0,
+		"dorastanie": 1.0,
+		"psucie": 1.0,
+		"lis": 1.0,
+		"choroba": 1.0,
+		"budowy": 1.0,
+		"pies": 1.0
+	},
+	"_grupy": {
+		"jaja": "znoszenie jaj",
+		"pasza": "jedzenie paszy i glod",
+		"inkubacja": "wysiadywanie jaj w inkubatorze",
+		"dorastanie": "dorastanie pisklat do doroslej kury",
+		"psucie": "psucie sie jaj w magazynie i znikanie zwlok",
+		"lis": "jak czesto przychodzi lis (nie dotyczy nocy - noc jest prawdziwa)",
+		"choroba": "wybuchy i przebieg zarazy",
+		"budowy": "czas budowy kurnika, magazynu, inkubatora",
+		"pies": "dlugosc zycia psa"
+	},
+	"rasy": {
+		"leghorn": {
+			"jaj_rocznie": 280,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "18 tyg"
+		},
+		"rhode": {
+			"jaj_rocznie": 249,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "20 tyg"
+		},
+		"szabo": {
+			"jaj_rocznie": 75,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "24 tyg"
+		},
+		"nagoszyja": {
+			"jaj_rocznie": 181,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "22 tyg"
+		},
+		"marans": {
+			"jaj_rocznie": 181,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "24 tyg"
+		},
+		"araukana": {
+			"jaj_rocznie": 200,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "24 tyg"
+		},
+		"jedwabista": {
+			"jaj_rocznie": 100,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "36 tyg"
+		},
+		"serama": {
+			"jaj_rocznie": 120,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "20 tyg"
+		},
+		"brahma": {
+			"jaj_rocznie": 149,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "28 tyg"
+		},
+		"czubatka": {
+			"jaj_rocznie": 100,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "24 tyg"
+		},
+		"pavlovskaya": {
+			"jaj_rocznie": 75,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "26 tyg"
+		},
+		"feniks": {
+			"jaj_rocznie": 75,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "26 tyg"
+		},
+		"deathlayer": {
+			"jaj_rocznie": 224,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "22 tyg"
+		},
+		"sultanka": {
+			"jaj_rocznie": 100,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "26 tyg"
+		},
+		"onagadori": {
+			"jaj_rocznie": 70,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "26 tyg"
+		},
+		"dongtao": {
+			"jaj_rocznie": 60,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "30 tyg"
+		},
+		"cemani": {
+			"jaj_rocznie": 80,
+			"wysiadywanie": "21 d",
+			"dojrzewanie": "26 tyg"
+		}
+	},
+	"_rasy_opis": "jaj_rocznie - niesnosc w naturze (zrodla jak w 13.0.2). wysiadywanie - kurze jaja 21 dni. dojrzewanie - wiek pierwszego jajka (nioski 18-20 tyg, rasy uzytkowe 20-24, ciezkie i ozdobne 26-30, jedwabista ok. 9 mies.).",
+	"pasza": {
+		"kura_dziennie_kg": 0.12,
+		"piskle_czesc_porcji": 0.5,
+		"glod_karencja": "7 h 12 min",
+		"glod_padniecie_co": "2 h",
+		"_opis": "Kura zjada ok. 120 g paszy dziennie. Bez paszy po glod_karencja zaczynaja padac, jedna co glod_padniecie_co (przy 10 kurach; wieksze stado szybciej). W nocy kury spia i nie jedza."
+	},
+	"psucie": {
+		"jaja_psuja_sie_po": "8 d",
+		"zwloki_znikaja_po": "12 h"
+	},
+	"lis": {
+		"losowanie_co": "48 h",
+		"karencja_na_starcie": "24 h",
+		"powrot_z_krzakow_min": "96 min",
+		"powrot_z_krzakow_max": "288 min",
+		"_opis": "Co losowanie_co lis rzuca kostka (szansa w balance.json fox.chance). Wygoniony z krzakow wraca po powrot_z_krzakow. W nocy lis przychodzi najwyzej raz - noc to prawdziwy wschod i zachod slonca."
+	},
+	"choroba": {
+		"losowanie_co": "48 min",
+		"szansa_na_dobe": [
+			[
+				10,
+				0.0
+			],
+			[
+				20,
+				0.025
+			],
+			[
+				50,
+				0.25
+			],
+			[
+				100,
+				0.75
+			]
+		],
+		"karencja_na_starcie": "24 h",
+		"smierc_chorej_po": "4 h",
+		"zarazanie_co": "48 min",
+		"zarazanie_najszybciej_co": "48 s",
+		"spokoj_po_ognisku_min": "6 d",
+		"spokoj_po_ognisku_max": "24 d",
+		"_opis": "szansa_na_dobe: pary [liczba ptakow, szansa wybuchu na dobe w naturze], miedzy punktami liniowo; powyzej 50 ptakow rosnie wykladniczo (balance.json disease.exp_*)."
+	}
+}

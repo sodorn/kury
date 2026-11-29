@@ -57,6 +57,10 @@ var base_updated_at := -1
 ## Stempel wiersza z ostatniego pobrania (`pulled`).
 var pulled_updated_at := 0
 var _push_stamp := 0
+## 13.7.0: wiersz z globalnymi ustawieniami gry (tempo czasu od admina).
+const SETTINGS_ID := "ustawienia_gry"
+signal settings_fetched(payload: Dictionary, ok: bool)
+signal settings_saved(ok: bool)
 ## Serwer odrzucil zapis, bo ktos zapisal te ferme w miedzyczasie.
 ## `was_insert` = probowalismy zalozyc wiersz, a on juz byl.
 signal push_conflict(was_insert: bool)
@@ -503,6 +507,58 @@ func check_order(kind: String) -> void:
 		http.queue_free()
 
 
+## 13.7.0: globalne ustawienia gry (historia tempa). Brak wiersza = ok
+## z pustym slownikiem (obowiazuje tempo z data/czas.json).
+func fetch_settings() -> void:
+	if not is_enabled():
+		settings_fetched.emit({}, false)
+		return
+	var url := "%s/rest/v1/%s?player_id=eq.%s&select=payload" % [_base_url(), _table(), SETTINGS_ID]
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				http.queue_free()
+				var json := JSON.new()
+				if result != HTTPRequest.RESULT_SUCCESS or status < 200 or status >= 300 \
+						or json.parse(_body_text(body)) != OK or typeof(json.data) != TYPE_ARRAY:
+					settings_fetched.emit({}, false)
+					return
+				var rows: Array = json.data
+				if rows.is_empty() or typeof(rows[0]) != TYPE_DICTIONARY \
+						or typeof((rows[0] as Dictionary).get("payload")) != TYPE_DICTIONARY:
+					settings_fetched.emit({}, true)
+					return
+				settings_fetched.emit((rows[0] as Dictionary)["payload"], true))
+	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
+		http.queue_free()
+		settings_fetched.emit({}, false)
+
+
+## 13.7.0: admin zapisuje globalne ustawienia (cala gra).
+func save_settings(payload: Dictionary) -> void:
+	if not is_enabled():
+		settings_saved.emit(false)
+		return
+	var body := [{"player_id": SETTINGS_ID, "payload": payload,
+			"updated_at": int(Time.get_unix_time_from_system())}]
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, _body: PackedByteArray) -> void:
+				http.queue_free()
+				settings_saved.emit(result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300))
+	var url := "%s/rest/v1/%s?on_conflict=player_id" % [_base_url(), _table()]
+	if http.request(url, _headers(["Prefer: resolution=merge-duplicates,return=minimal"]),
+			HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
+		http.queue_free()
+		settings_saved.emit(false)
+
+
 ## Pobiera caly zapis jednej fermy tylko do podgladu.
 func fetch_farm(code: String) -> void:
 	if not is_enabled() or code.is_empty():
@@ -540,7 +596,7 @@ func list_farms() -> void:
 		farms_listed.emit([], false)
 		return
 	# Wiersze rozkazow lisa (lis_...) to nie fermy - nie pokazujemy ich.
-	var skip := ""
+	var skip := "&player_id=neq.%s" % SETTINGS_ID
 	for kind: String in ORDER_KINDS:
 		skip += "&player_id=not.like.%s_*" % kind
 	var url := "%s/rest/v1/%s?select=player_id,updated_at,name:payload->farm_name,unlocked:payload->unlocked,chickens:payload->chickens%s&order=updated_at.desc&limit=500" % [

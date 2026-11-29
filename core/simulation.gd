@@ -54,12 +54,12 @@ static func advance(state: FarmState, delta: float, offline: bool = false) -> Di
 		var share := float(GameData.balance().get("hunger", {}).get("offline_max_share", 0.5))
 		loss_budget = int(floor(state.hen_count() * clampf(share, 0.0, 1.0)))
 	var done := 0.0
-	var scale := maxf(0.0001, GameData.time_scale())
-	# Nadrabiany odcinek konczy sie TERAZ - stad zegar poczatku (do nocy).
-	_clock_start = Time.get_unix_time_from_system() - remaining / scale
+	# 13.7.0: `delta` to sekundy ZEGARA. Nadrabiany odcinek konczy sie TERAZ -
+	# stad zegar poczatku (noc i tempo w danej chwili, Czas.factors_at).
+	_clock_start = Time.get_unix_time_from_system() - remaining
 	while remaining > 0.0:
 		var step := minf(remaining, step_size)
-		summary["_t"] = done / scale
+		summary["_t"] = done
 		_step(state, step, summary, loss_budget, offline)
 		remaining -= step
 		done += step
@@ -68,13 +68,14 @@ static func advance(state: FarmState, delta: float, offline: bool = false) -> Di
 
 ## Wpis do dziennika zdarzen. Czas to sekundy ZEGARA od poczatku `advance`;
 ## Game przelicza je na godzine na zegarku gracza.
-## 13.0: pies sie starzeje (czas ZEGARA) i po wylosowanej liczbie dni umiera.
-static func _advance_dog(state: FarmState, real: float, out: Dictionary) -> void:
+## 13.0: pies sie starzeje i po wylosowanym czasie umiera. 13.7.0: czas
+## natury (grupa "pies").
+static func _advance_dog(state: FarmState, nat: float, out: Dictionary) -> void:
 	if state.dog_level <= 0:
 		return
 	if state.dog_life <= 0.0:
 		state.roll_dog_life()
-	state.dog_age += real
+	state.dog_age += nat
 	if state.dog_age < state.dog_life:
 		return
 	var level := state.dog_level
@@ -103,34 +104,40 @@ static func _losses(out: Dictionary) -> int:
 static var _clock_start := 0.0
 
 
+## 13.7.0: `step` to sekundy ZEGARA. Kazda grupa dostaje swoj czas natury:
+## step x Czas.factor(grupa) w tej chwili. Akcja na zywo (wizyta lisa, pies)
+## liczy sie zwyklym zegarem.
 static func _step(state: FarmState, step: float, out: Dictionary, loss_budget: int,
 		offline: bool = false) -> void:
-	out["days_passed"] = int(out["days_passed"]) + _advance_days(state, step)
+	var now := _clock_start + float(out.get("_t", 0.0))
+	var f := Czas.factors_at(now)
+	state.played_real += step
+	out["days_passed"] = int(out["days_passed"]) + _advance_days(state, now)
 	# Bez paszy nic sie nie wykluwa i nic nie rosnie. Wczesniej inkubator
 	# i odchow chodzily nawet przy pustym magazynie, wiec stado odnawialo sie
 	# szybciej, niz gloddzilo — dalo sie grac w ogole nie kupujac paszy.
 	if state.feed > 0.0:
-		out["hatched"] = int(out["hatched"]) + _advance_incubator(state, step)
-		out["grown_up"] = int(out["grown_up"]) + _advance_chicks(state, step)
-	out["rotted"] = int(out["rotted"]) + _advance_corpses(state, step)
-	_advance_construction(state, step, out)
-	_advance_dog(state, step / maxf(0.0001, GameData.time_scale()), out)
+		out["hatched"] = int(out["hatched"]) + _advance_incubator(state, step * float(f["inkubacja"]))
+		out["grown_up"] = int(out["grown_up"]) + _advance_chicks(state, step * float(f["dorastanie"]))
+	out["rotted"] = int(out["rotted"]) + _advance_corpses(state, step * float(f["psucie"]))
+	_advance_construction(state, step * float(f["budowy"]), out)
+	_advance_dog(state, step * float(f["pies"]), out)
 	# Jaja starzeja sie niezaleznie od tego, czy stado jeszcze zyje — stad
 	# miejsce PRZED wyjsciem dla pustej farmy nizej.
-	_advance_egg_spoilage(state, step, out)
-	_advance_fox(state, step, out, loss_budget, offline)
+	_advance_egg_spoilage(state, step * float(f["psucie"]), out)
+	_advance_fox(state, step, float(f["lis"]), out, loss_budget, offline)
 
 	# 13.0: w nocy (Daylight) kury spia zamkniete - nie jedza, a glod stoi.
-	var night := Daylight.is_night(_clock_start + float(out.get("_t", 0.0)))
+	var night := Daylight.is_night(now)
 	out["_night"] = night
 	if night:
-		out["night_seconds"] = float(out.get("night_seconds", 0.0)) + step / GameData.time_scale()
+		out["night_seconds"] = float(out.get("night_seconds", 0.0)) + step
 	# Karmienie rozliczamy przed sprawdzeniem, czy stado istnieje: inaczej
 	# po stracie ostatniej kury licznik glodu zostalby zamrozony.
 	if night:
 		pass
 	elif state.feed > 0.0:
-		state.feed = maxf(0.0, state.feed - state.feed_per_minute() * step / 60.0)
+		state.feed = maxf(0.0, state.feed - state.feed_per_day() * step * float(f["pasza"]) / 86400.0)
 		state.hunger_seconds = 0.0
 		state.hunger_next_death = 0.0
 	else:
@@ -139,44 +146,39 @@ static func _step(state: FarmState, step: float, out: Dictionary, loss_budget: i
 			if not bool(out["out_of_feed"]):
 				_log(out, "no_feed")
 			out["out_of_feed"] = true
-		_advance_hunger(state, step, out, loss_budget)
+		_advance_hunger(state, step * float(f["pasza"]), out, loss_budget)
 
 	# Choroba przed wyjsciem dla pustej farmy: ognisko musi wygasnac takze
 	# wtedy, gdy wybilo cale stado.
-	_advance_disease(state, step, out, loss_budget, offline)
+	_advance_disease(state, step * float(f["choroba"]), out, loss_budget, offline)
 	if state.chickens.is_empty():
 		return
 	if state.feed <= 0.0:
 		# Glodne stado nie znosi jaj; samo czekanie na karme to juz kara.
 		return
-	_lay_eggs(state, step, out, offline)
+	_lay_eggs(state, step * float(f["jaja"]), out, offline)
 
 
-## Licznik dni gospodarstwa. Dlugosc dnia siedzi w balance.json.
-static func _advance_days(state: FarmState, step: float) -> int:
-	var day_seconds := float(GameData.balance().get("day", {}).get("seconds", 600.0))
-	if day_seconds <= 0.0:
+## Licznik dni gospodarstwa (13.7.0): dni KALENDARZOWE od zalozenia fermy.
+static func _advance_days(state: FarmState, now: float) -> int:
+	if state.founded_day < 0:
+		state.founded_day = FarmState.day_index(now) - state.days
+	var target := FarmState.day_index(now) - state.founded_day
+	if target <= state.days:
 		return 0
-	state.day_fraction += step / day_seconds
-	# Przy nadrabianiu godzin ulamek sumuje sie setki razy, wiec 2.0 moze wyjsc
-	# jako 1.999999. Bez tej poprawki gra gubilaby caly dzien.
-	var passed := int(floor(state.day_fraction + 1e-9))
-	if passed <= 0:
-		return 0
-	state.day_fraction -= passed
-	state.days += passed
+	var passed := target - state.days
+	state.days = target
 	return passed
 
 
-## Budowy ida czasem REALNYM, takze przy grze w tle. Po skonczeniu budynek
-## wskakuje na nastepny poziom, a id trafia do out["built"].
-static func _advance_construction(state: FarmState, step: float, out: Dictionary) -> void:
+## Budowy (13.7.0: czas natury, grupa "budowy"), takze przy grze w tle. Po
+## skonczeniu budynek wskakuje na nastepny poziom, a id trafia do out["built"].
+static func _advance_construction(state: FarmState, nat: float, out: Dictionary) -> void:
 	if state.construction.is_empty():
 		return
-	var real := step / maxf(0.0001, GameData.time_scale())
 	for id: String in state.construction.keys():
 		var job: Array = state.construction[id]
-		job[0] = float(job[0]) - real
+		job[0] = float(job[0]) - nat
 		if float(job[0]) > 0.0:
 			continue
 		state.construction.erase(id)
@@ -255,7 +257,7 @@ static func _advance_hunger(state: FarmState, step: float, out: Dictionary, budg
 	if state.chickens.is_empty():
 		return
 	var hunger: Dictionary = GameData.balance().get("hunger", {})
-	var grace := float(hunger.get("grace_minutes", 3.0)) * 60.0
+	var grace := float(hunger.get("grace_seconds", 25200.0))
 	state.hunger_seconds += step
 	if state.hunger_seconds < grace:
 		return
@@ -265,7 +267,7 @@ static func _advance_hunger(state: FarmState, step: float, out: Dictionary, budg
 	# przy ktorej obowiazuje goly `death_interval_seconds`.
 	var reference := maxf(1.0, float(hunger.get("reference_hens", 10.0)))
 	var scale := maxf(1.0, float(state.chickens.size()) / reference)
-	var interval := maxf(0.5, float(hunger.get("death_interval_seconds", 50.0)) / scale)
+	var interval := maxf(1.0, float(hunger.get("death_interval_seconds", 7200.0)) / scale)
 	state.hunger_next_death -= step
 	while state.hunger_next_death <= 0.0 and not state.chickens.is_empty():
 		if _losses(out) >= budget:
@@ -279,12 +281,11 @@ static func _advance_hunger(state: FarmState, step: float, out: Dictionary, budg
 ## Jaja maja termin przydatnosci liczony ZEGARKIEM. Bez tego gra zostawiona
 ## na noc witala gracza magazynem pelnym jaj sprzed doby i cala ekonomia
 ## stawala na glowie.
-static func _advance_egg_spoilage(state: FarmState, step: float, out: Dictionary) -> void:
-	var hours := float(GameData.balance().get("economy", {}).get("egg_spoil_hours", 0.0))
-	if hours <= 0.0:
+static func _advance_egg_spoilage(state: FarmState, nat: float, out: Dictionary) -> void:
+	var spoil := float(GameData.balance().get("economy", {}).get("egg_spoil_seconds", 0.0))
+	if spoil <= 0.0:
 		return
-	var real := step / maxf(0.0001, GameData.time_scale())
-	var spoiled := state.age_eggs(real, hours * 3600.0)
+	var spoiled := state.age_eggs(nat, spoil)
 	if spoiled > 0:
 		out["eggs_spoiled"] = int(out.get("eggs_spoiled", 0)) + spoiled
 
@@ -296,12 +297,10 @@ static func _advance_egg_spoilage(state: FarmState, step: float, out: Dictionary
 static func _advance_disease(state: FarmState, step: float, out: Dictionary, budget: int,
 		_offline: bool) -> void:
 	var disease: Dictionary = GameData.balance().get("disease", {})
-	var real := step / maxf(0.0001, GameData.time_scale())
-	# Od 12.20 choroba idzie w calosci czasem REALNYM (wlasciciel 25.11:
-	# "roznosi sie co minute"). Chora kura pada po death_minutes minutach
-	# zegarka. Leku nie ma — chora jest stracona, mozna ja tylko sprzedac
-	# do McDonalda.
-	var death_seconds := float(disease.get("death_minutes", 5.0)) * 60.0
+	# 13.7.0: `step` to juz czas natury (grupa "choroba"). Leku nie ma — chora
+	# jest stracona, mozna ja tylko sprzedac do McDonalda.
+	var real := step
+	var death_seconds := float(disease.get("death_seconds", 14400.0))
 
 	# 1. Przebieg choroby u tych, ktore juz choruja. Po death_minutes chory
 	#    albo pada, albo (z szansa outbreak_survive, 0-30%) zdrowieje i jest
@@ -345,19 +344,18 @@ static func _advance_disease(state: FarmState, step: float, out: Dictionary, bud
 		state.disease_calm = maxf(0.0, state.disease_calm - real)
 		return
 
-	# 4. Karencja na starcie gry (zegarkiem).
-	var played_real := state.played_seconds() / maxf(0.0001, GameData.time_scale())
-	if played_real < float(disease.get("grace_minutes", 30.0)) * 60.0:
+	# 4. Karencja na starcie gry (wiek farmy przeliczony na czas natury).
+	if state.played_real * Czas.factor("choroba") < float(disease.get("grace_seconds", 86400.0)):
 		return
 
 	# 5. Kostka co roll_seconds. Szansa zalezy od wielkosci stada: do 10 sztuk
 	#    zero, przy 20 niska, przy 50 czesta, od 100 bardzo czesta — krzywa
 	#    rate_per_hour w balance.json. Ta sama w grze aktywnej i w tle.
-	var roll := maxf(1.0, float(disease.get("roll_seconds", 60.0)))
+	var roll := maxf(1.0, float(disease.get("roll_seconds", 2880.0)))
 	state.disease_timer += real
 	while state.disease_timer >= roll:
 		state.disease_timer -= roll
-		var chance := FarmState.disease_rate_per_hour(state.chickens.size()) * roll / 3600.0
+		var chance := FarmState.disease_rate_per_day(state.chickens.size()) * roll / 86400.0
 		if chance > 0.0 and randf() < chance:
 			_start_outbreak(state, out, budget)
 			state.disease_timer = 0.0
@@ -451,9 +449,9 @@ static func _spread_outbreak(state: FarmState, out: Dictionary, budget: int, rea
 ## kogo wiecej zarazic. Potem 3-12 godzin spokoju.
 static func _end_outbreak(state: FarmState, out: Dictionary) -> void:
 	var disease: Dictionary = GameData.balance().get("disease", {})
-	var low := maxf(0.0, float(disease.get("calm_hours_min", 3.0)))
-	var high := maxf(low, float(disease.get("calm_hours_max", 12.0)))
-	state.disease_calm = randf_range(low, high) * 3600.0
+	var low := maxf(0.0, float(disease.get("calm_seconds_min", 518400.0)))
+	var high := maxf(low, float(disease.get("calm_seconds_max", 2073600.0)))
+	state.disease_calm = randf_range(low, high)
 	out["outbreak_over"] = int(out.get("outbreak_over", 0)) + 1
 	out["outbreak_dead"] = state.outbreak_dead
 	out["outbreak_saved"] = state.outbreak_saved
@@ -503,10 +501,13 @@ static func _pick_for_infection(state: FarmState, breed_id: String) -> Chicken:
 	return pool[randi() % pool.size()]
 
 
-static func _advance_fox(state: FarmState, step: float, out: Dictionary, budget: int,
+## 13.7.0: `step` to sekundy ZEGARA - wizyta, pies i czajenie to akcja na
+## zywo. Czestosc (kostka, powrot z krzakow, karencja) idzie czasem natury:
+## x `tempo` (Czas.factor("lis")).
+static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dictionary, budget: int,
 		offline: bool) -> void:
 	var fox: Dictionary = GameData.balance().get("fox", {})
-	var real := step / maxf(0.0001, GameData.time_scale())
+	var real := step
 
 	# 1. Wizyta w toku. Lis zabiera po jednej kurze przez caly swoj pobyt,
 	#    a nie wszystkie naraz na koniec. Dzieki temu kazda sekunda, o ktora
@@ -567,17 +568,14 @@ static func _advance_fox(state: FarmState, step: float, out: Dictionary, budget:
 		return
 
 	# 2. Warunki wstepne: karencja na starcie gry i minimalne stado.
-	# Karencja liczona ZEGARKIEM: wlasciciel mowi o pol godzinie grania,
-	# a `played_seconds()` zwraca sekundy gry, ktore plyna trzy razy wolniej.
-	var played_real := state.played_seconds() / maxf(0.0001, GameData.time_scale())
-	if played_real < float(fox.get("grace_minutes", 30.0)) * 60.0:
+	if state.played_real * tempo < float(fox.get("grace_seconds", 86400.0)):
 		return
 	if state.chickens.size() < int(fox.get("min_hens", 5)):
 		return
 
 	# 13.0.4: lis wygoniony z krzakow wraca na pewno, bez kostki.
 	if state.fox_comeback_left > 0.0:
-		state.fox_comeback_left -= real
+		state.fox_comeback_left -= real * tempo
 		if state.fox_comeback_left > 0.0:
 			return
 		state.fox_comeback_left = 0.0
@@ -620,8 +618,8 @@ static func _advance_fox(state: FarmState, step: float, out: Dictionary, budget:
 	#    Wczesniej w tle kostka leciala raz na dobe, a licznik uzbierany przez
 	#    noc odpalal kostke w pierwszej sekundzie po powrocie - stad lis
 	#    witajacy gracza prawie po kazdej dluzszej przerwie.
-	state.fox_roll_timer += real
-	var interval := float(fox.get("roll_minutes", 60.0)) * 60.0
+	state.fox_roll_timer += real * tempo
+	var interval := float(fox.get("roll_seconds", 172800.0))
 	# Przegoniony golymi rekami lis wraca szybciej. Pies albo plot zdejmuja
 	# te kare — gospodarstwo wyglada na pilnowane.
 	if state.fox_hand_scared and state.dog_level <= 0 and state.guard_level <= 0:

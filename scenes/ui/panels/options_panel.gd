@@ -1,8 +1,8 @@
 class_name OptionsPanel
 extends Control
 ## 13.1.0 (wlasciciel 29.11): zebatka w prawym gornym rogu (pod licznikami)
-## i okienko opcji. Na razie: wersja gry i kod fermy. Dalsze opcje (suwak /
-## klik, motyw nocny, stale godziny) - ZADANIA etap B.
+## i okienko opcji: wersja, kod i nazwa fermy, suwak/klik (13.7.0), tempo
+## gry dla admina (13.7.0).
 
 var _gear: Button
 var _dim: ColorRect
@@ -12,6 +12,9 @@ var _code: Label
 var _name: Label
 var _rename: PanelContainer
 var _name_edit: LineEdit
+var _buttons_sheet: ButtonsSheet
+var _tempo_sheet: TempoSheet
+var _tempo_button: Button
 
 
 func _ready() -> void:
@@ -70,8 +73,8 @@ func _build_sheet() -> void:
 	_sheet.set_anchors_preset(Control.PRESET_CENTER)
 	_sheet.offset_left = -440
 	_sheet.offset_right = 440
-	_sheet.offset_top = -420
-	_sheet.offset_bottom = 420
+	_sheet.offset_top = -520
+	_sheet.offset_bottom = 520
 	add_child(_sheet)
 
 	var box := VBoxContainer.new()
@@ -93,6 +96,18 @@ func _build_sheet() -> void:
 	rename_button.text = tr("OPTIONS_RENAME")
 	rename_button.pressed.connect(open_rename)
 	box.add_child(rename_button)
+	# 13.7.0: suwak czy klik - osobno dla kazdego rodzaju akcji.
+	var buttons_button := Button.new()
+	buttons_button.name = "ButtonModes"
+	buttons_button.text = tr("OPTIONS_BUTTONS")
+	buttons_button.pressed.connect(open_buttons)
+	box.add_child(buttons_button)
+	# 13.7.0: tempo gry dla CALEJ gry - tylko ferma admina.
+	_tempo_button = Button.new()
+	_tempo_button.name = "Tempo"
+	_tempo_button.text = tr("OPTIONS_TEMPO")
+	_tempo_button.pressed.connect(open_tempo)
+	box.add_child(_tempo_button)
 	var note := Label.new()
 	note.theme_type_variation = &"NoteLabel"
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -171,6 +186,23 @@ func _build_rename() -> void:
 	_rename.hide()
 
 
+func open_buttons() -> void:
+	if _buttons_sheet == null:
+		_buttons_sheet = ButtonsSheet.new()
+		add_child(_buttons_sheet)
+	_buttons_sheet.refresh()
+	_buttons_sheet.show()
+
+
+func open_tempo() -> void:
+	if not Game.is_admin():
+		return
+	if _tempo_sheet == null:
+		_tempo_sheet = TempoSheet.new()
+		add_child(_tempo_sheet)
+	_tempo_sheet.open()
+
+
 func open_rename() -> void:
 	if _rename == null:
 		_build_rename()
@@ -196,6 +228,7 @@ func is_renaming() -> bool:
 
 
 func _refresh_values() -> void:
+	_tempo_button.visible = Game.is_admin()
 	_version.text = GameData.VERSION
 	_code.text = Cloud.player_id
 	_name.text = Game.farm_label(Game.state.farm_name if Game.state != null else "")
@@ -213,6 +246,10 @@ func close() -> void:
 	_sheet.hide()
 	if _rename != null:
 		_rename.hide()
+	if _buttons_sheet != null:
+		_buttons_sheet.hide()
+	if _tempo_sheet != null:
+		_tempo_sheet.hide()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 

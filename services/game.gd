@@ -57,6 +57,10 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 	Cloud.pulled.connect(_on_cloud_pulled)
 	Cloud.push_conflict.connect(_on_push_conflict)
+	Cloud.settings_fetched.connect(_on_settings_fetched)
+	Cloud.settings_saved.connect(_on_settings_saved)
+	# 13.7.0: tempo gry z ostatniego pobrania - zanim nadrobimy nieobecnosc.
+	Czas.load_cache()
 	Cloud.order_found.connect(_on_order)
 	Cloud.order_sent.connect(_on_order_sent)
 	load_or_start()
@@ -141,10 +145,9 @@ func apply_gap(elapsed: float, focused: bool = DisplayServer.window_is_focused()
 	if pending > MAX_LIVE_STEP:
 		_apply_elapsed(pending)
 		return true
-	# Czas gry plynie `offline.scale` razy wolniej od zegara sciennego — tak
-	# samo w grze i poza nia. Przeliczenie siedzi tutaj, zeby cala symulacja
-	# dostawala juz sekundy gry i nie musiala o tym wiedziec.
-	_report(Simulation.advance(state, pending * GameData.time_scale()))
+	# 13.7.0: symulacja dostaje sekundy ZEGARA; tempo kazdej grupy (Czas)
+	# przelicza sama.
+	_report(Simulation.advance(state, pending))
 	return false
 
 
@@ -476,6 +479,69 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 	Events.notice.emit(tr(key) % code)
 
 
+## 13.7.0: przyszly globalne ustawienia gry (historia tempa).
+func _on_settings_fetched(payload: Dictionary, ok: bool) -> void:
+	if not ok:
+		return
+	var hist: Variant = payload.get("historia", [])
+	var entries: Array = hist if typeof(hist) == TYPE_ARRAY else []
+	if JSON.stringify(entries) == JSON.stringify(Czas.history()):
+		return
+	Czas.set_history(entries)
+	Events.resources_changed.emit()
+
+
+## 13.7.0 (wlasciciel 29.11): admin ustawia tempo dla CALEJ gry. Nowy wpis
+## historii od teraz - ferma po dlugiej przerwie rozliczy kazdy odcinek
+## jego tempem.
+func admin_set_tempo(settings: Dictionary) -> void:
+	if not is_admin():
+		return
+	var hist := Czas.history_with(settings)
+	Czas.set_history(hist)
+	Events.resources_changed.emit()
+	Cloud.save_settings({"historia": hist})
+
+
+func admin_reset_tempo() -> void:
+	admin_set_tempo(Czas.file_settings())
+
+
+func _on_settings_saved(ok: bool) -> void:
+	Events.notice.emit(tr("HINT_TEMPO_SAVED") if ok else tr("HINT_TEMPO_SAVE_FAIL"))
+
+
+## 13.7.0 (wlasciciel 29.11): suwak czy zwykly przycisk - osobno dla kazdego
+## rodzaju akcji i osobno dla kazdej fermy. Wartosc = domyslnie suwak?
+const BUTTON_KINDS := {
+	"kupno_ptakow": true,
+	"sprzedaz_ptakow": false,
+	"rozbudowy": true,
+	"pies_plot": true,
+	"pasza": false,
+	"duza_pasza": true,
+	"sprzedaz_jaj": false,
+	"sprzedaz_stada": true,
+	"szczepienie": false,
+}
+
+
+func use_slider(kind: String) -> bool:
+	if state == null:
+		return bool(BUTTON_KINDS.get(kind, false))
+	return bool(state.button_modes.get(kind, BUTTON_KINDS.get(kind, false)))
+
+
+func set_slider(kind: String, slider: bool) -> void:
+	if state == null or not BUTTON_KINDS.has(kind):
+		return
+	if slider == bool(BUTTON_KINDS[kind]):
+		state.button_modes.erase(kind)
+	else:
+		state.button_modes[kind] = slider
+	save()
+
+
 ## 13.6.0 (wlasciciel 29.11): nazwa fermy z Opcji.
 func set_farm_name(raw: String) -> void:
 	if state == null:
@@ -536,6 +602,8 @@ func _check_fox_order(elapsed: float) -> void:
 	if _fox_order_wait > 0.0:
 		return
 	_fox_order_wait = 60.0
+	# 13.7.0: globalne tempo gry (admin) - co minute, kazda ferma.
+	Cloud.fetch_settings()
 	if not is_admin():
 		for kind: String in Cloud.ORDER_KINDS:
 			Cloud.check_order(kind)
@@ -857,9 +925,9 @@ func _apply_elapsed(elapsed: float) -> void:
 	var offline: Dictionary = GameData.balance().get("offline", {})
 	var max_hours := float(offline.get("max_hours", 72.0))
 	var real_seconds := clampf(elapsed, 0.0, max_hours * 3600.0)
-	# Czas poza gra liczy sie dokladnie tak samo jak w grze. Dawny dzielnik 60
-	# zniknal: wlasciciel chcial jednej skali na wszystko.
-	var seconds := real_seconds * GameData.time_scale()
+	# Czas poza gra liczy sie dokladnie tak samo jak w grze (13.7.0: sekundy
+	# zegara, tempo z Czas - takze zmiany tempa w trakcie nieobecnosci).
+	var seconds := real_seconds
 	if seconds < 1.0:
 		return
 	var flock_before := state.hen_count()
@@ -1305,11 +1373,12 @@ func fox_taps_left() -> int:
 
 
 ## 13.0.4 (wlasciciel 27.11): lis wygoniony z krzakow wraca NA PEWNO i duzo
-## szybciej - po lurk_comeback_min..max minutach zegara, bez kostki.
+## szybciej - po czas.json lis.powrot_z_krzakow_min..max (czas natury,
+## grupa "lis"), bez kostki.
 func _fox_comes_back_soon() -> void:
 	var fox_cfg: Dictionary = GameData.balance().get("fox", {})
-	state.fox_comeback_left = randf_range(float(fox_cfg.get("lurk_comeback_min_minutes", 2.0)),
-			float(fox_cfg.get("lurk_comeback_max_minutes", 6.0))) * 60.0
+	state.fox_comeback_left = randf_range(float(fox_cfg.get("comeback_min_seconds", 5760.0)),
+			float(fox_cfg.get("comeback_max_seconds", 17280.0)))
 
 
 ## 13.1.1 (wlasciciel 27.11): klik w lisa czajacego sie w krzakach. Trzeba
