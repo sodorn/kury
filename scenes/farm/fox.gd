@@ -111,6 +111,11 @@ var night_raid := false
 var coop_door := Vector2.ZERO
 var _in_coop := false
 var _walk_seconds := 4.0
+## 13.2.0 (wlasciciel 29.11): lis w krzaku jest calkiem schowany albo wystaje
+## (losowo). Klik w krzak go wyplasza (`flush`) - wtedy stoi na widoku i mozna
+## go bic palcem; trafiony skacze do innego krzaka i znow sie chowa.
+var _hidden_fully := false
+var _flushed := false
 
 ## Szkielet.
 var _rig: Node2D = null
@@ -136,6 +141,7 @@ func _ready() -> void:
 	Events.fox_left.connect(leave)
 	Events.fox_killed.connect(_torn_apart)
 	Events.fox_bitten.connect(_flinch)
+	Events.fox_dog_rush.connect(_flee_from_dog)
 	_build_counter()
 	_apply_pose(0.0, true)
 
@@ -232,7 +238,7 @@ func _refresh_counter() -> void:
 		return
 	var left := Game.fox_taps_left() if Game != null and Game.state != null else 0
 	_counter.visible = left > 0 and not _in_coop and (phase == Phase.HUNT
-			or (phase == Phase.LURK and Game.state != null and Game.state.fox_lurk_taps > 0))
+			or (phase == Phase.LURK and _flushed and Game.state != null and Game.state.fox_lurk_taps > 0))
 	_counter.max_value = maxi(1, Game.state.fox_hp_max if Game != null and Game.state != null else 1)
 	_counter.value = left
 	# 13.1.0: pasek nie wychodzi poza ekran (lis przy krawedzi wybiegu).
@@ -266,9 +272,6 @@ func lurk(run: Rect2, bush_spot: Vector2, fence_point: Vector2, inside: Vector2,
 	_exits = exits
 	position = bush_spot
 	phase = Phase.LURK
-	# 13.1.1 (wlasciciel 27.11): lisa w krzakach mozna klikac - ale tylko
-	# prawdziwego, czajacego sie (zawrocony przez plot juz odchodzi).
-	input_pickable = Game.state != null and Game.state.fox_lurk_left > 0.0
 	var walk := maxf(0.5, approach_seconds)
 	_walk_seconds = walk
 	_lurk_left = maxf(0.3, seconds - walk)
@@ -277,10 +280,85 @@ func lurk(run: Rect2, bush_spot: Vector2, fence_point: Vector2, inside: Vector2,
 	_approach_speed = clampf(bush_spot.distance_to(fence_point) / (walk * 0.8), 50.0, RUN_SPEED)
 	_set_facing(1.0 if fence_point.x >= bush_spot.x else -1.0, true)
 	_crouch = 1.0
-	# Wychodzi z cienia krzaka, a nie pojawia sie znikad.
 	_rig.modulate.a = 0.0
-	create_tween().tween_property(_rig, "modulate:a", 1.0, 0.8)
+	_hide_in_bush(true)
 	_refresh_counter()
+
+
+## 13.2.0: lis siedzi w krzaku - albo calkiem schowany, albo wystaja uszy
+## i co chwile wychyla pysk. Sam lis nie jest wtedy klikalny - klika sie
+## krzak (farm.gd).
+func _hide_in_bush(fade_in: bool = false) -> void:
+	_flushed = false
+	input_pickable = false
+	_hidden_fully = randf() < 0.5
+	var alpha := 0.0 if _hidden_fully else 1.0
+	if fade_in and alpha > 0.0:
+		create_tween().tween_property(_rig, "modulate:a", alpha, 0.8)
+	else:
+		_rig.modulate.a = alpha
+	_peek_left = randf_range(0.8, 2.0)
+
+
+## Czy lis siedzi (jeszcze niewyploszony) w krzaku w punkcie `spot`.
+func hides_at(spot: Vector2, radius: float) -> bool:
+	return phase == Phase.LURK and not _flushed and not _leaping \
+			and _bush_spot.distance_to(spot) <= radius
+
+
+## Czy lis stoi wyploszony na widoku (do klikania palcem).
+func is_flushed() -> bool:
+	return phase == Phase.LURK and _flushed
+
+
+## Klik w krzak z lisem: lis wyskakuje na widok (miedzy krzak a plot) i stoi,
+## az skonczy mu sie czas czajenia. Z owczarkiem i kangalem pies od razu
+## rzuca sie na niego.
+func flush() -> bool:
+	if phase != Phase.LURK or _flushed or _leaping:
+		return false
+	if _peek != null and _peek.is_valid():
+		_peek.kill()
+	_flushed = true
+	_rig.modulate.a = 1.0
+	_crouch = 0.3
+	var spot := _bush_spot.lerp(_fence_point, 0.42)
+	_leap(spot, 0.3, 130.0, func() -> void:
+		input_pickable = phase == Phase.LURK
+		_crouch = 0.5
+		_set_facing(1.0 if _fence_point.x >= position.x else -1.0, true)
+		_refresh_counter()
+		if Game.state != null and Game.state.dog_level >= 4:
+			get_tree().create_timer(0.35).timeout.connect(func() -> void:
+				if is_instance_valid(self) and phase == Phase.LURK and _flushed:
+					Game.poke_lurking_fox()))
+	return true
+
+
+## Pies rzucil sie na lisa w krzakach: lis ucieka galopem poza ekran.
+func _flee_from_dog() -> void:
+	if phase != Phase.LURK and phase != Phase.APPROACH and phase != Phase.AT_FENCE:
+		return
+	if _peek != null and _peek.is_valid():
+		_peek.kill()
+	_flushed = false
+	input_pickable = false
+	_rig.modulate.a = 1.0
+	_crouch = 0.0
+	phase = Phase.LEAVE
+	_refresh_counter()
+	_dust.emitting = true
+	# Ucieka w bok, dalej od srodka farmy, i znika za krawedzia.
+	var away := Vector2(-260.0 if position.x < 540.0 else 1340.0, position.y + randf_range(-60.0, 60.0))
+	_target = away
+	_heading = (away - position).angle()
+	_speed = RUN_SPEED * 1.3
+	_approach_speed = RUN_SPEED * 1.3
+	_bush_spot = away
+	var fade := create_tween()
+	fade.tween_interval(1.4)
+	fade.tween_property(_rig, "modulate:a", 0.0, 0.3)
+	fade.tween_callback(queue_free)
 
 
 ## Lis bez fazy w krzakach - stoi juz pod plotem (np. po wczytaniu gry).
@@ -504,16 +582,20 @@ func _do_lurk(delta: float) -> void:
 	_speed = 0.0
 	# Co chwile wychyla pysk zza krzaka i chowa z powrotem.
 	_peek_left -= delta
-	if _peek_left <= 0.0:
+	if _peek_left <= 0.0 and not _hidden_fully and not _flushed and not _leaping:
 		_peek_left = randf_range(1.8, 3.6)
 		var out := _bush_spot + Vector2(_facing * randf_range(16.0, 30.0), 0.0)
 		_peek = create_tween()
 		_peek.tween_property(self, "position", out, 0.35).set_trans(Tween.TRANS_SINE)
 		_peek.tween_interval(randf_range(0.4, 0.9))
 		_peek.tween_property(self, "position", _bush_spot, 0.4).set_trans(Tween.TRANS_SINE)
-	if _lurk_left <= 0.0:
+	if _lurk_left <= 0.0 and not _leaping:
 		if _peek != null and _peek.is_valid():
 			_peek.kill()
+		# Wychodzi z krzaka na widok i idzie pod plot.
+		_rig.modulate.a = 1.0
+		_flushed = false
+		input_pickable = false
 		phase = Phase.APPROACH
 		_crouch = 0.4
 		_heading = (_fence_point - position).angle()
@@ -780,7 +862,7 @@ func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> vo
 		return
 	get_viewport().set_input_as_handled()
 	if phase == Phase.LURK:
-		if _leaping:
+		if _leaping or not _flushed:
 			return
 		var gone := Game.poke_lurking_fox()
 		_refresh_counter()
@@ -812,9 +894,13 @@ func _bound_to_other_bush() -> void:
 	_approach_speed = clampf(_bush_spot.distance_to(_fence_point) / (_walk_seconds * 0.8), 50.0, RUN_SPEED)
 	_peek_left = randf_range(0.8, 1.6)
 	_crouch = 0.2
+	_flushed = false
+	input_pickable = false
+	_refresh_counter()
 	_leap(_bush_spot, 0.38, 190.0, func() -> void:
 		_crouch = 1.0
-		_set_facing(1.0 if _fence_point.x >= _bush_spot.x else -1.0, true))
+		_set_facing(1.0 if _fence_point.x >= _bush_spot.x else -1.0, true)
+		_hide_in_bush())
 
 
 ## Trafienie palcem. Liczenie trafien nalezy do Game - scena tylko zglasza.

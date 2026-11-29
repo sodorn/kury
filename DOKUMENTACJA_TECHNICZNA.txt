@@ -1,6 +1,6 @@
 ==============================================================================
   SYMULATOR HODOWLI KURCZAKOW - DOKUMENTACJA TECHNICZNA
-  gra w wersji 13.1.0   *   format zapisu w wersji 7   *   Godot 4.7.2
+  gra w wersji 13.2.0   *   format zapisu w wersji 7   *   Godot 4.7.2
 ==============================================================================
 
   Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
@@ -1297,6 +1297,7 @@
   fox_visited(count: int)
   fox_scared()
   fox_chased()
+  fox_dog_rush()
   dog_fled()
   fox_bitten()
   fox_killed()
@@ -1808,5 +1809,5 @@
     limity miejsca i ruchu planu darmowego.
 
 ==============================================================================
-  koniec dokumentu  *  wygenerowano z wersji 13.1.0
+  koniec dokumentu  *  wygenerowano z wersji 13.2.0
 ==============================================================================

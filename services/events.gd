@@ -61,6 +61,11 @@ signal fox_scared()
 @warning_ignore("unused_signal")
 signal fox_chased()
 
+## 13.2.0: pies (owczarek+) rzuca sie na lisa w krzakach - scena pokazuje
+## pogon zamiast napisu (wlasciciel 29.11).
+@warning_ignore("unused_signal")
+signal fox_dog_rush()
+
 ## 13.0.2: tchorzliwy kundel uciekl z pogoni - scena odprowadza go do budy.
 @warning_ignore("unused_signal")
 signal dog_fled()

@@ -71,6 +71,7 @@ func _run() -> void:
 	await _test_farm_code_restore()
 	await _test_sick_and_fox_look()
 	await _test_fox_lurk_and_fence()
+	await _test_bush_dog_rush()
 	await _test_feed_panels()
 	_test_map_level_badges()
 	await _test_night_view()
@@ -1392,6 +1393,47 @@ func _test_fox_death() -> void:
 ## Od 12.18 lis najpierw czai sie w krzakach, potem podchodzi pod plot.
 ## Plot wygral - lis drapie i wraca w krzaki. Plot przegral - przeskakuje
 ## i poluje galopem. Wlasciciel: "zeby bylo widac, ze plot cos robi".
+## 13.2.0: z owczarkiem klik w krzak = lis wyskakuje, pies NAPRAWDE biegnie
+## za nim, lis ucieka poza ekran (bez samego napisu).
+func _test_bush_dog_rush() -> void:
+	for node in _nodes_of_type("FarmFox"):
+		node.queue_free()
+	await _frames(4)
+	var farm: Node2D = _main.get_node("Farm")
+	var stary_pies := Game.state.dog_level
+	Game.state.dog_level = 4
+	farm._sync_dog()
+	await _frames(4)
+	var pies := farm.get("_dog") as Node2D
+	Game.state.fox_lurk_left = 20.0
+	Events.fox_lurking.emit(20.0)
+	await _seconds(1.0)
+	var lisy := _nodes_of_type("FarmFox")
+	if lisy.is_empty() or pies == null:
+		_check(false, "lis i pies na miejscu")
+		return
+	var lis := lisy[0] as FarmFox
+	var krzak: Node2D = null
+	var best := INF
+	for bush_name: String in ["BushLeftTop", "BushRightTop", "BushLeftBottom", "BushRightBottom"]:
+		var bush := farm.get_node("Objects/" + bush_name) as Node2D
+		if bush.position.distance_to(lis.position) < best:
+			best = bush.position.distance_to(lis.position)
+			krzak = bush
+	var pies_start := pies.position
+	_check(farm.tap_bush(krzak), "klik w krzak wyplasza lisa")
+	await _seconds(1.0)
+	_check(lis.phase == FarmFox.Phase.LEAVE, "owczarek przegania lisa z krzakow")
+	_check(pies.position.distance_to(pies_start) > 60.0, "pies naprawde biegnie za lisem")
+	_check(Game.state.fox_lurk_left <= 0.0 and Game.state.fox_comeback_left > 0.0,
+			"lis odszedl i wroci za kilka minut")
+	_shot("pies_goni_z_krzakow.png")
+	await _seconds(2.5)
+	Game.state.dog_level = stary_pies
+	Game.state.fox_comeback_left = 0.0
+	farm._sync_dog()
+
+
 func _test_fox_lurk_and_fence() -> void:
 	for node in _nodes_of_type("FarmFox"):
 		node.queue_free()
@@ -1409,15 +1451,24 @@ func _test_fox_lurk_and_fence() -> void:
 		return
 	var lis := lisy[0] as FarmFox
 	_check(lis.phase == FarmFox.Phase.LURK, "lis najpierw czai sie (faza LURK)")
-	# 13.1.1 (wlasciciel 27.11): lisa w krzakach MOZNA klikac.
-	_check(lis.input_pickable, "lisa w krzakach da sie klikac")
+	# 13.2.0 (wlasciciel 29.11): schowanego lisa nie klika sie - klika sie
+	# krzak; krzak sie trzesie, lis wyskakuje na widok.
+	_check(not lis.input_pickable, "schowany lis nie jest klikalny")
 	var najblizszy := INF
+	var jego_krzak: Node2D = null
 	for bush_name: String in ["BushLeftTop", "BushRightTop", "BushLeftBottom", "BushRightBottom"]:
 		var bush := farm.get_node("Objects/" + bush_name) as Node2D
-		najblizszy = minf(najblizszy, bush.position.distance_to(lis.position))
+		var d := bush.position.distance_to(lis.position)
+		if d < najblizszy:
+			najblizszy = d
+			jego_krzak = bush
 	_check(najblizszy < 80.0, "lis stoi przy krzaku (%.0f px)" % najblizszy)
 	_check(not run.has_point(lis.position), "w krzakach lis jest poza wybiegiem")
 	_shot("lis_w_krzakach.png")
+	await _tap(_canvas_point(jego_krzak, Vector2(0, -55)))
+	await _seconds(0.5)
+	_check(lis.is_flushed() and lis.input_pickable, "klik w krzak wyplasza lisa na widok")
+	_shot("lis_wyploszony.png")
 	await _seconds(7.4)
 	_check(lis.phase == FarmFox.Phase.AT_FENCE, "po czajeniu lis stoi pod plotem (faza %d)" % lis.phase)
 	_check(not run.has_point(lis.position), "pod plotem lis jest jeszcze poza wybiegiem")

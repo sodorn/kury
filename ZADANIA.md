@@ -13,7 +13,8 @@ Zasady:
 - Zrobione pozycje przenosimy do PROJECT_STATE.md i usuwamy stąd.
 - Kolejność etapów: od najmniejszej roboty i największego zysku.
 
-Stan na 29.11.2026: wersja 13.1.0 (zasady i przyciski - patrz release_notes/).
+Stan na 29.11.2026: wersja 13.2.0 (lis schowany w krzakach). Wczesniej 13.1.0
+(zasady i przyciski) - szczegoly w release_notes/.
 Wczesniej 13.0.5 (psy wedlug skutecznosci 50/65/80/90/~99%,
 ceny rynkowe, kangal zamiast teriera). Wczesniej 13.0.4 (lis zabija 30-100% stada, w krzakach
 odskakuje do innych krzakow i wraca po 2-6 min, w nocy wchodzi do
@@ -61,11 +62,11 @@ Juz bylo zrobione przed ta notatka (dla porzadku):
 - [x] (13.1.0) A5: w nocy "Kury spia do 7:12" (godzina wschodu)
 
 ### 13.2.0 - lis schowany w krzakach (pomysl 5.7 + notatka)
-- [ ] Lis w krzaku niewidoczny albo wystaje (losowo)
-- [ ] Klik w krzak = krzak sie trzesie; jesli lis tam jest - wyskakuje
-- [ ] Po wyskoczeniu: bicie palcem (pasek zycia), trafiony skacze do innego
+- [x] (13.2.0) Lis w krzaku niewidoczny albo wystaje (losowo)
+- [x] (13.2.0) Klik w krzak = krzak sie trzesie; jesli lis tam jest - wyskakuje
+- [x] (13.2.0) Po wyskoczeniu: bicie palcem (pasek zycia), trafiony skacze do innego
       krzaka; psy i plot jak dotad
-- [ ] Pies (owczarek+) naprawde biegnie do krzaka i goni lisa - zamiast
+- [x] (13.2.0) Pies (owczarek+) naprawde biegnie do krzaka i goni lisa - zamiast
       samego napisu
 
 ### 13.3.0 - psy i nazwy poziomow

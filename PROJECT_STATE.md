@@ -4,7 +4,15 @@ Trwaly punkt odniesienia miedzy sesjami. Aktualizowany po kazdym etapie.
 
 ## Stan
 
-- Aktualny etap: **ETAP 11** (wersja 13.1.0, wlasciciel 29.11, notatka
+- Aktualny etap: **ETAP 11** (wersja 13.2.0, wlasciciel 29.11): krzaki
+  klikalne - farm._unhandled_input (dotyk, BUSH_TAP_RADIUS 105) ->
+  tap_bush (trzesienie rotation + flush lisa); FarmFox: _hidden_fully
+  (losowo calkiem schowany / wystaje), _flushed, flush() (skok miedzy krzak
+  a plot, input_pickable), _hide_in_bush, hides_at, is_flushed; trafiony
+  skacze do innego krzaka i chowa sie; Events.fox_dog_rush (zamiast napisu
+  HINT_FOX_LURK_DOG) -> FarmFox._flee_from_dog + farm._on_fox_dog_rush
+  (dog.chase); z owczarkiem+ pies rusza 0,35 s po wyploszeniu.
+- Poprzednio (wersja 13.1.0, wlasciciel 29.11, notatka
   "v13.1.0"): plan w ZADANIA.md "PLAN WDROZENIA 29.11", notatki wersji
   w release_notes/ (od teraz po kazdej wersji). 13.1.0: OptionsPanel
   (zebatka, wersja, kod); sklep TradeColumns (BuyColumn/SellColumn, Feed0-2,
