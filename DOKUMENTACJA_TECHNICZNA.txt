@@ -1,6 +1,6 @@
 ==============================================================================
   SYMULATOR HODOWLI KURCZAKOW - DOKUMENTACJA TECHNICZNA
-  gra w wersji 13.2.0   *   format zapisu w wersji 7   *   Godot 4.7.2
+  gra w wersji 13.3.0   *   format zapisu w wersji 7   *   Godot 4.7.2
 ==============================================================================
 
   Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
@@ -1061,8 +1061,8 @@
 
   KURNIK:
     0. budka z palet po dziadku - 20 miejsc, 0 zl, 0 min
-    1. budka z dobudówką z desek z odzysku - 35 miejsc, 800 zl, 5 min
-    2. drewniany kurnik 3×4 m - 55 miejsc, 4800 zl, 8 min
+    1. szopa kryta papą z dobudówką z desek - 35 miejsc, 800 zl, 5 min
+    2. stary kamper bez kół przerobiony na kurnik - 55 miejsc, 4800 zl, 8 min
     3. ocieplony garaż blaszany 4×6 m - 80 miejsc, 12000 zl, 12 min
     4. kurnik z płyty warstwowej 5×6 m - 110 miejsc, 24500 zl, 17 min
     5. murowany kurnik 5×7 m stawiany ze szwagrem - 150 miejsc, 45000 zl, 23
@@ -1070,13 +1070,14 @@
     6. murowany kurnik 8×8 m z wybiegiem - 200 miejsc, 90000 zl, 30 min
     7. kurnik 10×10 m z automatycznym karmieniem - 270 miejsc, 150000 zl, 38
     min
-    8. kurnik 12×12 m z wolierą i wentylacją - 360 miejsc, 300000 zl, 48 min
-    9. ekologiczna ferma: kurnik 12×20 m i 1 ha pastwiska - 500 miejsc, 500000
-    zl, 60 min
+    8. nowoczesny kurnik 12×12 m z wolierą i wentylacją - 360 miejsc, 300000
+    zl, 48 min
+    9. kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska - 500 miejsc,
+    500000 zl, 60 min
 
   MAGAZYN:
     0. lodówka w piwnicy - 200 jaj, 0 zl, 0 min
-    1. mała szopka - 1000 jaj, 600 zl, 5 min
+    1. zardzewiały Żuk bez kół - 1000 jaj, 600 zl, 5 min
     2. garaż blaszany 3×5 m - 3000 jaj, 3000 zl, 8 min
     3. kontener z regałami - 10000 jaj, 10500 zl, 12 min
     4. kontener-chłodnia i silos na paszę - 25000 jaj, 30000 zl, 17 min
@@ -1085,13 +1086,13 @@
     6. hala stalowa 12×15 m z chłodnią - 150000 jaj, 200000 zl, 30 min
     7. hala 20×20 m z chłodnią i silosami 2×30 t - 350000 jaj, 540000 zl, 38
     min
-    8. centrum magazynowe 800 m² z sortownią jaj - 800000 jaj, 1000000 zl, 48
+    8. centrum logistyczne 800 m² z sortownią jaj - 800000 jaj, 1000000 zl, 48
     min
-    9. baza paszowa: hala 1500 m², silosy 2×150 t i waga - 2000000 jaj,
+    9. jajeczny pałac: hala 1500 m², silosy 2×150 t i waga - 2000000 jaj,
     1800000 zl, 60 min
 
   INKUBATOR:
-    0. domowy inkubator ze styropianu i żarówki - 9 jaj, 0 zl, 0 min
+    0. pudło ze styropianu z żarówką po babci - 9 jaj, 0 zl, 0 min
     1. inkubator na 18 jaj z obracaniem - 18 jaj, 250 zl, 5 min
     2. inkubator na 30 jaj z wyświetlaczem - 30 jaj, 300 zl, 8 min
     3. inkubator na 48 jaj z automatycznym nawilżaniem - 48 jaj, 450 zl, 12
@@ -1101,10 +1102,10 @@
     5. szafka lęgowa na 100 jaj z klujnikiem - 100 jaj, 1800 zl, 23 min
     6. szafa lęgowa na 150 jaj z klujnikiem - 150 jaj, 2400 zl, 30 min
     7. szafa lęgowa na 200 jaj z alarmem GSM - 200 jaj, 3200 zl, 38 min
-    8. szafa lęgowa na 270 jaj i agregat prądotwórczy - 270 jaj, 6500 zl, 48
+    8. wylęgarnia na 270 jaj z agregatem prądotwórczym - 270 jaj, 6500 zl, 48
     min
-    9. mała wylęgarnia: dwie szafy na 360 jaj, klujnik i agregat - 360 jaj,
-    9000 zl, 60 min
+    9. profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat - 360
+    jaj, 9000 zl, 60 min
 
   PLOT:
     1. płot z siatki na drewnianych palikach - 1200 zl, lis zawraca w 50%
@@ -1809,5 +1810,5 @@
     limity miejsca i ruchu planu darmowego.
 
 ==============================================================================
-  koniec dokumentu  *  wygenerowano z wersji 13.2.0
+  koniec dokumentu  *  wygenerowano z wersji 13.3.0
 ==============================================================================

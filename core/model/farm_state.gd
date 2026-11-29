@@ -100,6 +100,9 @@ func night_coop_block() -> float:
 ## Szansa lisa na te noc: 1% na kazdego ptaka, najwyzej 90%.
 func night_fox_chance() -> float:
 	var fox: Dictionary = GameData.balance().get("fox", {})
+	# Lis wylaczony w pliku (chance 0) nie przychodzi tez w nocy.
+	if float(fox.get("chance", 0.3333)) <= 0.0:
+		return 0.0
 	return clampf(chickens.size() * float(fox.get("night_chance_per_hen", 0.01)),
 			0.0, float(fox.get("night_chance_max", 0.9)))
 ## Mnoznik odstepow miedzy ofiarami przy tej wizycie (<= 1, bez zapisu).

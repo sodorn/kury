@@ -4,7 +4,13 @@ Trwaly punkt odniesienia miedzy sesjami. Aktualizowany po kazdym etapie.
 
 ## Stan
 
-- Aktualny etap: **ETAP 11** (wersja 13.2.0, wlasciciel 29.11): krzaki
+- Aktualny etap: **ETAP 11** (wersja 13.3.0, wlasciciel 29.11): tools/gen_dogs.py
+  rysuje dog_shepherd(_leap).svg (czarno-podpalany, kanciasty) i
+  dog_kangal(_leap).svg (plowy, maska, ogon nad grzbietem, kolczatka);
+  dog.gd: poziom 5 = KANGAL (offset -76, skala 1.12). Nazwy poziomow
+  w rozbudowy.json rosna (kamper, Zuk, kurzy palacyk, jajeczny palac,
+  profesjonalna wylegarnia). FarmState.night_fox_chance = 0 przy chance 0.
+- Poprzednio (wersja 13.2.0, wlasciciel 29.11): krzaki
   klikalne - farm._unhandled_input (dotyk, BUSH_TAP_RADIUS 105) ->
   tap_bush (trzesienie rotation + flush lisa); FarmFox: _hidden_fully
   (losowo calkiem schowany / wystaje), _flushed, flush() (skok miedzy krzak
