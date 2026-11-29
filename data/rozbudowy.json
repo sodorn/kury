@@ -28,7 +28,8 @@
 	"pasza_zl_kg": 2.00,
 	"pasza_do_kupienia": [
 		{"nazwa": "worek",   "kg": 20,  "znizka_proc": 0},
-		{"nazwa": "big-bag", "kg": 500, "znizka_proc": 20}
+		{"nazwa": "big-bag", "kg": 500, "znizka_proc": 20},
+		{"nazwa": "cysterna", "kg": 10000, "znizka_proc": 20}
 	],
 	"magazyn": [
 		{"poziom": 0, "nazwa": "lodówka w piwnicy",                          "cena": 0,       "budowa_min": 0,  "jaj": 200},

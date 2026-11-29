@@ -156,6 +156,12 @@ func _report(result: Dictionary) -> void:
 		Events.alert.emit(tr("ALERT_SICK_TITLE"), tr("ALERT_SICK_BODY") % _breed_name(
 				String(result.get("outbreak_breed", state.outbreak_breed))))
 		Events.resources_changed.emit()
+	# 13.1.0: zaraza zmutowala i przeskoczyla na inna rase.
+	if result.has("outbreak_jump"):
+		var stage := int(result.get("outbreak_jump_stage", 1))
+		Events.alert.emit(tr("ALERT_MUTATION_TITLE"), tr("ALERT_MUTATION_BODY_%d" % clampi(stage, 1, 2))
+				% _breed_name(String(result["outbreak_jump"])))
+		Events.resources_changed.emit()
 	if int(result.get("dog_died", 0)) > 0:
 		Events.alert.emit(tr("ALERT_DOG_DIED_TITLE"), tr("ALERT_DOG_DIED_BODY") % _dog_name(
 				int(result["dog_died"])))
@@ -762,6 +768,8 @@ func _log_text(entry: Dictionary) -> String:
 		"outbreak":
 			return tr("LOG_OUTBREAK") % [_breed_name(String(entry.get("breed", ""))),
 					int(entry.get("target", 0))]
+		"outbreak_jump":
+			return tr("LOG_OUTBREAK_JUMP") % _breed_name(String(entry.get("breed", "")))
 		"outbreak_over":
 			return tr("LOG_OUTBREAK_OVER") % [int(entry.get("dead", 0)), int(entry.get("saved", 0))]
 		"storage_full":
@@ -942,6 +950,56 @@ func buy_hen(breed_id: String, rooster: bool = false) -> bool:
 ## Zwraca uzyskana kwote albo 0, gdy nie ma czego sprzedac.
 ## Sprzedaje jednego ZDROWEGO ptaka. Chorej sztuki skup nie przyjmuje —
 ## chora idzie tylko do McDonalda (`cull_hen`).
+## 13.1.0 (wlasciciel 29.11): sprzedaje 80% kur i 80% kogutow KAZDEJ rasy,
+## zostawia co najmniej 3 kury i 1 koguta kazdej rasy. Chore nie ida
+## (te sa w McDonaldzie). Zwraca [ile ptakow, ile zl].
+func sell_flock_share_plan() -> Dictionary:
+	var plan := {}
+	for breed_id: String in _breeds_owned():
+		for rooster: bool in [false, true]:
+			var total := state.hens_of_breed(breed_id, false, rooster)
+			var healthy := state.hens_of_breed(breed_id, true, rooster)
+			var keep := 1 if rooster else 3
+			var n := mini(mini(int(floor(total * 0.8)), total - keep), healthy)
+			if n > 0:
+				plan["%s|%s" % [breed_id, "r" if rooster else "h"]] = n
+	return plan
+
+
+func sell_flock_share_value() -> Array:
+	var birds := 0
+	var money := 0.0
+	var plan := sell_flock_share_plan()
+	for key: String in plan:
+		var parts := key.split("|")
+		birds += int(plan[key])
+		money += int(plan[key]) * FarmState.hen_sell_price(parts[0], false, parts[1] == "r")
+	return [birds, money]
+
+
+func sell_flock_share() -> Array:
+	var plan := sell_flock_share_plan()
+	var birds := 0
+	var money := 0.0
+	for key: String in plan:
+		var parts := key.split("|")
+		for i in int(plan[key]):
+			var price := sell_hen(parts[0], parts[1] == "r")
+			if price <= 0.0:
+				break
+			birds += 1
+			money += price
+	return [birds, money]
+
+
+func _breeds_owned() -> Array[String]:
+	var out: Array[String] = []
+	for bird: Chicken in state.chickens:
+		if not out.has(bird.breed_id):
+			out.append(bird.breed_id)
+	return out
+
+
 func sell_hen(breed_id: String, rooster: bool = false) -> float:
 	var index := _find_hen(breed_id, false, rooster)
 	if index < 0:
@@ -1133,9 +1191,27 @@ func upgrade_building(building_id: String) -> bool:
 ## (wlasciciel 26.11): inkubatora nie rozbudowuje sie, gdy cos sie w nim
 ## wykluwa - najpierw trzeba poczekac na pisklęta.
 func upgrade_block_reason(building_id: String) -> String:
+	# 13.1.0 (wlasciciel 29.11): budowy tylko za dnia (pies to zakup, nie budowa).
+	if building_id != "dog" and Daylight.is_night_now():
+		return tr("PANEL_BUILD_NIGHT") % _clock_text(Daylight.next_day(Time.get_unix_time_from_system()))
 	if building_id == "incubator" and not state.incubating.is_empty():
 		return tr("PANEL_INCUBATOR_BUSY")
+	# 13.1.0: magazyn rozbudowuje sie tylko pusty - bez jaj i bez paszy.
+	if building_id == "storage" and (state.egg_count() > 0 or state.feed >= 1.0):
+		return tr("PANEL_STORAGE_NOT_EMPTY")
 	return ""
+
+
+## Godzina "HH:MM" czasu lokalnego dla chwili UNIX.
+func _clock_text(unix: float) -> String:
+	var bias := int(Time.get_time_zone_from_system().get("bias", 60)) * 60
+	var dt := Time.get_datetime_dict_from_unix_time(int(unix) + bias)
+	return "%d:%02d" % [int(dt["hour"]), int(dt["minute"])]
+
+
+## 13.1.0: godzina wschodu do napisu nocy ("Kury spia do 7:12").
+func sunrise_text() -> String:
+	return _clock_text(Daylight.next_day(Time.get_unix_time_from_system()))
 
 
 ## Komunikat po skonczonej rozbudowie.

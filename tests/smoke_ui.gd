@@ -63,6 +63,7 @@ func _run() -> void:
 	await _test_hens()
 	await _test_egg_pickup()
 	await _test_shop()
+	await _test_options()
 	await _test_incubator_panel()
 	await _test_sell_hen()
 	await _test_no_feed_notice()
@@ -326,6 +327,27 @@ func _test_egg_pickup() -> void:
 		await _frames(30)
 
 
+## 13.1.0: zebatka z opcjami pokazuje wersje gry i kod fermy.
+func _test_options() -> void:
+	var panel := _main.get_node_or_null("Hud/Root/OptionsPanel") as OptionsPanel
+	_check(panel != null, "jest panel opcji")
+	if panel == null:
+		return
+	var bp := _main.get_node("Hud/Root/BuildingPanel")
+	if bp.has_method("close"):
+		bp.call("close")
+	await _frames(10)
+	var gear := panel.get_node("Gear") as Button
+	gear.emit_signal("pressed")
+	await _frames(10)
+	_check(panel.is_open(), "zebatka otwiera opcje")
+	var version := panel.find_child("OPTIONS_VERSION", true, false) as Label
+	_check(version != null and version.text == GameData.VERSION, "w opcjach widac wersje gry")
+	_shot("opcje.png")
+	panel.close()
+	await _frames(5)
+
+
 func _test_shop() -> void:
 	Game.state.eggs = {"leghorn": 6}
 	Game.state.money = 500.0
@@ -334,46 +356,53 @@ func _test_shop() -> void:
 	await _frames(30)
 	var actions: VBoxContainer = _main.get_node("Hud/Root/BuildingPanel/Sheet/Content/Scroll/Gutter/Scrollable/Actions")
 	var rows := actions.get_children()
-	# 12.18: doszedl przycisk "kup 10 workow paszy". 12.20: zniknal lek.
-	# 12.21: zniknal "kup 10 workow" (wlasciciel 25.11).
-	# 13.0: doszedl "sprzedaj 80%".
-	_check(rows.size() == 5 + GameData.breeds().size(),
-			"sklep ma przyciski, notke i karte kazdej rasy (jest %d)" % rows.size())
-	var most := actions.get_node_or_null("SellEggsMost") as Button
-	_check(most != null and most.text.begins_with("Sprzedaj 80%"), "przycisk 'Sprzedaj 80%%' (%s)" % (most.text if most else "brak"))
-	if rows.size() < 3:
+	# 13.1.0 (wlasciciel 29.11): dwie kolumny (kup pasze | sprzedaj jaja),
+	# pod nimi "sprzedaj 80% kur", szczepienie, notka i karty ras.
+	_check(rows.size() == 4 + GameData.breeds().size(),
+			"sklep: kolumny, 80%% kur, szczepienie, notka i karty ras (jest %d)" % rows.size())
+	var buy_col := actions.find_child("BuyColumn", true, false) as VBoxContainer
+	var sell_col := actions.find_child("SellColumn", true, false) as VBoxContainer
+	_check(buy_col != null and sell_col != null and buy_col.get_index() < sell_col.get_index(),
+			"kupno po lewej, sprzedaz po prawej")
+	if buy_col == null or sell_col == null:
 		return
+	var most := sell_col.get_node_or_null("SellEggsMost") as Button
+	_check(most != null and most.text.begins_with("80%"), "przycisk '80%%' jaj (%s)" % (most.text if most else "brak"))
+	var all_eggs := sell_col.get_node_or_null("SellEggsAll") as Button
+	_check(all_eggs != null and all_eggs.text.begins_with("Wszystkie"), "przycisk 'Wszystkie' jaja")
+	var flock := actions.get_node_or_null("SellFlockMost") as Button
+	_check(flock is SlideButton and flock.text.begins_with("Sprzedaj 80% kur"), "suwak 'Sprzedaj 80%% kur'")
+	_check(buy_col.get_node("Feed0").theme_type_variation == &"BuyButton"
+			and sell_col.get_node("SellEggs").theme_type_variation == &"SellButton",
+			"kup zielone (BuyButton), sprzedaj zolte (SellButton)")
 
 	# Jaja schodza partiami po 100, a resztka ponizej setki tez.
 	Game.state.eggs.clear()
 	Game.state.egg_ages.clear()
 	Game.state.add_egg("leghorn", 150)
 	await _frames(20)
-	var sprzedaz := rows[0] as Button
-	_check(sprzedaz.text.begins_with("Sprzedaj 100 jaj za"),
+	var sprzedaz := sell_col.get_node("SellEggs") as Button
+	_check(sprzedaz.text.begins_with("100 jaj ·"),
 			"przycisk sprzedaje setke (jest '%s')" % sprzedaz.text)
 	var money_before: float = Game.state.money
 	sprzedaz.emit_signal("pressed")
 	await _frames(20)
 	_check(Game.state.egg_count() == 50 and Game.state.money > money_before,
 			"po sprzedazy setki zostaje 50 jaj (jest %d)" % Game.state.egg_count())
-	_check(sprzedaz.text.begins_with("Sprzedaj 50 jaj za"), "potem przycisk sprzedaje resztke")
-	sprzedaz.emit_signal("pressed")
+	_check(sprzedaz.text.begins_with("50 jaj ·"), "potem przycisk sprzedaje resztke")
+	all_eggs.emit_signal("pressed")
 	await _frames(10)
-	_check(Game.state.egg_count() == 0, "sprzedaz jaj dziala do konca")
-	_check(sprzedaz.disabled, "bez jaj przycisk jest wyszarzony")
-	# 12.25 (wlasciciel 25.11): dwa zwykle przyciski paszy obok siebie,
-	# worek 20 kg i big-bag 500 kg (-20%), bez suwaka; szczepienie bez suwaka.
-	var feed_row := actions.get_node_or_null("FeedRow") as HBoxContainer
-	_check(feed_row != null and feed_row.get_child_count() == 2, "dwa przyciski paszy w jednym wierszu")
-	if feed_row == null:
-		return
-	var worek := feed_row.get_child(0) as Button
-	var bigbag := feed_row.get_child(1) as Button
-	_check(not (worek is SlideButton) and not (bigbag is SlideButton), "pasza bez suwaka")
-	_check(worek.text == "Worek 20 kg za 40 zł" and bigbag.text == "Big-bag 500 kg za 800 zł",
-			"napisy paszy: '%s' | '%s'" % [worek.text, bigbag.text])
-	_check(absf(worek.size.y - bigbag.size.y) < 1.0 and worek.size.y <= 80.0, "przyciski paszy niskie, rowne")
+	_check(Game.state.egg_count() == 0, "'Wszystkie' sprzedaje reszte")
+	_check(sprzedaz.disabled and all_eggs.disabled, "bez jaj przyciski sa wyszarzone")
+	# Pasza: worek i big-bag zwykle, 10 T suwakiem.
+	var worek := buy_col.get_node("Feed0") as Button
+	var bigbag := buy_col.get_node("Feed1") as Button
+	var cysterna := buy_col.get_node_or_null("Feed2") as Button
+	_check(not (worek is SlideButton) and not (bigbag is SlideButton) and cysterna is SlideButton,
+			"worek i big-bag klikiem, 10 T suwakiem")
+	_check(worek.text == "Worek 20 kg · 40 zł" and bigbag.text == "Big-bag 500 kg · 800 zł"
+			and cysterna != null and cysterna.text.begins_with("Cysterna 10 T · 16"),
+			"napisy paszy: '%s' | '%s' | '%s'" % [worek.text, bigbag.text, cysterna.text if cysterna else ""])
 	var szczepionka := actions.get_node_or_null("Vaccine") as Button
 	_check(szczepionka != null and not (szczepionka is SlideButton), "szczepienie zwyklym przyciskiem")
 	var feed_before: float = Game.state.feed

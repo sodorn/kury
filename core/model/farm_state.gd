@@ -72,6 +72,36 @@ var fox_comeback_left: float = 0.0
 var fox_order_done: float = 0.0
 ## 13.0.7: to samo dla rozkazu zarazy.
 var plague_order_done: float = 0.0
+## 13.1.0 (wlasciciel 29.11): lis w nocy najwyzej raz na noc. Klucz nocy
+## (dzien kalendarza wieczoru) i czas UNIX zaplanowanej nocnej wizyty
+## (0 = brak). Oba w zapisie.
+var fox_night_key: int = -1
+var fox_night_at: float = 0.0
+## 13.1.0: ile razy zaraza przeskoczyla na inna rase w tym ognisku (0-2).
+var outbreak_stage: int = 0
+
+
+## Mnoznik zarazy dla duzych ferm: 1 do exp_from_hens ptakow, potem
+## podwaja sie co exp_double_hens ptakow (wlasciciel 29.11).
+static func disease_size_factor(flock: int) -> float:
+	var disease: Dictionary = GameData.balance().get("disease", {})
+	var start := float(disease.get("exp_from_hens", 50))
+	if float(flock) <= start:
+		return 1.0
+	return pow(2.0, (float(flock) - start) / maxf(1.0, float(disease.get("exp_double_hens", 15))))
+
+
+## Ochrona kurnika w nocy: poziom 1 = 10% ... poziom 10 = 100%.
+func night_coop_block() -> float:
+	var per := float(GameData.balance().get("fox", {}).get("night_coop_block_per_level", 0.1))
+	return clampf((coop_level + 1) * per, 0.0, 1.0)
+
+
+## Szansa lisa na te noc: 1% na kazdego ptaka, najwyzej 90%.
+func night_fox_chance() -> float:
+	var fox: Dictionary = GameData.balance().get("fox", {})
+	return clampf(chickens.size() * float(fox.get("night_chance_per_hen", 0.01)),
+			0.0, float(fox.get("night_chance_max", 0.9)))
 ## Mnoznik odstepow miedzy ofiarami przy tej wizycie (<= 1, bez zapisu).
 var fox_kill_speed: float = 1.0
 
@@ -323,6 +353,15 @@ func unvaccinated_count() -> int:
 ## z `disease.rate_per_hour` — pary [liczba ptakow, szansa na godzine],
 ## miedzy punktami liniowo, ponizej pierwszego i powyzej ostatniego plasko.
 static func disease_rate_per_hour(flock: int) -> float:
+	# 13.1.0: powyzej exp_from_hens krzywa nie rosnie liniowo, tylko
+	# wykladniczo od wartosci w tym punkcie.
+	var start := int(GameData.balance().get("disease", {}).get("exp_from_hens", 50))
+	if flock > start:
+		return _disease_curve(start) * disease_size_factor(flock)
+	return _disease_curve(flock)
+
+
+static func _disease_curve(flock: int) -> float:
 	var points: Array = GameData.balance().get("disease", {}).get("rate_per_hour", [])
 	if points.is_empty():
 		return 0.0

@@ -16,8 +16,10 @@ func _ready() -> void:
 	Events.resources_changed.connect(_refresh)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
+	_feed.is_feed = true
 	_make_admin_bar()
 	_make_night_label()
+	_make_options()
 	_refresh()
 
 
@@ -29,7 +31,7 @@ var _night_label: Label
 func _make_night_label() -> void:
 	_night_label = Label.new()
 	_night_label.name = "NightSleep"
-	_night_label.text = tr("HUD_NIGHT_SLEEP")
+	_night_label.text = ""
 	_night_label.add_theme_font_size_override("font_size", 26)
 	_night_label.add_theme_color_override("font_color", Color(0.85, 0.88, 1.0))
 	_night_label.add_theme_color_override("font_outline_color", Color(0.1, 0.1, 0.25))
@@ -45,8 +47,12 @@ func _make_night_label() -> void:
 
 func _process(_delta: float) -> void:
 	if _night_label != null:
-		_night_label.visible = Game.state != null and Daylight.is_night_now() \
+		var show := Game.state != null and Daylight.is_night_now() \
 				and not Game.state.chickens.is_empty()
+		_night_label.visible = show
+		# A5: godzina wschodu - liczona raz na pol minuty, nie co klatke.
+		if show and Engine.get_process_frames() % 1800 == 1 or show and _night_label.text == "":
+			_night_label.text = tr("HUD_NIGHT_SLEEP") % Game.sunrise_text()
 
 
 func _refresh() -> void:
@@ -90,6 +96,15 @@ func _ask_farm(title_key: String, action: Callable) -> void:
 	cancel.pressed.connect(panel.queue_free)
 	box.add_child(cancel)
 	_root.add_child(panel)
+
+
+## 13.1.0 (wlasciciel 29.11): zebatka z opcjami - wersja gry i kod fermy.
+func _make_options() -> void:
+	var options := OptionsPanel.new()
+	options.name = "OptionsPanel"
+	_root.add_child(options)
+	# Pod panelami, zeby nie przykrywala okienek.
+	_root.move_child(options, _root.get_node("AchievementsPanel").get_index() + 1)
 
 
 ## Odsuwa pasek od wyciecia na aparat / paska statusu telefonu.

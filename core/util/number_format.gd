@@ -88,8 +88,52 @@ static func weight(kg: float) -> String:
 		return "%s kg" % grouped(int(round(kg)))
 	var tenths := int(round(kg / 100.0))
 	if tenths % 10 == 0:
-		return "%s t" % grouped(tenths / 10)
-	return "%s,%d t" % [grouped(tenths / 10), tenths % 10]
+		return "%s T" % grouped(tenths / 10)
+	return "%s,%d T" % [grouped(tenths / 10), tenths % 10]
+
+
+## 13.1.0 (wlasciciel 29.11): krotka liczba do gornego paska: do 9 999 pelna
+## ("9 870"), potem "12,3k", "500k", "1,25M".
+static func compact(value: float) -> String:
+	var v := absf(value)
+	var sign := "-" if value < 0.0 else ""
+	if v < 10000.0:
+		return sign + grouped(int(floor(v)))
+	if v < 1000000.0:
+		var k := v / 1000.0
+		if k < 100.0:
+			return sign + _one_decimal(floor(k * 10.0) / 10.0) + "k"
+		return sign + grouped(int(floor(k))) + "k"
+	var m := v / 1000000.0
+	if m < 10.0:
+		return sign + _two_decimals(floor(m * 100.0) / 100.0) + "M"
+	return sign + _one_decimal(floor(m * 10.0) / 10.0) + "M"
+
+
+## Pasza w gornym pasku: do 9 999 kg w kilogramach, potem w tonach ("50 T").
+static func compact_feed(kg: float) -> String:
+	if kg < 10000.0:
+		return grouped(int(floor(kg)))
+	var t := kg / 1000.0
+	if t < 100.0:
+		return _one_decimal(floor(t * 10.0) / 10.0) + " T"
+	return grouped(int(floor(t))) + " T"
+
+
+static func _one_decimal(x: float) -> String:
+	var tenths := int(round(x * 10.0))
+	if tenths % 10 == 0:
+		return str(tenths / 10)
+	return "%d,%d" % [tenths / 10, tenths % 10]
+
+
+static func _two_decimals(x: float) -> String:
+	var h := int(round(x * 100.0))
+	if h % 100 == 0:
+		return str(h / 100)
+	if h % 10 == 0:
+		return "%d,%d" % [h / 100, (h % 100) / 10]
+	return "%d,%02d" % [h / 100, h % 100]
 
 
 ## Jednostka paszy z pliku rozbudow razem z waga: "worek 25 kg",

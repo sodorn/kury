@@ -53,6 +53,7 @@ func _ready() -> void:
 	_test_upgrade_ladders()
 	_test_upgrades_file()
 	_test_v13_basics()
+	_test_v131_rules()
 	_test_night()
 	_test_egg_spoilage()
 	_test_egg_capacity()
@@ -726,7 +727,9 @@ func _test_disease() -> void:
 	_check(r20 > 0.0 and r20 <= 0.1, "stado 20: niska szansa (%.3f/h)" % r20)
 	_check(r50 >= 0.3, "stado 50: czesta choroba (%.2f/h)" % r50)
 	_check(r100 > r50 and r100 >= 1.0, "stado 100: bardzo czesta (%.2f/h)" % r100)
-	_check(is_equal_approx(FarmState.disease_rate_per_hour(400), r100), "powyzej 100 plasko")
+	# 13.1.0: powyzej 50 wykladniczo - 100 ptakow ok. 100x czesciej niz 20.
+	_check(r100 / r20 >= 80.0 and r100 / r20 <= 130.0, "100 ptakow ok. 100x czesciej niz 20 (%.0fx)" % (r100 / r20))
+	_check(FarmState.disease_rate_per_hour(150) > r100 * 5.0, "150 ptakow jeszcze duzo czesciej")
 	_check(FarmState.disease_rate_per_hour(15) > 0.0 and FarmState.disease_rate_per_hour(15) < r20,
 			"miedzy punktami liniowo")
 
@@ -771,7 +774,8 @@ func _test_disease() -> void:
 	disease["survive_share_min"] = 0.0
 	disease["survive_share_max"] = 0.0
 	var farm := _herd(40)
-	for i in 60:
+	# 10, nie 60: powyzej 50 ptakow zaraza roznosi sie szybciej (13.1.0).
+	for i in 10:
 		var odporna := Chicken.create("rhode")
 		odporna.vaccinated = true
 		farm.chickens.append(odporna)
@@ -798,7 +802,7 @@ func _test_disease() -> void:
 			over += 1
 			over_dead = int(step.get("outbreak_dead", -1))
 	_check(dead == 40, "ognisko zabilo dokladnie 40 kur (%d)" % dead)
-	_check(farm.hen_count() == 60 and farm.hens_of_breed("rhode") == 60, "inna rasa nietknieta (%d)" % farm.hen_count())
+	_check(farm.hen_count() == 10 and farm.hens_of_breed("rhode") == 10, "inna rasa (zaszczepiona) nietknieta (%d)" % farm.hen_count())
 	_check(over == 1 and over_dead == 40, "koniec ogniska zgloszony raz, z bilansem 40")
 	_check(not farm.outbreak_on and farm.sick_count() == 0, "po ognisku nikt nie choruje")
 	_check(new_outbreaks == 0, "w czasie spokoju nie wybucha nowe ognisko")
@@ -994,7 +998,9 @@ func _test_fox() -> void:
 	var krok := float(fox.get("kill_interval_max", 10.0)) * GameData.time_scale()
 	var w_trakcie := Simulation.advance(state, krok)
 	_check(int(w_trakcie["fox_took"]) > 0, "w trakcie wizyty gina kolejne kury")
-	_check(int(w_trakcie["fox_took"]) <= 2,
+	# Od 13.0.4 odstepy skracaja sie przy wiekszym lupie (caly lup w ok.
+	# minute), wiec w 10 s moga zginac najwyzej 3-4.
+	_check(int(w_trakcie["fox_took"]) <= 4,
 			"ale po jednej, nie hurtem (%d w %ds)" % [int(w_trakcie["fox_took"]), int(krok)])
 	_check(state.hen_count() > 20 - limit - 1, "nie wszystkie od razu — zabija po kolei")
 
@@ -1060,6 +1066,12 @@ func _arm_fox(state: FarmState) -> void:
 	state.days = int(grace_game / 600.0) + 2
 	state.guard_level = 0
 	state.fox_roll_timer = 1000000.0
+
+
+func _empty_storage(farm: FarmState) -> void:
+	farm.feed = 0.0
+	farm.eggs.clear()
+	farm.egg_ages.clear()
 
 
 func _disarm_fox() -> void:
@@ -1539,6 +1551,121 @@ func _test_guard_migration() -> void:
 
 
 ## 13.0: blokada inkubatora w trakcie rozbudowy, zycie psa, ferma admina.
+## 13.1.0 (wlasciciel 29.11): zasady z notatki "v13.1.0".
+func _test_v131_rules() -> void:
+	# --- lis w nocy: najwyzej raz, szansa wedlug liczby ptakow ---
+	var f := _herd(30)
+	_past_grace(f)
+	_check(is_equal_approx(f.night_fox_chance(), 0.3), "30 ptakow = 30%% szansy na nocnego lisa")
+	var duza := _herd(150)
+	_check(is_equal_approx(duza.night_fox_chance(), 0.9), "powyzej 90 ptakow najwyzej 90%%")
+	_arm_fox(f)
+	GameData.balance()["fox"]["night_chance_per_hen"] = 1.0
+	GameData.balance()["fox"]["night_chance_max"] = 1.0
+	# Stala noc: 28.11.2026 21:00 UTC (22:00 w Polsce), 10 godzin krokami
+	# po minucie - prosto przez _advance_fox, z kontrolowanym zegarem.
+	Daylight.force = -1
+	Simulation._clock_start = 1795899600.0
+	_check(Daylight.is_night(Simulation._clock_start), "22:00 w listopadzie to noc")
+	var przyszedl := 0
+	var nout := _empty_out()
+	nout["fox_blocked"] = 0
+	nout["fox_arrived"] = 0
+	nout["log"] = []
+	for minuta in 600:
+		nout["_t"] = minuta * 60.0
+		Simulation._advance_fox(f, 60.0 * GameData.time_scale(), nout, 1 << 30, true)
+	# W tle wizyta rozgrywa sie od razu i trafia do dziennika (kind "fox").
+	przyszedl = int(nout["fox_arrived"]) + int(nout["fox_blocked"])
+	for wpis: Dictionary in nout["log"]:
+		if String(wpis.get("kind", "")) == "fox":
+			przyszedl += 1
+	_check(przyszedl == 1, "w jedna noc lis przychodzi najwyzej raz (%d)" % przyszedl)
+	Daylight.force = 1
+	# --- kurnik w nocy jak plot: poziom 10 = 100% ---
+	f.coop_level = 9
+	_check(is_equal_approx(f.night_coop_block(), 1.0), "kurnik poziom 10 chroni w nocy w 100%%")
+	f.coop_level = 0
+	_check(is_equal_approx(f.night_coop_block(), 0.1), "kurnik poziom 1 chroni w nocy w 10%%")
+	var g := _herd(30)
+	g.coop_level = 9
+	g.guard_level = 0
+	var out := _empty_out()
+	out["fox_blocked"] = 0
+	out["fox_arrived"] = 0
+	out["log"] = []
+	var blok := 0
+	for i in 50:
+		out["fox_blocked"] = 0
+		Simulation._fox_at_fence(g, out, 1 << 30, true)
+		blok += int(out["fox_blocked"])
+		Simulation.fox_leaves(g)
+	_check(blok == 50, "w nocy najlepszy kurnik zawsze zatrzymuje lisa (%d/50)" % blok)
+	Daylight.force = 0
+	_disarm_fox()
+	# --- budowy tylko za dnia, magazyn tylko pusty ---
+	var stary := Game.state
+	Game.state = _fresh_state(["leghorn"], 500.0)
+	Game.state.money = 1000000.0
+	Daylight.force = 1
+	_check(not Game.upgrade_block_reason("coop").is_empty() and not Game.upgrade_building("coop"),
+			"w nocy kurnika nie da sie rozbudowac")
+	_check(Game.upgrade_block_reason("dog").is_empty(), "psa mozna kupic w nocy")
+	Daylight.force = 0
+	_check(not Game.upgrade_block_reason("storage").is_empty(), "magazyn z pasza nie rusza")
+	Game.state.feed = 0.0
+	Game.state.add_egg("leghorn", 3)
+	_check(not Game.upgrade_block_reason("storage").is_empty(), "magazyn z jajami nie rusza")
+	_empty_storage(Game.state)
+	_check(Game.upgrade_block_reason("storage").is_empty(), "pusty magazyn mozna rozbudowac")
+	# --- sprzedaj 80% kur: zostaje min. 3 kury i 1 kogut kazdej rasy ---
+	Game.state.chickens.clear()
+	for i in 20:
+		Game.state.chickens.append(Chicken.create("leghorn"))
+	for i in 5:
+		var k := Chicken.create("leghorn")
+		k.is_rooster = true
+		Game.state.chickens.append(k)
+	for i in 4:
+		Game.state.chickens.append(Chicken.create("rhode"))
+	var rk := Chicken.create("rhode")
+	rk.is_rooster = true
+	Game.state.chickens.append(rk)
+	var plan: Array = Game.sell_flock_share_value()
+	var done: Array = Game.sell_flock_share()
+	_check(int(done[0]) == int(plan[0]) and float(done[1]) > 0.0, "sprzedaz 80%% zgodna z zapowiedzia (%d)" % int(done[0]))
+	_check(Game.state.hens_of_breed("leghorn") == 4 and Game.state.hens_of_breed("leghorn", false, true) == 1,
+			"leghorn: z 20 kur zostaja 4, z 5 kogutow 1")
+	_check(Game.state.hens_of_breed("rhode") == 3 and Game.state.hens_of_breed("rhode", false, true) == 1,
+			"rhode: zostaja min. 3 kury i 1 kogut")
+	Game.state = stary
+	# --- zaraza: mutacja po wymarciu rasy ---
+	var disease: Dictionary = GameData.balance()["disease"]
+	var kopia := disease.duplicate(true)
+	disease["rate_per_hour"] = [[0, 100000.0]]
+	disease["survive_share_min"] = 0.0
+	disease["survive_share_max"] = 0.0
+	var z := _herd(5)
+	for i in 5:
+		z.chickens.append(Chicken.create("rhode"))
+	for i in 5:
+		z.chickens.append(Chicken.create("marans"))
+	_past_grace(z)
+	var skoki := 0
+	var etap := 0
+	for i in 400:
+		var r := Simulation.advance(z, 60.0 * GameData.time_scale())
+		if r.has("outbreak_jump"):
+			skoki += 1
+			etap = int(r["outbreak_jump_stage"])
+		if not z.outbreak_on and skoki > 0:
+			break
+	_check(skoki == 2 and etap == 2, "zaraza przeskakuje dwa razy (%d, etap %d)" % [skoki, etap])
+	_check(z.chickens.is_empty(), "po drugiej mutacji nikt nie przezywa (%d zostalo)" % z.chickens.size())
+	for key: String in kopia:
+		disease[key] = kopia[key]
+
+
 func _test_v13_basics() -> void:
 	# 13.0.2: zapis wersji 6 - kundel staje sie malym kundlem, owczarek 4.
 	for para: Array in [[0, 0], [1, 2], [2, 4]]:
@@ -1872,7 +1999,8 @@ func _test_upgrades_file() -> void:
 				"rozbudowy.json: %s ma %d poziomow" % [lista, ile[lista]])
 	_check(plik.has("_jak_edytowac"), "rozbudowy.json ma instrukcje edycji")
 	var zakupy: Array = plik.get("pasza_do_kupienia", [])
-	_check(zakupy.size() == 2 and int(zakupy[0]["kg"]) == 20 and int(zakupy[1]["kg"]) == 500
+	_check(zakupy.size() == 3 and int(zakupy[0]["kg"]) == 20 and int(zakupy[1]["kg"]) == 500
+			and int(zakupy[2]["kg"]) == 10000 and int(zakupy[2]["znizka_proc"]) == 20
 			and int(zakupy[0]["znizka_proc"]) == 0 and int(zakupy[1]["znizka_proc"]) == 20,
 			"pasza: worek 20 kg bez znizki, big-bag 500 kg -20% (wlasciciel 25.11)")
 	# Ten sam plik po popsuciu numeru poziomu i nazwy - bledy maja byc nazwane.
@@ -1924,8 +2052,15 @@ func _test_upgrades_file() -> void:
 				and is_equal_approx(stan.dog_kill_chance(), float(psy[i]["zagryza_proc"]) / 100.0),
 				"pies %d (%s) dziala wedlug pliku" % [i + 1, psy[i]["nazwa"]])
 	# Format wagi i polskie koncowki w opisach poziomow.
-	_check(NumberFormat.weight(25) == "25 kg" and NumberFormat.weight(2000) == "2 t"
-			and NumberFormat.weight(1500) == "1,5 t", "waga paszy: 25 kg, 2 t, 1,5 t")
+	_check(NumberFormat.weight(25) == "25 kg" and NumberFormat.weight(2000) == "2 T"
+			and NumberFormat.weight(1500) == "1,5 T", "waga paszy: 25 kg, 2 T, 1,5 T")
+	# 13.1.0: skroty na gornym pasku.
+	_check(NumberFormat.compact(9870) == "9\u00a0870" and NumberFormat.compact(12345) == "12,3k"
+			and NumberFormat.compact(500000) == "500k" and NumberFormat.compact(1250000) == "1,25M",
+			"skroty liczb: 9 870, 12,3k, 500k, 1,25M (%s %s %s %s)" % [NumberFormat.compact(9870),
+			NumberFormat.compact(12345), NumberFormat.compact(500000), NumberFormat.compact(1250000)])
+	_check(NumberFormat.compact_feed(540) == "540" and NumberFormat.compact_feed(50000) == "50 T"
+			and NumberFormat.compact_feed(12500) == "12,5 T", "pasza w tonach: 540, 50 T, 12,5 T")
 	_check(NumberFormat.count(22, "miejsce", "miejsca", "miejsc") == "22 miejsca"
 			and NumberFormat.count(55, "miejsce", "miejsca", "miejsc") == "55 miejsc"
 			and NumberFormat.count(1, "pisklę", "pisklęta", "piskląt") == "1 pisklę"
@@ -2821,7 +2956,10 @@ func _test_buildings() -> void:
 	# Magazyn: cena paszy zostaje ta sama (znizka zalezy od opakowania).
 	var pack := Game.state.feed_pack()
 	var per_kg := float(pack["price"]) / float(pack["size"])
-	_check(Game.upgrade_building("storage"), "rozbudowa magazynu udaje sie")
+	Game.state.feed = 0.0
+	Game.state.eggs.clear()
+	Game.state.egg_ages.clear()
+	_check(Game.upgrade_building("storage"), "rozbudowa magazynu udaje sie (pusty)")
 	_finish_build(Game.state, "storage")
 	var better := Game.state.feed_pack()
 	_check(float(better["size"]) == float(pack["size"]), "ten sam worek")
@@ -3441,6 +3579,7 @@ func _test_construction() -> void:
 			"budowa trwa %.1f min zegara" % minuty)
 	_check(not Game.upgrade_building("coop"), "drugiej budowy tego samego budynku nie da sie zamowic")
 	_check(is_equal_approx(state.money, 1000000.0 - cena), "odmowa niczego nie pobiera")
+	_empty_storage(Game.state)
 	_check(Game.upgrade_building("storage"), "inny budynek mozna budowac rownolegle")
 	_check(Game.upgrade_building("guard"), "plot nie ma czasu budowy")
 	_check(state.guard_level == 1 and not state.is_building("guard"), "plot stoi od razu")
@@ -3454,6 +3593,7 @@ func _test_construction() -> void:
 	# Zapis w trakcie budowy i dokonczenie jej w tle. Magazyn rownolegly
 	# skonczyl sie razem z kurnikiem (tyle samo minut), wiec zamawiamy nastepny.
 	_check(state.storage_level == 1, "rownolegly magazyn tez skonczony")
+	_empty_storage(Game.state)
 	_check(Game.upgrade_building("storage"), "kolejna budowa magazynu rusza")
 	_check(state.is_building("storage"), "magazyn sie buduje")
 	var zostalo := state.construction_left("storage")

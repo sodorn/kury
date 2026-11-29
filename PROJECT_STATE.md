@@ -4,7 +4,22 @@ Trwaly punkt odniesienia miedzy sesjami. Aktualizowany po kazdym etapie.
 
 ## Stan
 
-- Aktualny etap: **ETAP 11** (wersja 13.0.7, wlasciciel 29.11): admin
+- Aktualny etap: **ETAP 11** (wersja 13.1.0, wlasciciel 29.11, notatka
+  "v13.1.0"): plan w ZADANIA.md "PLAN WDROZENIA 29.11", notatki wersji
+  w release_notes/ (od teraz po kazdej wersji). 13.1.0: OptionsPanel
+  (zebatka, wersja, kod); sklep TradeColumns (BuyColumn/SellColumn, Feed0-2,
+  SellEggs/SellEggsMost/SellEggsAll) + SellFlockMost (Game.sell_flock_share,
+  min. 3 kury i 1 kogut na rase); BuyButton zielony, SellButton zloty;
+  NumberFormat.compact / compact_feed w ResourceCounter (is_feed), weight
+  w "T"; pasza "cysterna" 10 000 kg -20%; lis nocny raz na noc
+  (FarmState.fox_night_key/fox_night_at w zapisie, night_fox_chance 1%/ptak
+  max 90%, Daylight.night_key/next_day), w nocy blokuje kurnik
+  (night_coop_block 10%/poziom) zamiast plotu; zaraza wykladnicza powyzej
+  50 (FarmState.disease_size_factor, exp_double_hens 15) i mutacje
+  (Simulation._mutate_outbreak, outbreak_stage w zapisie, alert
+  ALERT_MUTATION_*); Game.upgrade_block_reason: noc (oprocz psa), magazyn
+  pusty; pasek zycia lisa przyciety do ekranu; HUD "kury spia do HH:MM".
+- Poprzednio (wersja 13.0.7, wlasciciel 29.11): admin
   "Zaraza na innej fermie" - rozkazy uogolnione: Cloud.send_order(kind,
   kod) / check_order(kind), kind "lis" albo "zaraza" (wiersze lis_<kod>,
   zaraza_<kod>), Game._on_order, FarmState.plague_order_done w zapisie.

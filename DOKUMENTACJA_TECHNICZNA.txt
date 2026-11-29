@@ -1,6 +1,6 @@
 ==============================================================================
   SYMULATOR HODOWLI KURCZAKOW - DOKUMENTACJA TECHNICZNA
-  gra w wersji 13.0.7   *   format zapisu w wersji 7   *   Godot 4.7.2
+  gra w wersji 13.1.0   *   format zapisu w wersji 7   *   Godot 4.7.2
 ==============================================================================
 
   Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
@@ -279,12 +279,13 @@
   Magazyn ceny NIE zmienia (od 12.26). W tekstach gry nie ma slow "rabat" ani
   "hurt" (wlasciciel 25.11).
 
-  +============+=====+========+=======+========+
-  | opakowanie |  kg | znizka | zl/kg |   cena |
-  +============+=====+========+=======+========+
-  | worek      |  20 |     0% |  2.00 |  40.00 |
-  | big-bag    | 500 |    20% |  1.60 | 800.00 |
-  +------------+-----+--------+-------+--------+
+  +============+=======+========+=======+==========+
+  | opakowanie |    kg | znizka | zl/kg |     cena |
+  +============+=======+========+=======+==========+
+  | worek      |    20 |     0% |  2.00 |    40.00 |
+  | big-bag    |   500 |    20% |  1.60 |   800.00 |
+  | cysterna   | 10000 |    20% |  1.60 | 16000.00 |
+  +------------+-------+--------+-------+----------+
 
   6.2 Pasza i glod
   ----------------
@@ -668,6 +669,30 @@
       Najdluzszy spokoj po ognisku. Losowany z przedzialu min..max.
       uzycie: Simulation._end_outbreak
 
+  disease.exp_from_hens
+      = 50 [ptakow]
+      Od tylu ptakow na fermie zaraza rosnie wykladniczo (13.1.0): szansa
+      wybuchu i tempo roznoszenia.
+      uzycie: FarmState.disease_size_factor
+
+  disease.exp_double_hens
+      = 15 [ptakow]
+      Co tyle ptakow ponad prog szansa i tempo zarazy sie podwajaja (15 -> 100
+      ptakow ok. 100x czesciej niz 20).
+      uzycie: FarmState.disease_size_factor
+
+  disease.spread_min_seconds
+      = 1.0 [s]
+      Najszybsze roznoszenie: zaraza nie przechodzi czesciej niz co tyle
+      sekund.
+      uzycie: Simulation._spread_outbreak
+
+  disease.mutation_speedup
+      = 2.0 [x]
+      Po kazdym przeskoku na inna rase (mutacji) zaraza roznosi sie tyle razy
+      szybciej; po pierwszym przezywa polowa mniej, po drugim nikt.
+      uzycie: Simulation._mutate_outbreak
+
   balance.json -> fox
   -------------------
   fox.grace_minutes
@@ -773,6 +798,23 @@
       Lis wygoniony z krzakow wraca NA PEWNO (bez kostki) po losowym czasie
       min..max minut zegara.
       uzycie: Game.poke_lurking_fox, Simulation._advance_fox
+
+  fox.night_chance_per_hen
+      = 0.01 [ulamek]
+      Noc (13.1.0): lis przychodzi najwyzej raz na noc; szansa na te noc =
+      tyle na kazdego ptaka (0,01 = 10 kur 10%).
+      uzycie: FarmState.night_fox_chance, Simulation._advance_fox
+
+  fox.night_chance_max
+      = 0.9 [ulamek]
+      Najwieksza szansa nocnego lisa (0,9 = 90%).
+      uzycie: FarmState.night_fox_chance
+
+  fox.night_coop_block_per_level
+      = 0.1 [ulamek]
+      W nocy zamiast plotu chroni kurnik: tyle na poziom (poziom 1 = 10% ...
+      10 = 100%).
+      uzycie: FarmState.night_coop_block
 
   fox.lurk_comeback_max_minutes
       = 6.0 [min]
@@ -1766,5 +1808,5 @@
     limity miejsca i ruchu planu darmowego.
 
 ==============================================================================
-  koniec dokumentu  *  wygenerowano z wersji 13.0.7
+  koniec dokumentu  *  wygenerowano z wersji 13.1.0
 ==============================================================================

@@ -13,7 +13,8 @@ Zasady:
 - Zrobione pozycje przenosimy do PROJECT_STATE.md i usuwamy stąd.
 - Kolejność etapów: od najmniejszej roboty i największego zysku.
 
-Stan na 27.11.2026: wersja 13.0.5 (psy wedlug skutecznosci 50/65/80/90/~99%,
+Stan na 29.11.2026: wersja 13.1.0 (zasady i przyciski - patrz release_notes/).
+Wczesniej 13.0.5 (psy wedlug skutecznosci 50/65/80/90/~99%,
 ceny rynkowe, kangal zamiast teriera). Wczesniej 13.0.4 (lis zabija 30-100% stada, w krzakach
 odskakuje do innych krzakow i wraca po 2-6 min, w nocy wchodzi do
 kurnika). Wczesniej 13.0.3 (piec psow z nazwami wlasciciela,
@@ -39,25 +40,25 @@ Juz bylo zrobione przed ta notatka (dla porzadku):
       na zywo tak jest; w tle (gra zamknieta) krzakow nie ma, od razu plot.
 
 ### 13.1.0 - zasady gry i przyciski
-- [ ] Opcje (zebatka): wersja gry + kod fermy (pierwszy krok B1/B2a)
-- [ ] release_notes/ + podsumowanie wersji 13.0.x
-- [ ] Magazyn: rozbudowa tylko gdy pusty (0 jaj i 0 paszy)
-- [ ] Rozbudowy (wszystkie budynki, plot, pies) tylko za dnia
-- [ ] Sklep: "Sprzedaj 80% kur" pod "Sprzedaj 80% jaj" - 80% kur i 80%
+- [x] (13.1.0) Opcje (zebatka): wersja gry + kod fermy (pierwszy krok B1/B2a)
+- [x] (13.1.0) release_notes/ + podsumowanie wersji 13.0.x
+- [x] (13.1.0) Magazyn: rozbudowa tylko gdy pusty (0 jaj i 0 paszy)
+- [x] (13.1.0) Rozbudowy (wszystkie budynki, plot, pies) tylko za dnia
+- [x] (13.1.0) Sklep: "Sprzedaj 80% kur" pod "Sprzedaj 80% jaj" - 80% kur i 80%
       kogutow kazdej rasy, zostaje min. 3 kury i 1 kogut kazdej rasy
-- [ ] Lis w nocy: najwyzej raz na noc, szansa = 1% na kure (10 kur 10%,
+- [x] (13.1.0) Lis w nocy: najwyzej raz na noc, szansa = 1% na kure (10 kur 10%,
       20 kur 20%...), najwyzej 90%
-- [ ] W nocy kurnik dziala jak plot: poziom kurnika 1 = 10% ... 10 = 100%
-- [ ] Zaraza: powyzej 50 kur szansa wybuchu i tempo roznoszenia rosna
+- [x] (13.1.0) W nocy kurnik dziala jak plot: poziom kurnika 1 = 10% ... 10 = 100%
+- [x] (13.1.0) Zaraza: powyzej 50 kur szansa wybuchu i tempo roznoszenia rosna
       wykladniczo (100 kur ~100x czesciej niz 20); gdy rasa wymrze, zaraza
       przeskakuje na inna rase i mutuje (szybciej, grozniej); po drugim
       przeskoku smiertelnosc 100%
-- [ ] Przyciski pasza/jaja: kup zielone po lewej, sprzedaj zolte po prawej,
+- [x] (13.1.0) Przyciski pasza/jaja: kup zielone po lewej, sprzedaj zolte po prawej,
       male ilosci u gory, wieksze nizej; nowe: "Kup 10 T paszy" (suwak)
       i "Sprzedaj wszystkie jaja"
-- [ ] Duze liczby skrocone: 50 T paszy, 500k zl, 12k jaj
-- [ ] Pasek zycia lisa nie wychodzi poza ekran (skrzynka 13.0.4)
-- [ ] A5: w nocy "Kury spia do 7:12" (godzina wschodu)
+- [x] (13.1.0) Duze liczby skrocone: 50 T paszy, 500k zl, 12k jaj
+- [x] (13.1.0) Pasek zycia lisa nie wychodzi poza ekran (skrzynka 13.0.4)
+- [x] (13.1.0) A5: w nocy "Kury spia do 7:12" (godzina wschodu)
 
 ### 13.2.0 - lis schowany w krzakach (pomysl 5.7 + notatka)
 - [ ] Lis w krzaku niewidoczny albo wystaje (losowo)
