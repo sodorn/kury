@@ -94,6 +94,20 @@ P4. Male rzeczy:
         oproznienia magazynu z jaj - za bardzo utrudnia gre. Usunac warunek
         z Game.upgrade_block_reason (noc i inne blokady zostaja), poprawic
         teksty w strings.csv, testy i podrecznik.
+P6. Dobrane z kolejki 29.11 23:44 (wazne, malo pracy):
+    A2  "Doplata z ARiMR": ferma bez kur i bez pieniedzy na 2 kury
+        i koguta najtanszej rasy - raz na dobe darmowy zestaw startowy
+        (2 leghorny + kogut + worek paszy). Wazne po spowolnieniu gry.
+    B3  Samouczek przy nowej fermie: kilka okienek po kolei (jaja ->
+        sklep -> pasza -> kogut -> inkubator -> lis -> zaraza -> noc)
+        + przycisk "?" w Opcjach do ponownego obejrzenia.
+    D4  Przycisk "Przywroc ferme" w GitHub Actions (kod + data/godzina ->
+        najblizsza kopia z saves_snapshots). Wymaga od wlasciciela
+        sekretu SUPABASE_SERVICE_KEY w ustawieniach repo (klucza NIE
+        wklejac do czatu).
+    L1  Pasek zycia lisa przy krawedzi ekranu bywa uciety - przesuwac do
+        srodka (SKRZYNKA 13.0.4).
+    E1b Pies przy zmianie kierunku odwraca sie jak lis (jak karta).
 P5. Snapshoty co godzine: robi WLASCICIEL wg docs/SNAPSHOTY.md (SQL
     sprawdzony na lokalnym PostgreSQL 16; pg_cron sprawdzi krok 6).
     Po nich: D4 "Przywroc ferme" jako GitHub Action (wymaga klucza
@@ -101,6 +115,7 @@ P5. Snapshoty co godzine: robi WLASCICIEL wg docs/SNAPSHOTY.md (SQL
 
 CHECKLISTA WDROZENIA 13.8.0
   [ ] P4 A6, A8, A9, B2a, B2c, M1, T1, Z1, Z2, Z3 + testy logiki do kazdego
+  [ ] P6 A2, B3, D4 (+ sekret od wlasciciela), L1, E1b + testy
   [ ] P1 nowe pliki, generatory (gen_podrecznik.py, gen_dokumentacja -> .md),
       test "podrecznik aktualny", CI (buduj-i-wdroz.yml: nazwy plikow,
       paths-ignore), usuniete smieci, brak martwych odnosnikow (grep)
