@@ -22,6 +22,9 @@ Trwaly punkt odniesienia miedzy sesjami. Aktualizowany po kazdym etapie.
   HUD admina: Prezent / Rzuc urok -> FarmPicker (scenes/ui/panels/
   farm_picker.gd) -> CodeKeypad.amount_mode / potwierdzenie.
   Workflow rozkaz-dla-fermy.yml. Naprawa 784697 wyslana tym workflowem.
+  Testy 13.6.0: logika 2441 OK (6 biegow bez serwera OK), dymny OK,
+  sprawdz-zapis-warunkowy.yml na PRAWDZIWEJ bazie 4/4 OK (29.11 11:59 UTC).
+  NIE sprawdzone: pole nazwy na telefonie (klawiatura systemowa).
 - Poprzednio (wersja 13.5.0, wlasciciel 29.11): 30 rysunkow
   budynkow {coop,storage,incubator}_l0..l9.svg z tools/gen_levels.py (plotno
   480x440, ziemia y 404, drzwi kurnika w stalym miejscu); farm.gd
