@@ -34,5 +34,22 @@ static func is_night(unix: float) -> bool:
 	return sun_altitude(unix) < -0.833
 
 
+## 13.0.6: ile sekund ZEGARA od teraz minie, zanim uplynie `day_seconds`
+## sekund DNIA (noce sie nie licza - kury spia i nie jedza). Krok 10 min,
+## najwyzej 60 dni do przodu.
+static func clock_for_day_seconds(day_seconds: float) -> float:
+	var t := Time.get_unix_time_from_system()
+	var start := t
+	var left := day_seconds
+	var step := 600.0
+	while left > 0.0 and t - start < 60.0 * 86400.0:
+		if not is_night(t):
+			if left <= step:
+				return t - start + left
+			left -= step
+		t += step
+	return t - start
+
+
 static func is_night_now() -> bool:
 	return is_night(Time.get_unix_time_from_system())

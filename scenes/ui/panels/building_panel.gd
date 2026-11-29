@@ -745,7 +745,9 @@ func _add_feed_time_rows() -> void:
 					return "—"
 				# feed_per_minute jest na minute GRY; zamieniamy na zegar.
 				var game_seconds := Game.state.feed / per_min * 60.0
-				return NumberFormat.duration(game_seconds / GameData.time_scale()))
+				# 13.0.6: noce sie nie licza - kury wtedy nie jedza.
+				return NumberFormat.duration(Daylight.clock_for_day_seconds(
+						game_seconds / GameData.time_scale())))
 
 
 ## Ile czasu ZIEMSKIEGO minelo na farmie (z licznika dni gry).
