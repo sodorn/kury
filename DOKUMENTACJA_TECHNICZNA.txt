@@ -1594,6 +1594,10 @@
       Kopia zapasowa farm
       uruchamia sie: cron 41 3 * * * (UTC), recznie
 
+  rozkaz-dla-fermy.yml
+      Rozkaz dla fermy
+      uruchamia sie: recznie
+
   sprawdz-farme.yml
       Sprawdz farme w bazie
       uruchamia sie: recznie

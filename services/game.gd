@@ -39,6 +39,16 @@ var is_new_player := false
 ## Kod, po ktory wlasnie siegnelismy. Odpowiedzi serwera na starsze
 ## zapytania moga przyjsc pozniej, wiec sprawdzamy, ze dotycza tego kodu.
 var _restore_code := ""
+## 13.6.0: zapis na serwer dopiero po pierwszym udanym pobraniu - inaczej
+## stara karta/telefon zdazy wyslac swoj stan, zanim zobaczy nowszy.
+var _cloud_synced := false
+var _pull_retry_left := 0.0
+const PULL_RETRY_SECONDS := 30.0
+## Ferma zalozona w tej sesji przyciskiem "Nowa farma" - jesli jej
+## wylosowany kod okaze sie zajety, losujemy inny zamiast przejmowac cudza.
+var _fresh_farm := false
+## Pobranie po konflikcie zapisu: stan z serwera wygrywa bezwarunkowo.
+var _conflict_pull := false
 
 
 func _ready() -> void:
@@ -46,6 +56,7 @@ func _ready() -> void:
 	# bylo widac, ze klikniecie przeszlo.
 	get_tree().node_added.connect(_on_node_added)
 	Cloud.pulled.connect(_on_cloud_pulled)
+	Cloud.push_conflict.connect(_on_push_conflict)
 	Cloud.order_found.connect(_on_order)
 	Cloud.order_sent.connect(_on_order_sent)
 	load_or_start()
@@ -97,6 +108,13 @@ func _process(delta: float) -> void:
 	if _autosave_left <= 0.0:
 		_autosave_left = AUTOSAVE_SECONDS
 		save()
+	# Serwer nie odpowiedzial przy starcie: ponawiamy pobranie, bo bez
+	# niego nic nie wysylamy (patrz `may_push_to_cloud`).
+	if Cloud.is_enabled() and not _cloud_synced and not _force_pull and not is_new_player:
+		_pull_retry_left -= elapsed
+		if _pull_retry_left <= 0.0:
+			_pull_retry_left = PULL_RETRY_SECONDS
+			Cloud.pull()
 
 
 ## Rozlicza czas, ktory uplynal od poprzedniej klatki. Wydzielone z `_process`,
@@ -248,7 +266,10 @@ func load_or_start() -> void:
 	else:
 		_apply_loaded(loaded)
 	_started = true
+	_cloud_synced = false
+	Cloud.base_updated_at = Cloud.stored_base(Cloud.player_id)
 	if Cloud.is_enabled() and not is_new_player:
+		_pull_retry_left = PULL_RETRY_SECONDS
 		Cloud.pull()
 
 
@@ -297,12 +318,19 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 		SaveGame.clear()
 		Cloud.set_player_id(ADMIN_CODE)
 		_owned_code = ADMIN_CODE
+		_cloud_synced = true
 		new_game()
 		state.intro_seen = true
 		save()
 		Events.resources_changed.emit()
 		Events.notice.emit(tr("HINT_ADMIN_FARM"))
 		return
+	var conflict := _conflict_pull
+	if ok and payload.is_empty() and not forced and for_player == Cloud.player_id:
+		# Serwer odpowiedzial: tej farmy u niego nie ma. Mozna ja zalozyc.
+		_cloud_synced = true
+		_conflict_pull = false
+		Cloud.base_updated_at = -1
 	if not ok or payload.is_empty():
 		if forced:
 			# Rozrozniamy dwa zupelnie rozne klopoty: serwer nie odpowiada
@@ -319,15 +347,44 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 	if forced:
 		Cloud.set_player_id(for_player)
 		_owned_code = for_player
-	var local_saved_at := 0.0
-	var local := SaveGame.load_state()
-	if not local.is_empty():
-		local_saved_at = float(local["saved_at"])
-	if not forced and float(remote["saved_at"]) <= local_saved_at:
+	elif for_player != Cloud.player_id:
+		return
+	_conflict_pull = false
+	var remote_stamp := Cloud.pulled_updated_at
+	# 13.6.0 - kto ma racje, lokalny stan czy serwer? Rozstrzyga stempel
+	# wiersza na serwerze, a NIE zegar urzadzenia: stara karta zapisuje sie
+	# ze swiezym czasem i wygladala na nowsza (tak cofnela sie ferma 784697).
+	# Serwer ma dalej ten sam stempel, od ktorego wyszlismy -> nikt inny nic
+	# nie zapisal, lokalny stan jest nowszy albo rowny. Kazdy inny przypadek
+	# (inny stempel, brak wiedzy, konflikt zapisu) -> wygrywa serwer.
+	var keep_local := not forced and not conflict \
+			and Cloud.base_updated_at >= 0 and remote_stamp == Cloud.base_updated_at
+	_cloud_synced = true
+	Cloud.set_base(remote_stamp)
+	if keep_local:
 		return
 	_apply_loaded(remote)
 	save()
-	Events.notice.emit(tr("HINT_CODE_RESTORED") if forced else tr("HINT_CLOUD_LOADED"))
+	if forced:
+		Events.notice.emit(tr("HINT_CODE_RESTORED"))
+	elif conflict:
+		Events.notice.emit(tr("HINT_CLOUD_CONFLICT"))
+	else:
+		Events.notice.emit(tr("HINT_CLOUD_LOADED"))
+
+
+## Serwer odrzucil zapis: ktos (inne urzadzenie, druga karta, stara wersja
+## gry) zapisal te ferme po nas. Nie nadpisujemy - pobieramy jego stan.
+func _on_push_conflict(was_insert: bool) -> void:
+	if was_insert and _fresh_farm:
+		# Wylosowany kod nowej fermy jest juz zajety przez kogos innego.
+		Cloud.new_player_id()
+		_owned_code = Cloud.player_id
+		return
+	_cloud_synced = false
+	_conflict_pull = true
+	_pull_retry_left = PULL_RETRY_SECONDS
+	Cloud.pull()
 
 
 # --- ferma admina (13.0) -------------------------------------------------
@@ -404,8 +461,70 @@ func _admin_order(kind: String, code: String) -> void:
 
 
 func _on_order_sent(kind: String, code: String, ok: bool) -> void:
-	var key := "HINT_ADMIN_FOX" if kind == "lis" else "HINT_ADMIN_PLAGUE"
-	Events.notice.emit((tr(key + "_SENT") if ok else tr("HINT_ADMIN_FOX_SEND_FAIL")) % code)
+	if not ok:
+		Events.notice.emit(tr("HINT_ADMIN_FOX_SEND_FAIL") % code)
+		return
+	var key := "HINT_ADMIN_FOX_SENT"
+	match kind:
+		"zaraza":
+			key = "HINT_ADMIN_CURSE_SENT" if _curse_codes.has(code) else "HINT_ADMIN_PLAGUE_SENT"
+			_curse_codes.erase(code)
+		"prezent":
+			key = "HINT_ADMIN_GIFT_SENT"
+		"naprawa":
+			key = "HINT_ADMIN_REPAIR_SENT"
+	Events.notice.emit(tr(key) % code)
+
+
+## 13.6.0 (wlasciciel 29.11): nazwa fermy z Opcji.
+func set_farm_name(raw: String) -> void:
+	if state == null:
+		return
+	state.farm_name = FarmState.clean_farm_name(raw)
+	Events.resources_changed.emit()
+	save()
+
+
+## Nazwa do pokazania innym graczom: pusta -> "Ferma Bez Nazwy".
+func farm_label(name: String) -> String:
+	var clean := FarmState.clean_farm_name(name)
+	return clean if not clean.is_empty() else tr("FARM_NO_NAME")
+
+
+## 13.6.0 (wlasciciel 29.11): inni gracze widza tylko NAZWE fermy (bez
+## nazwy: "Ferma Bez Nazwy"). Kod widzi admin i wlasciciel tej fermy.
+func farm_title(code: String, name: String, own: bool) -> String:
+	var label := "„%s”" % farm_label(name)
+	if is_admin() or own:
+		return "%s · %s" % [label, code]
+	return label
+
+
+var _curse_codes: Array[String] = []
+
+
+## 13.6.0: "Rzuc urok" - zaraza na wskazanej fermie, normalna mechanika
+## choroby. Na razie tylko admin (docelowo gracze - ZADANIA).
+func admin_curse(code: String) -> void:
+	if not is_admin():
+		return
+	if code != Cloud.player_id:
+		_curse_codes.append(code)
+	_admin_order("zaraza", code)
+
+
+## 13.6.0: prezent pieniezny od fermy admina dla innej fermy.
+func admin_gift(code: String, amount: int) -> void:
+	if not is_admin():
+		return
+	if amount <= 0:
+		Events.notice.emit(tr("HINT_GIFT_BAD_AMOUNT"))
+		return
+	code = code.strip_edges()
+	if code.length() != Cloud.CODE_LENGTH or not code.is_valid_int() or code == Cloud.player_id:
+		Events.notice.emit(tr("HINT_ADMIN_FOX_BAD_CODE"))
+		return
+	Cloud.send_order("prezent", code, {"amount": amount, "from_name": state.farm_name})
 
 
 ## Co minute (i po starcie) gra pyta serwer, czy admin nie wyslal lisa.
@@ -422,11 +541,74 @@ func _check_fox_order(elapsed: float) -> void:
 			Cloud.check_order(kind)
 
 
-func _on_order(kind: String, sent_at: float) -> void:
-	if kind == "zaraza":
-		_on_plague_order(sent_at)
-	else:
-		_on_fox_order(sent_at)
+func _on_order(kind: String, sent_at: float, payload: Dictionary = {}) -> void:
+	match kind:
+		"zaraza":
+			_on_plague_order(sent_at)
+		"lis":
+			_on_fox_order(sent_at)
+		"prezent":
+			if _take_order(kind, sent_at):
+				apply_gift(payload)
+		"naprawa":
+			if _take_order(kind, sent_at):
+				apply_repair(payload)
+
+
+## Prezent i naprawa waza 7 dni, kazdy dziala raz (state.orders_done).
+const ORDER_VALID_DAYS := 7.0
+
+
+func _take_order(kind: String, sent_at: float) -> bool:
+	if state == null or sent_at <= float(state.orders_done.get(kind, 0.0)):
+		return false
+	state.orders_done[kind] = sent_at
+	if Time.get_unix_time_from_system() - sent_at > ORDER_VALID_DAYS * 86400.0:
+		save()
+		return false
+	return true
+
+
+## Pieniadze od innej fermy + okienko z nazwa nadawcy.
+func apply_gift(payload: Dictionary) -> void:
+	var amount := maxf(0.0, float(payload.get("amount", 0)))
+	if amount <= 0.0:
+		return
+	state.money += amount
+	Events.alert.emit(tr("ALERT_GIFT_TITLE"),
+			tr("ALERT_GIFT_BODY") % [NumberFormat.money(amount),
+			farm_label(str(payload.get("from_name", "")))])
+	Events.resources_changed.emit()
+	save()
+
+
+## 13.6.0 (wlasciciel 29.11, ferma 784697): admin przywraca utracony stan.
+## Poziomy tylko w gore (nigdy nie cofa), kury DOKLADA (hens: {rasa: ile}),
+## pieniadze dodaje (money).
+func apply_repair(payload: Dictionary) -> void:
+	for pair: Array in [["coop", "coop_level"], ["incubator", "incubator_level"],
+			["storage", "storage_level"], ["guard", "guard_level"]]:
+		if payload.has(pair[1]):
+			var want := int(payload[pair[1]])
+			if want > state.building_level(pair[0]):
+				state.construction.erase(pair[0])
+				state.set_building_level(pair[0], want)
+	var added := 0
+	var hens: Variant = payload.get("hens", {})
+	if typeof(hens) == TYPE_DICTIONARY:
+		for breed_id: Variant in hens:
+			if GameData.breed(str(breed_id)).is_empty():
+				continue
+			for i in clampi(int(hens[breed_id]), 0, 100):
+				state.chickens.append(Chicken.create(str(breed_id)))
+				added += 1
+			if not state.unlocked_breeds.has(str(breed_id)):
+				state.unlocked_breeds.append(str(breed_id))
+	var money := maxf(0.0, float(payload.get("money", 0)))
+	state.money += money
+	Events.alert.emit(tr("ALERT_REPAIR_TITLE"), tr("ALERT_REPAIR_BODY") % added)
+	Events.resources_changed.emit()
+	save()
 
 
 func _on_fox_order(sent_at: float) -> void:
@@ -497,6 +679,8 @@ func start_new_farm() -> void:
 	is_new_player = false
 	SaveGame.clear()
 	Cloud.new_player_id()
+	_cloud_synced = true
+	_fresh_farm = true
 	new_game()
 	state.intro_seen = true
 	save()
@@ -638,6 +822,9 @@ func save() -> void:
 ##    4 kury i 150 zl, nikt nimi nigdy nie gral).
 func may_push_to_cloud() -> bool:
 	if _force_pull:
+		return false
+	# 5. (13.6.0) Jeszcze nie wiemy, co lezy na serwerze.
+	if not _cloud_synced:
 		return false
 	if _owned_code.is_empty() or _owned_code != Cloud.player_id:
 		return false

@@ -9,6 +9,9 @@ var _dim: ColorRect
 var _sheet: PanelContainer
 var _version: Label
 var _code: Label
+var _name: Label
+var _rename: PanelContainer
+var _name_edit: LineEdit
 
 
 func _ready() -> void:
@@ -67,8 +70,8 @@ func _build_sheet() -> void:
 	_sheet.set_anchors_preset(Control.PRESET_CENTER)
 	_sheet.offset_left = -440
 	_sheet.offset_right = 440
-	_sheet.offset_top = -330
-	_sheet.offset_bottom = 330
+	_sheet.offset_top = -420
+	_sheet.offset_bottom = 420
 	add_child(_sheet)
 
 	var box := VBoxContainer.new()
@@ -81,6 +84,15 @@ func _build_sheet() -> void:
 	box.add_child(title)
 	_version = _row(box, "OPTIONS_VERSION")
 	_code = _row(box, "OPTIONS_FARM_CODE")
+	_name = _row(box, "OPTIONS_FARM_NAME")
+	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var rename_button := Button.new()
+	rename_button.name = "Rename"
+	rename_button.text = tr("OPTIONS_RENAME")
+	rename_button.pressed.connect(open_rename)
+	box.add_child(rename_button)
 	var note := Label.new()
 	note.theme_type_variation = &"NoteLabel"
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -108,9 +120,89 @@ func _row(box: VBoxContainer, key: String) -> Label:
 	return value
 
 
-func open() -> void:
+## 13.6.0 (wlasciciel 29.11): okienko "Nazwij ferme" - pole tekstowe i OK.
+func _build_rename() -> void:
+	_rename = PanelContainer.new()
+	_rename.name = "RenameSheet"
+	_rename.theme_type_variation = &"SheetPanel"
+	_rename.set_anchors_preset(Control.PRESET_CENTER)
+	_rename.offset_left = -420
+	_rename.offset_right = 420
+	_rename.offset_top = -300
+	_rename.offset_bottom = 300
+	add_child(_rename)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 22)
+	_rename.add_child(box)
+	var title := Label.new()
+	title.theme_type_variation = &"TitleLabel"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = tr("RENAME_TITLE")
+	box.add_child(title)
+	var hint := Label.new()
+	hint.theme_type_variation = &"NoteLabel"
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.text = tr("RENAME_HINT")
+	box.add_child(hint)
+	_name_edit = LineEdit.new()
+	_name_edit.name = "NameEdit"
+	_name_edit.max_length = FarmState.FARM_NAME_MAX
+	_name_edit.placeholder_text = tr("FARM_NO_NAME")
+	_name_edit.custom_minimum_size = Vector2(0, 96)
+	_name_edit.add_theme_font_size_override("font_size", 36)
+	_name_edit.text_submitted.connect(func(_t: String) -> void: confirm_rename())
+	box.add_child(_name_edit)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("ADMIN_CANCEL")
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cancel.pressed.connect(func() -> void: _rename.hide())
+	row.add_child(cancel)
+	var ok := Button.new()
+	ok.name = "Ok"
+	ok.theme_type_variation = &"PrimaryButton"
+	ok.text = tr("RENAME_OK")
+	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ok.pressed.connect(confirm_rename)
+	row.add_child(ok)
+	_rename.hide()
+
+
+func open_rename() -> void:
+	if _rename == null:
+		_build_rename()
+	_name_edit.text = Game.state.farm_name if Game.state != null else ""
+	_rename.show()
+	_name_edit.grab_focus()
+
+
+func confirm_rename() -> void:
+	if _rename == null:
+		return
+	Game.set_farm_name(_name_edit.text)
+	_rename.hide()
+	_refresh_values()
+	if Game.state.farm_name.is_empty():
+		Events.notice.emit(tr("HINT_FARM_UNNAMED"))
+	else:
+		Events.notice.emit(tr("HINT_FARM_RENAMED") % Game.state.farm_name)
+
+
+func is_renaming() -> bool:
+	return _rename != null and _rename.visible
+
+
+func _refresh_values() -> void:
 	_version.text = GameData.VERSION
 	_code.text = Cloud.player_id
+	_name.text = Game.farm_label(Game.state.farm_name if Game.state != null else "")
+
+
+func open() -> void:
+	_refresh_values()
 	_dim.show()
 	_sheet.show()
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -119,6 +211,8 @@ func open() -> void:
 func close() -> void:
 	_dim.hide()
 	_sheet.hide()
+	if _rename != null:
+		_rename.hide()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 

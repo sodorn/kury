@@ -72,6 +72,22 @@ var fox_comeback_left: float = 0.0
 var fox_order_done: float = 0.0
 ## 13.0.7: to samo dla rozkazu zarazy.
 var plague_order_done: float = 0.0
+## 13.6.0: czas UNIX ostatniego wykonanego rozkazu kazdego innego rodzaju
+## ("naprawa", "prezent"), zeby kazdy zadzialal tylko raz (zapis).
+var orders_done: Dictionary = {}
+## 13.6.0 (wlasciciel 29.11): nazwa fermy nadana w Opcjach. Inni gracze
+## widza w panelu osiagniec tylko nazwe (pusta = "Ferma Bez Nazwy").
+var farm_name: String = ""
+const FARM_NAME_MAX := 24
+
+
+## Nazwa po oczyszczeniu: bez skrajnych spacji, bez znakow nowej linii,
+## najwyzej FARM_NAME_MAX znakow.
+static func clean_farm_name(raw: String) -> String:
+	var name := raw.replace("\n", " ").replace("\r", " ").replace("\t", " ").strip_edges()
+	while name.contains("  "):
+		name = name.replace("  ", " ")
+	return name.left(FARM_NAME_MAX)
 ## 13.1.0 (wlasciciel 29.11): lis w nocy najwyzej raz na noc. Klucz nocy
 ## (dzien kalendarza wieczoru) i czas UNIX zaplanowanej nocnej wizyty
 ## (0 = brak). Oba w zapisie.

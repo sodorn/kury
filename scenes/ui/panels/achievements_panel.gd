@@ -25,6 +25,8 @@ var _viewing_unlocked: Array = []
 var _listing := false
 ## Zdobyte karty z ostatnio pobranej listy ferm: kod -> Array id ras.
 var _cached_unlocked := {}
+## 13.6.0: nazwy ferm z listy (kod -> nazwa).
+var _cached_names := {}
 ## Statystyki podgladanej fermy (12.31): pieniadze, pasza, budynki, pies, plot.
 var _stats: GridContainer
 var _stats_note: Label
@@ -237,10 +239,11 @@ func _fill() -> void:
 		_grid.add_child(_card(breed, owned))
 	if _viewing.is_empty():
 		_count.text = tr("ACH_COUNT") % [have, all.size()]
-		_farm_label.text = tr("ACH_MY_FARM_LABEL") % Cloud.player_id
+		_farm_label.text = tr("ACH_MY_FARM_LABEL") % Game.farm_title(Cloud.player_id, Game.state.farm_name, true)
 	else:
 		_count.text = tr("ACH_COUNT_OTHER") % [have, all.size()]
-		_farm_label.text = tr("ACH_OTHER_FARM_LABEL") % _viewing
+		_farm_label.text = tr("ACH_OTHER_FARM_LABEL") % Game.farm_title(_viewing,
+				str(_cached_names.get(_viewing, "")), Cloud.my_farms().has(_viewing))
 
 
 func _show_grid() -> void:
@@ -296,9 +299,11 @@ func _on_farms_listed(rows: Array, ok: bool) -> void:
 		return
 	var by_code := {}
 	_cached_unlocked.clear()
+	_cached_names.clear()
 	for row: Dictionary in rows:
 		by_code[String(row.get("player_id", ""))] = row
 		_cached_unlocked[String(row.get("player_id", ""))] = row.get("unlocked", [])
+		_cached_names[String(row.get("player_id", ""))] = str(row.get("name", ""))
 	var mine := Cloud.my_farms()
 	var total := GameData.breeds().size()
 	var title_mine := Label.new()
@@ -307,11 +312,12 @@ func _on_farms_listed(rows: Array, ok: bool) -> void:
 	_list.add_child(title_mine)
 	for code: String in mine:
 		if code == Cloud.player_id:
-			_list.add_child(_farm_row(code, Game.state.unlocked_breeds.size(), total, 0, true))
+			_list.add_child(_farm_row(code, Game.state.farm_name, Game.state.unlocked_breeds.size(),
+					total, 0, true, true))
 		elif by_code.has(code):
 			var row: Dictionary = by_code[code]
-			_list.add_child(_farm_row(code, (row["unlocked"] as Array).size(), total,
-					int(row["updated_at"]), false))
+			_list.add_child(_farm_row(code, str(row.get("name", "")), (row["unlocked"] as Array).size(),
+					total, int(row["updated_at"]), false, true))
 	var title_others := Label.new()
 	title_others.theme_type_variation = &"GroupLabel"
 	title_others.text = tr("ACH_FARMS_OTHERS")
@@ -322,21 +328,23 @@ func _on_farms_listed(rows: Array, ok: bool) -> void:
 		if code.is_empty() or mine.has(code):
 			continue
 		others += 1
-		_list.add_child(_farm_row(code, (row["unlocked"] as Array).size(), total,
-				int(row["updated_at"]), false))
+		_list.add_child(_farm_row(code, str(row.get("name", "")), (row["unlocked"] as Array).size(),
+				total, int(row["updated_at"]), false, false))
 	if others == 0:
 		_list.add_child(_note(tr("ACH_FARMS_NONE")))
 
 
-func _farm_row(code: String, have: int, total: int, updated_at: int, current: bool) -> Button:
+func _farm_row(code: String, name: String, have: int, total: int, updated_at: int,
+		current: bool, own: bool) -> Button:
 	var button := Button.new()
 	button.name = "Farm_" + code
 	button.custom_minimum_size = Vector2(0, 96)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var title := Game.farm_title(code, name, own)
 	if current:
-		button.text = tr("ACH_FARM_ROW_CURRENT") % [code, have, total]
+		button.text = tr("ACH_FARM_ROW_CURRENT") % [title, have, total]
 	else:
-		button.text = tr("ACH_FARM_ROW") % [code, have, total, _when(updated_at)]
+		button.text = tr("ACH_FARM_ROW") % [title, have, total, _when(updated_at)]
 	button.pressed.connect(func() -> void: _view_farm(code, current))
 	return button
 

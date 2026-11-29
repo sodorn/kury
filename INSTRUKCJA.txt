@@ -60,6 +60,30 @@
   mozesz podac koledze - wejdzie na TWOJA ferme i bedzie na niej gral razem z
   toba.
 
+  NAZWA FERMY (od 13.6.0)
+  --------------------------------------------------------------------------
+
+  Zebatka w prawym gornym rogu -> NAZWIJ FERME -> wpisz nazwe (do 24 znakow)
+  -> OK. Inni gracze w panelu osiagniec widza TYLKO nazwe twojej fermy, nie
+  jej kod. Ferma bez nazwy pokazuje sie jako "Ferma Bez Nazwy". Kod nadal
+  widzisz ty (ekran powitalny, Opcje).
+
+  PREZENTY (od 13.6.0)
+  --------------------------------------------------------------------------
+
+  Ferma moze dostac prezent pieniezny od innej fermy. Pieniadze wpadaja same,
+  a okienko mowi, od ktorej fermy przyszly. Na razie prezenty wysyla tylko
+  admin; dawanie prezentow miedzy graczami jest w planach.
+
+  ZAPIS NA SERWERZE (od 13.6.0)
+  --------------------------------------------------------------------------
+
+  Gra zapisuje ferme na serwerze co kilka sekund. Jesli grasz na dwoch
+  urzadzeniach albo w dwoch kartach, zapis ze starszego miejsca NIE nadpisze
+  juz nowszego: gra wykryje, ze ferma byla zmieniona gdzie indziej, wczyta
+  nowszy stan i powie o tym komunikatem. Bez internetu gra dziala dalej, ale
+  na serwer wysyla dopiero po odzyskaniu polaczenia.
+
 ==============================================================================
  3. EKRAN GRY
 ==============================================================================

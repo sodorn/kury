@@ -29,10 +29,12 @@ signal farm_fetched(code: String, payload: Dictionary, updated_at: int, ok: bool
 ## kind: "lis" albo "zaraza" (13.0.7).
 signal order_sent(kind: String, code: String, ok: bool)
 ## Na serwerze czeka rozkaz dla tej fermy (czas UNIX wyslania).
-signal order_found(kind: String, sent_at: float)
+signal order_found(kind: String, sent_at: float, payload: Dictionary)
 
 ## Rodzaje rozkazow = przedrostki wierszy w tabeli zapisow ("lis_666478").
-const ORDER_KINDS := ["lis", "zaraza"]
+## 13.6.0: "naprawa" (admin przywraca utracony stan fermy) i "prezent"
+## (pieniadze od innej fermy). "Rzuc urok" uzywa rozkazu "zaraza".
+const ORDER_KINDS := ["lis", "zaraza", "naprawa", "prezent"]
 
 const PLAYER_ID_PATH := "user://player_id.txt"
 ## Kody ferm, na ktorych grano na tym urzadzeniu (12.30, wlasciciel 26.11:
@@ -46,6 +48,20 @@ var online := false
 var _config: Dictionary = {}
 var _push_http: HTTPRequest
 var _busy_push := false
+## 13.6.0 (wlasciciel 29.11, ferma 784697 cofnela sie po aktualizacji):
+## ZAPIS WARUNKOWY. `base_updated_at` to stempel wiersza na serwerze, z ktorego
+## wyrosl nasz stan (-1 = nie wiemy / wiersza nie ma). Zapis nadpisuje wiersz
+## TYLKO, gdy na serwerze dalej lezy ten stempel - inaczej inne urzadzenie
+## (albo stara karta) zapisalo cos nowszego i nie wolno tego zamazac.
+var base_updated_at := -1
+## Stempel wiersza z ostatniego pobrania (`pulled`).
+var pulled_updated_at := 0
+var _push_stamp := 0
+## Serwer odrzucil zapis, bo ktos zapisal te ferme w miedzyczasie.
+## `was_insert` = probowalismy zalozyc wiersz, a on juz byl.
+signal push_conflict(was_insert: bool)
+const BASE_PATH := "user://cloud_base.cfg"
+var _push_was_insert := false
 ## Kod farmy, o ktory pytamy w trwajacym zapytaniu.
 var _pulling_for := ""
 ## Numer biezacego pobrania i wezly zapytan czekajace na sprzatniecie.
@@ -152,6 +168,9 @@ func set_player_id(new_id: String) -> void:
 	var trimmed := new_id.strip_edges()
 	if trimmed.is_empty():
 		return
+	if trimmed != player_id:
+		base_updated_at = -1
+		pulled_updated_at = 0
 	player_id = trimmed
 	_store_player_id(player_id)
 
@@ -161,14 +180,23 @@ func push(payload: Dictionary) -> void:
 	if not is_enabled() or _busy_push:
 		return
 	_busy_push = true
-	var body := [{
-		"player_id": player_id,
-		"payload": payload,
-		"updated_at": int(Time.get_unix_time_from_system()),
-	}]
-	var url := "%s/rest/v1/%s?on_conflict=player_id" % [_base_url(), _table()]
-	var err := _push_http.request(url, _headers(["Prefer: resolution=merge-duplicates,return=minimal"]),
-			HTTPClient.METHOD_POST, JSON.stringify(body))
+	_push_stamp = maxi(int(Time.get_unix_time_from_system()), base_updated_at + 1)
+	var err: int
+	_push_was_insert = base_updated_at < 0
+	if _push_was_insert:
+		# Wiersza jeszcze nie ma: wstawiamy, ale NIGDY nie nadpisujemy
+		# istniejacego (ignore-duplicates) - pusta odpowiedz = juz byl.
+		var body := [{"player_id": player_id, "payload": payload, "updated_at": _push_stamp}]
+		var url := "%s/rest/v1/%s?on_conflict=player_id" % [_base_url(), _table()]
+		err = _push_http.request(url, _headers(["Prefer: resolution=ignore-duplicates,return=representation"]),
+				HTTPClient.METHOD_POST, JSON.stringify(body))
+	else:
+		# Aktualizacja tylko wtedy, gdy na serwerze lezy wiersz, z ktorego
+		# wyszlismy (updated_at = base). Pusta odpowiedz = konflikt.
+		var url := "%s/rest/v1/%s?player_id=eq.%s&updated_at=eq.%d" % [_base_url(), _table(),
+				player_id.uri_encode(), base_updated_at]
+		err = _push_http.request(url, _headers(["Prefer: return=representation"]),
+				HTTPClient.METHOD_PATCH, JSON.stringify({"payload": payload, "updated_at": _push_stamp}))
 	if err != OK:
 		_busy_push = false
 		_set_online(false)
@@ -239,7 +267,7 @@ func _pull(who: String) -> void:
 		pulled.emit({}, false, _pulling_for)
 
 
-func _on_push_done(result: int, code: int, _headers: PackedStringArray, _body: PackedByteArray) -> void:
+func _on_push_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	_busy_push = false
 	last_action = "zapis"
 	last_http_code = code
@@ -247,7 +275,40 @@ func _on_push_done(result: int, code: int, _headers: PackedStringArray, _body: P
 	last_rows = -1
 	var ok := result == HTTPRequest.RESULT_SUCCESS and code >= 200 and code < 300
 	_set_online(ok)
-	pushed.emit(ok)
+	if not ok:
+		pushed.emit(false)
+		return
+	var json := JSON.new()
+	var rows := 0
+	if json.parse(_body_text(body)) == OK and typeof(json.data) == TYPE_ARRAY:
+		rows = (json.data as Array).size()
+	last_rows = rows
+	if rows == 0:
+		# Ktos zapisal te ferme po nas (inne urzadzenie, stara karta).
+		pushed.emit(false)
+		push_conflict.emit(_push_was_insert)
+		return
+	set_base(_push_stamp)
+	pushed.emit(true)
+
+
+## Ustawia stempel bazowy i zapamietuje go na dysku razem z kodem farmy,
+## zeby po ponownym uruchomieniu wiedziec, czy serwer zmienil sie bez nas.
+func set_base(stamp: int) -> void:
+	base_updated_at = stamp
+	var cfg := ConfigFile.new()
+	cfg.load(BASE_PATH)
+	cfg.set_value("base", player_id, stamp)
+	cfg.save(BASE_PATH)
+
+
+## Stempel bazowy zapamietany przy ostatnim zapisie/pobraniu tej farmy
+## (-1 = brak, np. pierwsze uruchomienie wersji 13.6.0).
+func stored_base(code: String) -> int:
+	var cfg := ConfigFile.new()
+	if cfg.load(BASE_PATH) != OK:
+		return -1
+	return int(cfg.get_value("base", code, -1))
 
 
 func _on_pull_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
@@ -268,10 +329,12 @@ func _on_pull_done(result: int, code: int, _headers: PackedStringArray, body: Pa
 	last_rows = rows.size()
 	if rows.is_empty():
 		# Serwer odpowiedzial, ale tej farmy jeszcze na nim nie ma.
+		pulled_updated_at = -1
 		pulled.emit({}, true, _pulling_for)
 		return
 	var row: Dictionary = rows[0]
 	var payload: Variant = row.get("payload", {})
+	pulled_updated_at = int(row.get("updated_at", 0))
 	pulled.emit(payload if typeof(payload) == TYPE_DICTIONARY else {}, true, _pulling_for)
 
 
@@ -341,6 +404,8 @@ func _load_or_create_player_id() -> String:
 ## Losuje nowy kod farmy. Uzywane, gdy gracz zaklada gospodarstwo od zera.
 func new_player_id() -> String:
 	player_id = str(randi_range(CODE_MIN, CODE_MAX))
+	base_updated_at = -1
+	pulled_updated_at = 0
 	_store_player_id(player_id)
 	return player_id
 
@@ -385,13 +450,15 @@ func _remember_farm(code: String) -> void:
 ## 13.0.6 (wlasciciel 29.11): admin wywoluje lisa na INNEJ fermie. Rozkaz to
 ## osobny wiersz "lis_<kod>" w tej samej tabeli - zapis cudzej fermy zostaje
 ## nietkniety (inaczej jej autozapis by go nadpisal albo odwrotnie).
-func send_order(kind: String, code: String) -> void:
+func send_order(kind: String, code: String, extra: Dictionary = {}) -> void:
 	if not is_enabled():
 		order_sent.emit(kind, code, false)
 		return
+	var order := {"fox_at": Time.get_unix_time_from_system(), "by": player_id}
+	order.merge(extra, true)
 	var body := [{
 		"player_id": kind + "_" + code,
-		"payload": {"fox_at": Time.get_unix_time_from_system(), "by": player_id},
+		"payload": order,
 		"updated_at": int(Time.get_unix_time_from_system()),
 	}]
 	var http := HTTPRequest.new()
@@ -430,7 +497,8 @@ func check_order(kind: String) -> void:
 				var row: Variant = (json.data as Array)[0]
 				if typeof(row) != TYPE_DICTIONARY or typeof(row.get("payload")) != TYPE_DICTIONARY:
 					return
-				order_found.emit(kind, float((row["payload"] as Dictionary).get("fox_at", 0.0))))
+				var order: Dictionary = row["payload"]
+				order_found.emit(kind, float(order.get("fox_at", 0.0)), order))
 	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
 		http.queue_free()
 
@@ -472,8 +540,11 @@ func list_farms() -> void:
 		farms_listed.emit([], false)
 		return
 	# Wiersze rozkazow lisa (lis_...) to nie fermy - nie pokazujemy ich.
-	var url := "%s/rest/v1/%s?select=player_id,updated_at,unlocked:payload->unlocked,chickens:payload->chickens&player_id=not.like.lis_*&player_id=not.like.zaraza_*&order=updated_at.desc&limit=500" % [
-			_base_url(), _table()]
+	var skip := ""
+	for kind: String in ORDER_KINDS:
+		skip += "&player_id=not.like.%s_*" % kind
+	var url := "%s/rest/v1/%s?select=player_id,updated_at,name:payload->farm_name,unlocked:payload->unlocked,chickens:payload->chickens%s&order=updated_at.desc&limit=500" % [
+			_base_url(), _table(), skip]
 	var http := HTTPRequest.new()
 	http.timeout = float(_config.get("timeout_seconds", 8))
 	http.accept_gzip = false
@@ -510,6 +581,7 @@ func list_farms() -> void:
 					rows.append({
 						"player_id": str(raw.get("player_id", "")),
 						"updated_at": int(raw.get("updated_at", 0)),
+						"name": String(raw.get("name", "")) if typeof(raw.get("name")) == TYPE_STRING else "",
 						"unlocked": owned,
 					})
 				farms_listed.emit(rows, true))
