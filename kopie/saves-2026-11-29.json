@@ -1,0 +1,8686 @@
+[
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "feniks",
+     "egg": 5.02966819268346,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "feniks",
+     "egg": 1.74714097077613,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 2.22713277617968,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 3.47628448152717,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 2.2983290256041,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 2.2983290256041,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 2.2983290256041,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 2.2983290256041,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 5.0983290255976,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 5.0983290255976,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 5.0983290255976,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 5.0983290255976,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.128331839167291,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.128331839167291,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.128331839167291,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.128331839167291,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.128331839167291,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.128331839167291,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.128331839167291,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 3.52833183916649,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 3.52833183916649,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 3.52833183916649,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 3.52833183916649,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 3.52833183916649,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 3.52833183916649,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 3.52833183916649,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 3.52833183916649,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 3.52833183916649,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 3.52833183916649,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 3.52833183916649,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 11.1283318391633,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 11.1283318391633,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 11.1283318391633,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 11.1283318391633,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 11.1283318391633,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 11.1283318391633,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 11.1283318391633,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 11.1283318391633,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 11.1283318391633,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 11.1283318391633,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    }
+   ],
+   "chicks": [],
+   "construction": {},
+   "coop_level": 7,
+   "corpses": [
+    {
+     "breed": "sultanka",
+     "cause": "fox",
+     "elapsed": 261.089333269596,
+     "x": 426.515716552734,
+     "y": 1200.45104980469
+    }
+   ],
+   "day_fraction": 0.723317211964915,
+   "days": 95,
+   "disease_calm": 28191.5044279611,
+   "disease_timer": 0.0,
+   "dog_age": 42753.869999646,
+   "dog_level": 5,
+   "dog_life": 927743.172299801,
+   "egg_ages": {
+    "deathlayer": [
+     [
+      493,
+      2775.38499579504
+     ]
+    ],
+    "onagadori": [
+     [
+      232,
+      801.382999897005
+     ]
+    ],
+    "sultanka": [
+     [
+      371,
+      793.000000000002
+     ]
+    ]
+   },
+   "eggs": {
+    "deathlayer": 493,
+    "onagadori": 232,
+    "sultanka": 371
+   },
+   "eggs_on_ground": [
+    "onagadori",
+    "sultanka",
+    "sultanka",
+    "sultanka",
+    "sultanka",
+    "sultanka",
+    "sultanka",
+    "sultanka",
+    "sultanka",
+    "deathlayer",
+    "deathlayer",
+    "deathlayer",
+    "deathlayer",
+    "deathlayer",
+    "deathlayer",
+    "deathlayer",
+    "deathlayer",
+    "deathlayer",
+    "deathlayer"
+   ],
+   "event_dry": {
+    "disease": 0.0,
+    "fox": 0.0
+   },
+   "feed": 77399.8612728731,
+   "fox_comeback_left": 0.0,
+   "fox_hand_scared": false,
+   "fox_night_at": 0.0,
+   "fox_night_key": -1,
+   "fox_order_done": 0.0,
+   "fox_pending": 0,
+   "fox_roll_timer": 783.267999887168,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 0.0,
+   "incubating": [
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.899666600349
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.660999907003
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.610999954691
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.571999920363
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.532999965508
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.493999931179
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.455333285497
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.410999907028
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.377666605487
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.327666573703
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.293999962987
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.255333237832
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.205333285521
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.171999904507
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.138666602967
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.088666571182
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.055333269642
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 268.005333237857
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 267.971999936316
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 267.921999904532
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 267.888666602991
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 267.827666573752
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 267.805333269666
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 267.755333237882
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 267.710999938886
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 267.666333251243
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 266.766666624083
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 266.722333245614
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 266.349666568811
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 266.272333277447
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 266.205666594892
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 266.144333256479
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 266.083333306712
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 266.033333274928
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.988666587285
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.949999941603
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.90533325396
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.855333301648
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.810999923178
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.766666624181
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.716666592397
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.671999904754
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.621999952443
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.582999918114
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.533333274977
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.48899997598
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.444333288337
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.383333259097
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.349999957556
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 265.299999925772
+    }
+   ],
+   "incubator_level": 7,
+   "intro_seen": true,
+   "money": 1547195.1,
+   "outbreak_breed": "",
+   "outbreak_dead": 0,
+   "outbreak_left": 0,
+   "outbreak_on": false,
+   "outbreak_saved": 0,
+   "outbreak_stage": 0,
+   "outbreak_survive": 0.0,
+   "outbreak_timer": 0.0,
+   "plague_order_done": 0.0,
+   "rooster_hints": {
+    "brahma": 1.0,
+    "czubatka": 3.0,
+    "deathlayer": 3.0,
+    "feniks": 3.0,
+    "leghorn": 3.0,
+    "marans": 1.0,
+    "nagoszyja": 1.0,
+    "onagadori": 2.0,
+    "pavlovskaya": 1.0,
+    "rhode": 2.0,
+    "serama": 1.0,
+    "sultanka": 3.0,
+    "szabo": 2.0
+   },
+   "saved_at": 1795948526.512,
+   "storage_level": 7,
+   "unlocked": [
+    "leghorn",
+    "rhode",
+    "szabo",
+    "nagoszyja",
+    "marans",
+    "araukana",
+    "jedwabista",
+    "serama",
+    "brahma",
+    "czubatka",
+    "pavlovskaya",
+    "feniks",
+    "deathlayer",
+    "sultanka",
+    "onagadori"
+   ],
+   "version": 7,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "000000",
+  "updated_at": 1795948526
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 9.76964443390863,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 9.76964443390863,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 13.1163255017296,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.590442239876921,
+   "days": 48,
+   "eggs": {
+    "leghorn": 4
+   },
+   "eggs_on_ground": [
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn"
+   ],
+   "feed": 49.4366582957931,
+   "fox_pending": 0,
+   "fox_timer": 28410.5837627931,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 0.0,
+   "incubating": [],
+   "incubator_level": 0,
+   "money": 5.0,
+   "saved_at": 1795143211.493,
+   "storage_level": 0,
+   "unlocked": [
+    "leghorn"
+   ],
+   "version": 4,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "123456",
+  "updated_at": 1795143211
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "cemani",
+     "egg": 7.11199831654139,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.77033161811988,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.91099834145741,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.04899827351504,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.6833316456676,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.71833165222208,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.16966493665501,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.1266649894268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.43666501174846,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.11499837372435,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.88266503151326,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.71666498321046,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.60599831083285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.51199836869866,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.42333169123257,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.33599832993357,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.25399831277567,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.17299830261127,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.09133167409977,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.00833164994837,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.93066496993807,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.85333167857419,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.77266497758329,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.6966650023865,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.6169983083891,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.44099834909679,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.25733164303008,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.80733167486438,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.70733169076908,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.61099834600129,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.4303316609151,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.3476650254101,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.25699833395701,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.98099831109651,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.80899837977826,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.63333165018673,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.48399833212715,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.33933166038877,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.21266503506059,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.07433171445673,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.93599831438002,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.81666504718006,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.70333166299537,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.55366503576221,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.42099836847302,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.29366504532493,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.74833165991199,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.64033169934135,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.53699830561903,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.43899833551065,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.33566502126115,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.23199831836529,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.1309983272764,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.0393317083026,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.7506649831728,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.64933168291036,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.4316649774827,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.548998316368,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.8256651796617,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.3119984704489,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.1233318088875,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.0119985181628,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.8943317968306,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.5356651384651,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.4419985055043,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.368998471815,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.2956651289522,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.2256651957164,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.1549984851878,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.5513318618148,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.53766515265185,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.43999849171706,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.26499845994546,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.17333184097166,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.50899849753236,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.55066516559496,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.39633181256786,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.27399852438738,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.12399850850787,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.96066517201197,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.36233181330718,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.19799846981779,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.03899847046959,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.92533185658428,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.80233179111098,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.68666516323869,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.58166514417579,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.4686651486376,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.3656651435617,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.07233185158361,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.97866513914994,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.85533184397589,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.76399845470281,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.65599849413217,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.56333178869206,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.45999847444259,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.3509985068784,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.24366516465485,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.7149985296857,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.5133318566814,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.3493318223656,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.2146651410894,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.094998485243,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.9759985272166,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.8636651500254,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.7469985151597,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.6399984821097,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.5203318262633,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.4219985469813,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.2576652034918,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.142331884793,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.0449985330316,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.9383318091552,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.843665169201,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.7529984777479,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.6479985381577,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.3306651578081,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.2003318136794,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.0466651584722,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.89066518010445,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.72566521826786,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.58733181819115,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.27499855228206,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.14666514266766,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.02266514967356,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.90333188247366,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.75099854343346,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.61199852500975,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.48866515036286,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.36166521586127,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.21399852314217,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.05799854477447,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.94066521208867,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.51133184319439,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.38699854102689,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.24166517146848,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 7.09599849273649,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.93666518421468,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.97966517134508,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.97966517134508,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.97966517134508,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.97966517134508,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.97966517134508,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.97966517134508,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.97966517134508,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.97966517134508,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.9796651713451,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.97966517134501,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.97966517134508,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.97966517134508,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.97966517134508,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.94533187841114,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.94533187841114,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.94533187841114,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.94533187841114,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.94533187841114,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.94533187841114,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.94533187841114,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.94533187841114,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.94533187841114,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.50899854013532,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.50899854013532,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.50899854013532,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.50899854013532,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.50899854013532,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.50899854013532,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 1.05400197307285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2241680843805,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.3943341956886,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.4476653321319,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.4476653321319,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.4476653321319,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.4476653321319,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.4476653321319,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.4476653321319,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.4476653321319,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.447665332131887,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.447665332131887,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.447665332131887,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.447665332131887,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.447665332131887,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.4476653321319,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.4476653321319,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.4476653321319,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.4476653321319,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    }
+   ],
+   "chicks": [],
+   "construction": {},
+   "coop_level": 9,
+   "corpses": [
+    {
+     "breed": "cemani",
+     "cause": "disease",
+     "elapsed": 284.447665332138,
+     "x": 639.109130859375,
+     "y": 1013.20904541016
+    },
+    {
+     "breed": "cemani",
+     "cause": "disease",
+     "elapsed": 244.447665332142,
+     "x": 166.673156738281,
+     "y": 1264.22155761719
+    },
+    {
+     "breed": "cemani",
+     "cause": "disease",
+     "elapsed": 204.447665332142,
+     "x": 118.923492431641,
+     "y": 1331.5078125
+    },
+    {
+     "breed": "cemani",
+     "cause": "disease",
+     "elapsed": 184.447665332137,
+     "x": 520.396301269531,
+     "y": 1234.97717285156
+    },
+    {
+     "breed": "cemani",
+     "cause": "disease",
+     "elapsed": 164.447665332133,
+     "x": 564.031005859375,
+     "y": 1373.12438964844
+    },
+    {
+     "breed": "cemani",
+     "cause": "disease",
+     "elapsed": 144.447665332128,
+     "x": 696.218566894531,
+     "y": 1338.16967773438
+    },
+    {
+     "breed": "cemani",
+     "cause": "disease",
+     "elapsed": 124.447665332127,
+     "x": 631.056274414062,
+     "y": 1153.51013183594
+    },
+    {
+     "breed": "cemani",
+     "cause": "disease",
+     "elapsed": 104.447665332128,
+     "x": 882.496887207031,
+     "y": 1155.31958007812
+    },
+    {
+     "breed": "cemani",
+     "cause": "disease",
+     "elapsed": 64.4436666106311,
+     "x": 639.909118652344,
+     "y": 1308.26037597656
+    }
+   ],
+   "day_fraction": 0.924014405759576,
+   "days": 385,
+   "disease_calm": 33293.2950645558,
+   "disease_timer": 0.0,
+   "dog_age": 131529.969999806,
+   "dog_level": 5,
+   "dog_life": 785542.378685265,
+   "egg_ages": {
+    "cemani": [
+     [
+      10299,
+      4663.34299646274
+     ],
+     [
+      6990,
+      1063.34299610273
+     ]
+    ]
+   },
+   "eggs": {
+    "cemani": 17289
+   },
+   "eggs_on_ground": [
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani",
+    "cemani"
+   ],
+   "event_dry": {
+    "disease": 264.84999905459,
+    "fox": 12.5163333403468
+   },
+   "feed": 203046.475572284,
+   "fox_comeback_left": 0.0,
+   "fox_hand_scared": false,
+   "fox_night_at": 0.0,
+   "fox_night_key": -1,
+   "fox_order_done": 0.0,
+   "fox_pending": 0,
+   "fox_roll_timer": 3253.34299632173,
+   "fox_visit_left": 0.0,
+   "guard_level": 4,
+   "hunger_seconds": 0.0,
+   "incubating": [
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.8709999691385
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.851666686034
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.8106666377186
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.7773333361777
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.7109999627967
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.6539999615308
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.5830000213015
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.5146666339335
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.4493333470188
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.3953332872606
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.3343333374936
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.2789999615683
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.222999967296
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.162666635876
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.100999988289
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 28.0463333101837
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.9786666206356
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.9136666428945
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.8583333464421
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.7970000080287
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.7416666321034
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.6776666613558
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.6180000277558
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.5500000290342
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.4873332949808
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.4316666893549
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.369999962295
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.3183333051703
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.2586666715703
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.2109999629467
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.1589999966484
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.1170000208123
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.0676666868482
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 27.0326666804938
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.9879999928508
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.9466666353618
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.89433335989
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.8526666932275
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.7903333478205
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.7403333160364
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.6966666353868
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.6546666595508
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.6050000164131
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.5449999941666
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.496666667196
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.4460000170647
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.3870000018118
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.3616666767462
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.3239999585849
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.2640000158114
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.2019999795779
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.1349999878498
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.0749999656034
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 26.0189999713311
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.9566666259241
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.8919999573565
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.8399999910582
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.7760000203107
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.7200000260383
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.66733336192
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.6136666908082
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.5626666520306
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.5299999688368
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.4683333212498
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.4100000038169
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.3766666228032
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.3113333358885
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.269666669226
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.1983333403503
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.1723333174647
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.1296666438087
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.100999988589
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.0656666730611
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 25.0043333346477
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.936333335926
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.8766666228532
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.8153333639126
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.7523333206857
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.6966666355869
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.6453332876356
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.5930000121638
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.538666643232
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.4696666375169
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.4069999829364
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.3560000236316
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.2993333315393
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.247999983588
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.1953333194698
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.1306666509022
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.0686666941417
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.0473333175772
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 24.0083333627217
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.9366666451996
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.8696666534715
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.8009999569299
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.7373332953558
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.6706666922741
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.6046666280667
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.5449999944667
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.4803333258991
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.410666622364
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.3466666516164
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.2779999550748
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.2239999747895
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.1493333157597
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.1166666325659
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.084000028845
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.0493333316643
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 23.0199999786246
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 22.9913333234049
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 22.9550000008835
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 22.9230000155097
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 22.8996666249582
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 22.8650000072503
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 22.8276666777354
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 22.7953333037152
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 22.7569999672068
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 22.6883333501381
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 22.6536666529573
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 22.6166666326159
+    }
+   ],
+   "incubator_level": 9,
+   "intro_seen": true,
+   "money": 7502278.0,
+   "outbreak_breed": "",
+   "outbreak_dead": 0,
+   "outbreak_left": 0,
+   "outbreak_on": false,
+   "outbreak_saved": 0,
+   "outbreak_stage": 0,
+   "outbreak_survive": 0.0,
+   "outbreak_timer": 0.0,
+   "plague_order_done": 0.0,
+   "rooster_hints": {
+    "araukana": 1.0,
+    "brahma": 1.0,
+    "cemani": 1.0,
+    "czubatka": 1.0,
+    "deathlayer": 1.0,
+    "dongtao": 2.0,
+    "feniks": 1.0,
+    "jedwabista": 1.0,
+    "marans": 1.0,
+    "nagoszyja": 1.0,
+    "onagadori": 1.0,
+    "pavlovskaya": 1.0,
+    "serama": 1.0,
+    "sultanka": 3.0,
+    "szabo": 1.0
+   },
+   "saved_at": 1795949382.492,
+   "storage_level": 9,
+   "unlocked": [
+    "leghorn",
+    "rhode",
+    "sultanka",
+    "deathlayer",
+    "feniks",
+    "pavlovskaya",
+    "czubatka",
+    "szabo",
+    "nagoszyja",
+    "marans",
+    "araukana",
+    "jedwabista",
+    "serama",
+    "brahma",
+    "onagadori",
+    "dongtao",
+    "cemani"
+   ],
+   "version": 7,
+   "win_reason": "money",
+   "won": true
+  },
+  "player_id": "130090",
+  "updated_at": 1795949382
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 1.33433333979348,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 1.33433333979348,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 1.33433333979348,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.00889055556632243,
+   "days": 0,
+   "eggs": {},
+   "eggs_on_ground": [
+    "leghorn",
+    "leghorn",
+    "leghorn"
+   ],
+   "event_dry": {},
+   "feed": 19.8790884442992,
+   "fox_pending": 0,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 0.0,
+   "incubating": [],
+   "incubator_level": 0,
+   "intro_seen": true,
+   "money": 150.0,
+   "saved_at": 1795254709.382,
+   "storage_level": 0,
+   "unlocked": [],
+   "version": 5,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "131090",
+  "updated_at": 1795254709
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 0.0186667601267496,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.0186667601267496,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.0186667601267496,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.0133644446002112,
+   "days": 0,
+   "eggs": {},
+   "eggs_on_ground": [
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn"
+   ],
+   "event_dry": {},
+   "feed": 19.8182435534372,
+   "fox_pending": 0,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 0.0,
+   "incubating": [],
+   "incubator_level": 0,
+   "intro_seen": true,
+   "money": 150.0,
+   "saved_at": 1795218139.441,
+   "storage_level": 0,
+   "unlocked": [],
+   "version": 5,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "187265",
+  "updated_at": 1795218139
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "nagoszyja",
+     "egg": 2.56066518767879,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "nagoszyja",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "nagoszyja",
+     "egg": 2.56066518767879,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "marans",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "marans",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "marans",
+     "egg": 5.96066518767859,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "marans",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "marans",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "araukana",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "araukana",
+     "egg": 6.36066518767929,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "araukana",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 2.80333329504501,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "construction": {},
+   "coop_level": 2,
+   "corpses": [],
+   "day_fraction": 0.320954994591986,
+   "days": 53,
+   "disease_calm": 0.0,
+   "disease_timer": 7.08199957774596,
+   "dog_age": 0.0,
+   "dog_level": 0,
+   "dog_life": 0.0,
+   "egg_ages": {
+    "araukana": [
+     [
+      1,
+      15.9509999752045
+     ]
+    ],
+    "jedwabista": [
+     [
+      2,
+      16.5999999046326
+     ]
+    ],
+    "marans": [
+     [
+      1,
+      16.5999999046326
+     ]
+    ],
+    "nagoszyja": [
+     [
+      4,
+      16.5999999046326
+     ]
+    ]
+   },
+   "eggs": {
+    "araukana": 1,
+    "jedwabista": 2,
+    "marans": 1,
+    "nagoszyja": 4
+   },
+   "eggs_on_ground": [],
+   "event_dry": {
+    "disease": 0.0,
+    "fox": 0.0
+   },
+   "feed": 8101.91997075522,
+   "fox_hand_scared": false,
+   "fox_pending": 0,
+   "fox_roll_timer": 1837.08199574674,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 0.0,
+   "incubating": [
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 88.1216666213005
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 87.9381665698204
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 87.7796666137052
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 87.6216666213503
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 87.4796665422095
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 87.3211665860943
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 87.0971666090048
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 86.9716665260477
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 86.8806665651574
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 86.7701665871029
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 86.6801665537333
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 86.5801665299014
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 86.4796665423092
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 86.4051665776026
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 86.3216665499544
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 86.2381666415154
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 86.1716665738112
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 86.0956665986143
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 86.0306665414003
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 85.9551665299637
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 85.8886665814688
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 85.8131665700322
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 85.7466666215372
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 85.671666573861
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 85.5386665576618
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 85.4631665462252
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 85.3966665977303
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 85.3221666330237
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 85.2546666377988
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 85.1886665338549
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 84.9136665577241
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 84.8381665462876
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 84.7721665615529
+    }
+   ],
+   "incubator_level": 5,
+   "intro_seen": true,
+   "money": 7211.7,
+   "outbreak_breed": "",
+   "outbreak_dead": 0,
+   "outbreak_left": 0,
+   "outbreak_on": false,
+   "outbreak_saved": 0,
+   "outbreak_survive": 0.0,
+   "outbreak_timer": 0.0,
+   "rooster_hints": {
+    "araukana": 1.0,
+    "jedwabista": 1.0,
+    "marans": 2.0,
+    "nagoszyja": 3.0,
+    "rhode": 2.0,
+    "szabo": 3.0
+   },
+   "saved_at": 1795776239.75,
+   "storage_level": 2,
+   "unlocked": [
+    "leghorn",
+    "rhode",
+    "szabo",
+    "nagoszyja",
+    "marans",
+    "araukana",
+    "jedwabista"
+   ],
+   "version": 6,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "272180",
+  "updated_at": 1795776239
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 2.12633366994008,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.62300033993595,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.339333649773673,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [
+    {
+     "breed": "leghorn",
+     "grown": 10.9796669849145,
+     "rooster": true
+    },
+    {
+     "breed": "leghorn",
+     "grown": 10.2723336395721,
+     "rooster": false
+    },
+    {
+     "breed": "leghorn",
+     "grown": 10.0886670129781,
+     "rooster": true
+    }
+   ],
+   "construction": {},
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.224602593128776,
+   "days": 0,
+   "disease_calm": 0.0,
+   "disease_timer": 0.0,
+   "dog_level": 0,
+   "egg_ages": {
+    "leghorn": [
+     [
+      7,
+      1.42000007629395
+     ]
+    ]
+   },
+   "eggs": {
+    "leghorn": 7
+   },
+   "eggs_on_ground": [
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn"
+   ],
+   "event_dry": {
+    "disease": 0.0,
+    "fox": 0.0
+   },
+   "feed": 34.6706222917819,
+   "fox_hand_scared": false,
+   "fox_pending": 0,
+   "fox_roll_timer": 0.0,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 0.0,
+   "incubating": [
+    {
+     "breed": "leghorn",
+     "count": 1,
+     "elapsed": 9.73200036542069
+    }
+   ],
+   "incubator_level": 0,
+   "intro_seen": true,
+   "money": 2.59999999999998,
+   "outbreak_breed": "",
+   "outbreak_dead": 0,
+   "outbreak_left": 0,
+   "outbreak_on": false,
+   "outbreak_saved": 0,
+   "outbreak_survive": 0.0,
+   "outbreak_timer": 0.0,
+   "rooster_hints": {
+    "leghorn": 1.0
+   },
+   "saved_at": 1795720650.424,
+   "storage_level": 0,
+   "unlocked": [
+    "leghorn"
+   ],
+   "version": 6,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "281577",
+  "updated_at": 1795720650
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.826572138058661,
+   "days": 145,
+   "disease_timer": 0.0,
+   "dog_level": 0,
+   "egg_ages": {},
+   "eggs": {},
+   "eggs_on_ground": [],
+   "event_dry": {
+    "disease": 235.703998720614,
+    "fox": 35.7366654038073
+   },
+   "feed": 0.0,
+   "fox_hand_scared": false,
+   "fox_pending": 0,
+   "fox_roll_timer": 0.0,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 23393.4049553255,
+   "incubating": [],
+   "incubator_level": 1,
+   "intro_seen": true,
+   "money": 201.0,
+   "rooster_hints": {},
+   "saved_at": 1795532703.0322,
+   "storage_level": 0,
+   "unlocked": [
+    "nagoszyja",
+    "marans",
+    "leghorn"
+   ],
+   "version": 6,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "327733",
+  "updated_at": 1795532703
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 3.59333332343724,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.59333332343724,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.59333332343724,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.00598888887239541,
+   "days": 0,
+   "eggs": {},
+   "eggs_on_ground": [],
+   "event_dry": {},
+   "feed": 19.9185511113358,
+   "fox_pending": 0,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 0.0,
+   "incubating": [],
+   "incubator_level": 0,
+   "intro_seen": true,
+   "money": 150.0,
+   "saved_at": 1795256771.909,
+   "storage_level": 0,
+   "unlocked": [],
+   "version": 5,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "367990",
+  "updated_at": 1795256771
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 3.11913832027516,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.11913832027516,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.0,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "rhode",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.0,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.289473616678396,
+   "days": 0,
+   "disease_timer": 0.0,
+   "dog_level": 0,
+   "egg_ages": {
+    "leghorn": [
+     [
+      128,
+      388.695095099156
+     ]
+    ]
+   },
+   "eggs": {
+    "leghorn": 131
+   },
+   "eggs_on_ground": [
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn"
+   ],
+   "event_dry": {},
+   "feed": 0.0,
+   "fox_hand_scared": false,
+   "fox_pending": 0,
+   "fox_roll_timer": 0.0,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 6.56503168676212,
+   "incubating": [],
+   "incubator_level": 1,
+   "intro_seen": true,
+   "money": 99890.5,
+   "rooster_hints": {},
+   "saved_at": 1795524766.02199,
+   "storage_level": 0,
+   "unlocked": [
+    "leghorn",
+    "rhode"
+   ],
+   "version": 6,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "399975",
+  "updated_at": 1795524766
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 3.10056066512056,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.10056066512056,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.0,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "rhode",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.0,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.288219916157264,
+   "days": 0,
+   "disease_timer": 0.0,
+   "dog_level": 0,
+   "egg_ages": {
+    "leghorn": [
+     [
+      128,
+      386.494167126363
+     ]
+    ]
+   },
+   "eggs": {
+    "leghorn": 131
+   },
+   "eggs_on_ground": [
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn"
+   ],
+   "event_dry": {},
+   "feed": 0.0,
+   "fox_hand_scared": false,
+   "fox_pending": 0,
+   "fox_roll_timer": 0.0,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 5.83138902923762,
+   "incubating": [],
+   "incubator_level": 1,
+   "intro_seen": true,
+   "money": 99890.5,
+   "rooster_hints": {},
+   "saved_at": 1795532725.25367,
+   "storage_level": 0,
+   "unlocked": [
+    "leghorn",
+    "rhode"
+   ],
+   "version": 6,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "439267",
+  "updated_at": 1795532725
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.92886471720812,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.7608647343739,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 4.59286484690803,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.9938646313775,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 5.21086463900705,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.46086463900711,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.87786469432034,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.5278647896876,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.49486479731678,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.90986475916996,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.109864806853268,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 3.7098648068535,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.50986480685377,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 10.1098648068534,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.0970862466971646,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.0970862466971646,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.0970862466971646,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.0970862466971646,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.2393818025218,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 11.2393818025218,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.3842218144575,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.3842218144575,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.3842218144575,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.00288851812545765,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.00288851812545765,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.00288851812545765,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.00288851812545765,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.00288851812545765,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.00288851812545765,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.00288851812545765,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.00288851812545765,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.00288851812545765,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.00288851812545765,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.00288851812545765,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.00288851812545765,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.71755524148216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.71755524148216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.71755524148216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.71755524148216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.71755524148216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.71755524148216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.71755524148216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.71755524148216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.71755524148216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.71755524148216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.71755524148216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 9.71755524148216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.76878996235741,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.76878996235741,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.76878996235741,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.76878996235741,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.76878996235741,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.76878996235741,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.76878996235741,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.76878996235741,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.76878996235741,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 8.76878996235741,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.573798851421388,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.573798851421388,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.573798851421388,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.573798851421388,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.573798851421388,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.573798851421388,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.573798851421388,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.5250510736874,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.5250510736874,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.5250510736874,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.5250510736874,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.5250510736874,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.5250510736874,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.5250510736874,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.37880774048566,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.37880774048566,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.37880774048566,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.37880774048566,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.37880774048566,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 6.37880774048566,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.28131218501768,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.28131218501768,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2081905184166,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2081905184166,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2081905184166,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "cemani",
+     "egg": 13.2081905184166,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "construction": {},
+   "coop_level": 9,
+   "corpses": [],
+   "day_fraction": 0.656119095679194,
+   "days": 235,
+   "disease_calm": 35904.204157947,
+   "disease_timer": 0.0,
+   "dog_age": 110995.645666849,
+   "dog_level": 4,
+   "dog_life": 596533.527123739,
+   "egg_ages": {
+    "cemani": [
+     [
+      674,
+      3512.3915784526
+     ]
+    ]
+   },
+   "eggs": {
+    "cemani": 674
+   },
+   "eggs_on_ground": [],
+   "event_dry": {
+    "disease": 0.0,
+    "fox": 0.0
+   },
+   "feed": 48000.0,
+   "fox_comeback_left": 0.0,
+   "fox_hand_scared": false,
+   "fox_pending": 0,
+   "fox_roll_timer": 397.1505049467,
+   "fox_visit_left": 0.0,
+   "guard_level": 4,
+   "hunger_seconds": 9901.13899798531,
+   "incubating": [
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.997999995879
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.936666657465
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.886999934855
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.819999943127
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.764333337501
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.702999999087
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.647999932335
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.586666673395
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.51999999084
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.464666614915
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.403333276501
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.342333326735
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.280999988321
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.219999959081
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.152999967353
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.092333326759
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 695.030999988346
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.969999959106
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.903333276552
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.842333326784
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.77566664423
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.703666617534
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.641999969947
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.580999940707
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.525333335081
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.464333305841
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.408999929916
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.347666670975
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.29233329505
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.230999956637
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.169666618223
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.108666668456
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 694.04799994839
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.980999956662
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.920000006895
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.85333332434
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.786666641785
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.719666650057
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.653333276676
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.59766667105
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.530999988496
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.464333305941
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.397666623387
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.33666667362
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.275333335206
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.208666652651
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.147666623412
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.080999940857
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 693.01999999109
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 692.958666652676
+    }
+   ],
+   "incubator_level": 6,
+   "intro_seen": true,
+   "money": 1239864.6,
+   "outbreak_breed": "",
+   "outbreak_dead": 0,
+   "outbreak_left": 0,
+   "outbreak_on": false,
+   "outbreak_saved": 0,
+   "outbreak_survive": 0.0,
+   "outbreak_timer": 0.0,
+   "rooster_hints": {},
+   "saved_at": 1795832906.082,
+   "storage_level": 6,
+   "unlocked": [
+    "rhode",
+    "marans",
+    "araukana",
+    "leghorn",
+    "feniks",
+    "onagadori",
+    "cemani"
+   ],
+   "version": 7,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "586243",
+  "updated_at": 1795832906
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 17.2759015466478,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 17.2759015466478,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [
+    {
+     "breed": "leghorn",
+     "grown": 70.617289231278
+    }
+   ],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.536286001731506,
+   "days": 48,
+   "eggs": {
+    "leghorn": 4
+   },
+   "eggs_on_ground": [
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn"
+   ],
+   "feed": 49.5610310324165,
+   "fox_pending": 0,
+   "fox_timer": 28443.0775056803,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 0.0,
+   "incubating": [],
+   "incubator_level": 0,
+   "money": 5.0,
+   "saved_at": 1795143179.447,
+   "storage_level": 0,
+   "unlocked": [
+    "leghorn"
+   ],
+   "version": 4,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "586400",
+  "updated_at": 1795143179
+ },
+ {
+  "payload": {
+   "chickens": [],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [
+    {
+     "breed": "rhode",
+     "cause": "disease",
+     "elapsed": 86.8260001254698,
+     "x": 605.457092285156,
+     "y": 1436.20275878906
+    },
+    {
+     "breed": "leghorn",
+     "cause": "disease",
+     "elapsed": 86.8260001254698,
+     "x": 364.091125488281,
+     "y": 1109.62060546875
+    },
+    {
+     "breed": "szabo",
+     "cause": "disease",
+     "elapsed": 86.8260001254698,
+     "x": 840.783874511719,
+     "y": 1321.48901367188
+    },
+    {
+     "breed": "leghorn",
+     "cause": "disease",
+     "elapsed": 86.8260001254698,
+     "x": 931.4169921875,
+     "y": 1429.92919921875
+    }
+   ],
+   "day_fraction": 0.521266660863809,
+   "days": 60,
+   "disease_timer": 0.0,
+   "dog_level": 0,
+   "egg_ages": {
+    "rhode": [
+     [
+      175,
+      237.03600025177
+     ]
+    ],
+    "szabo": [
+     [
+      39,
+      237.03600025177
+     ]
+    ]
+   },
+   "eggs": {
+    "rhode": 175,
+    "szabo": 39
+   },
+   "eggs_on_ground": [
+    "rhode",
+    "rhode",
+    "rhode",
+    "rhode",
+    "rhode",
+    "szabo",
+    "rhode",
+    "rhode",
+    "rhode",
+    "rhode",
+    "rhode",
+    "rhode",
+    "szabo",
+    "rhode",
+    "rhode",
+    "rhode",
+    "rhode",
+    "rhode",
+    "rhode",
+    "rhode",
+    "rhode",
+    "szabo",
+    "rhode",
+    "rhode"
+   ],
+   "event_dry": {
+    "disease": 182.980331654948,
+    "fox": 112.980331654948
+   },
+   "feed": 0.0,
+   "fox_hand_scared": false,
+   "fox_pending": 0,
+   "fox_roll_timer": 0.0,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 1653.60366526254,
+   "incubating": [],
+   "incubator_level": 2,
+   "intro_seen": true,
+   "money": 15.32,
+   "saved_at": 1795398176.343,
+   "storage_level": 1,
+   "unlocked": [
+    "rhode",
+    "szabo",
+    "leghorn"
+   ],
+   "version": 6,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "657722",
+  "updated_at": 1795398176
+ },
+ {
+  "payload": {
+   "chickens": [],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.316189436063588,
+   "days": 85,
+   "disease_timer": 0.0,
+   "dog_level": 0,
+   "egg_ages": {},
+   "eggs": {},
+   "eggs_on_ground": [],
+   "event_dry": {
+    "disease": 182.980331654948,
+    "fox": 112.980331654948
+   },
+   "feed": 0.0,
+   "fox_hand_scared": false,
+   "fox_pending": 0,
+   "fox_roll_timer": 0.0,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 1653.60366526254,
+   "incubating": [
+    {
+     "breed": "szabo",
+     "count": 1,
+     "elapsed": 0.0
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 0.0
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 0.0
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 0.0
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 0.0
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 0.0
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 0.0
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 0.0
+    }
+   ],
+   "incubator_level": 2,
+   "intro_seen": true,
+   "money": 15.32,
+   "saved_at": 1795442807.224,
+   "storage_level": 1,
+   "unlocked": [
+    "rhode",
+    "szabo",
+    "leghorn"
+   ],
+   "version": 6,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "659722",
+  "updated_at": 1795442807
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "marans",
+     "egg": 3.43133073433947,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "araukana",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "araukana",
+     "egg": 3.44799738521011,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "nagoszyja",
+     "egg": 0.49233068440651,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "marans",
+     "egg": 6.05380857128297,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 1.31633246033727,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 1.31633246033727,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 1.31633246033727,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 7.07885634939075,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 7.07885634939075,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "araukana",
+     "egg": 4.95438190855817,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 4.55667525765632,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "nagoszyja",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "marans",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "araukana",
+     "egg": 3.91866418420562,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "feniks",
+     "egg": 11.5239974807216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "feniks",
+     "egg": 11.5239974807216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "feniks",
+     "egg": 11.5239974807216,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 4.25166527792148,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 0.651665277920075,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 0.651665277920075,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 0.651665277920075,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "serama",
+     "egg": 3.35166527791987,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "serama",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "serama",
+     "egg": 3.35166527791987,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "serama",
+     "egg": 2.65166527792,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "serama",
+     "egg": 2.65166527792,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "serama",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "serama",
+     "egg": 2.65166527792,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "czubatka",
+     "egg": 2.25166527792008,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "czubatka",
+     "egg": 2.25166527792008,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "czubatka",
+     "egg": 2.25166527792008,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "czubatka",
+     "egg": 2.25166527792008,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "czubatka",
+     "egg": 2.25166527792008,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "czubatka",
+     "egg": 2.25166527792008,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "czubatka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "czubatka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 10.2516652779167,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 10.2516652779167,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 10.2516652779167,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "dongtao",
+     "egg": 2.1516652779178,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "dongtao",
+     "egg": 2.1516652779178,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "dongtao",
+     "egg": 2.1516652779178,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "dongtao",
+     "egg": 2.1516652779178,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "dongtao",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "dongtao",
+     "egg": 2.1516652779178,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "dongtao",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "dongtao",
+     "egg": 2.1516652779178,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "dongtao",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "deathlayer",
+     "egg": 4.25166527792148,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.25166527791717,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 2.25166527791717,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 4.25166527791655,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.2516652779177,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.2516652779177,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.2516652779177,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.2516652779177,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "cemani",
+     "egg": 12.2516652779177,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sultanka",
+     "egg": 5.81366651677887,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "feniks",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "construction": {
+    "storage": [
+     1272.48600029939,
+     3600.0
+    ]
+   },
+   "coop_level": 9,
+   "corpses": [],
+   "day_fraction": 0.748665527179738,
+   "days": 278,
+   "disease_calm": 123.186151447847,
+   "disease_timer": 0.0,
+   "dog_age": 227327.920999971,
+   "dog_level": 4,
+   "dog_life": 646024.052358285,
+   "egg_ages": {
+    "araukana": [
+     [
+      416,
+      2334.01499962805
+     ]
+    ],
+    "brahma": [
+     [
+      624,
+      2334.01499962805
+     ]
+    ],
+    "cemani": [
+     [
+      307,
+      2484.73799967764
+     ]
+    ],
+    "czubatka": [
+     [
+      414,
+      2291.5509996414
+     ]
+    ],
+    "deathlayer": [
+     [
+      274,
+      2334.01499962805
+     ]
+    ],
+    "dongtao": [
+     [
+      201,
+      2306.54999971388
+     ]
+    ],
+    "feniks": [
+     [
+      126,
+      2274.13599967955
+     ]
+    ],
+    "jedwabista": [
+     [
+      207,
+      2286.74899983405
+     ]
+    ],
+    "marans": [
+     [
+      251,
+      2332.8649997711
+     ]
+    ],
+    "nagoszyja": [
+     [
+      126,
+      2334.01499962805
+     ]
+    ],
+    "onagadori": [
+     [
+      111,
+      2334.01499962805
+     ]
+    ],
+    "serama": [
+     [
+      422,
+      3995.71599983006
+     ],
+     [
+      67,
+      370.786999927372
+     ]
+    ],
+    "sultanka": [
+     [
+      16,
+      2302.23399972914
+     ]
+    ]
+   },
+   "eggs": {
+    "araukana": 416,
+    "brahma": 624,
+    "cemani": 307,
+    "czubatka": 414,
+    "deathlayer": 274,
+    "dongtao": 201,
+    "feniks": 126,
+    "jedwabista": 207,
+    "marans": 251,
+    "nagoszyja": 126,
+    "onagadori": 111,
+    "serama": 489,
+    "sultanka": 16
+   },
+   "eggs_on_ground": [
+    "araukana",
+    "brahma",
+    "deathlayer",
+    "deathlayer",
+    "onagadori",
+    "araukana",
+    "araukana",
+    "marans",
+    "serama",
+    "serama",
+    "serama",
+    "serama",
+    "serama",
+    "czubatka",
+    "czubatka",
+    "czubatka",
+    "czubatka",
+    "czubatka",
+    "czubatka",
+    "cemani",
+    "cemani",
+    "dongtao",
+    "dongtao",
+    "dongtao",
+    "dongtao",
+    "dongtao",
+    "dongtao",
+    "brahma",
+    "brahma",
+    "brahma",
+    "jedwabista",
+    "jedwabista",
+    "jedwabista",
+    "nagoszyja"
+   ],
+   "event_dry": {
+    "disease": 0.0,
+    "fox": 0.0
+   },
+   "feed": 104386.30522935,
+   "fox_comeback_left": 0.0,
+   "fox_hand_scared": false,
+   "fox_night_at": 0.0,
+   "fox_night_key": -1,
+   "fox_order_done": 1795948333.458,
+   "fox_pending": 0,
+   "fox_roll_timer": 733.492999880819,
+   "fox_visit_left": 0.0,
+   "guard_level": 4,
+   "hunger_seconds": 0.0,
+   "incubating": [
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 148.873333518707
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 148.554166739221
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 148.429166858443
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 148.304166778982
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 148.179166699522
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 148.054166818744
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 147.942500099636
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 147.831666852145
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 147.706666772685
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 147.581666693224
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 147.44250017916
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 147.318333372633
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 147.193333491855
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 147.054166779108
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 146.929166699648
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 146.761666720328
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 146.65166674577
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 146.526666864992
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 146.387500152245
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 146.235000079145
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 146.095833366398
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 145.956666852333
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 145.81833341252
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 145.679166699773
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 144.748333479385
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 144.581666772999
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 144.443333531868
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 144.262500192195
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 144.123333479448
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 143.928333506488
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 143.776666706323
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 143.623333360289
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 143.485000119158
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 143.317500139838
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 143.165833339672
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 143.026666825607
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 142.860000119221
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 142.721666679408
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 142.565833514573
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 142.3816666858
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 142.249166752571
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 142.110000039824
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 141.957500165406
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 141.804166819373
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 141.651666746273
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 141.526666865495
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 141.402500058969
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 141.249166712935
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 141.115000035156
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 140.999166752697
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 140.776666786098
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 140.637500073351
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 140.49916683222
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 140.34666675912
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 140.180000052734
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 140.0266667067
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 139.888333465569
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 139.73583339247
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 139.582500046436
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 139.443333532372
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 139.304166819625
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 139.180000013098
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 138.985000040139
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 138.846666799008
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 138.693333452974
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 138.555000013161
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 138.415833499096
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 138.263333425997
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 138.138333346536
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 137.901666746651
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 137.721666679912
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 137.555000172208
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 137.387500192888
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 137.250000026008
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 137.096666679975
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 136.943333532623
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 136.776666826237
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 136.63750011349
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 136.48500004039
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 136.138333465947
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 135.9991667532
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 135.87416667374
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 135.720833526389
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 135.596666719862
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 135.38833338655
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 135.250000145419
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 135.110833432672
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 134.974166737409
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 134.846666839147
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 134.693333493113
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 134.496666775604
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 134.375000185243
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 134.235000199562
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 134.110000120102
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 133.985000040642
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 133.860000159864
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 133.735000080403
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 133.512500113804
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 133.402500139247
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 133.291666693073
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 133.151666707392
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 133.055000093187
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 132.91583338044
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 132.833333399522
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 132.693333413841
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 132.568333533063
+    },
+    {
+     "breed": "dongtao",
+     "count": 1,
+     "elapsed": 132.443333453603
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 132.207500126651
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 132.027500059912
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 131.875000185495
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 131.750000106034
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 131.596666760001
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 131.471666680541
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 131.346666799762
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 131.222500191918
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 131.055000013916
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 130.916666772785
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 130.791666693325
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 130.665833340931
+    },
+    {
+     "breed": "cemani",
+     "count": 1,
+     "elapsed": 130.541666733086
+    }
+   ],
+   "incubator_level": 9,
+   "intro_seen": true,
+   "money": 1437790.61,
+   "outbreak_breed": "",
+   "outbreak_dead": 0,
+   "outbreak_left": 0,
+   "outbreak_on": false,
+   "outbreak_saved": 0,
+   "outbreak_stage": 0,
+   "outbreak_survive": 0.0,
+   "outbreak_timer": 0.0,
+   "plague_order_done": 0.0,
+   "rooster_hints": {
+    "araukana": 1.0,
+    "brahma": 2.0,
+    "cemani": 1.0,
+    "czubatka": 3.0,
+    "deathlayer": 1.0,
+    "dongtao": 1.0,
+    "feniks": 2.0,
+    "jedwabista": 2.0,
+    "leghorn": 2.0,
+    "marans": 2.0,
+    "nagoszyja": 1.0,
+    "onagadori": 1.0,
+    "pavlovskaya": 1.0,
+    "rhode": 3.0,
+    "serama": 2.0,
+    "sultanka": 3.0,
+    "szabo": 2.0
+   },
+   "saved_at": 1795948410.078,
+   "storage_level": 8,
+   "unlocked": [
+    "rhode",
+    "leghorn",
+    "nagoszyja",
+    "marans",
+    "araukana",
+    "jedwabista",
+    "serama",
+    "brahma",
+    "szabo",
+    "czubatka",
+    "pavlovskaya",
+    "feniks",
+    "deathlayer",
+    "sultanka",
+    "onagadori",
+    "dongtao",
+    "cemani"
+   ],
+   "version": 7,
+   "win_reason": "money",
+   "won": true
+  },
+  "player_id": "666478",
+  "updated_at": 1795948410
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 2.91296666397131,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.163299985720228,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.1632999857202,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.101294434524523,
+   "days": 100,
+   "disease_timer": 0.0,
+   "dog_level": 0,
+   "egg_ages": {},
+   "eggs": {},
+   "eggs_on_ground": [],
+   "event_dry": {
+    "disease": 0.0,
+    "fox": 0.0
+   },
+   "feed": 0.0,
+   "fox_hand_scared": false,
+   "fox_pending": 0,
+   "fox_roll_timer": 0.0,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 53111.1813276281,
+   "incubating": [],
+   "incubator_level": 0,
+   "intro_seen": true,
+   "money": 242.0,
+   "saved_at": 1795442706.582,
+   "storage_level": 0,
+   "unlocked": [],
+   "version": 6,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "756362",
+  "updated_at": 1795442706
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 0.52966511257983,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "szabo",
+     "egg": 4.85666595421444,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "szabo",
+     "egg": 11.502666031465,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "rhode",
+     "egg": 1.75433202794197,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "rhode",
+     "egg": 0.754332027942029,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "rhode",
+     "egg": 3.25433202794204,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "szabo",
+     "egg": 4.99799948255284,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "leghorn",
+     "egg": 2.85654544370097,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "szabo",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.47533331450398,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "rhode",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    }
+   ],
+   "chicks": [],
+   "construction": {},
+   "coop_level": 1,
+   "corpses": [],
+   "day_fraction": 0.0266399959082894,
+   "days": 43,
+   "disease_calm": 0.0,
+   "disease_timer": 48.5335602614581,
+   "dog_age": 44492.8159999831,
+   "dog_level": 3,
+   "dog_life": 1278070.87980412,
+   "egg_ages": {
+    "leghorn": [
+     [
+      4,
+      13.5810000896454
+     ]
+    ],
+    "rhode": [
+     [
+      4,
+      15.7550001144409
+     ]
+    ],
+    "szabo": [
+     [
+      2,
+      14.9809999465942
+     ]
+    ]
+   },
+   "eggs": {
+    "leghorn": 4,
+    "rhode": 4,
+    "szabo": 2
+   },
+   "eggs_on_ground": [
+    "leghorn",
+    "leghorn",
+    "rhode",
+    "rhode",
+    "leghorn",
+    "leghorn",
+    "rhode",
+    "leghorn",
+    "rhode",
+    "leghorn",
+    "rhode",
+    "leghorn",
+    "szabo",
+    "szabo",
+    "leghorn",
+    "rhode",
+    "rhode",
+    "leghorn",
+    "rhode",
+    "leghorn",
+    "leghorn",
+    "rhode",
+    "rhode",
+    "leghorn",
+    "leghorn",
+    "rhode",
+    "szabo",
+    "leghorn",
+    "rhode",
+    "rhode",
+    "leghorn",
+    "rhode",
+    "leghorn",
+    "leghorn",
+    "rhode",
+    "leghorn",
+    "rhode",
+    "szabo",
+    "leghorn",
+    "leghorn"
+   ],
+   "event_dry": {
+    "disease": 0.0,
+    "fox": 0.0
+   },
+   "feed": 681.201918667076,
+   "fox_comeback_left": 0.0,
+   "fox_hand_scared": false,
+   "fox_night_at": 0.0,
+   "fox_night_key": -1,
+   "fox_order_done": 1795948483.381,
+   "fox_pending": 0,
+   "fox_roll_timer": 255.605999853294,
+   "fox_visit_left": 0.0,
+   "guard_level": 1,
+   "hunger_seconds": 0.0,
+   "incubating": [
+    {
+     "breed": "leghorn",
+     "count": 1,
+     "elapsed": 11.1170000224122
+    },
+    {
+     "breed": "leghorn",
+     "count": 1,
+     "elapsed": 10.7886666446069
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 10.6170000224622
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 10.3220000256706
+    },
+    {
+     "breed": "szabo",
+     "count": 1,
+     "elapsed": 10.0830000231514
+    },
+    {
+     "breed": "szabo",
+     "count": 1,
+     "elapsed": 9.92266670763606
+    }
+   ],
+   "incubator_level": 1,
+   "intro_seen": true,
+   "money": 4151.9,
+   "outbreak_breed": "",
+   "outbreak_dead": 0,
+   "outbreak_left": 0,
+   "outbreak_on": false,
+   "outbreak_saved": 0,
+   "outbreak_stage": 0,
+   "outbreak_survive": 0.0,
+   "outbreak_timer": 0.0,
+   "plague_order_done": 0.0,
+   "rooster_hints": {
+    "szabo": 3.0
+   },
+   "saved_at": 1795951851.018,
+   "storage_level": 1,
+   "unlocked": [
+    "leghorn",
+    "rhode",
+    "szabo"
+   ],
+   "version": 7,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "784697",
+  "updated_at": 1795951851
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 3.82559969465917,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.82559969465917,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [
+    {
+     "breed": "leghorn",
+     "cause": "disease",
+     "elapsed": 47.4296666733684,
+     "x": 926.122802734375,
+     "y": 996.298400878906
+    }
+   ],
+   "day_fraction": 0.151879326132506,
+   "days": 67,
+   "eggs": {
+    "leghorn": 16
+   },
+   "eggs_on_ground": [],
+   "event_dry": {
+    "disease": 150.0,
+    "fox": 0.0
+   },
+   "feed": 124.288821999087,
+   "fox_pending": 0,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 0.0,
+   "incubating": [],
+   "incubator_level": 0,
+   "intro_seen": true,
+   "money": 560.6,
+   "saved_at": 1795262880.78,
+   "storage_level": 0,
+   "unlocked": [
+    "leghorn"
+   ],
+   "version": 5,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "870408",
+  "updated_at": 1795262880
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 40.0,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 40.0,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 40.0,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.649106291400708,
+   "days": 56,
+   "eggs": {
+    "leghorn": 325
+   },
+   "eggs_on_ground": [
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn"
+   ],
+   "feed": 28.887064964409,
+   "fox_pending": 0,
+   "fox_timer": 23575.3853318797,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 0.0,
+   "incubating": [],
+   "incubator_level": 0,
+   "money": 5.0,
+   "saved_at": 1795389421.013,
+   "storage_level": 0,
+   "unlocked": [
+    "leghorn"
+   ],
+   "version": 4,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "909850",
+  "updated_at": 1795389421
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 1.39236942554969,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 1.39236942554969,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.04536946345983,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "rhode",
+     "egg": 0.0,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 2.20498999610429,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 3.10249499805215,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "construction": {},
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.768250555317926,
+   "days": 2,
+   "disease_calm": 0.0,
+   "disease_timer": 4.14747837937524,
+   "dog_age": 0.0,
+   "dog_level": 0,
+   "dog_life": 0.0,
+   "egg_ages": {
+    "leghorn": [
+     [
+      200,
+      4800.38700008387
+     ]
+    ]
+   },
+   "eggs": {
+    "leghorn": 200
+   },
+   "eggs_on_ground": [
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn",
+    "leghorn"
+   ],
+   "event_dry": {},
+   "feed": 0.0,
+   "fox_comeback_left": 0.0,
+   "fox_hand_scared": false,
+   "fox_pending": 0,
+   "fox_roll_timer": 3184.14747837939,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 1448.99101987654,
+   "incubating": [],
+   "incubator_level": 0,
+   "intro_seen": true,
+   "money": 46.2,
+   "outbreak_breed": "",
+   "outbreak_dead": 0,
+   "outbreak_left": 0,
+   "outbreak_on": false,
+   "outbreak_saved": 0,
+   "outbreak_survive": 0.0,
+   "outbreak_timer": 0.0,
+   "rooster_hints": {
+    "rhode": 1
+   },
+   "saved_at": 1795945253.931,
+   "storage_level": 0,
+   "unlocked": [
+    "leghorn",
+    "rhode"
+   ],
+   "version": 7,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "970425",
+  "updated_at": 1795945253
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "rhode",
+     "egg": 31.5893497864406,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "nagoszyja",
+     "egg": 4.51399970054624,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "leghorn",
+     "egg": 28.5759164015452,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "leghorn",
+     "egg": 28.1599165121714,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "rhode",
+     "egg": 18.3639998435974,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "nagoszyja",
+     "egg": 54.9259163061778,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "szabo",
+     "egg": 14.8949164072672,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "leghorn",
+     "egg": 18.3379998207092,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "szabo",
+     "egg": 9.96599984169005,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "rhode",
+     "egg": 21.7879998683929,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "nagoszyja",
+     "egg": 31.2199997901917,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "nagoszyja",
+     "egg": 11.4739999771118,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "leghorn",
+     "egg": 7.67899990081786,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "rhode",
+     "egg": 22.2469999790192,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "nagoszyja",
+     "egg": 29.048999786377,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 27.7199997901917,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 26.7199997901917,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "rhode",
+     "egg": 14.7199997901917,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [
+    {
+     "breed": "rhode",
+     "grown": 8.71999979019165
+    },
+    {
+     "breed": "szabo",
+     "grown": 3.71999979019165
+    }
+   ],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.153926183540581,
+   "days": 109,
+   "eggs": {
+    "leghorn": 10,
+    "nagoszyja": 9
+   },
+   "eggs_on_ground": [
+    "nagoszyja",
+    "leghorn",
+    "rhode",
+    "nagoszyja",
+    "leghorn",
+    "rhode",
+    "leghorn",
+    "rhode",
+    "szabo",
+    "rhode",
+    "nagoszyja",
+    "szabo",
+    "leghorn",
+    "nagoszyja",
+    "leghorn",
+    "rhode",
+    "nagoszyja",
+    "nagoszyja",
+    "leghorn",
+    "leghorn",
+    "rhode",
+    "rhode",
+    "rhode",
+    "leghorn",
+    "szabo",
+    "nagoszyja",
+    "szabo",
+    "leghorn",
+    "nagoszyja"
+   ],
+   "feed": 437.741709969639,
+   "fox_pending": 0,
+   "fox_timer": 7228.3163024755,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 0.0,
+   "incubating": [
+    {
+     "breed": "nagoszyja",
+     "count": 1,
+     "elapsed": 76.2499997615814
+    }
+   ],
+   "incubator_level": 0,
+   "money": 101.81,
+   "saved_at": 1795142184.657,
+   "storage_level": 0,
+   "unlocked": [
+    "leghorn",
+    "rhode",
+    "nagoszyja",
+    "szabo"
+   ],
+   "version": 4,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "KZ7J-R863-3XQB",
+  "updated_at": 1795142184
+ },
+ {
+  "payload": {
+   "by": "000000",
+   "fox_at": 1795948333.458
+  },
+  "player_id": "lis_666478",
+  "updated_at": 1795948333
+ },
+ {
+  "payload": {
+   "by": "000000",
+   "fox_at": 1795947802.262
+  },
+  "player_id": "lis_777777",
+  "updated_at": 1795947802
+ },
+ {
+  "payload": {
+   "by": "000000",
+   "fox_at": 1795948483.381
+  },
+  "player_id": "lis_784697",
+  "updated_at": 1795948483
+ },
+ {
+  "payload": {
+   "chickens": [
+    {
+     "breed": "leghorn",
+     "egg": 10.1611497720083,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 10.1611497720083,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    },
+    {
+     "breed": "leghorn",
+     "egg": 10.1611497720083,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": false
+    }
+   ],
+   "chicks": [],
+   "coop_level": 0,
+   "corpses": [],
+   "day_fraction": 0.283601916286714,
+   "days": 0,
+   "eggs": {
+    "leghorn": 3
+   },
+   "eggs_on_ground": [],
+   "feed": 44.2768151134634,
+   "fox_pending": 0,
+   "fox_timer": 15508.8457949429,
+   "fox_visit_left": 0.0,
+   "guard_level": 0,
+   "hunger_seconds": 0.0,
+   "incubating": [
+    {
+     "breed": "leghorn",
+     "count": 1,
+     "elapsed": 37.8889164924622
+    }
+   ],
+   "incubator_level": 0,
+   "money": 91.2,
+   "saved_at": 1795141787.793,
+   "storage_level": 0,
+   "unlocked": [
+    "leghorn"
+   ],
+   "version": 4,
+   "win_reason": "",
+   "won": false
+  },
+  "player_id": "UZAJ-TL6N-AR2S",
+  "updated_at": 1795141787
+ }
+]
