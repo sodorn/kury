@@ -12,8 +12,8 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	offset_left = 24
 	offset_right = 136
-	offset_top = -260
-	offset_bottom = -148
+	offset_top = -420
+	offset_bottom = -308
 	var round_box := StyleBoxFlat.new()
 	round_box.bg_color = Color("#8B5A2B")
 	round_box.set_corner_radius_all(56)

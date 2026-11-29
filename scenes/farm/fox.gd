@@ -66,6 +66,11 @@ var _hunt_time := 0.0
 var _run := Rect2()
 ## Gdzie odkladac plamy krwi, zeby lezaly POD zwierzetami.
 var _decals: Node2D = null
+## L1: margines paska zycia od krawedzi ekranu i od gory (pod licznikami).
+const COUNTER_MARGIN := 24.0
+const COUNTER_TOP := 240.0
+
+
 ## Licznik trafien nad lisem.
 var _counter: ProgressBar = null
 
@@ -228,6 +233,10 @@ func _build_counter() -> void:
 	_counter.add_theme_stylebox_override("background", back)
 	_counter.add_theme_stylebox_override("fill", fill)
 	_counter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 13.8.0 (L1): pasek ustawiany we wspolrzednych ekranu (top_level), zeby
+	# dalo sie go docisnac do krawedzi w obu osiach - jako zwykle dziecko lisa
+	# bywal uciety przy krawedzi ekranu.
+	_counter.top_level = true
 	add_child(_counter)
 	_refresh_counter()
 
@@ -241,10 +250,22 @@ func _refresh_counter() -> void:
 			or (phase == Phase.LURK and _flushed and Game.state != null and Game.state.fox_lurk_taps > 0))
 	_counter.max_value = maxi(1, Game.state.fox_hp_max if Game != null and Game.state != null else 1)
 	_counter.value = left
-	# 13.1.0: pasek nie wychodzi poza ekran (lis przy krawedzi wybiegu).
-	var sx := maxf(0.01, absf(global_scale.x))
-	var left_edge := clampf(global_position.x - 100.0 * sx, 12.0, 1068.0 - 200.0 * sx)
-	_counter.position.x = (left_edge - global_position.x) / sx
+	if _counter.visible:
+		_place_counter()
+
+
+## 13.8.0 (L1): pasek nad lisem, ale zawsze caly na ekranie - z marginesem
+## od bokow i ponizej gornego paska licznikow.
+func _place_counter() -> void:
+	var canvas := get_global_transform_with_canvas()
+	var s := clampf(absf(canvas.get_scale().y), 0.4, 2.0)
+	var screen := get_viewport_rect().size
+	var width := 200.0 * s
+	var spot := canvas.origin + Vector2(-100.0 * s, -200.0 * s)
+	spot.x = clampf(spot.x, COUNTER_MARGIN, maxf(COUNTER_MARGIN, screen.x - width - COUNTER_MARGIN))
+	spot.y = clampf(spot.y, COUNTER_TOP, maxf(COUNTER_TOP, screen.y - 28.0 * s - COUNTER_MARGIN))
+	_counter.scale = Vector2(s, s)
+	_counter.global_position = spot
 
 
 func set_decals(node: Node2D) -> void:

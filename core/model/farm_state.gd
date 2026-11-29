@@ -20,6 +20,12 @@ var days: int = 0
 ## 13.7.0 (wlasciciel 29.11: "dzien to dzien astronomiczny"): numer dnia
 ## kalendarzowego (czas polski) zalozenia fermy; `days` = ile dob minelo.
 var founded_day: int = -1
+## 13.8.0 (B3): czy gracz widzial samouczek. Stare zapisy - tak (true).
+var tutorial_seen: bool = true
+## 13.8.0 (B2c): stale godziny dnia (czas polski) zamiast slonca.
+var fixed_hours: bool = false
+var day_start_hour: int = 7
+var day_end_hour: int = 20
 ## 13.8.0 (A2): dzien (day_index) ostatniej doplaty z ARiMR - raz na dobe.
 var subsidy_day: int = -1
 

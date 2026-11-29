@@ -1821,6 +1821,31 @@ func _test_v138_rules() -> void:
 	_check(not Game.check_subsidy(now + 4 * 86400.0), "A2: z piskletami nie ma doplaty")
 	Game.state = stary
 	Game._started = was_started
+	# --- B2c: stale godziny dnia (czas polski, CET/CEST) ---
+	Daylight.force = -1
+	Daylight.configure(true, 7, 20)
+	# 30.11.2026 (CET): 6:30 = 5:30 UTC noc, 7:30 = 6:30 UTC dzien, 20:30 noc.
+	var d0 := 1796018400.0 - 7.0 * 3600.0  # 30.11.2026 00:00 CET
+	_check(Daylight.is_night(d0 + 6.5 * 3600.0) and not Daylight.is_night(d0 + 7.5 * 3600.0)
+			and Daylight.is_night(d0 + 20.5 * 3600.0) and not Daylight.is_night(d0 + 19.5 * 3600.0),
+			"B2c: stale godziny 7-20 (zima)")
+	# Lato (CEST): 1.07.2026 7:30 czasu polskiego = 5:30 UTC -> dzien.
+	var lato := float(Time.get_unix_time_from_datetime_dict({"year": 2026, "month": 7, "day": 1,
+			"hour": 5, "minute": 30, "second": 0}))
+	_check(not Daylight.is_night(lato) and Daylight.is_night(lato - 3600.0), "B2c: czas letni (CEST)")
+	Daylight.configure(false, 7, 20)
+	var godz := _fresh_state(["leghorn"], 1.0)
+	godz.fixed_hours = true
+	godz.day_start_hour = 6
+	godz.day_end_hour = 22
+	godz.tutorial_seen = false
+	var gback: FarmState = SaveGame.from_dict(SaveGame.to_dict(godz))["state"]
+	_check(gback.fixed_hours and gback.day_start_hour == 6 and gback.day_end_hour == 22 and not gback.tutorial_seen,
+			"B2c/B3: godziny dnia i samouczek w zapisie")
+	var stary_zapis := SaveGame.to_dict(godz)
+	stary_zapis.erase("tutorial_seen")
+	_check((SaveGame.from_dict(stary_zapis)["state"] as FarmState).tutorial_seen,
+			"B3: stare fermy nie dostaja samouczka")
 	_restore_event("fox", fox_snap)
 
 

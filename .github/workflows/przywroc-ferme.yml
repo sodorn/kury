@@ -1,0 +1,57 @@
+# 13.8.0 (D4): przywraca ferme z kopii godzinowej (tabela saves_snapshots,
+# robi ja pg_cron w Supabase - docs/PODRECZNIK_ADMINA.md, rozdzial "Kopie").
+#
+# Uruchamia sie recznie: Actions -> "Przywroc ferme" -> Run workflow.
+#   kod      - kod fermy (6 cyfr)
+#   kiedy    - data i godzina CZASU POLSKIEGO, np. "2026-11-29 18:00".
+#              Bierzemy NAJNOWSZA kopie zrobiona nie pozniej niz ta chwila.
+#   tylko_pokaz - true (domyslnie): tylko wypisuje znaleziona kopie
+#              (godzina, pieniadze, liczba kur), NIC nie zmienia.
+#              false: naprawde przywraca.
+#   nadrabiaj - false (domyslnie): gra po przywroceniu NIE nadrabia czasu od
+#              godziny kopii (bez lisa i glodu za te godziny). true: nadrabia.
+#
+# Wymaga sekretu repo SUPABASE_SERVICE_KEY (klucz service_role z panelu
+# Supabase: Project Settings -> API Keys). Kopie sa za RLS - kluczem
+# publicznym gry ich nie widac. Przed przywroceniem obecny stan fermy
+# zostaje zapisany w logu tego uruchomienia (do recznego cofniecia).
+# Gra gracza zobaczy nowy stempel wiersza i sama pobierze przywrocony stan.
+
+name: Przywroc ferme
+
+on:
+  workflow_dispatch:
+    inputs:
+      kod:
+        description: "Kod farmy (6 cyfr)"
+        required: true
+        type: string
+      kiedy:
+        description: "Czas polski, np. 2026-11-29 18:00 (najnowsza kopia nie pozniej)"
+        required: true
+        type: string
+      tylko_pokaz:
+        description: "Tylko pokaz kopie, nic nie zmieniaj"
+        required: true
+        default: true
+        type: boolean
+      nadrabiaj:
+        description: "Po przywroceniu nadrabiaj czas od godziny kopii"
+        required: true
+        default: false
+        type: boolean
+
+jobs:
+  przywroc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Przywroc
+        env:
+          KOD: ${{ inputs.kod }}
+          KIEDY: ${{ inputs.kiedy }}
+          TYLKO_POKAZ: ${{ inputs.tylko_pokaz }}
+          NADRABIAJ: ${{ inputs.nadrabiaj }}
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python3 tools/przywroc_ferme.py

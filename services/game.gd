@@ -82,6 +82,7 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	if state == null:
 		return
+	apply_day_hours()
 
 	# Symulacje prowadzi zegar scienny, a nie delta klatki. Przegladarka
 	# zwalnia petle gry w karcie w tle, a telefon potrafi zamrozic strone
@@ -241,6 +242,25 @@ func _check_win() -> void:
 
 ## Bankructwo: brak pary do rozrodu i brak pieniedzy, zeby ja odtworzyc.
 ## Zgloszone raz; plansza GAME OVER ma tylko przycisk "od nowa".
+## 13.8.0 (B2c): przekazuje Daylight ustawienia godzin dnia z fermy.
+func apply_day_hours() -> void:
+	if state == null:
+		return
+	Daylight.configure(state.fixed_hours, state.day_start_hour, state.day_end_hour)
+
+
+## Zmiana opcji godzin dnia (Opcje). Godziny calkowite, dzien co najmniej 1 h.
+func set_day_hours(fixed: bool, start_hour: int, end_hour: int) -> void:
+	state.fixed_hours = fixed
+	# Dzien musi obejmowac poludnie - noc liczy sie od poludnia do poludnia
+	# (Daylight.night_key: lis najwyzej raz na noc).
+	state.day_start_hour = clampi(start_hour, 0, 12)
+	state.day_end_hour = clampi(end_hour, 13, 24)
+	apply_day_hours()
+	Events.resources_changed.emit()
+	save()
+
+
 ## 13.8.0 (A2, wlasciciel 29.11): "Doplata z ARiMR". Ferma bez kur (i bez
 ## pisklat i jaj w inkubatorze), ktorej nie stac na 2 kury i koguta
 ## najtanszej rasy, dostaje raz na dobe darmowy zestaw: 2 leghorny, kogut
@@ -300,6 +320,7 @@ func restart_after_game_over() -> void:
 	SaveGame.clear()
 	new_game()
 	state.intro_seen = true
+	state.tutorial_seen = true
 	save()
 
 
@@ -846,6 +867,8 @@ func _apply_loaded(loaded: Dictionary) -> void:
 	if _owned_code.is_empty():
 		_owned_code = Cloud.player_id
 	_last_gap = maxf(0.0, float(loaded["elapsed"]))
+	# 13.8.0 (B2c): godziny dnia fermy obowiazuja tez przy nadrabianiu.
+	apply_day_hours()
 	_apply_elapsed(_last_gap)
 	Events.resources_changed.emit()
 
@@ -900,6 +923,9 @@ func new_game() -> void:
 	_away_seconds = 0.0
 	_last_tick = Time.get_unix_time_from_system()
 	state = FarmState.from_start_config(GameData.balance().get("start", {}))
+	# 13.8.0 (B3): nowa ferma - samouczek pokaze sie sam.
+	state.tutorial_seen = false
+	apply_day_hours()
 	_owned_code = Cloud.player_id
 	Events.resources_changed.emit()
 

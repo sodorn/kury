@@ -49,6 +49,10 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"days": state.days,
 		"founded_day": state.founded_day,
 		"subsidy_day": state.subsidy_day,
+		"fixed_hours": state.fixed_hours,
+		"tutorial_seen": state.tutorial_seen,
+		"day_start_hour": state.day_start_hour,
+		"day_end_hour": state.day_end_hour,
 		"played_real": state.played_real,
 		"button_modes": state.button_modes,
 		"unlocked": state.unlocked_breeds,
@@ -114,6 +118,10 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	# tego, co gracz mial, a od dzis rosnie o polnocy.
 	state.founded_day = int(data.get("founded_day", -1))
 	state.subsidy_day = int(data.get("subsidy_day", -1))
+	state.fixed_hours = bool(data.get("fixed_hours", false))
+	state.tutorial_seen = bool(data.get("tutorial_seen", true))
+	state.day_start_hour = clampi(int(data.get("day_start_hour", 7)), 0, 12)
+	state.day_end_hour = clampi(int(data.get("day_end_hour", 20)), 13, 24)
 	if state.founded_day < 0:
 		state.founded_day = FarmState.day_index(Time.get_unix_time_from_system()) - state.days
 	state.played_real = maxf(0.0, float(data.get("played_real", 0.0)))
