@@ -32,6 +32,60 @@ wlasciciela). Wczesniej 13.2 (magazyny skokami: 200 / 1 000 / 3 000 /
 
 ---------------------------------------------------------------------------
 
+## PLAN 13.8.0 — DO AKCEPTACJI WLASCICIELA (29.11, 16:15)
+
+Zamowione 29.11 15:54. Nic z tego nie jest jeszcze zrobione.
+
+P1. PORZADEK W DOKUMENTACJI (przeglad zrobiony 29.11):
+    Docelowo:
+      README.md                   krotko: co to jest, mapa plikow
+      ZADANIA.md                  tylko kolejka: zatwierdzone, nastepne
+      POMYSLY.md                  pomysly bez decyzji (C2-C7, F, G, A11,
+                                  stare POMYSLY 3-7, SKRZYNKA bez decyzji)
+      PODRECZNIK_GRACZA.txt       zamiast INSTRUKCJA.txt; ASCII; przejrzany
+                                  w calosci; nowe: nazwy ferm, Opcje,
+                                  suwak/klik, czas natury i tempo, prezenty
+      DOKUMENTACJA_TECHNICZNA.md  zamiast .txt; Markdown; wszystkie 17
+                                  rozdzialow przejrzane; czas.json opisany
+                                  wprost (bez warstwy zgodnosci w dane.py);
+                                  rozkazy, ustawienia_gry, zapis warunkowy,
+                                  nazwy, suwak/klik
+      PODRECZNIK_ADMINA.md        NOWY: scalone SCIAGAWKA.md +
+                                  INSTRUKCJA_SERWER.md + WERSJE.md: ferma
+                                  000000, Actions, cofanie wersji, pliki do
+                                  samodzielnej edycji, serwer, kopie
+      PROJECT_STATE.md            odchudzony z 1845 do ok. 100 wierszy:
+                                  stan, zasady pracy, wskazniki (historia
+                                  zostaje w git i release_notes/)
+      release_notes/              bez zmian
+    Do usuniecia: UWAGI.md (uwagi do 6.0, zalatwione; otwarte -> POMYSLY),
+      WERSJE.md, SCIAGAWKA.md, INSTRUKCJA_SERWER.md (scalone),
+      docs/BOT_24H_12.18.txt (raport bota z 12.18), docs/supabase.sql
+      (starsza kopia tools/supabase_setup.sql), tools/balance_model.py,
+      tools/economy_model.py, tools/upgrade_pacing.py (modele starego
+      czasu, nie dzialaja od 13.7.0).
+P2. MINIATURKI W SKLEPIE (= postac na wybiegu): nowe kury jedwabista,
+    pawlowska, szabo wg zdjec (projekty pokazane 29.11). Do tego pasujace
+    koguty. Szabo (chabo): bardzo krotkie nogi, wielki pionowy ogon wyzej
+    niz glowa, duzy grzebien, skrzydla do ziemi. Jedwabista: puch jak
+    futro, pompon, ciemna twarz, turkusowe uszka, opierzone szare nogi.
+    Pawlowska: zlota z czarnymi cetkami, pionowy czubek, broda i baczki,
+    opierzone nogi, grzebien w ksztalcie V.
+P3. DUZE PORTRETY W OSIAGNIECIACH: do wymiany w calosci (wlasciciel szuka
+    zdjec). Do czasu zdjec: zamiast portretu powiekszona miniaturka ze
+    sklepu.
+P4. Male rzeczy z kolejki:
+    A6  Martwe kury leza do doby; lopata = pochowaj wszystkie; ofiary
+        zarazy zielonkawe, bez krwi.
+    A8  Wyzszy magazyn wydluza psucie jaj (do 3 x na najwyzszym).
+    A9  Lis bez psa i plotu grasuje 2 x dluzej.
+    B2a "Wczytaj ferme z kodu" z panelu kurnika do Opcji.
+    B2c Opcja "Stale godziny dnia i nocy" (7:00-20:00, do zmiany).
+P5. POZNIEJ (wlasciciel: "o backupach pomyslimy pozniej"): snapshoty co
+    godzine w Supabase (pg_cron + tabela historii, 7 dni wstecz) - wymaga
+    jednorazowego wklejenia SQL w Supabase SQL Editor przez wlasciciela;
+    do tego D4 "Przywroc ferme".
+
 ## PLAN WDROZENIA 29.11 (z notatki wlasciciela "v13.1.0" + przeglad tygodnia)
 
 Kazda wersja ma plik w release_notes/ (nazwa wersji, data, godzina).
