@@ -27,6 +27,69 @@ wlasciciela). Wczesniej 13.2 (magazyny skokami: 200 / 1 000 / 3 000 /
 
 ---------------------------------------------------------------------------
 
+## PLAN WDROZENIA 29.11 (z notatki wlasciciela "v13.1.0" + przeglad tygodnia)
+
+Kazda wersja ma plik w release_notes/ (nazwa wersji, data, godzina).
+Status: [ ] do zrobienia, [x] zrobione (z numerem wersji).
+
+Juz bylo zrobione przed ta notatka (dla porzadku):
+- [x] Lis w krzakach odskakuje do innych krzakow, wraca po 2-6 min (13.0.4)
+- [x] Lis zabija 30-100% stada, Gauss, 5% rzezi (13.0.4; rzez tylko bez psa)
+- [x] Plot losowany dopiero gdy lis z krzakow dojdzie pod plot (od 12.x) -
+      na zywo tak jest; w tle (gra zamknieta) krzakow nie ma, od razu plot.
+
+### 13.1.0 - zasady gry i przyciski
+- [ ] Opcje (zebatka): wersja gry + kod fermy (pierwszy krok B1/B2a)
+- [ ] release_notes/ + podsumowanie wersji 13.0.x
+- [ ] Magazyn: rozbudowa tylko gdy pusty (0 jaj i 0 paszy)
+- [ ] Rozbudowy (wszystkie budynki, plot, pies) tylko za dnia
+- [ ] Sklep: "Sprzedaj 80% kur" pod "Sprzedaj 80% jaj" - 80% kur i 80%
+      kogutow kazdej rasy, zostaje min. 3 kury i 1 kogut kazdej rasy
+- [ ] Lis w nocy: najwyzej raz na noc, szansa = 1% na kure (10 kur 10%,
+      20 kur 20%...), najwyzej 90%
+- [ ] W nocy kurnik dziala jak plot: poziom kurnika 1 = 10% ... 10 = 100%
+- [ ] Zaraza: powyzej 50 kur szansa wybuchu i tempo roznoszenia rosna
+      wykladniczo (100 kur ~100x czesciej niz 20); gdy rasa wymrze, zaraza
+      przeskakuje na inna rase i mutuje (szybciej, grozniej); po drugim
+      przeskoku smiertelnosc 100%
+- [ ] Przyciski pasza/jaja: kup zielone po lewej, sprzedaj zolte po prawej,
+      male ilosci u gory, wieksze nizej; nowe: "Kup 10 T paszy" (suwak)
+      i "Sprzedaj wszystkie jaja"
+- [ ] Duze liczby skrocone: 50 T paszy, 500k zl, 12k jaj
+- [ ] Pasek zycia lisa nie wychodzi poza ekran (skrzynka 13.0.4)
+- [ ] A5: w nocy "Kury spia do 7:12" (godzina wschodu)
+
+### 13.2.0 - lis schowany w krzakach (pomysl 5.7 + notatka)
+- [ ] Lis w krzaku niewidoczny albo wystaje (losowo)
+- [ ] Klik w krzak = krzak sie trzesie; jesli lis tam jest - wyskakuje
+- [ ] Po wyskoczeniu: bicie palcem (pasek zycia), trafiony skacze do innego
+      krzaka; psy i plot jak dotad
+- [ ] Pies (owczarek+) naprawde biegnie do krzaka i goni lisa - zamiast
+      samego napisu
+
+### 13.3.0 - psy i nazwy poziomow
+- [ ] Owczarek: czarny podpalany, kanciasty, zgrabny (nowy rysunek)
+- [ ] Kangal: wiekszy, jasny plowy, czarna maska, kolczatka (nowy rysunek)
+- [ ] Nazwy poziomow kurnika, magazynu, inkubatora rosna z poziomem
+      (najwyzszy inkubator nie moze byc "mala wylegarnia"); zabawne nazwy
+      na dole (A7)
+
+### 13.4.0 - pochod kur
+- [ ] Kury chodza trasa: z kurnika, zygzakiem dookola wybiegu, z powrotem
+- [ ] Na wybiegu naraz najwyzej 40, reszta czeka w kurniku i wychodzi po
+      kolei - kazda kura to prawdziwy obiekt (sznurek przy 200 kurach)
+- [ ] Rano drzwi kurnika sie otwieraja i kury wychodza, drzwi zostaja
+      otwarte; wieczorem kury wracaja i drzwi zamykaja sie po ostatniej
+
+### 13.5.0 - wyglad budynkow wedlug poziomow (E1)
+- [ ] Kazdy z 10 poziomow kurnika, magazynu i inkubatora ma wlasny
+      rysunek pasujacy do nazwy (od budy z palet do palacyku)
+
+Dalej (bez zmian): A2, A3, A6, A8, A9?, A11, B (reszta), C, C2, C3, D, E1a,
+E1b (kundle), E2, F.
+
+---------------------------------------------------------------------------
+
 ## ETAP A — małe rzeczy, decyzje już zapadły (ok. 1 sesja)
 
 A2. Ochrona przed bankructwem nieaktywnych: „dopłata z ARiMR” — gdy na
