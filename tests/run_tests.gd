@@ -73,7 +73,7 @@ func _ready() -> void:
 	_test_time_gap()
 	_test_buildings()
 	_test_farm_code()
-	_test_instrukcja_aktualna()
+	_test_podrecznik_aktualny()
 	_test_updater()
 	_test_strings()
 	_test_money_format()
@@ -3608,16 +3608,17 @@ func _test_updater() -> void:
 	Updater._clear_flag()
 
 
-## INSTRUKCJA.txt sklada sie z prawdziwych danych gry (tools/gen_instrukcja.py).
+## PODRECZNIK_GRACZA.txt (do 13.7.0 INSTRUKCJA.txt) sklada sie z prawdziwych
+## danych gry (tools/gen_podrecznik.py).
 ## Ten test pilnuje, zeby ktos nie zmienil balansu i nie zapomnial przegenerowac
 ## instrukcji — inaczej gracz dostaje ceny i pojemnosci sprzed kilku wersji.
 ##
 ## Nie sprawdzamy calego tekstu, tylko liczby, ktore gracz naprawde czyta:
 ## ceny i nazwy wszystkich ras, cel gry, pojemnosci kurnika i limity jaj.
-func _test_instrukcja_aktualna() -> void:
-	var sciezka := "res://INSTRUKCJA.txt"
+func _test_podrecznik_aktualny() -> void:
+	var sciezka := "res://PODRECZNIK_GRACZA.txt"
 	if not FileAccess.file_exists(sciezka):
-		_check(false, "INSTRUKCJA.txt lezy w projekcie")
+		_check(false, "PODRECZNIK_GRACZA.txt lezy w projekcie")
 		return
 	var tekst := FileAccess.get_file_as_string(sciezka)
 	_check(tekst.length() > 4000, "instrukcja nie jest pusta (%d znakow)" % tekst.length())

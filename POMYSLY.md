@@ -1,3 +1,8 @@
+# POMYSŁY — bez decyzji
+
+Pomysły, o których jeszcze nie zdecydowano. Zatwierdzone przechodzą do
+ZADANIA.md. (Starsze punkty 1-2 oznaczone ZROBIONE zostają dla historii.)
+
 # Pomysły na pogłębienie rozgrywki
 
 Diagnoza Tomka: „gra jest beznadziejnie prosta, nie klikasz tylko to,
@@ -129,3 +134,56 @@ Następny w kolejce: **3** (zamówienia), bo daje grze cel na krótką metę.
 **4** (genetyka) to osobny, duży etap. Jeśli gra ma mieć jedną rzecz,
 która sprawia, że wraca się do niej miesiącami, to właśnie ta — ale nie
 ma sensu zaczynać od niej, zanim reszta nie stoi stabilnie.
+
+
+---------------------------------------------------------------------------
+
+# Pomysły bez decyzji (przeniesione z ZADANIA.md w 13.8.0)
+
+## A7 / A11
+
+A7. (CZESCIOWO w 13.3.0: kamper, szopa kryta papa, zardzewialy Zuk, kurzy
+    palacyk, jajeczny palac.) Niewykorzystane pomysly wlasciciela: "stary
+    namiot wojskowy", "rozpadajaca sie chata z bali" - do decyzji, czy
+    podmienic ktorys niski poziom.
+
+A11. Gesi-straznicy (pomysl wlasciciela): realnie gesi glosno alarmuja na
+    lisa i czesto go odstraszaja same - gesi sa duze i agresywne. Propozycja:
+    gesi kupowane jak pies; gdy lis sie czai, gesi gegaja (dzwiek + ikonka)
+    i z szansa X% same przeganiaja go jeszcze w krzakach; do tego alarm
+    wydluza czas czajenia, wiec gracz ma wiecej czasu na klikanie.
+
+## Etap C — pomysły kolegów i nowe mechaniki
+
+C2. Zamówienia od klientów: np. „40 jaj araukany w 2 dni za podwójną
+    cenę”. Cel na krótką metę + powód trzymania wielu ras (pasuje do
+    zarazy jednej rasy).
+
+C4a. Cena Zbyszka i Grazynki musi pasowac do tempa znoszenia (przy 300 jajach
+    na godzine na kure jaj jest bardzo duzo) - policzyc przed wdrozeniem.
+C4. Zbieranie jaj po staremu, ale szybko (pomysl kolegi): jeden klik =
+    jedno jajo, bez czekania na animacje, klik gdziekolwiek za plotem.
+    Do zatrudnienia Zbyszek i Grazynka - mnoznik 2, 4, 8 jaj na klik.
+
+C5. Astrologia: uklady gwiazd dobre/zle dla jednej rasy z danego poziomu
+    rzadkosci. Dobre: x3 jaj, inkubacja 3 razy krotsza, odpornosc na
+    zaraze. Zle: 3 razy wolniej, 10 razy wieksza szansa zarazy. Ikonka:
+    bialy heptagram z niebieska poswiata, pod nia opis obecnego ukladu.
+C6. Hormony w sklepie, zuzywane jak pasza: +50% ceny w skupie (tylko na
+    mieso), kurczaki dorastaja o 30% szybciej. Kurnik: hormony od poziomu
+    7, moc rosnie z poziomem.
+C7. Cztery najwyzsze poziomy kazdego budynku daja duze premie. Inkubator
+    poziomy 7-10: wylegi szybsze o 10/20/30/50%. Kurnik: hormony (C6).
+    Magazyn: do wymyslenia (propozycja: wolniejsze psucie jaj).
+
+## Etap F — większe pomysły na później
+
+F1. Genetyka (cechy dziedziczone po rodzicach), potem wystawy drobiu.
+F2. Wahania cen kur ±30% (tylko kury, nie pasza).
+F3. Pogoda dnia zamiast pór roku (doba w grze = 24 h realne).
+F4. Obrońca droższy od owczarka: alpaka albo gęsi (nie głuszec —
+    gatunek chroniony, nie broni kur).
+F5. Jednorazowa pomoc „sąsiad myśliwy” jako nagroda, nie za gotówkę.
+F6. Dwie mapy, minigra z głuszcem — dopiero po wszystkim powyżej.
+F7. APK na Androida — brak Android SDK w środowisku Claude.
+F8. Zdjęcia ras w sklepie — brak plików.
