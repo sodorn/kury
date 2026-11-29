@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440">
+  <!-- Inkubator poziom 9. Generator: tools/gen_levels.py -->
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E1E6EA"/></linearGradient></defs>
+  <g stroke="#6B4A2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="248" cy="404" rx="190" ry="26" fill="#4F7D2D" fill-opacity="0.26" stroke="none"/>
+    <rect x="80.0" y="204.0" width="300.0" height="200.0" fill="url(#g1)" />
+    <polygon points="380.0,204.0 430.0,179.0 430.0,379.0 380.0,404.0" fill="#C5CDD3" />
+    <polygon points="66.0,210.0 230.0,150.0 280.0,125.0 116.0,185.0" fill="#E8A23A" />
+    <polygon points="230.0,150.0 394.0,210.0 444.0,185.0 280.0,125.0" fill="#C98420" />
+    <polygon points="80.0,204.0 230.0,158.0 380.0,204.0" fill="#FFF4DE" />
+    <rect x="104.0" y="244.0" width="54.0" height="40.0" fill="#BFE3F2" />
+    <path d="M131.0 244.0L131.0 284.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M104.0 264.0L158.0 264.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <rect x="184.0" y="244.0" width="54.0" height="40.0" fill="#BFE3F2" />
+    <path d="M211.0 244.0L211.0 284.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M184.0 264.0L238.0 264.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <rect x="264.0" y="244.0" width="54.0" height="40.0" fill="#BFE3F2" />
+    <path d="M291.0 244.0L291.0 284.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M264.0 264.0L318.0 264.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <rect x="210.0" y="304.0" width="60.0" height="100.0" fill="#B9C6D0" />
+    <rect x="110.0" y="182.0" width="240.0" height="24.0" fill="#FFF3D6" rx="5"/>
+    <text x="230.0" y="199" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#6B4A2E" stroke="none">WYLĘGARNIA</text>
+    <rect x="386.0" y="344.0" width="60.0" height="60.0" fill="#F2B233" />
+    <path d="M388.0 354.0L444.0 354.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M388.0 364.0L444.0 364.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M388.0 374.0L444.0 374.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M388.0 384.0L444.0 384.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M388.0 394.0L444.0 394.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+  </g>
+</svg>

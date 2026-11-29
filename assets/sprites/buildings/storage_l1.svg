@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440">
+  <!-- Magazyn poziom 2. Generator: tools/gen_levels.py -->
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DB79A"/><stop offset="1" stop-color="#7A9478"/></linearGradient></defs>
+  <g stroke="#6B4A2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="248" cy="404" rx="148" ry="26" fill="#4F7D2D" fill-opacity="0.26" stroke="none"/>
+    <rect x="130.0" y="386.0" width="26.0" height="18.0" fill="#BDB5A6" />
+    <rect x="320.0" y="386.0" width="26.0" height="18.0" fill="#BDB5A6" />
+    <path d="M110 386V254Q110 224 140 224H300l70 60V386Z" fill="url(#g1)"/>
+    <circle cx="170" cy="314" r="18" fill="#B5703A" stroke="none" fill-opacity="0.8"/>
+    <circle cx="260" cy="344" r="14" fill="#B5703A" stroke="none" fill-opacity="0.8"/>
+    <circle cx="330" cy="284" r="12" fill="#B5703A" stroke="none" fill-opacity="0.8"/>
+    <circle cx="140" cy="254" r="10" fill="#B5703A" stroke="none" fill-opacity="0.8"/>
+    <rect x="304.0" y="238.0" width="54.0" height="40.0" fill="#BFE3F2" />
+    <rect x="140.0" y="244.0" width="120.0" height="40.0" fill="#D7E7EE" />
+    <path d="M200.0 244.0L200.0 386.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.5" fill="none"/>
+  </g>
+</svg>

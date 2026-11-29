@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440">
+  <!-- Inkubator poziom 7. Generator: tools/gen_levels.py -->
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D3DADF"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D3DADF"/></linearGradient></defs>
+  <g stroke="#6B4A2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="248" cy="404" rx="170" ry="26" fill="#4F7D2D" fill-opacity="0.26" stroke="none"/>
+    <rect x="113.0" y="144" width="120" height="260" rx="10" fill="url(#g1)"/>
+    <rect x="125.0" y="164.0" width="96.0" height="44.0" fill="#CFE9F3" rx="6"/>
+    <ellipse cx="143.0" cy="188" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="173.0" cy="188" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="203.0" cy="188" rx="8" ry="11" fill="#FFF7E8"/>
+    <rect x="125.0" y="220.0" width="96.0" height="44.0" fill="#CFE9F3" rx="6"/>
+    <ellipse cx="143.0" cy="244" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="173.0" cy="244" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="203.0" cy="244" rx="8" ry="11" fill="#FFF7E8"/>
+    <rect x="125.0" y="276.0" width="96.0" height="44.0" fill="#CFE9F3" rx="6"/>
+    <ellipse cx="143.0" cy="300" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="173.0" cy="300" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="203.0" cy="300" rx="8" ry="11" fill="#FFF7E8"/>
+    <rect x="125.0" y="332.0" width="96.0" height="44.0" fill="#CFE9F3" rx="6"/>
+    <ellipse cx="143.0" cy="356" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="173.0" cy="356" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="203.0" cy="356" rx="8" ry="11" fill="#FFF7E8"/>
+    <rect x="199.0" y="152.0" width="24.0" height="12.0" fill="#2E3A40" />
+    <rect x="247.0" y="144" width="120" height="260" rx="10" fill="url(#g2)"/>
+    <rect x="259.0" y="164.0" width="96.0" height="44.0" fill="#CFE9F3" rx="6"/>
+    <ellipse cx="277.0" cy="188" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="307.0" cy="188" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="337.0" cy="188" rx="8" ry="11" fill="#FFF7E8"/>
+    <rect x="259.0" y="220.0" width="96.0" height="44.0" fill="#CFE9F3" rx="6"/>
+    <ellipse cx="277.0" cy="244" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="307.0" cy="244" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="337.0" cy="244" rx="8" ry="11" fill="#FFF7E8"/>
+    <rect x="259.0" y="276.0" width="96.0" height="44.0" fill="#CFE9F3" rx="6"/>
+    <ellipse cx="277.0" cy="300" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="307.0" cy="300" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="337.0" cy="300" rx="8" ry="11" fill="#FFF7E8"/>
+    <rect x="259.0" y="332.0" width="96.0" height="44.0" fill="#CFE9F3" rx="6"/>
+    <ellipse cx="277.0" cy="356" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="307.0" cy="356" rx="8" ry="11" fill="#FFF7E8"/>
+    <ellipse cx="337.0" cy="356" rx="8" ry="11" fill="#FFF7E8"/>
+    <rect x="333.0" y="152.0" width="24.0" height="12.0" fill="#2E3A40" />
+  </g>
+</svg>

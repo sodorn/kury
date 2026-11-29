@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440">
+  <!-- Kurnik poziom 2. Generator: tools/gen_levels.py -->
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2BD86"/><stop offset="1" stop-color="#C69A62"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFA46E"/><stop offset="1" stop-color="#B08250"/></linearGradient></defs>
+  <g stroke="#6B4A2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="248" cy="404" rx="157" ry="26" fill="#4F7D2D" fill-opacity="0.26" stroke="none"/>
+    <rect x="120.0" y="244.0" width="200.0" height="160.0" fill="url(#g1)" />
+    <polygon points="320.0,244.0 376.0,216.0 376.0,376.0 320.0,404.0" fill="#B48450" />
+    <path d="M134.0 246.0L134.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M148.0 246.0L148.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M162.0 246.0L162.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M176.0 246.0L176.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M190.0 246.0L190.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M204.0 246.0L204.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M218.0 246.0L218.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M232.0 246.0L232.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M246.0 246.0L246.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M260.0 246.0L260.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M274.0 246.0L274.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M288.0 246.0L288.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M302.0 246.0L302.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M316.0 246.0L316.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <polygon points="106.0,250.0 220.0,174.0 276.0,146.0 162.0,222.0" fill="#3D3B3A" />
+    <polygon points="220.0,174.0 334.0,250.0 390.0,222.0 276.0,146.0" fill="#2C2A29" />
+    <polygon points="120.0,244.0 220.0,182.0 320.0,244.0" fill="#E9C894" />
+    <path d="M118.0 232.0L210.0 182.0" stroke="#77736F" stroke-width="2.5" stroke-opacity="0.7" fill="none"/>
+    <path d="M128.0 220.0L210.0 182.0" stroke="#77736F" stroke-width="2.5" stroke-opacity="0.7" fill="none"/>
+    <path d="M138.0 208.0L210.0 182.0" stroke="#77736F" stroke-width="2.5" stroke-opacity="0.7" fill="none"/>
+    <rect x="60.0" y="304.0" width="60.0" height="100.0" fill="url(#g2)" />
+    <polygon points="120.0,304.0 146.0,291.0 146.0,391.0 120.0,404.0" fill="#9C7042" />
+    <polygon points="52.0,304.0 120.0,284.0 120.0,296.0 52.0,312.0" fill="#3D3B3A" />
+    <path d="M75.0 306.0L75.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M90.0 306.0L90.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M105.0 306.0L105.0 402.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.45" fill="none"/>
+    <path d="M186 352v-36a32 32 0 0 1 64 0v36Z" fill="#976236"/>
+    <path d="M196 352v-34a22 22 0 0 1 44 0v34Z" fill="#7E4F2A" stroke="none"/>
+    <path d="M190 352h56l32 52H158Z" fill="#DAAF76"/>
+    <path d="M182.0 366.0L254.0 366.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+    <path d="M174.0 380.0L262.0 380.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+    <path d="M166.0 394.0L270.0 394.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+  </g>
+</svg>

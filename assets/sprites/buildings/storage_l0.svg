@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440">
+  <!-- Magazyn poziom 1. Generator: tools/gen_levels.py -->
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDE3E6"/></linearGradient></defs>
+  <g stroke="#6B4A2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="248" cy="404" rx="140" ry="26" fill="#4F7D2D" fill-opacity="0.26" stroke="none"/>
+    <polygon points="150.0,374.0 330.0,374.0 360.0,404.0 120.0,404.0" fill="#8D7A5E" />
+    <path d="M180.0 382.0L310.0 382.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.5" fill="none"/>
+    <rect x="196" y="204" width="96" height="190" rx="14" fill="url(#g1)"/>
+    <path d="M200.0 274.0L288.0 274.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.8" fill="none"/>
+    <rect x="274.0" y="218.0" width="8.0" height="40.0" fill="#B9C0C8" />
+    <rect x="274.0" y="288.0" width="8.0" height="40.0" fill="#B9C0C8" />
+    <path d="M210 344l12 -10" stroke="#C9A35A" stroke-width="3"/>
+  </g>
+</svg>

@@ -49,27 +49,21 @@ const FENCE_SIDE_XS := [50.0, 1030.0]
 const EXTRA_BUSHES := [Vector2(425, 2330), Vector2(655, 2330), Vector2(300, 2390),
 		Vector2(780, 2390), Vector2(30, 1990), Vector2(1050, 1990)]
 
-## Budynki maja po trzy poziomy wygladu: zwykly, rozbudowany, przemyslowy.
-## Mapa: nazwa wezla -> [tekstury] oraz progi poziomow rozbudowy.
+## 13.5.0 (wlasciciel 29.11, ZADANIA E1): kazdy z 10 poziomow kurnika,
+## magazynu i inkubatora ma wlasny rysunek pasujacy do nazwy (tools/gen_levels.py).
 const BUILDING_LOOKS := {
-	"Coop": [
-		preload("res://assets/sprites/buildings/coop.svg"),
-		preload("res://assets/sprites/buildings/coop_2.svg"),
-		preload("res://assets/sprites/buildings/coop_3.svg"),
-	],
-	"Incubator": [
-		preload("res://assets/sprites/buildings/incubator.svg"),
-		preload("res://assets/sprites/buildings/incubator_2.svg"),
-		preload("res://assets/sprites/buildings/incubator_3.svg"),
-	],
-	"Storage": [
-		preload("res://assets/sprites/buildings/storage.svg"),
-		preload("res://assets/sprites/buildings/storage_2.svg"),
-		preload("res://assets/sprites/buildings/storage_3.svg"),
-	],
+	"Coop": "coop",
+	"Incubator": "incubator",
+	"Storage": "storage",
 }
-## Od ktorego poziomu rozbudowy budynek zmienia wyglad na kolejny.
-const LOOK_STEPS := [3, 6]
+var _look_cache := {}
+
+
+func _building_look(prefix: String, level: int) -> Texture2D:
+	var key := "%s_l%d" % [prefix, clampi(level, 0, 9)]
+	if not _look_cache.has(key):
+		_look_cache[key] = load("res://assets/sprites/buildings/%s.svg" % key)
+	return _look_cache[key]
 
 var _sync_left := 0.0
 ## Obszar, po ktorym chodza kury. Czytany z balance.json, zeby symulacja
@@ -800,13 +794,8 @@ func _sync_buildings() -> void:
 		var sprite := building.get_node_or_null("Sprite") as Sprite2D
 		if sprite == null:
 			continue
-		var looks: Array = BUILDING_LOOKS[node_name]
 		var level := Game.state.building_level(String(building.building_id))
-		var tier := 0
-		for step: int in LOOK_STEPS:
-			if level >= step:
-				tier += 1
-		var texture: Texture2D = looks[mini(tier, looks.size() - 1)]
+		var texture := _building_look(String(BUILDING_LOOKS[node_name]), level)
 		if sprite.texture != texture:
 			sprite.texture = texture
 		_sync_construction(building, String(building.building_id))

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440">
+  <!-- Kurnik poziom 7. Generator: tools/gen_levels.py -->
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF4E6"/><stop offset="1" stop-color="#E6D9C2"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E87A5E"/><stop offset="1" stop-color="#CC5A44"/></linearGradient></defs>
+  <g stroke="#6B4A2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="248" cy="404" rx="192" ry="26" fill="#4F7D2D" fill-opacity="0.26" stroke="none"/>
+    <rect x="70.0" y="214.0" width="320.0" height="190.0" fill="url(#g1)" />
+    <rect x="70.0" y="344.0" width="320.0" height="60.0" fill="#B5523A" />
+    <path d="M71.0 356.0L389.0 356.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M98.0 344.0L98.0 356.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M126.0 344.0L126.0 356.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M154.0 344.0L154.0 356.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M182.0 344.0L182.0 356.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M210.0 344.0L210.0 356.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M238.0 344.0L238.0 356.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M266.0 344.0L266.0 356.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M294.0 344.0L294.0 356.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M322.0 344.0L322.0 356.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M350.0 344.0L350.0 356.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M378.0 344.0L378.0 356.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M71.0 368.0L389.0 368.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M112.0 356.0L112.0 368.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M140.0 356.0L140.0 368.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M168.0 356.0L168.0 368.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M196.0 356.0L196.0 368.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M224.0 356.0L224.0 368.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M252.0 356.0L252.0 368.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M280.0 356.0L280.0 368.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M308.0 356.0L308.0 368.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M336.0 356.0L336.0 368.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M364.0 356.0L364.0 368.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M71.0 380.0L389.0 380.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M98.0 368.0L98.0 380.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M126.0 368.0L126.0 380.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M154.0 368.0L154.0 380.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M182.0 368.0L182.0 380.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M210.0 368.0L210.0 380.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M238.0 368.0L238.0 380.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M266.0 368.0L266.0 380.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M294.0 368.0L294.0 380.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M322.0 368.0L322.0 380.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M350.0 368.0L350.0 380.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M378.0 368.0L378.0 380.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M71.0 392.0L389.0 392.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M112.0 380.0L112.0 392.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M140.0 380.0L140.0 392.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M168.0 380.0L168.0 392.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M196.0 380.0L196.0 392.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M224.0 380.0L224.0 392.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M252.0 380.0L252.0 392.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M280.0 380.0L280.0 392.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M308.0 380.0L308.0 392.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M336.0 380.0L336.0 392.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <path d="M364.0 380.0L364.0 392.0" stroke="#F3E3D0" stroke-width="2" stroke-opacity="0.8" fill="none"/>
+    <polygon points="390.0,214.0 440.0,189.0 440.0,379.0 390.0,404.0" fill="#D9C9AE" />
+    <polygon points="56.0,220.0 230.0,130.0 280.0,105.0 106.0,195.0" fill="url(#g2)" />
+    <polygon points="230.0,130.0 404.0,220.0 454.0,195.0 280.0,105.0" fill="#B04A38" />
+    <polygon points="70.0,214.0 230.0,138.0 390.0,214.0" fill="#F4E7D2" />
+    <rect x="92.0" y="244.0" width="60.0" height="46.0" fill="#BFE3F2" />
+    <path d="M122.0 244.0L122.0 290.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M92.0 267.0L152.0 267.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <rect x="300.0" y="244.0" width="60.0" height="46.0" fill="#BFE3F2" />
+    <path d="M330.0 244.0L330.0 290.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M300.0 267.0L360.0 267.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <rect x="30.0" y="334.0" width="40.0" height="70.0" fill="#E8F2E0" fill-opacity="0.35"/>
+    <path d="M40.0 334.0L40.0 404.0" stroke="#6B4A2E" stroke-width="1.5" stroke-opacity="0.6" fill="none"/>
+    <path d="M50.0 334.0L50.0 404.0" stroke="#6B4A2E" stroke-width="1.5" stroke-opacity="0.6" fill="none"/>
+    <path d="M60.0 334.0L60.0 404.0" stroke="#6B4A2E" stroke-width="1.5" stroke-opacity="0.6" fill="none"/>
+    <path d="M30.0 344.0L70.0 344.0" stroke="#6B4A2E" stroke-width="1.5" stroke-opacity="0.6" fill="none"/>
+    <path d="M30.0 354.0L70.0 354.0" stroke="#6B4A2E" stroke-width="1.5" stroke-opacity="0.6" fill="none"/>
+    <path d="M30.0 364.0L70.0 364.0" stroke="#6B4A2E" stroke-width="1.5" stroke-opacity="0.6" fill="none"/>
+    <path d="M30.0 374.0L70.0 374.0" stroke="#6B4A2E" stroke-width="1.5" stroke-opacity="0.6" fill="none"/>
+    <path d="M30.0 384.0L70.0 384.0" stroke="#6B4A2E" stroke-width="1.5" stroke-opacity="0.6" fill="none"/>
+    <path d="M30.0 394.0L70.0 394.0" stroke="#6B4A2E" stroke-width="1.5" stroke-opacity="0.6" fill="none"/>
+    <path d="M186 352v-36a32 32 0 0 1 64 0v36Z" fill="#976236"/>
+    <path d="M196 352v-34a22 22 0 0 1 44 0v34Z" fill="#7E4F2A" stroke="none"/>
+    <path d="M190 352h56l32 52H158Z" fill="#DAAF76"/>
+    <path d="M182.0 366.0L254.0 366.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+    <path d="M174.0 380.0L262.0 380.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+    <path d="M166.0 394.0L270.0 394.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+  </g>
+</svg>

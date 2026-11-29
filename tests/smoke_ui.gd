@@ -1259,24 +1259,23 @@ func _test_upgrade_looks() -> void:
 	Game.state.guard_level = 0
 	farm._sync_buildings()
 
-	# Budynki: trzy wygladay, progi na poziomach 3 i 6.
+	# 13.5.0: kazdy z 10 poziomow ma wlasny rysunek (ZADANIA E1).
 	for node_name: String in ["Coop", "Incubator", "Storage"]:
 		var building: Node2D = farm.get_node("Objects/" + node_name)
 		var sprite: Sprite2D = building.get_node("Sprite")
 		var id := String(building.building_id)
-		var base_size: Vector2 = sprite.texture.get_size()
-		var looks: Array[String] = []
-		for level in [0, 2, 3, 5, 6, 8]:
+		var base_size: Vector2 = Vector2(480, 440)
+		var looks := {}
+		for level in 10:
 			Game.state.set_building_level(id, level)
 			farm._sync_buildings()
 			await _frames(1)
-			looks.append(sprite.texture.resource_path)
+			looks[sprite.texture.resource_path] = true
 			_check(sprite.texture.get_size() == base_size,
-					"'%s' lvl %d ma to samo plotno, wiec nie przeskakuje" % [id, level])
-		_check(looks[0] == looks[1] and looks[2] == looks[3] and looks[4] == looks[5],
-				"'%s' zmienia wyglad tylko na progach" % id)
-		_check(looks[0] != looks[2] and looks[2] != looks[4],
-				"'%s' ma trzy rozne wygladay rozbudowy" % id)
+					"'%s' lvl %d ma to samo plotno, wiec nie przeskakuje" % [id, level + 1])
+			if level == 9:
+				_shot("budynek_%s_10.png" % id)
+		_check(looks.size() == 10, "'%s' ma 10 roznych wygladow (%d)" % [id, looks.size()])
 		Game.state.set_building_level(id, 0)
 	farm._sync_buildings()
 

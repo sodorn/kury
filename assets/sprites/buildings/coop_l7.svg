@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440">
+  <!-- Kurnik poziom 8. Generator: tools/gen_levels.py -->
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F1E4"/><stop offset="1" stop-color="#DCD3BF"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E8FA8"/><stop offset="1" stop-color="#577690"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9EDF0"/><stop offset="1" stop-color="#A9B1BA"/></linearGradient></defs>
+  <g stroke="#6B4A2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="248" cy="404" rx="199" ry="26" fill="#4F7D2D" fill-opacity="0.26" stroke="none"/>
+    <rect x="70.0" y="204.0" width="310.0" height="200.0" fill="url(#g1)" />
+    <polygon points="380.0,204.0 430.0,179.0 430.0,379.0 380.0,404.0" fill="#CFC4AD" />
+    <polygon points="56.0,210.0 225.0,134.0 275.0,109.0 106.0,185.0" fill="url(#g2)" />
+    <polygon points="225.0,134.0 394.0,210.0 444.0,185.0 275.0,109.0" fill="#48657C" />
+    <polygon points="70.0,204.0 225.0,142.0 380.0,204.0" fill="#EFE7D6" />
+    <rect x="18.0" y="174.0" width="46.0" height="230.0" fill="url(#g3)" />
+    <polygon points="14.0,174.0 41.0,153.3 68.0,174.0" fill="#AEB8C2" />
+    <path d="M20.0 346.5L62.0 346.5" stroke="#6B4A2E" stroke-width="2" stroke-opacity="0.4" fill="none"/>
+    <path d="M20.0 289.0L62.0 289.0" stroke="#6B4A2E" stroke-width="2" stroke-opacity="0.4" fill="none"/>
+    <path d="M20.0 231.5L62.0 231.5" stroke="#6B4A2E" stroke-width="2" stroke-opacity="0.4" fill="none"/>
+    <path d="M64.0 204.0L110.0 234.0" stroke="#6B4A2E" stroke-width="8" stroke-opacity="0.9" fill="none"/>
+    <rect x="94.0" y="234.0" width="36.0" height="30.0" fill="#BFE3F2" />
+    <path d="M112.0 234.0L112.0 264.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M94.0 249.0L130.0 249.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <rect x="150.0" y="234.0" width="36.0" height="30.0" fill="#BFE3F2" />
+    <path d="M168.0 234.0L168.0 264.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M150.0 249.0L186.0 249.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <rect x="290.0" y="234.0" width="36.0" height="30.0" fill="#BFE3F2" />
+    <path d="M308.0 234.0L308.0 264.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M290.0 249.0L326.0 249.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <rect x="330.0" y="234.0" width="36.0" height="30.0" fill="#BFE3F2" />
+    <path d="M348.0 234.0L348.0 264.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M330.0 249.0L366.0 249.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M186 352v-36a32 32 0 0 1 64 0v36Z" fill="#976236"/>
+    <path d="M196 352v-34a22 22 0 0 1 44 0v34Z" fill="#7E4F2A" stroke="none"/>
+    <path d="M190 352h56l32 52H158Z" fill="#DAAF76"/>
+    <path d="M182.0 366.0L254.0 366.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+    <path d="M174.0 380.0L262.0 380.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+    <path d="M166.0 394.0L270.0 394.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+  </g>
+</svg>

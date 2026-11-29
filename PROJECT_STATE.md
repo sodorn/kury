@@ -4,7 +4,12 @@ Trwaly punkt odniesienia miedzy sesjami. Aktualizowany po kazdym etapie.
 
 ## Stan
 
-- Aktualny etap: **ETAP 11** (wersja 13.4.0, wlasciciel 29.11): pochod kur.
+- Aktualny etap: **ETAP 11** (wersja 13.5.0, wlasciciel 29.11): 30 rysunkow
+  budynkow {coop,storage,incubator}_l0..l9.svg z tools/gen_levels.py (plotno
+  480x440, ziemia y 404, drzwi kurnika w stalym miejscu); farm.gd
+  BUILDING_LOOKS -> prefiks, _building_look(prefix, poziom) z cache.
+  Stare coop/_2/_3 itd. zostaja w repo (nieuzywane na mapie).
+- Poprzednio (wersja 13.4.0, wlasciciel 29.11): pochod kur.
   farm.gd: _build_parade_route (DOOR_FOOT -> GATE -> waz po wybiegu ->
   kurnik), _parade_tick (PARADE_MAX 40 razem z chorymi, PARADE_GAP 1,1 s,
   wypelnienie trasy po wczytaniu / zmianie stanu), _spawn_parade,

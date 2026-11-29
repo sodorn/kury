@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440">
+  <!-- Kurnik poziom 10. Generator: tools/gen_levels.py -->
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#F1E6D3"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB4D9"/><stop offset="1" stop-color="#6F94BA"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5D46A"/><stop offset="1" stop-color="#D9AE34"/></linearGradient><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#EADFCB"/></linearGradient><linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#EADFCB"/></linearGradient></defs>
+  <g stroke="#6B4A2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="248" cy="404" rx="213" ry="26" fill="#4F7D2D" fill-opacity="0.26" stroke="none"/>
+    <rect x="60.0" y="204.0" width="360.0" height="200.0" fill="url(#g1)" />
+    <rect x="76.0" y="214.0" width="14.0" height="180.0" fill="#FBF6EC" />
+    <rect x="72.0" y="208.0" width="22.0" height="8.0" fill="#F1E6D0" />
+    <rect x="72.0" y="392.0" width="22.0" height="8.0" fill="#F1E6D0" />
+    <rect x="132.0" y="214.0" width="14.0" height="180.0" fill="#FBF6EC" />
+    <rect x="128.0" y="208.0" width="22.0" height="8.0" fill="#F1E6D0" />
+    <rect x="128.0" y="392.0" width="22.0" height="8.0" fill="#F1E6D0" />
+    <rect x="312.0" y="214.0" width="14.0" height="180.0" fill="#FBF6EC" />
+    <rect x="308.0" y="208.0" width="22.0" height="8.0" fill="#F1E6D0" />
+    <rect x="308.0" y="392.0" width="22.0" height="8.0" fill="#F1E6D0" />
+    <rect x="372.0" y="214.0" width="14.0" height="180.0" fill="#FBF6EC" />
+    <rect x="368.0" y="208.0" width="22.0" height="8.0" fill="#F1E6D0" />
+    <rect x="368.0" y="392.0" width="22.0" height="8.0" fill="#F1E6D0" />
+    <polygon points="46.0,210.0 240.0,144.0 270.0,129.0 76.0,195.0" fill="url(#g2)" />
+    <polygon points="240.0,144.0 434.0,210.0 464.0,195.0 270.0,129.0" fill="#5C80A6" />
+    <polygon points="60.0,204.0 240.0,152.0 420.0,204.0" fill="#FFF8EA" />
+    <path d="M184 168A56 62 0 0 1 296 168Z" fill="url(#g3)"/>
+    <path d="M240.0 108.0L240.0 62.0" stroke="#6B4A2E" stroke-width="3.5" stroke-opacity="1" fill="none"/>
+    <polygon points="240.0,62.0 270.0,70.0 240.0,78.0" fill="#E4524A" />
+    <rect x="36.0" y="154.0" width="34.0" height="250.0" fill="url(#g4)" />
+    <polygon points="30.0,154.0 53.0,104.0 76.0,154.0" fill="#6F94BA" />
+    <rect x="420.0" y="154.0" width="34.0" height="250.0" fill="url(#g5)" />
+    <polygon points="414.0,154.0 437.0,104.0 460.0,154.0" fill="#6F94BA" />
+    <rect x="270.0" y="234.0" width="34.0" height="50.0" fill="#BFE3F2" />
+    <path d="M287.0 234.0L287.0 284.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M270.0 259.0L304.0 259.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <rect x="160.0" y="234.0" width="34.0" height="50.0" fill="#BFE3F2" />
+    <path d="M177.0 234.0L177.0 284.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <path d="M160.0 259.0L194.0 259.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="0.7" fill="none"/>
+    <rect x="170.0" y="182.0" width="140.0" height="24.0" fill="#FFF1C2" rx="5"/>
+    <text x="240.0" y="199" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#6B4A2E" stroke="none">KURZY PAŁACYK</text>
+    <path d="M186 352v-36a32 32 0 0 1 64 0v36Z" fill="#D9AE34"/>
+    <path d="M196 352v-34a22 22 0 0 1 44 0v34Z" fill="#7E4F2A" stroke="none"/>
+    <path d="M190 352h56l32 52H158Z" fill="#DAAF76"/>
+    <path d="M182.0 366.0L254.0 366.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+    <path d="M174.0 380.0L262.0 380.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+    <path d="M166.0 394.0L270.0 394.0" stroke="#6B4A2E" stroke-width="2.5" stroke-opacity="0.5" fill="none"/>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440">
+  <!-- Inkubator poziom 1. Generator: tools/gen_levels.py -->
+  <defs></defs>
+  <g stroke="#6B4A2E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="248" cy="404" rx="110" ry="26" fill="#4F7D2D" fill-opacity="0.26" stroke="none"/>
+    <rect x="170.0" y="354.0" width="140.0" height="10.0" fill="#B98A57" />
+    <rect x="178.0" y="364.0" width="10.0" height="40.0" fill="#A07446" />
+    <rect x="292.0" y="364.0" width="10.0" height="40.0" fill="#A07446" />
+    <rect x="176.0" y="264.0" width="128.0" height="90.0" fill="#FBFBF6" />
+    <circle cx="190" cy="294" r="3" fill="#E4E4DC" stroke="none"/>
+    <circle cx="215" cy="314" r="3" fill="#E4E4DC" stroke="none"/>
+    <circle cx="240" cy="294" r="3" fill="#E4E4DC" stroke="none"/>
+    <circle cx="265" cy="314" r="3" fill="#E4E4DC" stroke="none"/>
+    <circle cx="290" cy="294" r="3" fill="#E4E4DC" stroke="none"/>
+    <path d="M240.0 264.0L260.0 204.0" stroke="#6B4A2E" stroke-width="3" stroke-opacity="1" fill="none"/>
+    <circle cx="262" cy="198" r="14" fill="#FFF1A8"/>
+    <rect x="186.0" y="308.0" width="108.0" height="24.0" fill="#FFF3D6" rx="5"/>
+    <text x="240.0" y="325" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#6B4A2E" stroke="none">NIE RUSZAĆ!</text>
+  </g>
+</svg>
