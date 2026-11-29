@@ -24,6 +24,8 @@ func _ready() -> void:
 	var shovel := ShovelButton.new()
 	_root.add_child(shovel)
 	_root.move_child(shovel, _root.get_node("AchievementsPanel").get_index())
+	# 13.8.0 (B3): samouczek nad wszystkim.
+	_root.add_child(Tutorial.new())
 	_refresh()
 
 

@@ -15,6 +15,11 @@ var _name_edit: LineEdit
 var _buttons_sheet: ButtonsSheet
 var _tempo_sheet: TempoSheet
 var _tempo_button: Button
+var _code_sheet: PanelContainer
+var _hours_sheet: PanelContainer
+var _hours_mode: Button
+var _hours_start: Label
+var _hours_end: Label
 
 
 func _ready() -> void:
@@ -73,8 +78,8 @@ func _build_sheet() -> void:
 	_sheet.set_anchors_preset(Control.PRESET_CENTER)
 	_sheet.offset_left = -440
 	_sheet.offset_right = 440
-	_sheet.offset_top = -520
-	_sheet.offset_bottom = 520
+	_sheet.offset_top = -680
+	_sheet.offset_bottom = 680
 	add_child(_sheet)
 
 	var box := VBoxContainer.new()
@@ -96,6 +101,26 @@ func _build_sheet() -> void:
 	rename_button.text = tr("OPTIONS_RENAME")
 	rename_button.pressed.connect(open_rename)
 	box.add_child(rename_button)
+	# 13.8.0 (B2a): wczytanie fermy z kodu - przeniesione z panelu kurnika.
+	var load_button := Button.new()
+	load_button.name = "LoadCode"
+	load_button.text = tr("OPTIONS_LOAD_CODE")
+	load_button.pressed.connect(open_code)
+	box.add_child(load_button)
+	# 13.8.0 (B2c): stale godziny dnia i nocy.
+	var hours_button := Button.new()
+	hours_button.name = "DayHours"
+	hours_button.text = tr("OPTIONS_DAY_HOURS")
+	hours_button.pressed.connect(open_hours)
+	box.add_child(hours_button)
+	# 13.8.0 (B3): samouczek jeszcze raz.
+	var tutorial_button := Button.new()
+	tutorial_button.name = "Tutorial"
+	tutorial_button.text = tr("OPTIONS_TUTORIAL")
+	tutorial_button.pressed.connect(func() -> void:
+		close()
+		Tutorial.start_from_options())
+	box.add_child(tutorial_button)
 	# 13.7.0: suwak czy klik - osobno dla kazdego rodzaju akcji.
 	var buttons_button := Button.new()
 	buttons_button.name = "ButtonModes"
@@ -186,6 +211,179 @@ func _build_rename() -> void:
 	_rename.hide()
 
 
+## 13.8.0 (B2a): okienko "Wczytaj ferme z kodu" - wlasna klawiatura (systemowa
+## na telefonie nie wpuszczala cyfr), przycisk wczytania i sprawdzenie serwera.
+func _build_code_sheet() -> void:
+	_code_sheet = PanelContainer.new()
+	_code_sheet.name = "CodeSheet"
+	_code_sheet.theme_type_variation = &"SheetPanel"
+	_code_sheet.set_anchors_preset(Control.PRESET_CENTER)
+	_code_sheet.offset_left = -440
+	_code_sheet.offset_right = 440
+	_code_sheet.offset_top = -620
+	_code_sheet.offset_bottom = 620
+	add_child(_code_sheet)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 18)
+	_code_sheet.add_child(box)
+	var title := Label.new()
+	title.theme_type_variation = &"TitleLabel"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = tr("OPTIONS_LOAD_CODE")
+	box.add_child(title)
+	var hint := Label.new()
+	hint.theme_type_variation = &"NoteLabel"
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.text = tr("PANEL_CODE_HINT") if Cloud.is_enabled() else tr("PANEL_CLOUD_OFF")
+	box.add_child(hint)
+	var keypad := CodeKeypad.new()
+	keypad.name = "Keypad"
+	box.add_child(keypad)
+	var button := Button.new()
+	button.name = "Load"
+	button.theme_type_variation = &"BuyButton"
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.text = tr("PANEL_CODE_LOAD")
+	box.add_child(button)
+	var check := Button.new()
+	check.name = "ServerCheck"
+	check.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	check.text = tr("PANEL_SERVER_CHECK")
+	box.add_child(check)
+	var status := Label.new()
+	status.name = "Status"
+	status.theme_type_variation = &"NoteLabel"
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.visible = false
+	box.add_child(status)
+	var back := Button.new()
+	back.name = "Back"
+	back.text = tr("ADMIN_CANCEL")
+	back.pressed.connect(func() -> void: _code_sheet.hide())
+	box.add_child(back)
+	var say := func(text: String) -> void:
+		if not is_instance_valid(status):
+			return
+		status.text = text
+		status.visible = not text.is_empty()
+	Events.notice.connect(func(text: String) -> void:
+		if is_instance_valid(status) and _code_sheet.visible:
+			say.call(text))
+	button.pressed.connect(func() -> void:
+		say.call(tr("START_LOADING"))
+		if Game.restore_from_code(keypad.code()):
+			keypad.clear())
+	check.pressed.connect(func() -> void:
+		say.call(tr("START_LOADING"))
+		Cloud.pull())
+	Cloud.pulled.connect(func(_payload: Dictionary, _ok: bool, _who: String) -> void:
+		if _code_sheet.visible:
+			say.call(Cloud.describe_last()))
+	keypad.submitted.connect(func(_code: String) -> void: button.emit_signal("pressed"))
+	_code_sheet.hide()
+
+
+## 13.8.0 (B2c): "Stale godziny dnia i nocy" - przelacznik slonce / stale
+## godziny i godziny wschodu i zachodu (pelne godziny, czas polski).
+func _build_hours_sheet() -> void:
+	_hours_sheet = PanelContainer.new()
+	_hours_sheet.name = "HoursSheet"
+	_hours_sheet.theme_type_variation = &"SheetPanel"
+	_hours_sheet.set_anchors_preset(Control.PRESET_CENTER)
+	_hours_sheet.offset_left = -440
+	_hours_sheet.offset_right = 440
+	_hours_sheet.offset_top = -420
+	_hours_sheet.offset_bottom = 420
+	add_child(_hours_sheet)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 20)
+	_hours_sheet.add_child(box)
+	var title := Label.new()
+	title.theme_type_variation = &"TitleLabel"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = tr("OPTIONS_DAY_HOURS")
+	box.add_child(title)
+	var hint := Label.new()
+	hint.theme_type_variation = &"NoteLabel"
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.text = tr("HOURS_HINT")
+	box.add_child(hint)
+	_hours_mode = Button.new()
+	_hours_mode.name = "Mode"
+	_hours_mode.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hours_mode.pressed.connect(func() -> void:
+		Game.set_day_hours(not Game.state.fixed_hours, Game.state.day_start_hour, Game.state.day_end_hour)
+		_refresh_hours())
+	box.add_child(_hours_mode)
+	_hours_start = _hours_row(box, "HOURS_START", func(delta: int) -> void:
+		Game.set_day_hours(Game.state.fixed_hours, Game.state.day_start_hour + delta, Game.state.day_end_hour))
+	_hours_end = _hours_row(box, "HOURS_END", func(delta: int) -> void:
+		Game.set_day_hours(Game.state.fixed_hours, Game.state.day_start_hour, Game.state.day_end_hour + delta))
+	var back := Button.new()
+	back.name = "Back"
+	back.theme_type_variation = &"PrimaryButton"
+	back.text = tr("OPTIONS_CLOSE")
+	back.pressed.connect(func() -> void: _hours_sheet.hide())
+	box.add_child(back)
+	_hours_sheet.hide()
+
+
+func _hours_row(box: VBoxContainer, key: String, change: Callable) -> Label:
+	var row := HBoxContainer.new()
+	row.name = "Row_" + key
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var label := Label.new()
+	label.text = tr(key)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var minus := Button.new()
+	minus.name = "Minus"
+	minus.text = "−"
+	minus.custom_minimum_size = Vector2(100, 76)
+	minus.pressed.connect(func() -> void:
+		change.call(-1)
+		_refresh_hours())
+	row.add_child(minus)
+	var value := Label.new()
+	value.name = "Value"
+	value.theme_type_variation = &"CounterLabel"
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	value.custom_minimum_size = Vector2(110, 0)
+	row.add_child(value)
+	var plus := Button.new()
+	plus.name = "Plus"
+	plus.text = "+"
+	plus.custom_minimum_size = Vector2(100, 76)
+	plus.pressed.connect(func() -> void:
+		change.call(1)
+		_refresh_hours())
+	row.add_child(plus)
+	return value
+
+
+func _refresh_hours() -> void:
+	if _hours_sheet == null or Game.state == null:
+		return
+	_hours_mode.text = tr("HOURS_FIXED") if Game.state.fixed_hours else tr("HOURS_SUN")
+	_hours_start.text = "%d:00" % Game.state.day_start_hour
+	_hours_end.text = "%d:00" % Game.state.day_end_hour
+
+
+func open_hours() -> void:
+	if _hours_sheet == null:
+		_build_hours_sheet()
+	_refresh_hours()
+	_hours_sheet.show()
+
+
+func open_code() -> void:
+	if _code_sheet == null:
+		_build_code_sheet()
+	_code_sheet.show()
+
+
 func open_buttons() -> void:
 	if _buttons_sheet == null:
 		_buttons_sheet = ButtonsSheet.new()
@@ -250,6 +448,10 @@ func close() -> void:
 		_buttons_sheet.hide()
 	if _tempo_sheet != null:
 		_tempo_sheet.hide()
+	if _code_sheet != null:
+		_code_sheet.hide()
+	if _hours_sheet != null:
+		_hours_sheet.hide()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 

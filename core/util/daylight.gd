@@ -28,9 +28,45 @@ static func sun_altitude(unix: float) -> float:
 	return rad_to_deg(asin(sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(h)))
 
 
+## 13.8.0 (B2c): opcja "Stale godziny dnia i nocy" - dzien od `day_start` do
+## `day_end` czasu polskiego (CET/CEST), zamiast wedlug slonca. Ustawia
+## Game.apply_day_hours() z FarmState.
+static var fixed_hours := false
+static var day_start := 7
+static var day_end := 20
+
+
+static func configure(fixed: bool, start_hour: int, end_hour: int) -> void:
+	fixed_hours = fixed
+	day_start = clampi(start_hour, 0, 23)
+	day_end = clampi(end_hour, day_start + 1, 24)
+
+
+## Godzina (z ulamkiem) czasu polskiego: CET, a od ostatniej niedzieli marca
+## do ostatniej niedzieli pazdziernika (1:00 UTC) CEST.
+static func polish_hour(unix: float) -> float:
+	var offset := 3600.0
+	var dt := Time.get_datetime_dict_from_unix_time(int(unix))
+	var year := int(dt["year"])
+	if unix >= _last_sunday_utc(year, 3) and unix < _last_sunday_utc(year, 10):
+		offset = 7200.0
+	return fposmod((unix + offset) / 3600.0, 24.0)
+
+
+static func _last_sunday_utc(year: int, month: int) -> float:
+	var last_day := 31  # marzec i pazdziernik maja po 31 dni
+	var unix := Time.get_unix_time_from_datetime_dict({"year": year, "month": month, "day": last_day,
+			"hour": 1, "minute": 0, "second": 0})
+	var weekday := int(Time.get_datetime_dict_from_unix_time(unix)["weekday"])  # 0 = niedziela
+	return float(unix - weekday * 86400)
+
+
 static func is_night(unix: float) -> bool:
 	if force >= 0:
 		return force == 1
+	if fixed_hours:
+		var hour := polish_hour(unix)
+		return hour < day_start or hour >= day_end
 	return sun_altitude(unix) < -0.833
 
 

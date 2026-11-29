@@ -254,8 +254,7 @@ func _build_coop() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.text = tr("PANEL_CLOUD_ON") if Cloud.is_enabled() else tr("PANEL_CLOUD_OFF")
 	_actions.add_child(note)
-	if Cloud.is_enabled():
-		_add_code_entry()
+	# 13.8.0 (B2a): "Wczytaj ferme z kodu" przeniesione do Opcji (zebatka).
 
 
 func _build_storage() -> void:
@@ -930,70 +929,6 @@ func _on_upgrade(building_id: String) -> void:
 		_flash(tr("PANEL_NO_MONEY"))
 		return
 	_refresh()
-
-
-## Pole do przepisania kodu farmy z innego urzadzenia. To jedyna droga
-## powrotu do swojej gry po wyczyszczeniu danych przegladarki, wiec siedzi
-## w magazynie, tuz pod kodem wlasnej farmy.
-func _add_code_entry() -> void:
-	var hint := Label.new()
-	hint.theme_type_variation = &"NoteLabel"
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.text = tr("PANEL_CODE_HINT")
-	_actions.add_child(hint)
-
-	# Wlasna klawiatura numeryczna zamiast pola tekstowego: klawiatura
-	# systemowa na telefonie nie wpuszczala cyfr do gry.
-	var keypad := CodeKeypad.new()
-	_actions.add_child(keypad)
-
-	var button := Button.new()
-	button.theme_type_variation = &"BuyButton"
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.text = tr("PANEL_CODE_LOAD")
-	_actions.add_child(button)
-
-	# Przycisk diagnostyczny: jedno pytanie do serwera i jednozdaniowa
-	# odpowiedz, co dokladnie nie dziala. Bez tego "brak polaczenia" zmuszalo
-	# do zgadywania miedzy brakiem tabeli, brakiem uprawnien i brakiem sieci.
-	var check := Button.new()
-	check.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	check.text = tr("PANEL_SERVER_CHECK")
-	_actions.add_child(check)
-
-	# Odpowiedz serwera pokazujemy tutaj, pod przyciskiem. Sam pasek
-	# z komunikatem bywal zaslaniany przez panel i gracz po wpisaniu kodu
-	# nie widzial zupelnie nic.
-	var status := Label.new()
-	status.theme_type_variation = &"NoteLabel"
-	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.visible = false
-	_actions.add_child(status)
-	# Etykieta znika razem z przebudowa panelu, a polaczenie z Events.notice
-	# zostaje — bez sprawdzenia lambda siega po skasowany wezel. Wyszlo przy
-	# rozbudowie inkubatora, ktora przebudowuje panel w trakcie dzialania.
-	var say := func(text: String) -> void:
-		if not is_instance_valid(status):
-			return
-		status.text = text
-		status.visible = not text.is_empty()
-	Events.notice.connect(func(text: String) -> void:
-		if is_instance_valid(status) and is_open():
-			say.call(text))
-
-	button.pressed.connect(func() -> void:
-		say.call(tr("START_LOADING"))
-		if Game.restore_from_code(keypad.code()):
-			keypad.clear())
-
-	check.pressed.connect(func() -> void:
-		say.call(tr("START_LOADING"))
-		Cloud.pull())
-	Cloud.pulled.connect(func(_payload: Dictionary, _ok: bool, _who: String) -> void:
-		if is_open():
-			say.call(Cloud.describe_last()))
-	keypad.submitted.connect(func(_code: String) -> void: button.emit_signal("pressed"))
 
 
 ## Ile kur danej rasy ma gracz.

@@ -13,6 +13,9 @@ var _main: Node
 func _ready() -> void:
 	# 13.0: testy ida w dzien, niezaleznie od godziny uruchomienia.
 	Daylight.force = 0
+	# 13.8.0: samouczek sam sie nie pokazuje (zaslanialby klikane przyciski);
+	# ma osobny test w _test_options.
+	Tutorial.auto_start = false
 	# Testy NIGDY na prawdziwy serwer (patrz Cloud.use_test_server). Wyjatek:
 	# backend.json wskazuje lokalny udawany serwer - wtedy zostawiamy go.
 	if not Cloud.is_test_server():
@@ -400,6 +403,59 @@ func _test_options() -> void:
 	_check((tsheet.find_child("Example", true, false) as Label).text.contains("leghorna"), "tempo admina: przyklad czasow")
 	_shot("opcje_tempo_admin.png")
 	tsheet.queue_free()
+	# 13.8.0 (B2a): wczytanie fermy z kodu w Opcjach, nie w kurniku.
+	gear.emit_signal("pressed")
+	await _frames(5)
+	(panel.find_child("LoadCode", true, false) as Button).emit_signal("pressed")
+	await _frames(5)
+	var code_sheet := panel.find_child("CodeSheet", true, false) as Control
+	_check(code_sheet != null and code_sheet.visible and code_sheet.find_child("Keypad", true, false) != null,
+			"B2a: Opcje -> Wczytaj ferme z kodu: klawiatura")
+	_shot("opcje_kod.png")
+	(code_sheet.find_child("Back", true, false) as Button).emit_signal("pressed")
+	await _frames(3)
+	# 13.8.0 (B2c): godziny dnia.
+	(panel.find_child("DayHours", true, false) as Button).emit_signal("pressed")
+	await _frames(5)
+	var hours := panel.find_child("HoursSheet", true, false) as Control
+	_check(hours != null and hours.visible, "B2c: okienko godzin dnia")
+	var was_fixed := Game.state.fixed_hours
+	(hours.find_child("Mode", true, false) as Button).emit_signal("pressed")
+	await _frames(2)
+	_check(Game.state.fixed_hours != was_fixed and Daylight.fixed_hours == Game.state.fixed_hours,
+			"B2c: przelacznik slonce / stale godziny")
+	var start_h := Game.state.day_start_hour
+	(hours.find_child("Row_HOURS_START", true, false).find_child("Plus", true, false) as Button).emit_signal("pressed")
+	await _frames(2)
+	_check(Game.state.day_start_hour == mini(12, start_h + 1), "B2c: dzien od +1 h")
+	_shot("opcje_godziny.png")
+	Game.set_day_hours(false, 7, 20)
+	(hours.find_child("Back", true, false) as Button).emit_signal("pressed")
+	await _frames(3)
+	# 13.8.0 (B3): samouczek z Opcji - 8 okienek, Dalej do konca.
+	(panel.find_child("Tutorial", true, false) as Button).emit_signal("pressed")
+	await _frames(5)
+	var tut := Tutorial.instance
+	_check(tut != null and tut.is_showing() and not panel.is_open(), "B3: samouczek z Opcji")
+	if tut != null:
+		_shot("samouczek.png")
+		var nxt := tut.find_child("Next", true, false) as Button
+		for i in Tutorial.STEPS.size():
+			nxt.emit_signal("pressed")
+			await _frames(1)
+		_check(not tut.is_showing() and Game.state.tutorial_seen, "B3: samouczek konczy sie po 8 okienkach")
+	# Lopata (A6): widac ja przy zwlokach, zakopuje wszystkie.
+	var shovel := _main.get_node_or_null("Hud/Root/Shovel") as Button
+	Game.state.corpses.append(Corpse.create("leghorn", Vector2(500, 1300), "disease"))
+	Game.state.corpses.append(Corpse.create("leghorn", Vector2(600, 1300), "fox"))
+	Events.resources_changed.emit()
+	await _frames(40)
+	_check(shovel != null and shovel.visible, "A6: lopata widoczna przy zwlokach")
+	_shot("lopata.png")
+	if shovel != null:
+		shovel.emit_signal("pressed")
+		await _frames(3)
+		_check(Game.state.corpses.is_empty() and not shovel.visible, "A6: lopata zakopuje wszystkie zwloki")
 	panel.close()
 	await _frames(5)
 	# 13.6.0: admin - Prezent i Rzuc urok z lista ferm.

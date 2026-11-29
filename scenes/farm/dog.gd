@@ -36,6 +36,13 @@ const HOP_HEIGHT := 18.0
 
 var _hop_phase := 0.0
 var _rest_y := 0.0
+## 13.8.0 (E1b): obrot jak u lisa - skala x przechodzi przez zero (jak
+## odwracana karta), zamiast skoku flip_h. `_facing` to cel (1 w prawo,
+## -1 w lewo), `_turn` biezaca wartosc, `_squash` sciskanie przy susach.
+const FACE_TURN_SPEED := 8.0
+var _facing := 1.0
+var _turn := 1.0
+var _squash := Vector2.ONE
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _dust: CPUParticles2D = $Dust
@@ -83,7 +90,18 @@ func show_breed(level: int) -> void:
 	_sprite.texture = _stand
 
 
+func _face_left(left: bool) -> void:
+	_facing = -1.0 if left else 1.0
+
+
+func _apply_turn(delta: float) -> void:
+	_turn = move_toward(_turn, _facing, FACE_TURN_SPEED * delta)
+	_sprite.flip_h = false
+	_sprite.scale = Vector2(_turn * _squash.x, _squash.y)
+
+
 func _process(delta: float) -> void:
+	_apply_turn(delta)
 	if _raiding:
 		var fox := _target as FarmFox
 		if fox == null or not is_instance_valid(fox) \
@@ -107,9 +125,9 @@ func _process(delta: float) -> void:
 	# a stojac pies patrzy na lisa.
 	var dx := position.x - before.x
 	if absf(dx) > 0.3:
-		_sprite.flip_h = dx < 0.0
+		_face_left(dx < 0.0)
 	elif absf(_target.position.x - position.x) > 4.0:
-		_sprite.flip_h = _target.position.x < position.x
+		_face_left(_target.position.x < position.x)
 
 	# Susy zamiast sunięcia. Faza idzie od PRZEBYTEJ drogi, wiec pies
 	# podskakuje tylko wtedy, gdy naprawde biegnie, a stojac stoi spokojnie.
@@ -126,7 +144,7 @@ func _process(delta: float) -> void:
 	# Lekkie sciskanie przy ziemi i rozciaganie w locie — stary trik
 	# animacji, dzieki ktoremu ruch przestaje wygladac jak przesuwanie
 	# obrazka.
-	_sprite.scale = Vector2(1.0 + 0.06 * (1.0 - lift), 1.0 + 0.08 * lift)
+	_squash = Vector2(1.0 + 0.06 * (1.0 - lift), 1.0 + 0.08 * lift)
 
 
 ## Rusza za lisem. Wolane przez farme, gdy lis wejdzie na wybieg.
@@ -156,7 +174,7 @@ func raid(fox: Node2D, door: Vector2) -> void:
 	go.tween_interval(notice)
 	go.tween_callback(func() -> void:
 		_dust.emitting = true
-		_sprite.flip_h = door.x < position.x)
+		_face_left(door.x < position.x))
 	go.tween_property(self, "position", door + Vector2(18, 16), 0.7) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	go.tween_property(_sprite, "modulate:a", 0.0, 0.2)
@@ -172,13 +190,14 @@ func _go_home() -> void:
 	_chasing = false
 	_target = null
 	_dust.emitting = false
-	set_process(false)
+	# E1b: _process zostaje wlaczony - dokreca obrot w trakcie powrotu.
+	set_process(true)
 	_sprite.position.y = _rest_y
-	_sprite.scale = Vector2.ONE
+	_squash = Vector2.ONE
 	_sprite.texture = _stand
 	# Do budy biegnie przodem: w lewo = odwrocony.
-	_sprite.flip_h = _home.x < position.x
+	_face_left(_home.x < position.x)
 	var back := create_tween()
 	back.tween_property(self, "position", _home, 0.9) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	back.tween_callback(func() -> void: _sprite.flip_h = false)
+	back.tween_callback(func() -> void: _face_left(false))
