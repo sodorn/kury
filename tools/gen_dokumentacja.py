@@ -142,6 +142,16 @@ OPISY = {
                                "rzuca).", "Simulation._end_outbreak"),
     "disease.calm_hours_max": ("h ZEGARA", "Najdluzszy spokoj po ognisku. Losowany z przedzialu "
                                "min..max.", "Simulation._end_outbreak"),
+    "disease.exp_from_hens": ("ptakow", "Od tylu ptakow na fermie zaraza rosnie wykladniczo (13.1.0): "
+                              "szansa wybuchu i tempo roznoszenia.", "FarmState.disease_size_factor"),
+    "disease.exp_double_hens": ("ptakow", "Co tyle ptakow ponad prog szansa i tempo zarazy sie "
+                                "podwajaja (15 -> 100 ptakow ok. 100x czesciej niz 20).",
+                                "FarmState.disease_size_factor"),
+    "disease.spread_min_seconds": ("s", "Najszybsze roznoszenie: zaraza nie przechodzi czesciej niz "
+                                   "co tyle sekund.", "Simulation._spread_outbreak"),
+    "disease.mutation_speedup": ("x", "Po kazdym przeskoku na inna rase (mutacji) zaraza roznosi sie "
+                                 "tyle razy szybciej; po pierwszym przezywa polowa mniej, po drugim "
+                                 "nikt.", "Simulation._mutate_outbreak"),
     # ------------------------------------------------------------------ fox
     "fox.grace_minutes": ("min ZEGARA", "Przez tyle minut od zalozenia fermy lis nie przychodzi.",
                           "Simulation._advance_fox"),
@@ -183,6 +193,13 @@ OPISY = {
                                       "Game.poke_lurking_fox, Simulation._advance_fox"),
     "fox.lurk_comeback_max_minutes": ("min", "Najdluzszy czas powrotu lisa wygonionego z krzakow.",
                                       "Game.poke_lurking_fox"),
+    "fox.night_chance_per_hen": ("ulamek", "Noc (13.1.0): lis przychodzi najwyzej raz na noc; szansa "
+                                 "na te noc = tyle na kazdego ptaka (0,01 = 10 kur 10%).",
+                                 "FarmState.night_fox_chance, Simulation._advance_fox"),
+    "fox.night_chance_max": ("ulamek", "Najwieksza szansa nocnego lisa (0,9 = 90%).",
+                             "FarmState.night_fox_chance"),
+    "fox.night_coop_block_per_level": ("ulamek", "W nocy zamiast plotu chroni kurnik: tyle na poziom "
+                                       "(poziom 1 = 10% ... 10 = 100%).", "FarmState.night_coop_block"),
     "fox.visit_max_minutes": ("min ZEGARA", "Bezpiecznik: lis nie zostaje dluzej, nawet gdy nie zebral "
                               "lupu (np. przez limit strat przy nadrabianiu).",
                               "FarmState.fox_visit_seconds"),

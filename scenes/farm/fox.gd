@@ -235,6 +235,10 @@ func _refresh_counter() -> void:
 			or (phase == Phase.LURK and Game.state != null and Game.state.fox_lurk_taps > 0))
 	_counter.max_value = maxi(1, Game.state.fox_hp_max if Game != null and Game.state != null else 1)
 	_counter.value = left
+	# 13.1.0: pasek nie wychodzi poza ekran (lis przy krawedzi wybiegu).
+	var sx := maxf(0.01, absf(global_scale.x))
+	var left_edge := clampf(global_position.x - 100.0 * sx, 12.0, 1068.0 - 200.0 * sx)
+	_counter.position.x = (left_edge - global_position.x) / sx
 
 
 func set_decals(node: Node2D) -> void:

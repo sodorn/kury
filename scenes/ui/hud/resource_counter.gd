@@ -22,8 +22,12 @@ func _ready() -> void:
 	_icon.texture = icon
 
 
+## 13.1.0: duze liczby skrocone (500k, 12k), pasza w tonach.
+@export var is_feed := false
+
+
 func set_value(value: float) -> void:
-	var text := NumberFormat.amount_only(value) if is_money else NumberFormat.grouped(int(value))
+	var text := NumberFormat.compact_feed(value) if is_feed else NumberFormat.compact(value)
 	_set_text(value, text)
 
 

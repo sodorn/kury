@@ -74,10 +74,11 @@ static func build() -> Theme:
 	# pod drugim i latwo kliknac nie ten co trzeba. Kupno ciemniejsze (zloto),
 	# sprzedaz jasniejsza (blada zielen), ubicie chorej sztuki — przygaszona
 	# czerwien, zeby nikt nie nacisnal jej odruchowo.
+	# 13.1.0 (wlasciciel 29.11): wszedzie KUP zielone, SPRZEDAJ zolte.
 	theme.set_type_variation("BuyButton", "Button")
-	_apply_button(theme, "BuyButton", GOLD_DARK)
+	_apply_button(theme, "BuyButton", GREEN)
 	theme.set_type_variation("SellButton", "Button")
-	_apply_button(theme, "SellButton", SELL_GREEN)
+	_apply_button(theme, "SellButton", GOLD)
 	theme.set_type_variation("CullButton", "Button")
 	_apply_button(theme, "CullButton", CULL_RED)
 

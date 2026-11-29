@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  INSTRUKCJA OBSLUGI *** gra w wersji 13.0.7
+  INSTRUKCJA OBSLUGI *** gra w wersji 13.1.0
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -146,8 +146,8 @@
 
   Kazdy dorosly ptak zjada 13 kg paszy na godzine, pisklę 0.5 tego. Na starcie
   kilogram paszy kosztuje 2.00 zl (cena jak w sklepie rolniczym). W sklepie sa
-  dwa przyciski: worek 20 kg za 40 zl i big-bag 500 kg za 800 zl. Wieksze
-  opakowanie jest tansze za kilogram.
+  dwa przyciski: worek 20 kg za 40 zl i big-bag 500 kg za 800 zl i cysterna 10
+  t za 16 000 zl. Wieksze opakowanie jest tansze za kilogram.
 
   ZANIM WYJDZIESZ Z GRY: kup paszy na cala przerwe. Kury jedza tez wtedy, gdy
   nie grasz, a magazyn trzyma tylko tyle jaj, ile sie w nim miesci - reszta

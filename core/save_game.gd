@@ -74,6 +74,9 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"outbreak_dead": state.outbreak_dead,
 		"outbreak_breed": state.outbreak_breed,
 		"outbreak_survive": state.outbreak_survive,
+		"outbreak_stage": state.outbreak_stage,
+		"fox_night_key": state.fox_night_key,
+		"fox_night_at": state.fox_night_at,
 		"outbreak_saved": state.outbreak_saved,
 		"disease_calm": state.disease_calm,
 		"fox_visit_left": state.fox_visit_left,
@@ -140,6 +143,9 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	# pierwszej chorej (Simulation._outbreak_breed_of).
 	state.outbreak_breed = String(data.get("outbreak_breed", ""))
 	state.outbreak_survive = clampf(float(data.get("outbreak_survive", 0.0)), 0.0, 1.0)
+	state.outbreak_stage = clampi(int(data.get("outbreak_stage", 0)), 0, 2)
+	state.fox_night_key = int(data.get("fox_night_key", -1))
+	state.fox_night_at = maxf(0.0, float(data.get("fox_night_at", 0.0)))
 	state.outbreak_saved = maxi(0, int(data.get("outbreak_saved", 0)))
 	state.disease_calm = maxf(0.0, float(data.get("disease_calm", 0.0)))
 	state.fox_massacre = false

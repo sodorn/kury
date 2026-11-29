@@ -402,38 +402,36 @@ func _build_incubator() -> void:
 
 ## Sklep: jaja, pasza, weterynaria i karty ras ze zdjeciem.
 func _build_shop() -> void:
-	# Jaja idą partiami (economy.egg_sale_lot), najstarsze najpierw. Gdy
-	# zostalo mniej niz partia, przycisk sprzedaje resztke - inaczej zgnilaby.
-	_add_action(true,
-			func() -> bool: return Game.state.egg_count() > 0,
-			func() -> String:
-				var n := mini(Game.egg_sale_lot(), Game.state.egg_count())
-				var lot := Game.state.oldest_eggs(n)
-				return tr("PANEL_SELL_EGGS") % [
-					NumberFormat.eggs(n), NumberFormat.money(FarmState.eggs_worth(lot))],
-			_on_sell_eggs)
-	# 13.0 (wlasciciel 26.11): drugi przycisk - sprzedaj 80% jaj z magazynu.
-	var sell_most := _grid_button(&"SellButton")
-	sell_most.name = "SellEggsMost"
-	sell_most.pressed.connect(_on_sell_eggs_share)
-	_actions.add_child(sell_most)
-	_refreshers.append(func() -> void:
-		var n := _eggs_share_count()
-		sell_most.disabled = n <= 0
-		sell_most.text = tr("PANEL_SELL_EGGS_SHARE") % [NumberFormat.eggs(n),
-				NumberFormat.money(FarmState.eggs_worth(Game.state.oldest_eggs(n)))])
+	# 13.1.0 (wlasciciel 29.11): dwie kolumny jak przy kurach - KUP po lewej
+	# (zielone), SPRZEDAJ po prawej (zolte), od najmniejszej ilosci u gory.
+	var cols := HBoxContainer.new()
+	cols.name = "TradeColumns"
+	cols.add_theme_constant_override("separation", 12)
+	_actions.add_child(cols)
+	var buy_col := VBoxContainer.new()
+	buy_col.name = "BuyColumn"
+	var sell_col := VBoxContainer.new()
+	sell_col.name = "SellColumn"
+	for col: VBoxContainer in [buy_col, sell_col]:
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 10)
+		cols.add_child(col)
+	var buy_head := Label.new()
+	buy_head.theme_type_variation = &"GroupLabel"
+	buy_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	buy_head.text = tr("PANEL_SHOP_BUY_FEED")
+	buy_col.add_child(buy_head)
+	var sell_head := buy_head.duplicate() as Label
+	sell_head.text = tr("PANEL_SHOP_SELL_EGGS")
+	sell_col.add_child(sell_head)
 
-	# Pasza (wlasciciel 25.11): dwa zwykle przyciski obok siebie - worek
-	# i big-bag z data/rozbudowy.json. Cena za kg spada z poziomem magazynu.
-	var feed_row := HBoxContainer.new()
-	feed_row.name = "FeedRow"
-	feed_row.add_theme_constant_override("separation", 12)
-	_actions.add_child(feed_row)
+	# Pasza: worek, big-bag i 10 t (ta ostatnia suwakiem - to 16 000 zl).
 	for option in FarmState.feed_option_count():
-		var feed_button := _grid_button(&"")
+		var big := option >= 2
+		var feed_button: Button = _grid_slide(&"BuyButton") if big else _grid_button(&"BuyButton")
 		feed_button.name = "Feed%d" % option
 		feed_button.pressed.connect(func() -> void: _on_buy_feed(option))
-		feed_row.add_child(feed_button)
+		buy_col.add_child(feed_button)
 		_refreshers.append(func() -> void:
 			var pack := Game.state.feed_pack(option)
 			# small_money: przy tanszym magazynie worek kosztuje np. 34,40 zl,
@@ -443,6 +441,48 @@ func _build_shop() -> void:
 			text = text.left(1).to_upper() + text.substr(1)
 			feed_button.disabled = Game.state.money < float(pack["price"])
 			feed_button.text = text)
+
+	# Jaja: partia (100), 80% i wszystkie.
+	var sell_lot := _grid_button(&"SellButton")
+	sell_lot.name = "SellEggs"
+	sell_lot.pressed.connect(_on_sell_eggs)
+	sell_col.add_child(sell_lot)
+	_refreshers.append(func() -> void:
+		var n := mini(Game.egg_sale_lot(), Game.state.egg_count())
+		sell_lot.disabled = n <= 0
+		sell_lot.text = tr("PANEL_SELL_EGGS") % [NumberFormat.eggs(n if n > 0 else Game.egg_sale_lot()),
+				NumberFormat.money(FarmState.eggs_worth(Game.state.oldest_eggs(n)))])
+	# 13.0 (wlasciciel 26.11): sprzedaj 80% jaj z magazynu.
+	var sell_most := _grid_button(&"SellButton")
+	sell_most.name = "SellEggsMost"
+	sell_most.pressed.connect(_on_sell_eggs_share)
+	sell_col.add_child(sell_most)
+	_refreshers.append(func() -> void:
+		var n := _eggs_share_count()
+		sell_most.disabled = n <= 0
+		sell_most.text = tr("PANEL_SELL_EGGS_SHARE") % [NumberFormat.compact(n),
+				NumberFormat.money(FarmState.eggs_worth(Game.state.oldest_eggs(n)))])
+	# 13.1.0: sprzedaj wszystkie jaja.
+	var sell_all := _grid_button(&"SellButton")
+	sell_all.name = "SellEggsAll"
+	sell_all.pressed.connect(_on_sell_eggs_all)
+	sell_col.add_child(sell_all)
+	_refreshers.append(func() -> void:
+		var n := Game.state.egg_count()
+		sell_all.disabled = n <= 0
+		sell_all.text = tr("PANEL_SELL_EGGS_ALL") % [NumberFormat.compact(n),
+				NumberFormat.money(Game.state.eggs_value())])
+
+	# 13.1.0 (wlasciciel 29.11): sprzedaj 80% kur i kogutow kazdej rasy
+	# (zostaja min. 3 kury i 1 kogut kazdej rasy). Suwakiem - to cale stado.
+	var sell_flock := _grid_slide(&"SellButton")
+	sell_flock.name = "SellFlockMost"
+	sell_flock.pressed.connect(_on_sell_flock_share)
+	_actions.add_child(sell_flock)
+	_refreshers.append(func() -> void:
+		var plan: Array = Game.sell_flock_share_value()
+		sell_flock.disabled = int(plan[0]) <= 0
+		sell_flock.text = tr("PANEL_SELL_FLOCK_SHARE") % [int(plan[0]), NumberFormat.money(float(plan[1]))])
 
 	# Weterynaria: leku nie ma (12.20) — szczepienie chroni zdrowe stado.
 	# Od 12.25 zwykly przycisk, bez suwaka (wlasciciel 25.11).
@@ -683,9 +723,14 @@ func _add_purchase(building_id: String, slide_key: String, effect_provider: Call
 		if next.visible:
 			next.text = effect_provider.call(upgrade))
 	var slide := _add_action(false,
-			func() -> bool: return Game.state.money >= float(
+			func() -> bool: return Game.upgrade_block_reason(building_id).is_empty() \
+					and Game.state.money >= float(
 					Game.state.next_building_upgrade(building_id).get("price", 0)),
-			func() -> String: return tr(slide_key) % NumberFormat.money(float(
+			func() -> String:
+				var blocked := Game.upgrade_block_reason(building_id)
+				if not blocked.is_empty():
+					return blocked
+				return tr(slide_key) % NumberFormat.money(float(
 					Game.state.next_building_upgrade(building_id).get("price", 0))),
 			func() -> void: _on_upgrade(building_id),
 			func() -> bool: return not Game.state.next_building_upgrade(building_id).is_empty(),
@@ -818,6 +863,19 @@ func _on_sell_eggs_share() -> void:
 	var earned := Game.sell_eggs(sold)
 	if earned > 0.0:
 		_flash(tr("PANEL_SOLD") % [NumberFormat.eggs(sold), NumberFormat.money(earned)])
+
+
+func _on_sell_eggs_all() -> void:
+	var n := Game.state.egg_count()
+	var earned := Game.sell_eggs(0)
+	if earned > 0.0:
+		_flash(tr("PANEL_SOLD") % [NumberFormat.eggs(n), NumberFormat.money(earned)])
+
+
+func _on_sell_flock_share() -> void:
+	var done: Array = Game.sell_flock_share()
+	if int(done[0]) > 0:
+		_flash(tr("PANEL_FLOCK_SOLD") % [int(done[0]), NumberFormat.money(float(done[1]))])
 
 
 func _on_buy_feed(option: int = 0) -> void:

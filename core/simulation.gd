@@ -325,6 +325,13 @@ static func _advance_disease(state: FarmState, step: float, out: Dictionary, bud
 						state.outbreak_dead += 1
 		index -= 1
 
+	# 1b. 13.1.0 (wlasciciel 29.11): rasa wymarla na zaraze - zaraza mutuje
+	#     i przeskakuje na inna rase (najwyzej dwa razy; po drugim nikt nie
+	#     przezywa).
+	if state.outbreak_on and state.outbreak_stage < 2 and state.sick_count() == 0 \
+			and state.outbreak_breed != "" and not state.owns_breed(state.outbreak_breed):
+		_mutate_outbreak(state, out, budget)
+
 	# 2. Ognisko w toku: co spread_seconds zaraza przechodzi na kolejna kure,
 	#    az zarazi zaplanowana liczbe albo zabraknie zdrowych bez szczepienia.
 	if state.outbreak_on:
@@ -373,6 +380,7 @@ static func _start_outbreak(state: FarmState, out: Dictionary, budget: int) -> v
 	var steps := int(round((high - low) / step))
 	state.outbreak_survive = minf(high, low + step * randi_range(0, steps))
 	state.outbreak_breed = first.breed_id
+	state.outbreak_stage = 0
 	var target := 0
 	for hen: Chicken in state.chickens:
 		if hen.breed_id == first.breed_id and not hen.sick and not hen.vaccinated:
@@ -389,13 +397,39 @@ static func _start_outbreak(state: FarmState, out: Dictionary, budget: int) -> v
 	_spread_outbreak(state, out, budget, 0.0)
 
 
+## Mutacja: zaraza szuka nowej rasy z niezaszczepionymi ptakami. Gdy nie ma
+## takiej, ognisko wygasa normalnie.
+static func _mutate_outbreak(state: FarmState, out: Dictionary, budget: int) -> void:
+	var first := _pick_for_infection(state, "")
+	if first == null:
+		return
+	state.outbreak_stage += 1
+	state.outbreak_breed = first.breed_id
+	state.outbreak_survive = 0.0 if state.outbreak_stage >= 2 else state.outbreak_survive * 0.5
+	var target := 0
+	for hen: Chicken in state.chickens:
+		if hen.breed_id == first.breed_id and not hen.sick and not hen.vaccinated:
+			target += 1
+	state.outbreak_left = target
+	state.outbreak_timer = 0.0
+	out["outbreak_jump"] = first.breed_id
+	out["outbreak_jump_stage"] = state.outbreak_stage
+	_log(out, "outbreak_jump", {"breed": first.breed_id, "stage": state.outbreak_stage})
+	_spread_outbreak(state, out, budget, 0.0)
+
+
 ## Kolejne zarazenia w trwajacym ognisku. Przy grze w tle zaraza staje, gdy
 ## straty plus chore dobija do bezpiecznika strat (polowa stada) — po powrocie
 ## gracza ognisko rusza dalej i mozna jeszcze zaszczepic reszte.
 static func _spread_outbreak(state: FarmState, out: Dictionary, budget: int, real: float) -> void:
 	if state.outbreak_left <= 0:
 		return
-	var gap := maxf(1.0, float(GameData.balance().get("disease", {}).get("spread_seconds", 60.0)))
+	var disease: Dictionary = GameData.balance().get("disease", {})
+	# 13.1.0: duze stado roznosi szybciej (wykladniczo), mutacja jeszcze szybciej.
+	var gap := float(disease.get("spread_seconds", 60.0)) \
+			/ FarmState.disease_size_factor(state.chickens.size()) \
+			/ pow(maxf(1.0, float(disease.get("mutation_speedup", 2.0))), state.outbreak_stage)
+	gap = maxf(float(disease.get("spread_min_seconds", 1.0)), gap)
 	state.outbreak_timer -= real
 	while state.outbreak_timer <= 0.0 and state.outbreak_left > 0:
 		if _losses(out) + state.sick_count() >= budget:
@@ -431,6 +465,7 @@ static func _end_outbreak(state: FarmState, out: Dictionary) -> void:
 	state.outbreak_saved = 0
 	state.outbreak_breed = ""
 	state.outbreak_survive = 0.0
+	state.outbreak_stage = 0
 	state.disease_timer = 0.0
 
 
@@ -555,6 +590,31 @@ static func _advance_fox(state: FarmState, step: float, out: Dictionary, budget:
 		_fox_at_fence(state, out, budget, offline)
 		return
 
+	# 2b. 13.1.0 (wlasciciel 29.11): w nocy lis przychodzi najwyzej raz.
+	#     Na poczatku nocy jedna kostka z szansa 1% na ptaka (max 90%); gdy
+	#     wypadnie, lis przychodzi o losowej porze tej nocy. Godzinna kostka
+	#     w nocy nie leci.
+	var now := _clock_start + float(out.get("_t", 0.0))
+	if Daylight.is_night(now):
+		var key := Daylight.night_key(now)
+		if state.fox_night_key != key:
+			state.fox_night_key = key
+			state.fox_night_at = 0.0
+			if randf() < state.night_fox_chance():
+				var until := Daylight.next_day(now) - now
+				state.fox_night_at = now + randf_range(0.0, maxf(0.0, until - 1800.0))
+		state.fox_roll_timer = 0.0
+		if state.fox_night_at <= 0.0 or now < state.fox_night_at:
+			return
+		state.fox_night_at = 0.0
+		var night_lurk := 0.0 if offline else state.fox_lurk_seconds()
+		if night_lurk > 0.0:
+			state.fox_lurk_left = night_lurk
+			out["fox_lurking"] = int(out.get("fox_lurking", 0)) + 1
+			return
+		_fox_at_fence(state, out, budget, offline)
+		return
+
 	# 3. Kostka: co roll_minutes minut ZEGARA z szansa chance - tak samo
 	#    w grze i w tle (wlasciciel 25.11: "w kazdej godzinie jakas szansa").
 	#    Wczesniej w tle kostka leciala raz na dobe, a licznik uzbierany przez
@@ -588,7 +648,11 @@ static func _advance_fox(state: FarmState, step: float, out: Dictionary, budget:
 ## Lis stoi pod plotem. Plot losuje, czy go zawroci; jesli nie, lis wchodzi.
 static func _fox_at_fence(state: FarmState, out: Dictionary, budget: int,
 		offline: bool) -> void:
-	if randf() < state.fox_block_chance():
+	# 13.1.0: w nocy kury sa w kurniku - chroni kurnik (10% na poziom), nie plot.
+	var block := state.fox_block_chance()
+	if Daylight.is_night(_clock_start + float(out.get("_t", 0.0))):
+		block = state.night_coop_block()
+	if randf() < block:
 		out["fox_blocked"] = int(out["fox_blocked"]) + 1
 		_log(out, "fox_blocked")
 		return

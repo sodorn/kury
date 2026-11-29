@@ -51,5 +51,20 @@ static func clock_for_day_seconds(day_seconds: float) -> float:
 	return t - start
 
 
+## 13.1.0: najblizsza chwila dnia od `unix` (wschod slonca), krok 5 min,
+## najwyzej 36 h do przodu. W dzien zwraca `unix`.
+static func next_day(unix: float) -> float:
+	var t := unix
+	while is_night(t) and t - unix < 36.0 * 3600.0:
+		t += 300.0
+	return t
+
+
+## Klucz nocy: kolejny numer "doby od poludnia do poludnia" czasu polskiego.
+## Cala noc (wieczor i ranek) ma ten sam klucz.
+static func night_key(unix: float) -> int:
+	return int(floor((unix + 3600.0 - 43200.0) / 86400.0))
+
+
 static func is_night_now() -> bool:
 	return is_night(Time.get_unix_time_from_system())
