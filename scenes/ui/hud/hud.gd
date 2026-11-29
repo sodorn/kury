@@ -98,6 +98,76 @@ func _ask_farm(title_key: String, action: Callable) -> void:
 	_root.add_child(panel)
 
 
+## 13.6.0: lista ferm (nazwa + kod) do wyboru.
+func _pick_farm(title_key: String, action: Callable) -> void:
+	for old_name: String in ["FarmPicker", "FoxFarmAsk"]:
+		var old := _root.get_node_or_null(old_name)
+		if old != null:
+			old.queue_free()
+	var picker := FarmPicker.new()
+	picker.name = "FarmPicker"
+	picker.title_key = title_key
+	picker.picked.connect(action)
+	_root.add_child(picker)
+
+
+## Okno z pytaniem i wlasna zawartoscia (klawiatura, przyciski).
+func _dialog(text: String) -> Array:
+	var old := _root.get_node_or_null("FoxFarmAsk")
+	if old != null:
+		old.queue_free()
+	var panel := PanelContainer.new()
+	panel.name = "FoxFarmAsk"
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.custom_minimum_size = Vector2(620, 0)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 16)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = text
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(title)
+	_root.add_child(panel)
+	return [panel, box]
+
+
+func _ask_gift_amount(code: String, name: String) -> void:
+	var parts := _dialog(tr("ADMIN_GIFT_AMOUNT") % ("„%s” · %s" % [Game.farm_label(name), code]))
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	var keypad := CodeKeypad.new()
+	keypad.amount_mode = true
+	box.add_child(keypad)
+	keypad.submitted.connect(func(amount: String) -> void:
+		panel.queue_free()
+		Game.admin_gift(code, int(amount)))
+	var cancel := Button.new()
+	cancel.text = tr("ADMIN_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
+
+
+func _ask_curse(code: String, name: String) -> void:
+	var parts := _dialog(tr("ADMIN_CURSE_ASK") % ("„%s” · %s" % [Game.farm_label(name), code]))
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	var go := Button.new()
+	go.name = "CurseGo"
+	go.text = tr("ADMIN_CURSE_DO")
+	go.custom_minimum_size = Vector2(0, 100)
+	go.pressed.connect(func() -> void:
+		panel.queue_free()
+		Game.admin_curse(code))
+	box.add_child(go)
+	var cancel := Button.new()
+	cancel.text = tr("ADMIN_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
+
+
 ## 13.1.0 (wlasciciel 29.11): zebatka z opcjami - wersja gry i kod fermy.
 func _make_options() -> void:
 	var options := OptionsPanel.new()
@@ -125,13 +195,15 @@ func _make_admin_bar() -> void:
 	# 13.1.1: na dole ekranu - u gory zaslanial komunikaty.
 	_admin_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_admin_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_admin_bar.offset_top = -240
+	_admin_bar.offset_top = -330
 	_admin_bar.offset_bottom = -40
 	var actions := {
 		"+1000 zł": func() -> void: Game.admin_add_money(1000.0),
 		"Przywołaj lisa": func() -> void: Game.admin_call_fox(),
 		"Lis na innej fermie": func() -> void: _ask_farm("ADMIN_FOX_ELSEWHERE_TITLE", Game.admin_fox_elsewhere),
 		"Zaraza na innej fermie": func() -> void: _ask_farm("ADMIN_PLAGUE_ELSEWHERE_TITLE", Game.admin_plague_elsewhere),
+		"Prezent": func() -> void: _pick_farm("ADMIN_PICK_GIFT_TITLE", _ask_gift_amount),
+		"Rzuć urok": func() -> void: _pick_farm("ADMIN_PICK_CURSE_TITLE", _ask_curse),
 		"Zabij psa": func() -> void: Game.admin_kill_dog(),
 		"Wywołaj zarazę": func() -> void: Game.admin_outbreak(),
 		"Dzień": func() -> void: Daylight.force = 0,

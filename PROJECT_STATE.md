@@ -4,7 +4,25 @@ Trwaly punkt odniesienia miedzy sesjami. Aktualizowany po kazdym etapie.
 
 ## Stan
 
-- Aktualny etap: **ETAP 11** (wersja 13.5.0, wlasciciel 29.11): 30 rysunkow
+- Aktualny etap: **ETAP 11** (wersja 13.6.0, wlasciciel 29.11 12:29):
+  ZAPIS WARUNKOWY - Cloud.base_updated_at (stempel wiersza, -1 = brak),
+  pulled_updated_at, push: PATCH ...&updated_at=eq.<base> albo (base -1)
+  POST resolution=ignore-duplicates, oba return=representation; 0 wierszy
+  -> push_conflict(was_insert) -> Game pobiera i bierze serwer
+  (_conflict_pull). Baza na dysku user://cloud_base.cfg (Cloud.set_base /
+  stored_base). Game._cloud_synced blokuje wysylke do pierwszego pobrania
+  (ponowienie co 30 s), _fresh_farm: zajety kod nowej fermy -> nowy kod.
+  Pobranie: ten sam stempel co baza -> stan lokalny, inaczej serwer.
+  Rozkazy: ORDER_KINDS + "naprawa", "prezent"; order_found(kind, at,
+  payload); FarmState.orders_done {rodzaj: czas}, 7 dni; apply_repair
+  (poziomy tylko w gore, kury dokladane, money), apply_gift.
+  FarmState.farm_name (clean_farm_name, 24 znaki); Opcje -> RenameSheet;
+  Game.farm_label / farm_title (kod tylko admin i wlasciciel);
+  list_farms: name:payload->farm_name i filtr wszystkich ORDER_KINDS.
+  HUD admina: Prezent / Rzuc urok -> FarmPicker (scenes/ui/panels/
+  farm_picker.gd) -> CodeKeypad.amount_mode / potwierdzenie.
+  Workflow rozkaz-dla-fermy.yml. Naprawa 784697 wyslana tym workflowem.
+- Poprzednio (wersja 13.5.0, wlasciciel 29.11): 30 rysunkow
   budynkow {coop,storage,incubator}_l0..l9.svg z tools/gen_levels.py (plotno
   480x440, ziemia y 404, drzwi kurnika w stalym miejscu); farm.gd
   BUILDING_LOOKS -> prefiks, _building_look(prefix, poziom) z cache.
@@ -498,7 +516,8 @@ tools/       gen_ground.py          generator tla i przedniego plotu
 - Gracza rozpoznaje **kod farmy**: losowy identyfikator zapisany przy
   pierwszym uruchomieniu (`user://player_id.txt`), pokazywany w magazynie.
   Bez logowania i hasla — kto zna kod, ten ma dostep do tej farmy.
-- Rozstrzyganie konfliktow: wygrywa nowszy zapis (po `saved_at`). Uwaga na
+- (Do 13.5) Rozstrzyganie konfliktow: wygrywa nowszy zapis (po `saved_at`).
+  OD 13.6.0 zapis warunkowy po stemplu updated_at - patrz sekcja Stan. Uwaga na
   przyszlosc: przy recznym wpisaniu cudzego kodu na urzadzeniu z nowszym
   zapisem lokalnym serwer przegra. Gdy dojdzie UI do przepisywania kodu,
   trzeba tam wymusic pobranie z serwera niezaleznie od czasu.

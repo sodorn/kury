@@ -13,8 +13,8 @@ Zasady:
 - Zrobione pozycje przenosimy do PROJECT_STATE.md i usuwamy stąd.
 - Kolejność etapów: od najmniejszej roboty i największego zysku.
 
-Stan na 29.11.2026: wersja 13.5.0 (wyglad budynkow wedlug poziomow).
-Wczesniej 13.4.0 (pochod kur, drzwi kurnika).
+Stan na 29.11.2026: wersja 13.6.0 (nazwy ferm, prezent, urok, bezpieczny zapis).
+Wczesniej 13.5.0 (wyglad budynkow wedlug poziomow). Wczesniej 13.4.0 (pochod kur, drzwi kurnika).
 Wczesniej 13.3.0 (owczarek i kangal, nazwy poziomow).
 Wczesniej 13.2.0 (lis schowany w krzakach). Wczesniej 13.1.0
 (zasady i przyciski) - szczegoly w release_notes/.
@@ -90,8 +90,22 @@ Juz bylo zrobione przed ta notatka (dla porzadku):
 - [x] (13.5.0) Kazdy z 10 poziomow kurnika, magazynu i inkubatora ma wlasny
       rysunek pasujacy do nazwy (od budy z palet do palacyku)
 
+### 13.6.0 - nazwy ferm, prezent, urok, bezpieczny zapis (notatka 29.11 12:29)
+- [x] (13.6.0) PRIORYTET: zapis na serwer warunkowy (stempel updated_at) -
+      stara karta/urzadzenie nie cofa juz fermy; nic nie leci przed
+      pierwszym pobraniem; zapis co 8 s (czesciej niz zadane 1 min)
+- [x] (13.6.0) PRIORYTET: naprawa fermy 784697 (kurnik poziom 2 "drewniany
+      kurnik", inkubator 1->2, +7 kur leghorn/rhode/szabo) - rozkaz
+      "naprawa_784697", dziala po wejsciu gracza na 13.6.0 (do 7 dni)
+- [x] (13.6.0) Opcje -> "Nazwij ferme"; inni widza tylko nazwe (albo "Ferma
+      Bez Nazwy"), admin nazwy i kody
+- [x] (13.6.0) Admin: "Prezent" (lista ferm -> kwota) i "Rzuc urok" (lista
+      ferm -> zaraza)
+- [x] (13.6.0) Workflow "Rozkaz dla fermy" (naprawa/prezent/zaraza/lis bez gry)
+- [x] (13.6.0) Poradniki: INSTRUKCJA.txt (gen_instrukcja.py), SCIAGAWKA.md 8/8a/8b
+
 Dalej (bez zmian): A2, A3, A6, A8, A9?, A11, B (reszta), C, C2, C3, D, E1a,
-E1b (kundle), E2, F.
+E1b (kundle), E2, F, G (prezenty i uroki dla graczy).
 
 ---------------------------------------------------------------------------
 
@@ -278,6 +292,26 @@ F6. Dwie mapy, minigra z głuszcem — dopiero po wszystkim powyżej.
 F7. APK na Androida — brak Android SDK w środowisku Claude.
 F8. Zdjęcia ras w sklepie — brak plików.
 
+## ETAP G — prezenty i uroki dla graczy (plan wlasciciela 29.11)
+
+Dzis (13.6.0) "Prezent" i "Rzuc urok" ma tylko admin. Docelowo gracze:
+G1. Prezent od gracza: z WLASNYCH pieniedzy (odejmowane nadawcy przed
+    wyslaniem), limit dzienny (np. 1 prezent/dobe, max X zl), nadawca
+    widziany po nazwie fermy. Do decyzji: limity, czy kury/jaja tez.
+G2. Urok od gracza: platny (np. "u znachorki" za X zl), cooldown na
+    nadawce i ochrona celu (np. raz na 24 h, nie na fermie juz chorej, nie
+    na fermie bez internetu > 6 h). Ofiara widzi "urok od fermy <nazwa>"?
+    Do decyzji: anonimowo czy jawnie, czy jest "odczynianie".
+G3. Wymagane przed G1/G2: logowanie (D1). Dzis rozkaz moze wyslac kazdy,
+    kto zna klucz publiczny - przy graczach trzeba to robic funkcja po
+    stronie serwera (RPC), ktora sprawdza nadawce, odejmuje mu pieniadze
+    i pilnuje limitow.
+G4. Kolejka rozkazow: dzis jeden wiersz na rodzaj i ferme ("prezent_<kod>"),
+    wiec dwa prezenty przed wejsciem gracza -> dochodzi tylko ostatni.
+    Przy G1 osobna tabela "orders" (id, kod, rodzaj, dane, wykonany).
+G5. Nazwy ferm: dzis bez filtra brzydkich slow i bez unikalnosci (dwie
+    fermy moga sie nazywac tak samo). Przy graczach dodac filtr.
+
 ## ODRZUCONE
 
 - Kara za niecelne kliknięcie w lisa (telefon nie złapie dotyku,
@@ -288,6 +322,21 @@ F8. Zdjęcia ras w sklepie — brak plików.
 ---------------------------------------------------------------------------
 
 ## SKRZYNKA (nowe pomysły — dopisuj tutaj)
+
+- (13.6.0) Zapis warunkowy dziala tylko w nowych wersjach gry. Karta ze
+  stara wersja (do 13.5) wciaz nadpisuje bez sprawdzania, dopoki sie nie
+  przeladuje (Updater robi to sam przy nastepnej wersji).
+- (13.6.0) Pierwsze uruchomienie 13.6.0: gra nie zna jeszcze stempla, wiec
+  bierze stan z serwera (moze zgubic najwyzej kilka sekund gry sprzed
+  aktualizacji).
+- (13.6.0) Pole "Nazwij ferme" to zwykle pole tekstowe Godota - na
+  telefonie sprawdzic, czy klawiatura systemowa sie pokazuje i polskie
+  litery wchodza. Jesli nie - wlasna klawiatura liter jak przy kodzie.
+- (13.6.0) Dodatkowe "zabezpieczenie" z notatki: historia zapisow (D2)
+  i przywracanie fermy z kopii (D4) - nadal do zrobienia.
+- (13.6.0) Wiersze rozkazow naprawa_/prezent_ beda widoczne na liscie ferm
+  w starych wersjach gry (filtr znal tylko lis_/zaraza_) - znika po
+  aktualizacji.
 
 - (13.0.6) Wlasciciel zglosil, ze kury jedza pasze w nocy. Kod wdrozony
   tego nie robi (sprawdzone na paczce z serwera). Jesli dalej widac

@@ -345,8 +345,46 @@ func _test_options() -> void:
 	var version := panel.find_child("OPTIONS_VERSION", true, false) as Label
 	_check(version != null and version.text == GameData.VERSION, "w opcjach widac wersje gry")
 	_shot("opcje.png")
+	# 13.6.0: nazwa fermy.
+	var name_label := panel.find_child("OPTIONS_FARM_NAME", true, false) as Label
+	_check(name_label != null, "w opcjach jest nazwa fermy")
+	(panel.find_child("Rename", true, false) as Button).pressed.emit()
+	await _frames(5)
+	_check(panel.is_renaming(), "przycisk Nazwij ferme otwiera okienko")
+	var edit := panel.find_child("NameEdit", true, false) as LineEdit
+	edit.text = "  Kurza   Wolka  "
+	_shot("opcje_nazwa.png")
+	(panel.find_child("RenameSheet", true, false).find_child("Ok", true, false) as Button).pressed.emit()
+	await _frames(5)
+	_check(not panel.is_renaming() and Game.state.farm_name == "Kurza Wolka",
+			"OK zapisuje nazwe (jest '%s')" % Game.state.farm_name)
+	_check(name_label.text == "Kurza Wolka", "nazwa widoczna w opcjach")
 	panel.close()
 	await _frames(5)
+	# 13.6.0: admin - Prezent i Rzuc urok z lista ferm.
+	var hud := _main.get_node("Hud")
+	hud.call("_pick_farm", "ADMIN_PICK_GIFT_TITLE", Callable(hud, "_ask_gift_amount"))
+	await _frames(5)
+	var picker := _main.get_node_or_null("Hud/Root/FarmPicker") as FarmPicker
+	_check(picker != null, "Prezent otwiera liste ferm")
+	if picker != null:
+		picker.show_rows([
+			{"player_id": "130090", "updated_at": 1795700000, "name": "Kolega", "unlocked": []},
+			{"player_id": "555123", "updated_at": 1795600000, "name": "", "unlocked": []},
+		], true)
+		await _frames(3)
+		var pick := picker.find_child("Farm_555123", true, false) as Button
+		_check(pick != null and pick.text.contains("Ferma Bez Nazwy") and pick.text.contains("555123"),
+				"lista admina: nazwa i kod")
+		_shot("admin_prezent_lista.png")
+		pick.pressed.emit()
+		await _frames(5)
+		var ask := _main.get_node_or_null("Hud/Root/FoxFarmAsk")
+		_check(ask != null, "po wyborze fermy okno kwoty")
+		_shot("admin_prezent_kwota.png")
+		if ask != null:
+			ask.queue_free()
+	await _frames(3)
 
 
 func _test_shop() -> void:
@@ -1681,12 +1719,16 @@ func _test_achievements() -> void:
 	# Udawana odpowiedz serwera: dwie cudze fermy.
 	ach._on_farms_listed([
 		{"player_id": "130090", "updated_at": 1795700000, "unlocked": ["leghorn", "rhode", "marans", "cemani"]},
-		{"player_id": "555123", "updated_at": 1795600000, "unlocked": ["leghorn"]},
+		{"player_id": "555123", "updated_at": 1795600000, "name": "Zielona Grzeda", "unlocked": ["leghorn"]},
 	], true)
 	await _frames(5)
 	var row := farms.get_node_or_null("Farm_130090") as Button
-	_check(row != null and row.text.contains("130090") and row.text.contains("4/"),
-			"cudza ferma na liscie z kodem i kartami")
+	# 13.6.0: inni gracze widza tylko nazwe, bez kodu.
+	_check(row != null and not row.text.contains("130090") and row.text.contains("Ferma Bez Nazwy")
+			and row.text.contains("4/"), "cudza ferma na liscie z nazwa (bez kodu) i kartami")
+	var named := farms.get_node_or_null("Farm_555123") as Button
+	_check(named != null and named.text.contains("Zielona Grzeda") and not named.text.contains("555123"),
+			"nazwana ferma pokazuje nazwe")
 	_check(farms.get_node_or_null("Farm_" + Cloud.player_id) != null, "wlasna ferma na liscie")
 	_shot("osiagniecia_fermy.png")
 	row.pressed.emit()

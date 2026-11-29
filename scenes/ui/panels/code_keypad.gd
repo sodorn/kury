@@ -19,6 +19,12 @@ signal changed(code: String)
 ## Gracz nacisnal klawisz zatwierdzenia przy komplecie cyfr.
 signal submitted(code: String)
 
+## 13.6.0: tryb kwoty (prezent admina) - dowolna liczba cyfr do
+## `amount_digits`, bez zera na poczatku, z dopiskiem "zł". Ustawic przed
+## dodaniem do drzewa.
+var amount_mode := false
+var amount_digits := 7
+
 var _code := ""
 var _display: Label
 var _keys: Array[Button] = []
@@ -67,13 +73,25 @@ func _make_key(label: String) -> Button:
 		key.pressed.connect(_erase)
 	else:
 		key.pressed.connect(func() -> void:
-			if _code.length() == LENGTH:
+			if _complete():
 				submitted.emit(_code))
 	return key
 
 
+func _max_len() -> int:
+	return amount_digits if amount_mode else LENGTH
+
+
+func _complete() -> bool:
+	if amount_mode:
+		return not _code.is_empty() and int(_code) > 0
+	return _code.length() == LENGTH
+
+
 func _type(digit: String) -> void:
-	if _code.length() >= LENGTH:
+	if _code.length() >= _max_len():
+		return
+	if amount_mode and _code.is_empty() and digit == "0":
 		return
 	_code += digit
 	_refresh()
@@ -100,6 +118,12 @@ func clear() -> void:
 
 ## Puste miejsca pokazujemy kreskami, zeby bylo widac, ilu cyfr brakuje.
 func _refresh() -> void:
+	if amount_mode:
+		_display.text = "%s zł" % (_code if not _code.is_empty() else "0")
+		_accept.disabled = not _complete()
+		for key in _keys:
+			key.disabled = _code.length() >= _max_len()
+		return
 	var shown := ""
 	for i in LENGTH:
 		if i > 0:

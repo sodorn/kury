@@ -277,9 +277,9 @@ i katalog `D:\GIT\kury`.
  8. BAZA - KOPIA ZAPASOWA
 ================================================================================
 
-  STAN NA DZIS: automatycznej kopii NIE MA. Jesli tabela zniknie,
-  fermy przepadaja. Zrobienie tego automatem jest w kolejce
-  (POMYSLY_BUGI_SUGESTIE.TXT, punkt 4.3).
+  AUTOMAT (od 13.x): workflow "kopia-farm.yml" codziennie zapisuje cala
+  tabele do kopie/saves-RRRR-MM-DD.json w repozytorium. Recznie:
+  Actions -> "Kopia farm" -> Run workflow.
 
   Recznie, z PowerShella - caly stan bazy do pliku:
 
@@ -290,13 +290,51 @@ i katalog `D:\GIT\kury`.
       $stamp = Get-Date -Format "yyyy-MM-dd_HHmm"
       $data | ConvertTo-Json -Depth 20 | Out-File "D:\GIT\kopie\saves_$stamp.json" -Encoding utf8
 
-  (katalog D:\GIT\kopie trzeba raz zalozyc)
-
   Recznie, z panelu Supabase:
       SQL Editor -> select * from public.saves;  -> przycisk pobrania CSV
 
-  Supabase na darmowym planie robi tez wlasne kopie, ale nie polegaj
-  na nich przy czyms, na czym Ci zalezy.
+
+================================================================================
+ 8a. JAK GRA ZAPISUJE (od 13.6.0)
+================================================================================
+
+  - Co 8 s (i przy wyjsciu z karty) zapis lokalny + wysylka na serwer.
+  - Kolumna updated_at to "stempel" wiersza. Gra pamieta stempel, od
+    ktorego wyszla, i nadpisuje wiersz TYLKO, gdy na serwerze dalej lezy
+    ten sam stempel (PATCH ...&updated_at=eq.<stempel>).
+  - Ktos zapisal w miedzyczasie (drugi telefon, stara karta, stara wersja
+    gry)? Serwer zwraca 0 wierszy -> gra wczytuje nowszy stan z serwera
+    i pokazuje "Ferma byla zmieniona na innym urzadzeniu".
+  - Do pierwszego udanego pobrania z serwera gra nic nie wysyla.
+  - Wczesniej (do 13.5) wygrywal zegar urzadzenia - stara karta zapisywala
+    sie ze swiezym czasem i cofala ferme (tak stracila stan 784697).
+
+
+================================================================================
+ 8b. FERMA ADMINA (kod 000000) I ROZKAZY
+================================================================================
+
+  Pasek przyciskow na dole ekranu fermy 000000:
+    +1000 zl, Przywolaj lisa, Lis na innej fermie, Zaraza na innej fermie,
+    Prezent, Rzuc urok, Zabij psa, Wywolaj zaraze, Dzien, Noc, Auto.
+
+  Prezent   - lista ferm (nazwa + kod) -> kwota -> gracz dostaje pieniadze
+              i okienko "prezent od fermy <nazwa fermy admina>". 7 dni.
+  Rzuc urok - lista ferm -> potwierdzenie -> zaraza wg normalnej mechaniki
+              choroby. 6 h.
+  Lis/Zaraza na innej fermie - wpisanie kodu z klawiatury.
+
+  Admin w panelu osiagniec widzi nazwy I kody ferm. Gracze - tylko nazwy.
+
+  Jak to dziala: rozkaz to wiersz "<rodzaj>_<kod>" w tabeli saves
+  (lis_, zaraza_, naprawa_, prezent_). Gra gracza pyta o rozkazy co
+  minute i wykonuje kazdy raz. Dwa rozkazy tego samego rodzaju na te
+  sama ferme przed jej wejsciem do gry -> dojdzie tylko ostatni.
+
+  Bez gry: Actions -> "Rozkaz dla fermy" -> Run workflow:
+    rodzaj naprawa, kod 784697,
+    dane {"coop_level": 2, "incubator_level": 2, "hens": {"leghorn": 7}}
+  naprawa: poziomy tylko w gore, kury dokladane, "money" dodaje zlote.
 
 
 ================================================================================

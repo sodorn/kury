@@ -61,6 +61,8 @@ func _ready() -> void:
 	_test_require_code_after_break()
 	_test_failed_restore_keeps_identity()
 	_test_push_guards()
+	_test_cloud_stamp_decision()
+	_test_names_gifts_repair()
 	_test_event_rules()
 	_test_starving_farm()
 	_test_lay_fairness()
@@ -2258,6 +2260,7 @@ func _test_failed_restore_keeps_identity() -> void:
 ## cudzych farm pustym zapisem.
 func _test_push_guards() -> void:
 	Game.new_game()
+	Game._cloud_synced = true
 	var moj := Cloud.player_id
 	_check(not Game.may_push_to_cloud(),
 			"farma zalozona przed ekranem powitalnym czeka, nie leci na serwer")
@@ -2308,6 +2311,95 @@ func _test_push_guards() -> void:
 	_check(Cloud.player_id == "888888", "kod przeszedl na nas")
 	_check(Game.may_push_to_cloud(), "teraz wolno zapisywac te farme")
 	Cloud.set_player_id(moj)
+
+
+## 13.6.0 (ferma 784697 cofnela sie po aktualizacji): kto wygrywa przy
+## pobraniu - stan lokalny czy serwer - rozstrzyga stempel wiersza na
+## serwerze, nie zegar urzadzenia. I nic nie leci na serwer przed pobraniem.
+func _test_cloud_stamp_decision() -> void:
+	Game.new_game()
+	var moj := Cloud.player_id
+	Game.state.intro_seen = true
+	Game.state.money = 100.0
+	Game._cloud_synced = false
+	_check(not Game.may_push_to_cloud(), "przed pierwszym pobraniem nic nie wysylamy")
+	var zdalna := FarmState.new()
+	zdalna.intro_seen = true
+	zdalna.money = 50.0
+	zdalna.chickens.append(Chicken.create("rhode"))
+	var payload := SaveGame.to_dict(zdalna)
+	# Serwer ma ten sam stempel, od ktorego wyszlismy: lokalny stan zostaje.
+	Cloud.base_updated_at = 500
+	Cloud.pulled_updated_at = 500
+	Game._on_cloud_pulled(payload, true, moj)
+	_check(is_equal_approx(Game.state.money, 100.0), "ten sam stempel -> zostaje stan lokalny")
+	_check(Game.may_push_to_cloud(), "po pobraniu wolno zapisywac")
+	# Ktos inny zapisal (inny stempel): wygrywa serwer, nawet gdy lokalny
+	# zapis ma swiezszy zegar.
+	Cloud.pulled_updated_at = 600
+	Game._on_cloud_pulled(payload, true, moj)
+	_check(is_equal_approx(Game.state.money, 50.0), "inny stempel -> wygrywa serwer")
+	_check(Cloud.base_updated_at == 600, "baza przesunieta na stempel serwera")
+	# Nie znamy bazy (pierwsze uruchomienie 13.6.0): wygrywa serwer.
+	Game.state.money = 100.0
+	Cloud.base_updated_at = -1
+	Cloud.pulled_updated_at = 600
+	Game._on_cloud_pulled(payload, true, moj)
+	_check(is_equal_approx(Game.state.money, 50.0), "nieznana baza -> wygrywa serwer")
+	# Konflikt zapisu: blokada wysylki i stan z serwera bezwarunkowo.
+	Game.state.money = 100.0
+	Game._on_push_conflict(false)
+	_check(not Game.may_push_to_cloud(), "po konflikcie wstrzymujemy wysylke")
+	Cloud.base_updated_at = 700
+	Cloud.pulled_updated_at = 700
+	Game._on_cloud_pulled(payload, true, moj)
+	_check(is_equal_approx(Game.state.money, 50.0), "po konflikcie wygrywa serwer")
+	_check(Game.may_push_to_cloud(), "po pobraniu znow wolno zapisywac")
+	# Serwer nie ma tej fermy: mozna ja zalozyc.
+	Game._cloud_synced = false
+	Game._on_cloud_pulled({}, true, moj)
+	_check(Game._cloud_synced and Cloud.base_updated_at == -1, "brak wiersza -> wolno zalozyc")
+
+
+## 13.6.0: nazwa fermy, prezent, naprawa (ferma 784697), rozkazy raz.
+func _test_names_gifts_repair() -> void:
+	_check(FarmState.clean_farm_name("  Kurza \n  Wolka ") == "Kurza Wolka", "nazwa oczyszczona")
+	_check(FarmState.clean_farm_name("x".repeat(40)).length() == FarmState.FARM_NAME_MAX, "nazwa przycieta")
+	Game.new_game()
+	Game.state.farm_name = "Zielona"
+	var back: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
+	_check(back.farm_name == "Zielona", "nazwa przezywa zapis")
+	_check(Game.farm_label("") == "Ferma Bez Nazwy", "brak nazwy -> Ferma Bez Nazwy")
+	var moj := Cloud.player_id
+	_check(Game.farm_title("555123", "Zielona", false) == "„Zielona”",
+			"gracz widzi tylko nazwe cudzej fermy")
+	Cloud.player_id = Game.ADMIN_CODE
+	_check(Game.farm_title("555123", "", false).contains("555123"),
+			"admin widzi nazwe i kod")
+	Cloud.player_id = moj
+	# Prezent: pieniadze raz, nie drugi raz z tego samego rozkazu.
+	var now := Time.get_unix_time_from_system()
+	Game.state.money = 100.0
+	Game._on_order("prezent", now - 60.0, {"amount": 500, "from_name": "Admin"})
+	_check(is_equal_approx(Game.state.money, 600.0), "prezent dodaje pieniadze")
+	Game._on_order("prezent", now - 60.0, {"amount": 500, "from_name": "Admin"})
+	_check(is_equal_approx(Game.state.money, 600.0), "ten sam prezent nie dziala dwa razy")
+	Game._on_order("prezent", now - 8.0 * 86400.0, {"amount": 500})
+	_check(is_equal_approx(Game.state.money, 600.0), "prezent starszy niz 7 dni przepada")
+	var back2: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
+	_check(float(back2.orders_done.get("prezent", 0.0)) > 0.0, "wykonane rozkazy w zapisie")
+	# Naprawa: poziomy tylko w gore, kury dokladane.
+	Game.state.coop_level = 1
+	Game.state.incubator_level = 1
+	Game.state.storage_level = 3
+	var before := Game.state.chickens.size()
+	Game._on_order("naprawa", now - 30.0, {"coop_level": 2, "incubator_level": 2, "storage_level": 1,
+			"hens": {"leghorn": 7, "rhode": 7, "szabo": 7, "nieznana": 3}})
+	_check(Game.state.coop_level == 2 and Game.state.incubator_level == 2, "naprawa podnosi kurnik i inkubator")
+	_check(Game.state.storage_level == 3, "naprawa nigdy nie cofa poziomu")
+	_check(Game.state.chickens.size() == before + 21, "naprawa doklada 3x7 kur (jest %d)" % (Game.state.chickens.size() - before))
+	Game._on_order("naprawa", now - 30.0, {"coop_level": 2, "hens": {"leghorn": 7}})
+	_check(Game.state.chickens.size() == before + 21, "naprawa dziala raz")
 
 
 ## Limit jaj w magazynie. Istnieje po to, zeby gra nie przechodzila sie sama:
@@ -2889,6 +2981,7 @@ func _test_time_gap() -> void:
 	# Po wyczyszczeniu ciasteczek gra zaklada taka farme od razu, a gracz
 	# dopiero potem przepisuje kod swojej. Wysylka w tym oknie zasmieca baze.
 	Game.new_game()
+	Game._cloud_synced = true
 	Game.state.intro_seen = false
 	_check(not Game.may_push_to_cloud(),
 			"niepotwierdzona farma startowa nie leci na serwer")
