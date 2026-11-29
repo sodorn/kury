@@ -1602,6 +1602,10 @@
       Sprawdz farme w bazie
       uruchamia sie: recznie
 
+  sprawdz-zapis-warunkowy.yml
+      Sprawdz zapis warunkowy
+      uruchamia sie: recznie
+
   supabase-keepalive.yml
       Utrzymaj baze Supabase przy zyciu
       uruchamia sie: cron 17 4 * * * (UTC), recznie
