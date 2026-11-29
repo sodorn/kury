@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="130" viewBox="0 0 140 130">
+  <defs>
+    <radialGradient id="pvBody" cx="54" cy="56" r="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE3A3"/>
+      <stop offset="0.6" stop-color="#F2BE5C"/>
+      <stop offset="1" stop-color="#D99A3A"/>
+    </radialGradient>
+    <radialGradient id="pvHead" cx="94" cy="34" r="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE6AE"/>
+      <stop offset="1" stop-color="#EBB458"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#8A6A55" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="66" cy="121" rx="40" ry="7" fill="#6B8F4E" fill-opacity="0.28" stroke="none"/>
+    <!-- ogon: zloty z czarnymi koncami -->
+    <path d="M26 70Q6 52 14 30Q30 40 36 60Z" fill="#F2BE5C"/>
+    <path d="M14 30q4 10 10 14q-6-14-10-14Z" fill="#3A2E2A" stroke-width="2.5"/>
+    <path d="M20 78Q0 70 4 52Q20 56 30 68Z" fill="#E8AE4C"/>
+    <path d="M4 52q6 6 12 8q-6-10-12-8Z" fill="#3A2E2A" stroke-width="2.5"/>
+    <!-- tulow -->
+    <ellipse cx="64" cy="70" rx="44" ry="36" fill="url(#pvBody)"/>
+    <!-- czarne cetki-polksiezyce -->
+    <g fill="#3A2E2A" stroke="none">
+      <path d="M36 56q7 8 14 0q-7 3-14 0Z"/><path d="M58 46q7 8 14 0q-7 3-14 0Z"/>
+      <path d="M30 76q7 8 14 0q-7 3-14 0Z"/><path d="M48 92q7 8 14 0q-7 3-14 0Z"/>
+      <path d="M72 96q7 8 14 0q-7 3-14 0Z"/><path d="M90 80q7 8 14 0q-7 3-14 0Z"/>
+      <path d="M78 50q7 8 14 0q-7 3-14 0Z"/><path d="M28 94q6 6 12 0q-6 3-12 0Z"/>
+    </g>
+    <!-- nogi opierzone (portki z pior) -->
+    <path d="M58 106v14M58 118h-10M58 118h10" stroke="#8C97A8"/>
+    <path d="M82 106v14M82 118h-10M82 118h10" stroke="#8C97A8"/>
+    <path d="M50 98q8 2 12 0q0 8 6 12q-8 4-16-2q-4-4-2-10Z" fill="#F2BE5C"/>
+    <path d="M74 98q8 2 12 0q0 8 6 12q-8 4-16-2q-4-4-2-10Z" fill="#F2BE5C"/>
+    <!-- skrzydlo -->
+    <path d="M46 62Q68 52 84 72Q66 90 46 82Q38 72 46 62Z" fill="#E8AE4C"/>
+    <path d="M52 76q6 4 12 0M64 80q6 4 12 0" fill="none" stroke="#3A2E2A" stroke-width="3"/>
+    <!-- glowa -->
+    <circle cx="96" cy="42" r="23" fill="url(#pvHead)"/>
+    <!-- czubek: pionowy helm z pior -->
+    <path d="M80 30q-4-20 8-26q4 8 6 2q6-6 10 4q8-4 8 8q4 8-6 12q-14 6-26 0Z" fill="#F2BE5C"/>
+    <path d="M88 8q2 10 6 16M100 8q0 10 2 16" fill="none" stroke-width="2.5"/>
+    <!-- grzebien V (dwa malenkie rozki) -->
+    <path d="M108 26l2-7 3 6 3-5 0 8Z" fill="#EE8178" stroke-width="2.5"/>
+    <!-- broda i baczki -->
+    <path d="M98 54q6 14 18 8q4 6-4 12q-12 4-18-6q-4-8 4-14Z" fill="#F7CC74"/>
+    <path d="M86 48q-6 8 0 14q6 0 8-8Z" fill="#F7CC74" stroke-width="3"/>
+    <!-- dziob -->
+    <path d="M117 40l15 5-15 6Z" fill="#C9CED6"/>
+    <!-- oko -->
+    <circle cx="107" cy="38" r="4.2" fill="#6B4A33" stroke="none"/>
+    <circle cx="108.6" cy="36.4" r="1.5" fill="#FFFFFF" stroke="none"/>
+  </g>
+</svg>

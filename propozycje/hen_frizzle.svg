@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="130" viewBox="0 0 140 130">
+  <defs>
+    <radialGradient id="szBody" cx="60" cy="74" r="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#FCF5E8"/>
+      <stop offset="1" stop-color="#EBDDC6"/>
+    </radialGradient>
+    <linearGradient id="szTail" x1="20" y1="4" x2="48" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4A4048"/>
+      <stop offset="1" stop-color="#2C262C"/>
+    </linearGradient>
+    <linearGradient id="szComb" x1="84" y1="0" x2="114" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF9C92"/>
+      <stop offset="1" stop-color="#E86C62"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#8A6A55" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="66" cy="121" rx="44" ry="7" fill="#6B8F4E" fill-opacity="0.28" stroke="none"/>
+    <!-- wielki ogon pionowo w gore, wyzej niz glowa -->
+    <path d="M44 84Q14 70 18 30Q22 6 34 2Q30 34 52 70Z" fill="url(#szTail)"/>
+    <path d="M38 6q-6 20 4 40" fill="none" stroke="#6E6470" stroke-width="2.5"/>
+    <path d="M50 80Q34 56 44 16Q54 34 60 66Z" fill="#FCF5E8"/>
+    <!-- bardzo krotkie nozki -->
+    <path d="M62 112v6M62 118h-8M62 118h8" stroke="#F0B355"/>
+    <path d="M82 112v6M82 118h-8M82 118h8" stroke="#F0B355"/>
+    <!-- tulow nisko przy ziemi -->
+    <ellipse cx="70" cy="90" rx="40" ry="26" fill="url(#szBody)"/>
+    <!-- skrzydla opuszczone do ziemi, czarne lotki -->
+    <path d="M50 84Q74 74 94 88Q90 112 60 116Q44 110 50 84Z" fill="#F4EADA"/>
+    <path d="M56 104q14 6 30 0" fill="none" stroke="#2C262C" stroke-width="5"/>
+    <!-- szyja i glowa wysoko -->
+    <path d="M86 78q-4-18 6-30l18 4q4 14-4 30Z" fill="url(#szBody)"/>
+    <circle cx="102" cy="44" r="18" fill="#FFFFFF"/>
+    <!-- duzy pojedynczy grzebien -->
+    <path d="M86 32q2-14 8-6q2-16 9-4q4-14 9-2q5-10 8 4q2 6-4 10q-16 2-30-2Z" fill="url(#szComb)"/>
+    <!-- korale -->
+    <path d="M104 58q8 2 9 12q-9 2-12-6Z" fill="#E86C62"/>
+    <!-- dziob -->
+    <path d="M118 42l14 4-14 6Z" fill="#F7CF7A"/>
+    <!-- oko -->
+    <circle cx="109" cy="40" r="4" fill="#8A4A2A" stroke="none"/>
+    <circle cx="110.4" cy="38.6" r="1.4" fill="#FFFFFF" stroke="none"/>
+  </g>
+</svg>
