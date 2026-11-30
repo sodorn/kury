@@ -1,0 +1,32 @@
+# Raport zarazy z kopii godzinowych (saves_snapshots) - TYLKO ODCZYT.
+# Dla jednej fermy (kod albo fragment nazwy) wypisuje godzina po godzinie:
+# dorosle szczepione / nieszczepione, chore (w tym chore SZCZEPIONE),
+# pisklęta (chore), ognisko (rasa), zwloki wg przyczyny.
+# Wymaga sekretu SUPABASE_SERVICE_KEY.
+name: Raport zarazy z kopii
+
+on:
+  workflow_dispatch:
+    inputs:
+      kod:
+        description: "Kod fermy (6 cyfr) - albo puste i nazwa"
+        required: false
+        default: ""
+        type: string
+      nazwa:
+        description: "Fragment nazwy fermy"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  raport:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Raport
+        env:
+          KOD: ${{ inputs.kod }}
+          NAZWA: ${{ inputs.nazwa }}
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python3 tools/raport_zarazy.py
