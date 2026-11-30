@@ -114,6 +114,16 @@ K1. (właściciel 30.11, 14:13 i 14:14) KRZAKI na wybiegu.
         (nad inkubatorem i nad sklepem).
       Lis ma się chować także w nowych krzakach i stamtąd się go wypłasza
       (BUSH_TAP_RADIUS, lista krzaków w farm.gd / fox.gd).
+T3. (właściciel 30.11, 14:19) Tempo GRUP (jaja, pasza, lis, ...) w panelu
+    admina jest dziś ×1 i przy krokach o 1 (T1) da się je tylko zwiększać
+    - nie da się np. zwolnić lisa o połowę. Przeskalować SKALĘ wyświetlania
+    grup: to, co dziś jest ×1, ma być pokazane jako 10 (te same rzeczywiste
+    wartości, zmienia się tylko liczba na ekranie). Wtedy 5 = o połowę
+    wolniej, 20 = 2 razy szybciej, kroki „+” / „−” co 1 (= 0,1 dawnej
+    skali), najmniej 1 (= 0,1). Tempo CAŁEJ gry (dziś ×384) bez zmian.
+    Wewnętrznie (czas.json, wiersz „ustawienia_gry”, historia tempa)
+    wartości zostają jak są - przelicza tylko okienko (wyświetla ×10,
+    zapisuje /10), żeby nie psuć zapisów ani nadrabiania czasu.
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
     granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
     niebieskiego światła, mniej szarości.
