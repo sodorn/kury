@@ -18,6 +18,23 @@ w dokumentacji). Szczegóły: release_notes/.
 
 ## NASTĘPNE (zatwierdzone)
 
+!!! PRIORYTET
+Z4. (właściciel 30.11, 20:11) Upewnić się, że zaraza NIE MA PRAWA wybuchnąć,
+    gdy wszystkie dorosłe kury i koguty są zaszczepione.
+    - Ognisko może powstać tylko, gdy jest choć jeden NIEZASZCZEPIONY
+      dorosły ptak (kura albo kogut). Dopiero wtedy zaraza roznosi się
+      dalej w znany sposób (na pisklęta tej rasy, mutacja na inne rasy).
+    - Pisklęta same zarazy nie zaczynają - zarażają się tylko od chorej
+      dorosłej kury swojej rasy.
+    - Od 13.8.0 (Z1-Z3) kod i testy mówią, że tak jest. Mimo to sprawdzić
+      jeszcze raz WSZYSTKIE drogi na prawdziwych danych: losowanie wybuchu
+      (czy w ogóle rzuca kostką, gdy nie ma kogo zarazić), mutacja na inną
+      rasę, admin „Wywołaj zarazę” / „Rzuć urok” / rozkaz zaraza z innej
+      fermy, nadrabianie nieobecności, dorastanie pisklęcia w trakcie
+      ogniska (nieszczepione), wczytanie starego zapisu (czy flaga
+      szczepienia nie ginie), ferma 666478 jeśli właściciel widział
+      zarazę przy pełnym szczepieniu - poprosić o zrzut / godzinę.
+
 P1. (właściciel 30.11, 12:52, niepilne) „Wyślij przelew” i „Wyślij paszę”
     dla KAŻDEGO gracza. Prezenty działają (dochodzą po chwili - gra
     sprawdza rozkazy co 60 s).
