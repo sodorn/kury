@@ -36,6 +36,29 @@ func _ready() -> void:
 	_close.pressed.connect(_on_close)
 	Events.breed_unlocked.connect(_enqueue)
 	_style_frame()
+	_make_pair()
+
+
+## 14.0 (wlasciciel 30.11): kura i kogut obok siebie. Portret kury trafia do
+## poziomego rzedu, obok niego portret koguta (gdy rasa go ma).
+var _rooster_portrait: TextureRect
+var _pair: HBoxContainer
+
+
+func _make_pair() -> void:
+	var frame := _portrait.get_parent()
+	_pair = HBoxContainer.new()
+	_pair.name = "Pair"
+	_pair.add_theme_constant_override("separation", 12)
+	frame.remove_child(_portrait)
+	frame.add_child(_pair)
+	_pair.add_child(_portrait)
+	_rooster_portrait = TextureRect.new()
+	_rooster_portrait.name = "RoosterPortrait"
+	_rooster_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_rooster_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_rooster_portrait.clip_contents = true
+	_pair.add_child(_rooster_portrait)
 
 
 ## Zlota ramka wokol portretu. Budowana w kodzie, bo to jedyne miejsce
@@ -123,6 +146,13 @@ func _fill(breed: Dictionary) -> void:
 			NumberFormat.duration(Czas.to_real("jaja", float(breed.get("egg_seconds", 0))))],
 	]
 	_portrait.texture = _breed_image(breed)
+	var cock := String(breed.get("rooster_portrait", ""))
+	var has_cock := not cock.is_empty() and ResourceLoader.exists(cock)
+	_rooster_portrait.visible = has_cock
+	_rooster_portrait.texture = load(cock) as Texture2D if has_cock else null
+	var side := 440.0 if has_cock else 800.0
+	_portrait.custom_minimum_size = Vector2(side, side)
+	_rooster_portrait.custom_minimum_size = Vector2(side, side)
 
 
 ## Malowany portret rasy; bez niego zdjecie, a na koniec rysunek z wybiegu.

@@ -1025,14 +1025,19 @@ func _test_unlock_popup() -> void:
 	_check((popup.get_node("Sheet/Content/Congrats") as Label).text == tr("UNLOCK_CONGRATS")
 			and (popup.get_node("Sheet/Content/Title") as Label).text.contains("fermie"),
 			"gratulacje: masz nowa rase na fermie")
-	var portrait := popup.get_node("Sheet/Content/Frame/Portrait") as TextureRect
-	_check(portrait.texture != null and portrait.texture.resource_path.ends_with("cemani.webp"),
-			"w okienku malowany portret rasy (jest %s)" % (portrait.texture.resource_path if portrait.texture else "brak"))
+	var portrait := popup.get_node("Sheet/Content/Frame/Pair/Portrait") as TextureRect
+	_check(portrait.texture != null and portrait.texture.resource_path.ends_with("cemani_kura_portret.webp"),
+			"w okienku malowany portret kury (jest %s)" % (portrait.texture.resource_path if portrait.texture else "brak"))
+	var cock_portrait := popup.get_node("Sheet/Content/Frame/Pair/RoosterPortrait") as TextureRect
+	_check(cock_portrait.visible and cock_portrait.texture != null
+			and cock_portrait.texture.resource_path.ends_with("cemani_kogut_portret.webp"),
+			"14.0: obok portret koguta")
 	var sheet := popup.get_node("Sheet") as Control
 	var ekran := get_viewport().get_visible_rect().size
 	_check(sheet.size.y >= ekran.y * 0.85,
 			"okienko zajmuje prawie caly ekran (%.0f z %.0f px)" % [sheet.size.y, ekran.y])
-	_check(portrait.size.x >= 760.0, "portret jest wielki (%.0f px)" % portrait.size.x)
+	_check(portrait.size.x >= 420.0 and portrait.size.x + cock_portrait.size.x >= 860.0,
+			"portrety kury i koguta sa duze (%.0f + %.0f px)" % [portrait.size.x, cock_portrait.size.x])
 	_check(ekran.x >= sheet.get_global_rect().end.x and sheet.get_global_rect().position.x >= 0.0,
 			"okienko miesci sie w szerokosci ekranu")
 	_shot("okienko_rasy.png")

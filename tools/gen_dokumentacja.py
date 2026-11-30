@@ -268,11 +268,15 @@ OPISY_RAS = {
     "desc": ("klucz tekstu", "Krotki opis w sklepie."),
     "lore": ("klucz tekstu", "Dluzszy opis w oknie nowej rasy."),
     "rarity": ("klucz tekstu", "Rzadkosc (RARITY_COMMON itp.) - tylko napis."),
-    "sprite": ("sciezka res://", "Grafika kury na wybiegu."),
-    "rooster_sprite": ("sciezka res://", "Grafika koguta."),
+    "sprite": ("sciezka res://", "Miniaturka kury (wybieg, sklep): <id>_kura_miniaturka.svg/.png "
+               "(PNG 280x260 z alfa - rysowany w 2x, gra zmniejsza do 140x130)."),
+    "rooster_sprite": ("sciezka res://", "Miniaturka koguta: <id>_kogut_miniaturka.svg."),
     "photo": ("sciezka res://", "Zdjecie rasy (zapasowe - plikow na razie nie ma)."),
-    "portrait": ("sciezka res://", "Malowany portret rasy (tools/gen_portraits.py) w sklepie i w oknie "
-                 "nowej rasy. Pierwszy wybor przed zdjeciem i rysunkiem z wybiegu."),
+    "portrait": ("sciezka res://", "Portret kury (<id>_kura_portret.webp, 720x720) - Osiagniecia i okno "
+                 "nowej rasy. 14.0: malowane obrazy wlasciciela; 4 rasy maja jeszcze stary z "
+                 "tools/gen_portraits.py."),
+    "rooster_portrait": ("sciezka res://", "14.0: portret koguta (<id>_kogut_portret.webp). Opcjonalny - "
+                         "Osiagniecia pokazuja kure i koguta obok siebie, gdy jest."),
     "facts": ("lista kluczy tekstu", "Trzy ciekawostki o rasie w oknie nowej rasy (sprawdzone "
               "w zrodlach)."),
     "egg_seconds": ("s ZEGARA", "Co tyle sekund zegara kura znosi jajo przy tempie z data/czas.json "
@@ -1467,8 +1471,10 @@ def build():
     block("""
   1. data/breeds.json - nowy wpis (wszystkie pola z rozdzialu 7, nowe id)
   2. data/strings.csv - klucze name, desc, lore
-  3. grafiki: assets/sprites/animals/hen_*.svg, rooster_*.svg,
-     zdjecie assets/photos/<id>.jpg
+  3. grafiki (konwencja wlasciciela, 14.0):
+     assets/sprites/animals/<id>_kura_miniaturka.svg|png,
+     <id>_kogut_miniaturka.svg, assets/portraits/<id>_kura_portret.webp,
+     <id>_kogut_portret.webp
   4. testy maja na sztywno liczbe ras (17) i opis rasy w sklepie -
      do poprawy w tests/run_tests.gd""")
     head("Nowy poziom budynku")

@@ -289,6 +289,14 @@ func _test_data_files() -> void:
 		var breed_id: String = breed.get("id", "")
 		_check(breed_id != "", "rasa ma id")
 		_check(ResourceLoader.exists(breed.get("sprite", "")), "grafika rasy '%s'" % breed_id)
+		# 14.0: konwencja nazw wlasciciela <id>_<kura|kogut>_<miniaturka|portret>.
+		_check(String(breed.get("sprite", "")).get_file().begins_with(breed_id + "_kura_miniaturka.")
+				and String(breed.get("rooster_sprite", "")).get_file() == breed_id + "_kogut_miniaturka.svg"
+				and String(breed.get("portrait", "")).get_file() == breed_id + "_kura_portret.webp",
+				"14.0: nazwy plikow rasy '%s' wg konwencji" % breed_id)
+		var cock_port := String(breed.get("rooster_portrait", ""))
+		_check(cock_port.is_empty() or (cock_port.get_file() == breed_id + "_kogut_portret.webp"
+				and ResourceLoader.exists(cock_port)), "14.0: portret koguta '%s'" % breed_id)
 		_check(float(breed.get("egg_seconds", 0)) > 0.0, "czas znoszenia rasy '%s'" % breed_id)
 		var buy := int(breed.get("price", 0))
 		var sell := int(breed.get("sell_price", 0))

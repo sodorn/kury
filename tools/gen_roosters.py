@@ -122,7 +122,7 @@ def main() -> int:
 		slug = breed_id[:3]
 		svg = TEMPLATE.format(breed=breed_id, slug=slug, light=light, base=base,
 				dark=dark, tail=tail, comb=comb)
-		path = OUT / ("rooster_%s.svg" % breed_id)
+		path = OUT / ("%s_kogut_miniaturka.svg" % breed_id)
 		path.write_text(svg, encoding="utf-8")
 		print("zapisano %s" % path.relative_to(ROOT))
 	return 0

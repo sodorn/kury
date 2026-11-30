@@ -10,10 +10,10 @@
       "BREED_LEGHORN_FACT3"
     ],
     "rarity": "RARITY_COMMON",
-    "sprite": "res://assets/sprites/animals/hen_white.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_leghorn.svg",
+    "sprite": "res://assets/sprites/animals/leghorn_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/leghorn_kogut_miniaturka.svg",
     "photo": "res://assets/photos/leghorn.jpg",
-    "portrait": "res://assets/portraits/leghorn.webp",
+    "portrait": "res://assets/portraits/leghorn_kura_portret.webp",
     "egg_value": 0.7,
     "price": 35,
     "sell_price": 24,
@@ -22,7 +22,8 @@
       "#FFFFFF",
       "#F0F0F0",
       "#E4E4E4"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/leghorn_kogut_portret.webp"
   },
   {
     "id": "rhode",
@@ -35,10 +36,10 @@
       "BREED_RHODE_FACT3"
     ],
     "rarity": "RARITY_COMMON",
-    "sprite": "res://assets/sprites/animals/hen_brown.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_rhode.svg",
+    "sprite": "res://assets/sprites/animals/rhode_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/rhode_kogut_miniaturka.svg",
     "photo": "res://assets/photos/rhode.jpg",
-    "portrait": "res://assets/portraits/rhode.webp",
+    "portrait": "res://assets/portraits/rhode_kura_portret.webp",
     "egg_value": 0.8,
     "price": 45,
     "sell_price": 31,
@@ -47,7 +48,8 @@
       "#E0A06A",
       "#C8824C",
       "#9A4A24"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/rhode_kogut_portret.webp"
   },
   {
     "id": "szabo",
@@ -60,10 +62,10 @@
       "BREED_SZABO_FACT3"
     ],
     "rarity": "RARITY_COMMON",
-    "sprite": "res://assets/sprites/animals/hen_frizzle.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_szabo.svg",
+    "sprite": "res://assets/sprites/animals/szabo_kura_miniaturka.png",
+    "rooster_sprite": "res://assets/sprites/animals/szabo_kogut_miniaturka.svg",
     "photo": "res://assets/photos/szabo.jpg",
-    "portrait": "res://assets/portraits/szabo.webp",
+    "portrait": "res://assets/portraits/szabo_kura_portret.webp",
     "egg_value": 2.6,
     "price": 70,
     "sell_price": 49,
@@ -72,7 +74,8 @@
       "#FBEAD0",
       "#F3DCB8",
       "#FFF6E8"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/szabo_kogut_portret.webp"
   },
   {
     "id": "nagoszyja",
@@ -85,10 +88,10 @@
       "BREED_NAGOSZYJA_FACT3"
     ],
     "rarity": "RARITY_UNCOMMON",
-    "sprite": "res://assets/sprites/animals/hen_naked_neck.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_nagoszyja.svg",
+    "sprite": "res://assets/sprites/animals/nagoszyja_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/nagoszyja_kogut_miniaturka.svg",
     "photo": "res://assets/photos/nagoszyja.jpg",
-    "portrait": "res://assets/portraits/nagoszyja.webp",
+    "portrait": "res://assets/portraits/nagoszyja_kura_portret.webp",
     "egg_value": 5.8,
     "price": 90,
     "sell_price": 63,
@@ -97,7 +100,8 @@
       "#F0C098",
       "#DFA471",
       "#C08350"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/nagoszyja_kogut_portret.webp"
   },
   {
     "id": "marans",
@@ -110,10 +114,10 @@
       "BREED_MARANS_FACT3"
     ],
     "rarity": "RARITY_UNCOMMON",
-    "sprite": "res://assets/sprites/animals/hen_marans.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_marans.svg",
+    "sprite": "res://assets/sprites/animals/marans_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/marans_kogut_miniaturka.svg",
     "photo": "res://assets/photos/marans.jpg",
-    "portrait": "res://assets/portraits/marans.webp",
+    "portrait": "res://assets/portraits/marans_kura_portret.webp",
     "egg_value": 5.8,
     "price": 120,
     "sell_price": 84,
@@ -123,7 +127,8 @@
       "#4C4441",
       "#2B2624",
       "#D8C9A8"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/marans_kogut_portret.webp"
   },
   {
     "id": "araukana",
@@ -136,10 +141,10 @@
       "BREED_ARAUKANA_FACT3"
     ],
     "rarity": "RARITY_UNCOMMON",
-    "sprite": "res://assets/sprites/animals/hen_araukana.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_araukana.svg",
+    "sprite": "res://assets/sprites/animals/araukana_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/araukana_kogut_miniaturka.svg",
     "photo": "res://assets/photos/araukana.jpg",
-    "portrait": "res://assets/portraits/araukana.webp",
+    "portrait": "res://assets/portraits/araukana_kura_portret.webp",
     "egg_value": 5.9,
     "price": 150,
     "sell_price": 105,
@@ -162,10 +167,10 @@
       "BREED_JEDWABISTA_FACT3"
     ],
     "rarity": "RARITY_RARE",
-    "sprite": "res://assets/sprites/animals/hen_silkie.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_jedwabista.svg",
+    "sprite": "res://assets/sprites/animals/jedwabista_kura_miniaturka.png",
+    "rooster_sprite": "res://assets/sprites/animals/jedwabista_kogut_miniaturka.svg",
     "photo": "res://assets/photos/jedwabista.jpg",
-    "portrait": "res://assets/portraits/jedwabista.webp",
+    "portrait": "res://assets/portraits/jedwabista_kura_portret.webp",
     "egg_value": 12,
     "price": 180,
     "sell_price": 126,
@@ -176,7 +181,8 @@
       "#FFFFFF",
       "#FBF3E6",
       "#E9DBC4"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/jedwabista_kogut_portret.webp"
   },
   {
     "id": "serama",
@@ -189,10 +195,10 @@
       "BREED_SERAMA_FACT3"
     ],
     "rarity": "RARITY_RARE",
-    "sprite": "res://assets/sprites/animals/hen_serama.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_serama.svg",
+    "sprite": "res://assets/sprites/animals/serama_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/serama_kogut_miniaturka.svg",
     "photo": "res://assets/photos/serama.jpg",
-    "portrait": "res://assets/portraits/serama.webp",
+    "portrait": "res://assets/portraits/serama_kura_portret.webp",
     "egg_value": 11,
     "price": 220,
     "sell_price": 154,
@@ -214,10 +220,10 @@
       "BREED_BRAHMA_FACT3"
     ],
     "rarity": "RARITY_RARE",
-    "sprite": "res://assets/sprites/animals/hen_brahma.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_brahma.svg",
+    "sprite": "res://assets/sprites/animals/brahma_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/brahma_kogut_miniaturka.svg",
     "photo": "res://assets/photos/brahma.jpg",
-    "portrait": "res://assets/portraits/brahma.webp",
+    "portrait": "res://assets/portraits/brahma_kura_portret.webp",
     "egg_value": 8.5,
     "price": 250,
     "sell_price": 175,
@@ -240,10 +246,10 @@
       "BREED_CZUBATKA_FACT3"
     ],
     "rarity": "RARITY_RARE",
-    "sprite": "res://assets/sprites/animals/hen_polish.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_czubatka.svg",
+    "sprite": "res://assets/sprites/animals/czubatka_kura_miniaturka.png",
+    "rooster_sprite": "res://assets/sprites/animals/czubatka_kogut_miniaturka.svg",
     "photo": "res://assets/photos/czubatka.jpg",
-    "portrait": "res://assets/portraits/czubatka.webp",
+    "portrait": "res://assets/portraits/czubatka_kura_portret.webp",
     "egg_value": 15,
     "price": 280,
     "sell_price": 196,
@@ -252,7 +258,8 @@
       "#C9C2D4",
       "#504D5C",
       "#FFFFFF"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/czubatka_kogut_portret.webp"
   },
   {
     "id": "pavlovskaya",
@@ -265,10 +272,10 @@
       "BREED_PAVLOVSKAYA_FACT3"
     ],
     "rarity": "RARITY_EPIC",
-    "sprite": "res://assets/sprites/animals/hen_pavlovskaya.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_pavlovskaya.svg",
+    "sprite": "res://assets/sprites/animals/pavlovskaya_kura_miniaturka.png",
+    "rooster_sprite": "res://assets/sprites/animals/pavlovskaya_kogut_miniaturka.svg",
     "photo": "res://assets/photos/pavlovskaya.jpg",
-    "portrait": "res://assets/portraits/pavlovskaya.webp",
+    "portrait": "res://assets/portraits/pavlovskaya_kura_portret.webp",
     "egg_value": 19,
     "price": 400,
     "sell_price": 280,
@@ -277,7 +284,8 @@
       "#F3E7D2",
       "#C8A165",
       "#3A3038"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/pavlovskaya_kogut_portret.webp"
   },
   {
     "id": "feniks",
@@ -290,10 +298,10 @@
       "BREED_FENIKS_FACT3"
     ],
     "rarity": "RARITY_EPIC",
-    "sprite": "res://assets/sprites/animals/hen_phoenix.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_feniks.svg",
+    "sprite": "res://assets/sprites/animals/feniks_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/feniks_kogut_miniaturka.svg",
     "photo": "res://assets/photos/feniks.jpg",
-    "portrait": "res://assets/portraits/feniks.webp",
+    "portrait": "res://assets/portraits/feniks_kura_portret.webp",
     "egg_value": 20,
     "price": 500,
     "sell_price": 350,
@@ -315,10 +323,10 @@
       "BREED_DEATHLAYER_FACT3"
     ],
     "rarity": "RARITY_EPIC",
-    "sprite": "res://assets/sprites/animals/hen_deathlayer.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_deathlayer.svg",
+    "sprite": "res://assets/sprites/animals/deathlayer_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/deathlayer_kogut_miniaturka.svg",
     "photo": "res://assets/photos/deathlayer.jpg",
-    "portrait": "res://assets/portraits/deathlayer.webp",
+    "portrait": "res://assets/portraits/deathlayer_kura_portret.webp",
     "egg_value": 6.7,
     "price": 600,
     "sell_price": 420,
@@ -327,7 +335,8 @@
       "#FFFFFF",
       "#8E9AA3",
       "#D2CBBD"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/deathlayer_kogut_portret.webp"
   },
   {
     "id": "sultanka",
@@ -340,10 +349,10 @@
       "BREED_SULTANKA_FACT3"
     ],
     "rarity": "RARITY_EPIC",
-    "sprite": "res://assets/sprites/animals/hen_sultan.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_sultanka.svg",
+    "sprite": "res://assets/sprites/animals/sultanka_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/sultanka_kogut_miniaturka.svg",
     "photo": "res://assets/photos/sultanka.jpg",
-    "portrait": "res://assets/portraits/sultanka.webp",
+    "portrait": "res://assets/portraits/sultanka_kura_portret.webp",
     "egg_value": 19,
     "price": 800,
     "sell_price": 560,
@@ -352,7 +361,8 @@
       "#FFFFFF",
       "#E6DAC4",
       "#FDF8EE"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/sultanka_kogut_portret.webp"
   },
   {
     "id": "onagadori",
@@ -365,10 +375,10 @@
       "BREED_ONAGADORI_FACT3"
     ],
     "rarity": "RARITY_LEGENDARY",
-    "sprite": "res://assets/sprites/animals/hen_onagadori.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_onagadori.svg",
+    "sprite": "res://assets/sprites/animals/onagadori_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/onagadori_kogut_miniaturka.svg",
     "photo": "res://assets/photos/onagadori.jpg",
-    "portrait": "res://assets/portraits/onagadori.webp",
+    "portrait": "res://assets/portraits/onagadori_kura_portret.webp",
     "egg_value": 39,
     "price": 1500,
     "sell_price": 1050,
@@ -378,7 +388,8 @@
       "#F0DCB4",
       "#DEC390",
       "#FFF4DE"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/onagadori_kogut_portret.webp"
   },
   {
     "id": "dongtao",
@@ -391,10 +402,10 @@
       "BREED_DONGTAO_FACT3"
     ],
     "rarity": "RARITY_LEGENDARY",
-    "sprite": "res://assets/sprites/animals/hen_dongtao.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_dongtao.svg",
+    "sprite": "res://assets/sprites/animals/dongtao_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/dongtao_kogut_miniaturka.svg",
     "photo": "res://assets/photos/dongtao.jpg",
-    "portrait": "res://assets/portraits/dongtao.webp",
+    "portrait": "res://assets/portraits/dongtao_kura_portret.webp",
     "egg_value": 58,
     "price": 2500,
     "sell_price": 1750,
@@ -403,7 +414,8 @@
       "#C08A58",
       "#9E4529",
       "#D9A878"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/dongtao_kogut_portret.webp"
   },
   {
     "id": "cemani",
@@ -416,10 +428,10 @@
       "BREED_CEMANI_FACT3"
     ],
     "rarity": "RARITY_LEGENDARY",
-    "sprite": "res://assets/sprites/animals/hen_cemani.svg",
-    "rooster_sprite": "res://assets/sprites/animals/rooster_cemani.svg",
+    "sprite": "res://assets/sprites/animals/cemani_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/cemani_kogut_miniaturka.svg",
     "photo": "res://assets/photos/cemani.jpg",
-    "portrait": "res://assets/portraits/cemani.webp",
+    "portrait": "res://assets/portraits/cemani_kura_portret.webp",
     "egg_value": 93,
     "price": 4000,
     "sell_price": 2800,
@@ -429,6 +441,7 @@
       "#4A4654",
       "#2A2832",
       "#605C69"
-    ]
+    ],
+    "rooster_portrait": "res://assets/portraits/cemani_kogut_portret.webp"
   }
 ]
