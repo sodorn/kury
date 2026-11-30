@@ -129,7 +129,7 @@ A13. (właściciel 30.11, 15:06, NASTĘPNY RELEASE) „PARUVEX SP. Z O.O.” -
     - Obok łopaty (lewy dolny róg, widoczny tylko gdy leżą zwłoki) drugi
       okrągły przycisk: furgonetka z wielką parówką namalowaną na boku.
     - Kliknięcie -> okienko: „Zadzwonić do Janusza z firmy Paruvex Sp. z o.o.?”
-      [Zadzwoń] [Anuluj].
+      [Tak] [Anuluj] (zasada: każde potwierdzenie to „Tak” / „Anuluj”).
     - Po „Zadzwoń”: furgonetka przyjeżdża po losowym czasie 10-30 min
       (czas zegara). W tym czasie przycisk pokazuje, że Janusz jest
       w drodze (bez drugiego zamówienia).
@@ -139,6 +139,24 @@ A13. (właściciel 30.11, 15:06, NASTĘPNY RELEASE) „PARUVEX SP. Z O.O.” -
     - Zabiera to, co leży w chwili przyjazdu (łopatą można dalej chować za
       darmo). Zamówienie zapisane w stanie fermy - przyjazd także po
       powrocie do gry / przy nadrabianiu nieobecności.
+NF1. (właściciel 30.11, 15:09) NOWA FERMA z Opcji, z własnym kodem.
+    - W Opcjach (zębatka) na samej górze przycisk „Nowa ferma”.
+    - Kliknięcie -> okienko „Czy chcesz założyć nową fermę?” [Tak] [Anuluj].
+    - Po „Tak”: pole „Kod nowej fermy” (można wpisać własny, łatwy do
+      zapamiętania kod, np. 123123) albo zostawić losowy.
+    - Jeśli ferma o tym kodzie już istnieje na serwerze: komunikat np.
+      „Ferma o kodzie 123123 już istnieje - wybierz inny kod.” i nic się
+      nie zakłada.
+    - Jeśli kod jest wolny: zakładamy nową fermę pod tym kodem.
+    - Obecna ferma zostaje na serwerze pod starym kodem - da się do niej
+      wrócić przez „Wczytaj fermę z kodu” (przed założeniem przypomnieć
+      stary kod w okienku).
+    - Do ustalenia: format kodu (dziś 6 cyfr; czy dopuszczać litery /
+      dłuższe), zarezerwowane kody (000000 admin, 130090 kolegi).
+    - ZASADA dla całej gry: każde okienko potwierdzenia ma przyciski
+      „Tak” i „Anuluj”.
+    - Wiadomość właściciela urwała się na „na przykład można było sobie
+      nadać ...” - dopytać o resztę.
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
     granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
     niebieskiego światła, mniej szarości.
