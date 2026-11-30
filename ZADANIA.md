@@ -74,6 +74,19 @@ A12. (właściciel 30.11, 13:07) PANEL ADMINA zamiast przycisków na dole
       innej fermie, zaraza / rzuć urok), cała gra (tempo, godziny dnia,
       wyślij na wszystkie fermy).
     - Na fermie nie zostaje żaden przycisk admina poza heksagramem.
+GO1. (właściciel 30.11, 13:11) GAME OVER tylko wtedy, gdy realnie nie da
+    się grać dalej. Sprawdzić i poprawić Simulation.check_bankrupt:
+    - Gra TRWA, dopóki ferma ma kury, które mogą dać jaja (kura + kogut tej
+      rasy) - nawet przy 0 zł.
+    - Gra TRWA, gdy stać gracza na najtańszą kurę + koguta tej samej rasy
+      (może kupić i zacząć od nowa).
+    - Sama kura bez koguta, a pieniędzy na koguta brak = koniec (jaj nie
+      będzie). Tak samo, gdy ostatnia kura padnie, a pieniędzy nie starcza
+      na kurę + koguta.
+    - Liczyć też pisklęta i jaja w inkubatorze (wyrosną z nich kury
+      i koguty) oraz jaja w magazynie (można je sprzedać).
+    - Do ustalenia z właścicielem: kolejność z dopłatą ARiMR (A2, od 13.8.0
+      raz na dobę przychodzi PRZED game over).
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
     granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
     niebieskiego światła, mniej szarości.
