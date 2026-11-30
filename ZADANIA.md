@@ -68,11 +68,18 @@ A12. (właściciel 30.11, 13:07) PANEL ADMINA zamiast przycisków na dole
       (tylko ferma admina 000000).
     - Kliknięcie otwiera pełny panel jak Kurnik / Magazyn / Opcje - zasłania
       fermę, widać tylko panel.
-    - W panelu WSZYSTKIE akcje admina, ułożone sensownie w grupy, np.:
-      ta ferma (+1000 zł, przywołaj lisa, wywołaj zarazę, zabij psa, dzień /
-      noc / auto), inne fermy (wyślij przelew - dawny „Prezent”, lis na
-      innej fermie, zaraza / rzuć urok), cała gra (tempo, godziny dnia,
-      wyślij na wszystkie fermy).
+    - Panel podzielony na DWIE kategorie (właściciel 30.11, 16:02):
+      * LOKALNIE (przyciski ZIELONE jak „Kup”): efekt na fermie admina
+        ALBO na jednej wskazanej fermie (podajesz numer). Np.: +1000 zł,
+        dzień / noc / auto, przywołaj lisa, wywołaj zarazę, zabij psa - tu
+        lub na wskazanej fermie; wyślij przelew (dawny „Prezent”) na jedną
+        fermę; rzuć urok na jedną fermę.
+      * GLOBALNIE (przyciski ciemnopomarańczowe / złote jak „Sprzedaj”):
+        efekt na WSZYSTKICH fermach, na całą grę. Np.: tempo gry, godziny
+        dnia i nocy, dopłata ARiMR wł./wył. (GO1), „Wyślij na wszystkie
+        fermy”, a także dzień / noc, lis, zaraza na wszystkich fermach naraz.
+      * Każda funkcja, która ma sens w obu miejscach (dzień / noc, lis,
+        zaraza ...), jest w obu kategoriach.
     - Na fermie nie zostaje żaden przycisk admina poza heksagramem.
 GO1. (właściciel 30.11, 13:11) GAME OVER tylko wtedy, gdy realnie nie da
     się grać dalej. Sprawdzić i poprawić Simulation.check_bankrupt:
