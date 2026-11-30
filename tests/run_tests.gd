@@ -132,6 +132,9 @@ func _legacy_time() -> void:
 	bal["fox"]["grace_seconds"] = 1800.0 * s
 	bal["fox"]["comeback_min_seconds"] = 120.0 * s
 	bal["fox"]["comeback_max_seconds"] = 360.0 * s
+	# 14.0: plot startowy (poziom 0) daje 10% - stare testy lisa licza na
+	# "brak plotu" na starcie.
+	bal["buildings"]["guard"]["block_chance"] = 0.0
 	var d: Dictionary = bal["disease"]
 	d["roll_seconds"] = 60.0 * s
 	d["death_seconds"] = 300.0 * s
@@ -1634,7 +1637,9 @@ func _test_guard_migration() -> void:
 		var chciane: Array = oczekiwane[stary]
 		var plot := odczyt.guard_level
 		var pies := odczyt.dog_level
-		_check(plot == chciane[0], "obrona %d -> plot %d (jest %d)" % [stary, chciane[0], plot])
+		# 14.0 (zapis 9): plot przechodzi na 10 poziomow (0,1,2,3,4 -> 0,4,6,7,9).
+		var plot_nowy: int = [0, 4, 6, 7, 9][int(chciane[0])]
+		_check(plot == plot_nowy, "obrona %d -> plot %d (jest %d)" % [stary, plot_nowy, plot])
 		_check(pies == chciane[1], "obrona %d -> pies %d (jest %d)" % [stary, chciane[1], pies])
 
 
@@ -1892,6 +1897,13 @@ func _test_v138_rules() -> void:
 	_check(poke.fox_comeback_left == 0.0 and poke.fox_lurk_left <= 0.0,
 			"L2: lis przegnany przez owczarka nie wraca na pewno")
 	Game.state = stary
+	# --- 14.0: plot 10 poziomow - migracja zapisu 8 -> 9 ---
+	for pair: Array in [[0, 0], [1, 4], [2, 6], [3, 7], [4, 9]]:
+		var z8 := SaveGame.to_dict(_fresh_state(["leghorn"], 1.0))
+		z8["version"] = 8
+		z8["guard_level"] = pair[0]
+		var po: FarmState = SaveGame.from_dict(z8)["state"]
+		_check(po.guard_level == pair[1], "14.0: stary plot %d -> nowy poziom %d (jest %d)" % [pair[0], pair[1], po.guard_level])
 	# --- 13.8.1: rozkaz dziala dokladnie raz mimo zaokraglenia w zapisie ---
 	var sent := 1796034023.987654
 	var zapis: float = JSON.parse_string(JSON.stringify({"t": sent}))["t"]
@@ -2400,7 +2412,7 @@ func _test_upgrades_file() -> void:
 		return
 	var problemy := GameData.apply_upgrades(bal, plik)
 	_check(problemy.is_empty(), "rozbudowy.json bez bledow: %s" % ", ".join(problemy))
-	var ile := {"kurnik": 10, "magazyn": 10, "inkubator": 10, "plot": 4, "pies": 5}
+	var ile := {"kurnik": 10, "magazyn": 10, "inkubator": 10, "plot": 10, "pies": 5}
 	for lista: String in ile:
 		_check((plik.get(lista, []) as Array).size() == int(ile[lista]),
 				"rozbudowy.json: %s ma %d poziomow" % [lista, ile[lista]])
@@ -2447,10 +2459,18 @@ func _test_upgrades_file() -> void:
 		_check(stan.incubator_slots() == int(inkubator[i]["jaj"]) / 3,
 				"inkubator %d: %d jaj = %d pisklat naraz" % [i, inkubator[i]["jaj"], int(inkubator[i]["jaj"]) / 3])
 	var ploty: Array = plik["plot"]
-	for i in ploty.size():
-		stan.guard_level = i + 1
-		_check(is_equal_approx(stan.fox_block_chance(), float(ploty[i]["lis_zawraca_proc"]) / 100.0),
-				"plot %d: lis zawraca w %s%%" % [i + 1, ploty[i]["lis_zawraca_proc"]])
+	_check(ploty.size() == 10 and String(GameData.balance()["buildings"]["guard"]["name"]) == String(ploty[0]["nazwa"]),
+			"14.0: plot ma 10 poziomow, startowy z pliku")
+	for i in range(1, ploty.size()):
+		stan.guard_level = i
+		var gu: Dictionary = GameData.balance()["buildings"]["guard"]["upgrades"][i - 1]
+		_check(is_equal_approx(stan.fox_block_chance(), float(ploty[i]["lis_zawraca_proc"]) / 100.0)
+				and is_equal_approx(float(gu["build_seconds"]), Czas.parse(ploty[i]["budowa"])),
+				"plot %d: lis zawraca w %s%%, budowa %s" % [i + 1, ploty[i]["lis_zawraca_proc"], ploty[i]["budowa"]])
+	# 14.0: budowa plotu = polowa budowy kurnika na tym samym poziomie.
+	for i in range(1, ploty.size()):
+		_check(is_equal_approx(Czas.parse(ploty[i]["budowa"]) * 2.0, Czas.parse(plik["kurnik"][i]["budowa"])),
+				"14.0: plot %d buduje sie polowe czasu kurnika" % (i + 1))
 	var psy: Array = plik["pies"]
 	for i in psy.size():
 		stan.dog_level = i + 1
@@ -3601,14 +3621,18 @@ func _test_buildings() -> void:
 
 	# Obrona przed lisem.
 	_check(is_equal_approx(Game.state.fox_block_chance(), 0.0), "na starcie brak obrony")
-	_check(Game.upgrade_building("guard"), "plot da sie postawic")
+	_check(Game.upgrade_building("guard") and Game.state.is_building("guard"),
+			"14.0: rozbudowa plotu rusza (plot sie buduje)")
+	Game.state.construction.erase("guard")
+	Game.state.set_building_level("guard", 1)
 	var plot_upgrades: Array = GameData.balance().get("buildings", {}).get("guard", {}).get("upgrades", [])
 	_check(is_equal_approx(Game.state.fox_block_chance(),
 			float(plot_upgrades[0].get("block_chance", -1.0))),
 			"pierwszy plot zawraca lisa z szansa z balance.json")
 	# Ceny i szanse mozna stroic w balance.json. Pilnujemy tylko, zeby
 	# kazdy kolejny plot byl drozszy i lepszy od poprzedniego.
-	_check(plot_upgrades.size() == 4, "sa cztery poziomy plotu (jest tyle grafik)")
+	_check(plot_upgrades.size() == 9 and ((load("res://scenes/farm/farm.gd") as GDScript).get_script_constant_map()["FENCES"] as Array).size() == 10,
+			"14.0: 10 poziomow plotu (start + 9 rozbudow) i 10 grafik")
 	for i in plot_upgrades.size():
 		var cena := float(plot_upgrades[i].get("price", 0))
 		var szansa := float(plot_upgrades[i].get("block_chance", -1.0))
@@ -4213,8 +4237,8 @@ func _test_construction() -> void:
 	_check(is_equal_approx(state.money, 1000000.0 - cena), "odmowa niczego nie pobiera")
 	_empty_storage(Game.state)
 	_check(Game.upgrade_building("storage"), "inny budynek mozna budowac rownolegle")
-	_check(Game.upgrade_building("guard"), "plot nie ma czasu budowy")
-	_check(state.guard_level == 1 and not state.is_building("guard"), "plot stoi od razu")
+	_check(Game.upgrade_building("guard"), "14.0: plot tez mozna budowac rownolegle")
+	_check(state.guard_level == 0 and state.is_building("guard"), "14.0: plot sie buduje, nie stoi od razu")
 	var przed := _advance(state, (minuty * 60.0 - 30.0) * scale)
 	_check((przed.get("built", []) as Array).is_empty() and state.coop_level == 0,
 			"pol minuty przed koncem kurnik sie jeszcze buduje")

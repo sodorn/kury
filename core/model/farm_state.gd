@@ -981,6 +981,10 @@ func dog_kill_chance() -> float:
 
 func fox_block_chance() -> float:
 	var upgrade := current_building_upgrade("guard")
+	# 14.0: poziom 0 to plot ze startu (10%), a nie "brak plotu".
+	if upgrade.is_empty():
+		var base: Dictionary = GameData.balance().get("buildings", {}).get("guard", {})
+		return clampf(float(base.get("block_chance", 0.0)), 0.0, 1.0)
 	# Gorny poziom daje pelne 100%, czyli wylacza lisa calkowicie — tak zyczyl
 	# sobie wlasciciel. Wczesniej sufit wynosil 0,99.
 	return clampf(float(upgrade.get("block_chance", 0.0)), 0.0, 1.0)

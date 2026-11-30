@@ -11,7 +11,7 @@ extends RefCounted
 
 const PATH := "user://save.json"
 ## Numer formatu zapisu. Podnosic przy KAZDEJ zmianie ukladu pol.
-const VERSION := 8
+const VERSION := 9
 
 
 ## Zamienia stan gry na slownik gotowy do zapisu.
@@ -397,6 +397,13 @@ static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 	if from_version < 8:
 		_migrate_to_nature_time(data)
 		data["version"] = 8
+	if from_version < 9:
+		# 14.0: plot z 4 poziomow (0 = brak, 50/65/80/95%) na 10 (0 = start 10%,
+		# co 10% do 90%, poziom 9 = 95%). Najblizszy nowy poziom o tej samej
+		# albo wyzszej ochronie - nikt nie traci.
+		var old_guard := int(data.get("guard_level", 0))
+		data["guard_level"] = [0, 4, 6, 7, 9][clampi(old_guard, 0, 4)]
+		data["version"] = 9
 	return data
 
 

@@ -29,6 +29,11 @@ const FENCES: Array[Texture2D] = [
 	preload("res://assets/sprites/world/fence_front_2.svg"),
 	preload("res://assets/sprites/world/fence_front_3.svg"),
 	preload("res://assets/sprites/world/fence_front_4.svg"),
+	preload("res://assets/sprites/world/fence_front_5.svg"),
+	preload("res://assets/sprites/world/fence_front_6.svg"),
+	preload("res://assets/sprites/world/fence_front_7.svg"),
+	preload("res://assets/sprites/world/fence_front_8.svg"),
+	preload("res://assets/sprites/world/fence_front_9.svg"),
 ]
 ## Ile pikseli tekstury plotu wystaje PONIZEJ linii, na ktorej stoi sprajt.
 const FENCE_FOOT := 6.0
@@ -39,6 +44,11 @@ const FENCE_SIDES := [
 	preload("res://assets/sprites/world/fence_side_2.svg"),
 	preload("res://assets/sprites/world/fence_side_3.svg"),
 	preload("res://assets/sprites/world/fence_side_4.svg"),
+	preload("res://assets/sprites/world/fence_side_5.svg"),
+	preload("res://assets/sprites/world/fence_side_6.svg"),
+	preload("res://assets/sprites/world/fence_side_7.svg"),
+	preload("res://assets/sprites/world/fence_side_8.svg"),
+	preload("res://assets/sprites/world/fence_side_9.svg"),
 ]
 ## Tylny plot (podstawa na y=888) i boki (x=50 i x=1030, od y=850).
 const FENCE_BACK_BASE := 888.0
@@ -757,6 +767,14 @@ func _ensure_fence_parts() -> void:
 	back.centered = false
 	back.position = Vector2(0, FENCE_BACK_BASE)
 	$Objects.add_child(back)
+	# 14.0: plot tez sie buduje - tabliczka "Budowa" przy bramie.
+	var front := $Objects.get_node_or_null("FenceFront") as Node2D
+	if front != null:
+		_sync_construction(front, "guard")
+		var fence_sign := front.get_node_or_null("BuildSign") as Node2D
+		if fence_sign != null:
+			# Plot nie jest wysrodkowany (x = 0) - tabliczka nad brama.
+			fence_sign.position = Vector2(540.0 - 170.0, -260.0)
 	for i in FENCE_SIDE_XS.size():
 		var side := Sprite2D.new()
 		side.name = "FenceSide%d" % i

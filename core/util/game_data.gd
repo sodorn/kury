@@ -197,15 +197,17 @@ static func apply_upgrades(bal: Dictionary, file: Dictionary) -> Array[String]:
 				"eggs": int(lv.get("jaj", 0)),
 			}))
 
-	var fence: Array = _levels(file, "plot", 1, problems)
+	# 14.0 (wlasciciel 30.11): plot ma 10 poziomow jak kurnik - poziom 0 stoi
+	# od startu (10%), kolejne sie BUDUJA (budowa w naturze, polowa kurnika).
+	var fence: Array = _levels(file, "plot", 0, problems)
 	if not fence.is_empty():
 		var cfg: Dictionary = buildings.get_or_add("guard", {})
-		cfg["upgrades"] = fence.map(func(lv: Dictionary) -> Dictionary:
-			return {
-				"name": String(lv.get("nazwa", "")),
-				"price": float(lv.get("cena", 0)),
+		cfg["name"] = String(fence[0].get("nazwa", ""))
+		cfg["block_chance"] = clampf(float(fence[0].get("lis_zawraca_proc", 0)) / 100.0, 0.0, 1.0)
+		cfg["upgrades"] = fence.slice(1).map(func(lv: Dictionary) -> Dictionary:
+			return _common(lv).merged({
 				"block_chance": clampf(float(lv.get("lis_zawraca_proc", 0)) / 100.0, 0.0, 1.0),
-			})
+			}))
 
 	var dogs: Array = _levels(file, "pies", 1, problems)
 	if not dogs.is_empty():

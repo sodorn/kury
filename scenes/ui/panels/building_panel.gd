@@ -187,9 +187,10 @@ func _build_coop() -> void:
 				text += tr("PANEL_DOG_NEXT_QUIT") % [quit,
 						NumberFormat.amount_only(float(upgrade.get("quit_after", 0)))]
 			return text)
-	_add_purchase("guard", "PANEL_BUY_GUARD", func(upgrade: Dictionary) -> String:
-			return tr("PANEL_GUARD_NEXT") % [String(upgrade.get("name", "")),
-					int(round(float(upgrade.get("block_chance", 0.0)) * 100.0))])
+	# 14.0: plot sie BUDUJE jak kurnik (10 poziomow, pasek budowy).
+	_add_upgrade("guard", func(upgrade: Dictionary) -> String:
+			return tr("PANEL_GUARD_EFFECT") % int(round(float(upgrade.get("block_chance", 0.0)) * 100.0)),
+			"pies_plot")
 
 	_add_level_row(func() -> int: return Game.state.coop_level, _building_levels("coop"),
 			func() -> String: return _level_name("coop"))
@@ -202,9 +203,7 @@ func _build_coop() -> void:
 			func() -> String: return "%d / %d" % [Game.state.coop_occupied(), Game.state.coop_capacity()])
 	_add_row("PANEL_FOX_FENCE",
 			func() -> String:
-				if Game.state.guard_level <= 0:
-					return tr("PANEL_FOX_GUARD_NONE")
-				return "%s — %d%%" % [_owned_name("guard", Game.state.guard_level),
+				return tr("PANEL_GUARD_OWNED") % [Game.state.guard_level + 1, _level_name("guard"),
 						int(round(Game.state.fox_block_chance() * 100.0))])
 	_add_row("PANEL_FOX_DOG",
 			func() -> String:
@@ -658,7 +657,7 @@ func _new_slide() -> SlideButton:
 ## nastepny poziom, malym szarym drukiem nad nim. W trakcie budowy - pasek
 ## postepu z czasem do konca (czas ziemski). `effect_provider(upgrade)` mowi,
 ## co daje nastepny poziom ("55 miejsc dla ptakow").
-func _add_upgrade(building_id: String, effect_provider: Callable) -> void:
+func _add_upgrade(building_id: String, effect_provider: Callable, kind: String = "rozbudowy") -> void:
 	var next := _small_note()
 	_upgrades.add_child(next)
 	_refreshers.append(func() -> void:
@@ -687,7 +686,7 @@ func _add_upgrade(building_id: String, effect_provider: Callable) -> void:
 				if Game.state.is_building(building_id):
 					return 0.0
 				return float(Game.state.upgrade_entry(building_id).get("price", 0)),
-			_upgrades, Game.use_slider("rozbudowy"))
+			_upgrades, Game.use_slider(kind))
 	_compact(slide)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)

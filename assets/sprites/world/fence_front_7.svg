@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="122" viewBox="0 0 1080 122">
+<!-- WYGENEROWANE przez tools/gen_fence.py - nie edytuj recznie.
+     Poziom 8: panele ogrodzeniowe na podmurowce, prosto z marketu. -->
+<defs>
+<linearGradient id="post" x1="0" y1="0" x2="0" y2="122" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#7E9C76"/>
+  <stop offset="1" stop-color="#5D7A57"/>
+</linearGradient>
+</defs>
+<rect x="50" y="94" width="430" height="22" rx="4" fill="#C9C4B8" stroke="#3E4A3C" stroke-width="3.4"/>
+<g stroke="#5D7A57" stroke-width="3">
+<path d="M60 18 V94"/>
+<path d="M74 18 V94"/>
+<path d="M88 18 V94"/>
+<path d="M102 18 V94"/>
+<path d="M116 18 V94"/>
+<path d="M130 18 V94"/>
+<path d="M144 18 V94"/>
+<path d="M158 18 V94"/>
+<path d="M172 18 V94"/>
+<path d="M186 18 V94"/>
+<path d="M200 18 V94"/>
+<path d="M214 18 V94"/>
+<path d="M228 18 V94"/>
+<path d="M242 18 V94"/>
+<path d="M256 18 V94"/>
+<path d="M270 18 V94"/>
+<path d="M284 18 V94"/>
+<path d="M298 18 V94"/>
+<path d="M312 18 V94"/>
+<path d="M326 18 V94"/>
+<path d="M340 18 V94"/>
+<path d="M354 18 V94"/>
+<path d="M368 18 V94"/>
+<path d="M382 18 V94"/>
+<path d="M396 18 V94"/>
+<path d="M410 18 V94"/>
+<path d="M424 18 V94"/>
+<path d="M438 18 V94"/>
+<path d="M452 18 V94"/>
+<path d="M466 18 V94"/>
+<path d="M50 22 H480 M50 61 H480 M50 88 H480"/>
+</g>
+<rect x="600" y="94" width="430" height="22" rx="4" fill="#C9C4B8" stroke="#3E4A3C" stroke-width="3.4"/>
+<g stroke="#5D7A57" stroke-width="3">
+<path d="M610 18 V94"/>
+<path d="M624 18 V94"/>
+<path d="M638 18 V94"/>
+<path d="M652 18 V94"/>
+<path d="M666 18 V94"/>
+<path d="M680 18 V94"/>
+<path d="M694 18 V94"/>
+<path d="M708 18 V94"/>
+<path d="M722 18 V94"/>
+<path d="M736 18 V94"/>
+<path d="M750 18 V94"/>
+<path d="M764 18 V94"/>
+<path d="M778 18 V94"/>
+<path d="M792 18 V94"/>
+<path d="M806 18 V94"/>
+<path d="M820 18 V94"/>
+<path d="M834 18 V94"/>
+<path d="M848 18 V94"/>
+<path d="M862 18 V94"/>
+<path d="M876 18 V94"/>
+<path d="M890 18 V94"/>
+<path d="M904 18 V94"/>
+<path d="M918 18 V94"/>
+<path d="M932 18 V94"/>
+<path d="M946 18 V94"/>
+<path d="M960 18 V94"/>
+<path d="M974 18 V94"/>
+<path d="M988 18 V94"/>
+<path d="M1002 18 V94"/>
+<path d="M1016 18 V94"/>
+<path d="M600 22 H1030 M600 61 H1030 M600 88 H1030"/>
+</g>
+<rect x="42" y="6" width="16" height="110" rx="5" fill="url(#post)" stroke="#3E4A3C" stroke-width="3.4"/>
+<rect x="162" y="6" width="16" height="110" rx="5" fill="url(#post)" stroke="#3E4A3C" stroke-width="3.4"/>
+<rect x="282" y="6" width="16" height="110" rx="5" fill="url(#post)" stroke="#3E4A3C" stroke-width="3.4"/>
+<rect x="402" y="6" width="16" height="110" rx="5" fill="url(#post)" stroke="#3E4A3C" stroke-width="3.4"/>
+<rect x="642" y="6" width="16" height="110" rx="5" fill="url(#post)" stroke="#3E4A3C" stroke-width="3.4"/>
+<rect x="762" y="6" width="16" height="110" rx="5" fill="url(#post)" stroke="#3E4A3C" stroke-width="3.4"/>
+<rect x="882" y="6" width="16" height="110" rx="5" fill="url(#post)" stroke="#3E4A3C" stroke-width="3.4"/>
+<rect x="1002" y="6" width="16" height="110" rx="5" fill="url(#post)" stroke="#3E4A3C" stroke-width="3.4"/>
+</svg>

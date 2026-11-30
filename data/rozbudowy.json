@@ -9,7 +9,7 @@
 		"magazyn.jaj = ile jaj moze lezec w magazynie (nadmiar przepada).",
 		"pasza_zl_kg = cena kilograma paszy bez znizki. pasza_do_kupienia = przyciski paszy w sklepie: nazwa, ile kg i znizka w procentach (zalezy od wielkosci opakowania, nie od magazynu).",
 		"inkubator.jaj = ile jaj grzeje sie naraz. Z 3 jaj wykluwa sie jedno piskle, wiec 48 jaj = 16 pisklat naraz.",
-		"plot.lis_zawraca_proc = w ilu procentach podejsc lis odchodzi od plotu z niczym.",
+		"plot.lis_zawraca_proc = w ilu procentach podejsc lis odchodzi od plotu z niczym (W DZIEN; w nocy chroni kurnik). 14.0: plot ma 10 poziomow jak kurnik - poziom 0 stoi od startu (10%), budowa trwa polowe budowy kurnika na tym samym poziomie.",
 		"pies: probuje_co_s = co ile sekund pies rzuca sie na lisa, przegania_proc = szansa, ze przegoni, obrazenia_min/max = ile punktow zycia lisa zabiera jedno udane ugryzienie (losowo z przedzialu), zagryza_proc = szansa, ze gdy lisowi skoncza sie punkty zycia, pies go zagryzie (inaczej lis ucieka), nie_slyszy_proc = szansa, ze pies w ogole nie zauwazy lisa przy danej wizycie, tchorzy_proc / tchorzy_po_s = szansa, ze pies po tylu sekundach pogoni sam ucieknie, zyje_min/max = ile pies zyje (czas w naturze, dzielony przez tempo) - losowane rozkladem Gaussa, najczesciej srodek przedzialu.",
 		"Po zmianie wyslij plik do repozytorium - testy sprawdza, czy wszystko sie zgadza, a gra po wdrozeniu wczyta nowe liczby."
 	],
@@ -56,10 +56,16 @@
 		{"poziom": 9, "nazwa": "profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat", "cena": 9000, "budowa": "48 h", "jaj": 360}
 	],
 	"plot": [
-		{"poziom": 1, "nazwa": "płot z siatki na drewnianych palikach",       "cena": 1200, "lis_zawraca_proc": 50},
-		{"poziom": 2, "nazwa": "płot z siatki zgrzewanej na stalowych słupkach", "cena": 3000, "lis_zawraca_proc": 65},
-		{"poziom": 3, "nazwa": "płot 2 m z siatką wkopaną w ziemię",          "cena": 7500, "lis_zawraca_proc": 80},
-		{"poziom": 4, "nazwa": "płot 2 m z podmurówką i pastuchem elektrycznym", "cena": 18000, "lis_zawraca_proc": 95}
+		{"poziom": 0, "nazwa": "płotek z palet od szwagra",                     "cena": 0,     "budowa": "0 min",       "lis_zawraca_proc": 10},
+		{"poziom": 1, "nazwa": "płot z trzech desek i dobrych chęci",           "cena": 200,   "budowa": "2 h",         "lis_zawraca_proc": 20},
+		{"poziom": 2, "nazwa": "siatka na kury rozpięta na kijach od szczotki", "cena": 400,   "budowa": "3 h 12 min",  "lis_zawraca_proc": 30},
+		{"poziom": 3, "nazwa": "sztachety z rozbiórki stodoły wujka",           "cena": 700,   "budowa": "4 h 48 min",  "lis_zawraca_proc": 40},
+		{"poziom": 4, "nazwa": "sztachety pomalowane na zielono jak u sołtysa", "cena": 1200,  "budowa": "6 h 48 min",  "lis_zawraca_proc": 50},
+		{"poziom": 5, "nazwa": "siatka leśna na dębowych słupkach",             "cena": 1800,  "budowa": "9 h 12 min",  "lis_zawraca_proc": 60},
+		{"poziom": 6, "nazwa": "siatka z pastuchem na akumulator od Malucha",   "cena": 2500,  "budowa": "12 h",        "lis_zawraca_proc": 70},
+		{"poziom": 7, "nazwa": "panele ogrodzeniowe na podmurówce, prosto z marketu", "cena": 4500, "budowa": "15 h 12 min", "lis_zawraca_proc": 80},
+		{"poziom": 8, "nazwa": "mur z siatką i drutem kolczastym",              "cena": 7500,  "budowa": "19 h 12 min", "lis_zawraca_proc": 90},
+		{"poziom": 9, "nazwa": "Fort Kurczakowo: mur, drut kolczasty i reflektory", "cena": 11000, "budowa": "24 h",  "lis_zawraca_proc": 95}
 	],
 	"pies": [
 		{"poziom": 1, "nazwa": "stary głuchy kundel", "cena": 100, "probuje_co_s": 4, "przegania_proc": 50, "obrazenia_min": 8, "obrazenia_max": 14, "zagryza_proc": 0, "nie_slyszy_proc": 25, "tchorzy_proc": 0, "tchorzy_po_s": 0, "zyje_min": "288 d", "zyje_max": "576 d"},
