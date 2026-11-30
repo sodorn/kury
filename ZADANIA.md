@@ -18,14 +18,17 @@ w dokumentacji). Szczegóły: release_notes/.
 
 ## PLAN NA 30.11 WIECZÓR (zaakceptowany przez właściciela 20:26)
 
-Kolejność:
-1. C3 dziennik fermy - DZIŚ przynajmniej w ograniczonej postaci (przycisk
-   w magazynie, najważniejsze zdarzenia z datą i godziną, 7 dni).
-2. NF1 nowa ferma - przycisk „Nowa ferma” w Opcjach, zaczęcie gry od nowa
-   (Tak / Anuluj; własny kod, jeśli wolny).
-3. PL1 płot - 10 poziomów (niżej).
-4. Z4 (priorytet), T2, I1, K1, GO1 - według planu z 20:17.
-5. A12 panel admina - też DZIŚ (właściciel 20:29).
+Kolejność (ustalona 20:59):
+1. Z4 (priorytet) - zaraza przy pełnym szczepieniu: przegląd wszystkich
+   dróg + kopie godzinowe FermaKurzaTwarz (klucz dodany 20:59).
+2. PL1 płot - 10 poziomów, start od poziomu 1 (10%), budowa trwa.
+3. NF1 nowa ferma w Opcjach.
+4. T2 tempo gry widoczne w Opcjach.
+5. I1 inkubator: „Włóż po 3 jaja każdej rasy”.
+6. K1 krzaki.
+7. GO1 game over + przełącznik dopłaty ARiMR.
+8. A12 panel admina (heksagram, lokalnie / globalnie).
+9. C3 dziennik fermy - NA KONIEC (przynajmniej ograniczony).
 
 PL1. (właściciel 30.11, 20:26, DZIŚ) PŁOT - 10 POZIOMÓW jak kurnik.
     - Dziś płot ma 4 poziomy (50 / 65 / 80 / 95% - sprawdzić) i buduje się
@@ -37,11 +40,11 @@ PL1. (właściciel 30.11, 20:26, DZIŚ) PŁOT - 10 POZIOMÓW jak kurnik.
     - Budowa płotu trwa - połowę czasu budowy kurnika na tym samym
       poziomie (np. płot 6 = połowa kurnika 6).
     - Ceny 10 poziomów - rozpisać (dziś 1 200 / 3 000 / 7 500 / 18 000 zł).
-    - Do ustalenia: czy ferma zaczyna bez płotu (0%), czy z płotem
-      poziomu 1 (10%) jak z kurnikiem; jak policzyć czas budowy, skoro
-      kurnik poziom 1 to start (0 min) - propozycja: płot N = połowa
-      kurnika N+1. Zapisy: obecne poziomy 1-4 przenieść na najbliższą
-      ochronę (50% -> 5, 65% -> 6/7, 80% -> 8, 95% -> 10).
+    - USTALONE (20:59): ferma zaczyna z płotem poziomu 1 (10%), jak
+      kurnik i magazyn. Budowa płotu N = połowa budowy kurnika N+1
+      (płot 2 = 3 h 12 min ... płot 10 = połowa 48 h? - policzyć wg tabeli).
+      Zapisy: dzisiejsze płoty przenieść na najbliższy poziom o tej samej
+      lub wyższej ochronie; farmy bez płotu -> poziom 1.
 
 ## NASTĘPNE (zatwierdzone)
 
