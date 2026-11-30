@@ -25,7 +25,7 @@ Kolejność:
    (Tak / Anuluj; własny kod, jeśli wolny).
 3. PL1 płot - 10 poziomów (niżej).
 4. Z4 (priorytet), T2, I1, K1, GO1 - według planu z 20:17.
-5. A12 panel admina - jeśli starczy czasu.
+5. A12 panel admina - też DZIŚ (właściciel 20:29).
 
 PL1. (właściciel 30.11, 20:26, DZIŚ) PŁOT - 10 POZIOMÓW jak kurnik.
     - Dziś płot ma 4 poziomy (50 / 65 / 80 / 95% - sprawdzić) i buduje się
@@ -53,6 +53,11 @@ Z4. (właściciel 30.11, 20:11) Upewnić się, że zaraza NIE MA PRAWA wybuchną
       dalej w znany sposób (na pisklęta tej rasy, mutacja na inne rasy).
     - Pisklęta same zarazy nie zaczynają - zarażają się tylko od chorej
       dorosłej kury swojej rasy.
+    - Potwierdzone przez właściciela (20:29) - tak jak działa od 13.8.0:
+      pisklę rodzi się nieszczepione; po dorośnięciu jest NIESZCZEPIONĄ
+      kurą (liczy się do puli niezaszczepionych, może zacząć zarazę) -
+      dorosłe trzeba szczepić. Pisklęta się nie szczepi. Gdy wszystkie
+      dorosłe danej rasy są zaszczepione, pisklę tej rasy nie zachoruje.
     - Od 13.8.0 (Z1-Z3) kod i testy mówią, że tak jest. Mimo to sprawdzić
       jeszcze raz WSZYSTKIE drogi na prawdziwych danych: losowanie wybuchu
       (czy w ogóle rzuca kostką, gdy nie ma kogo zarazić), mutacja na inną
