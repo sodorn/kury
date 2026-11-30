@@ -18,6 +18,9 @@ var _tempo_button: Button
 var _hours_button: Button
 var _publish_button: Button
 var _code_sheet: PanelContainer
+var _tempo_now: Label
+var _tempo_groups: Label
+var _new_farm_sheet: PanelContainer
 var _hours_sheet: PanelContainer
 var _hours_mode: Button
 var _hours_start: Label
@@ -92,7 +95,20 @@ func _build_sheet() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.text = tr("OPTIONS_TITLE")
 	box.add_child(title)
+	# 14.0 (NF1, wlasciciel 30.11): "Nowa ferma" na samej gorze.
+	var new_farm := Button.new()
+	new_farm.name = "NewFarm"
+	new_farm.text = tr("OPTIONS_NEW_FARM")
+	new_farm.pressed.connect(open_new_farm)
+	box.add_child(new_farm)
 	_version = _row(box, "OPTIONS_VERSION")
+	# 14.0 (T2): aktualne tempo gry - dla kazdego, tylko do odczytu.
+	_tempo_now = _row(box, "OPTIONS_TEMPO_NOW")
+	_tempo_groups = Label.new()
+	_tempo_groups.name = "TempoGroups"
+	_tempo_groups.theme_type_variation = &"NoteLabel"
+	_tempo_groups.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_tempo_groups)
 	_code = _row(box, "OPTIONS_FARM_CODE")
 	_name = _row(box, "OPTIONS_FARM_NAME")
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -397,6 +413,82 @@ func open_hours() -> void:
 	_hours_sheet.show()
 
 
+## 14.0 (NF1): okienko "Nowa ferma" - pytanie Tak / Anuluj, przypomnienie
+## obecnego kodu i (opcjonalnie) wlasny kod nowej fermy.
+func _build_new_farm_sheet() -> void:
+	_new_farm_sheet = PanelContainer.new()
+	_new_farm_sheet.name = "NewFarmSheet"
+	_new_farm_sheet.theme_type_variation = &"SheetPanel"
+	_new_farm_sheet.set_anchors_preset(Control.PRESET_CENTER)
+	_new_farm_sheet.offset_left = -440
+	_new_farm_sheet.offset_right = 440
+	# Wyzej niz srodek - na fermie admina dol ekranu zajmuja przyciski admina.
+	_new_farm_sheet.offset_top = -880
+	_new_farm_sheet.offset_bottom = 480
+	add_child(_new_farm_sheet)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 18)
+	_new_farm_sheet.add_child(box)
+	var title := Label.new()
+	title.theme_type_variation = &"TitleLabel"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = tr("NEWFARM_TITLE")
+	box.add_child(title)
+	var ask := Label.new()
+	ask.name = "Ask"
+	ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(ask)
+	var hint := Label.new()
+	hint.theme_type_variation = &"NoteLabel"
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.text = tr("NEWFARM_CODE_HINT")
+	box.add_child(hint)
+	var keypad := CodeKeypad.new()
+	keypad.name = "Keypad"
+	box.add_child(keypad)
+	var status := Label.new()
+	status.name = "Status"
+	status.theme_type_variation = &"NoteLabel"
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(status)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	var yes := Button.new()
+	yes.name = "Yes"
+	yes.theme_type_variation = &"BuyButton"
+	yes.text = tr("CONFIRM_YES")
+	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(yes)
+	var no := Button.new()
+	no.name = "No"
+	no.text = tr("CONFIRM_CANCEL")
+	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	no.pressed.connect(func() -> void: _new_farm_sheet.hide())
+	row.add_child(no)
+	yes.pressed.connect(func() -> void:
+		status.text = tr("START_LOADING")
+		Game.request_new_farm(keypad.code()))
+	Game.new_farm_result.connect(func(ok: bool, text: String) -> void:
+		if not is_instance_valid(status) or not _new_farm_sheet.visible:
+			return
+		status.text = text
+		if ok:
+			keypad.clear()
+			_new_farm_sheet.hide()
+			close())
+	_new_farm_sheet.hide()
+
+
+func open_new_farm() -> void:
+	if _new_farm_sheet == null:
+		_build_new_farm_sheet()
+	(_new_farm_sheet.find_child("Ask", true, false) as Label).text = tr("NEWFARM_ASK") % Cloud.player_id
+	(_new_farm_sheet.find_child("Status", true, false) as Label).text = ""
+	_new_farm_sheet.show()
+
+
 func open_code() -> void:
 	if _code_sheet == null:
 		_build_code_sheet()
@@ -450,8 +542,30 @@ func _refresh_values() -> void:
 	_publish_button.visible = Game.is_admin()
 	_publish_button.text = tr("OPTIONS_PUBLISH_PENDING") if Game.admin_has_draft() else tr("OPTIONS_PUBLISH")
 	_version.text = GameData.VERSION
+	_refresh_tempo()
 	_code.text = Cloud.player_id
 	_name.text = Game.farm_label(Game.state.farm_name if Game.state != null else "")
+
+
+## 14.0 (T2): "Tempo gry: x48" - czas w grze plynie tyle razy szybciej niz
+## w naturze. Grupy z innym tempem (admin) wypisane pod spodem.
+func _refresh_tempo() -> void:
+	var now := Czas.current()
+	var game := float(now["tempo_gry"])
+	_tempo_now.text = "×%s" % _fmt_tempo(game)
+	var lines: Array[String] = []
+	for group: String in Czas.GROUPS:
+		var factor := float((now["tempo"] as Dictionary).get(group, 1.0))
+		if not is_equal_approx(factor, 1.0):
+			lines.append("%s: ×%s" % [tr("TEMPO_GROUP_" + group.to_upper()), _fmt_tempo(game * factor)])
+	_tempo_groups.text = "\n".join(lines)
+	_tempo_groups.visible = not lines.is_empty()
+
+
+static func _fmt_tempo(value: float) -> String:
+	if is_equal_approx(value, round(value)):
+		return str(int(round(value)))
+	return String.num(value, 2).replace(".", ",")
 
 
 func open() -> void:
@@ -472,6 +586,8 @@ func close() -> void:
 		_tempo_sheet.hide()
 	if _code_sheet != null:
 		_code_sheet.hide()
+	if _new_farm_sheet != null:
+		_new_farm_sheet.hide()
 	if _hours_sheet != null:
 		_hours_sheet.hide()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -365,6 +365,13 @@ func _build_incubator() -> void:
 			func() -> String: return str(Game.state.chicks.size() - 6))
 
 	var cost := Game.eggs_per_chick()
+	# 14.0 (I1): na gorze listy - po jednym pisklęciu z kazdej rasy naraz.
+	var each := _add_action(true,
+			func() -> bool: return Game.can_incubate_each(),
+			func() -> String: return tr("PANEL_INCUBATE_EACH") % cost,
+			func() -> void: Game.incubate_each_breed(),
+			func() -> bool: return true)
+	each.name = "IncubateEach"
 	for breed: Dictionary in GameData.breeds():
 		var breed_id: String = breed.get("id", "")
 		var breed_name: String = tr(breed.get("name", ""))
@@ -677,8 +684,9 @@ func _add_upgrade(building_id: String, effect_provider: Callable, kind: String =
 				var blocked := Game.upgrade_block_reason(building_id)
 				if not blocked.is_empty():
 					return blocked
-				return tr("PANEL_UPGRADE_SLIDE") % [NumberFormat.money(float(
-						Game.state.upgrade_entry(building_id).get("price", 0))),
+				# 14.0: plot ma wlasny napis, zeby nie mylil sie z rozbudowa kurnika.
+				return tr("PANEL_GUARD_SLIDE" if building_id == "guard" else "PANEL_UPGRADE_SLIDE") % [
+						NumberFormat.money(float(Game.state.upgrade_entry(building_id).get("price", 0))),
 						_build_time_text(building_id)],
 			func() -> void: _on_upgrade(building_id),
 			func() -> bool: return not Game.state.upgrade_entry(building_id).is_empty(),

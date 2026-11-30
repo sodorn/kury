@@ -928,6 +928,70 @@ func start_new_farm() -> void:
 	save()
 
 
+## 14.0 (NF1, wlasciciel 30.11): "Nowa ferma" z Opcji. Pusty kod = losowy.
+## Wlasny kod: 6 cyfr, wolny na serwerze (sprawdzamy), nie admina i nie
+## obecny. Wynik: Events.notice + sygnal new_farm_result(ok, text).
+## Obecna ferma zostaje na serwerze pod starym kodem.
+signal new_farm_result(ok: bool, text: String)
+const RESERVED_CODES := ["000000"]
+var _new_farm_code := ""
+
+
+func request_new_farm(raw_code: String) -> void:
+	var wanted := raw_code.strip_edges()
+	if wanted.is_empty():
+		save()
+		start_new_farm()
+		_new_farm_done(true, tr("NEWFARM_DONE") % Cloud.player_id)
+		return
+	var code := Cloud.normalize_code(wanted)
+	if code.is_empty() or code.length() != 6 or not code.is_valid_int():
+		_new_farm_done(false, tr("NEWFARM_BAD_CODE"))
+		return
+	if code in RESERVED_CODES or code == Cloud.player_id:
+		_new_farm_done(false, tr("NEWFARM_TAKEN") % code)
+		return
+	if not Cloud.is_enabled():
+		_create_farm_with(code)
+		return
+	_new_farm_code = code
+	if not Cloud.code_checked.is_connected(_on_code_checked):
+		Cloud.code_checked.connect(_on_code_checked)
+	Cloud.check_code(code)
+
+
+func _on_code_checked(code: String, exists: bool, ok: bool) -> void:
+	if code != _new_farm_code:
+		return
+	_new_farm_code = ""
+	if not ok:
+		_new_farm_done(false, tr("NEWFARM_CHECK_FAIL"))
+	elif exists:
+		_new_farm_done(false, tr("NEWFARM_TAKEN") % code)
+	else:
+		_create_farm_with(code)
+
+
+func _create_farm_with(code: String) -> void:
+	save()
+	is_new_player = false
+	SaveGame.clear()
+	Cloud.use_new_player_id(code)
+	_owned_code = code
+	_cloud_synced = true
+	_fresh_farm = true
+	new_game()
+	state.intro_seen = true
+	save()
+	_new_farm_done(true, tr("NEWFARM_DONE") % code)
+
+
+func _new_farm_done(ok: bool, text: String) -> void:
+	Events.notice.emit(text)
+	Events.resources_changed.emit()
+	new_farm_result.emit(ok, text)
+
+
 ## Przejmuje farme spod kodu przepisanego z innego urzadzenia.
 ## Zwraca false, gdy kod jest niepoprawny albo serwer jest wylaczony.
 func restore_from_code(raw_code: String) -> bool:
@@ -1742,6 +1806,31 @@ func incubate(breed_id: String) -> bool:
 	state.incubating.append(EggBatch.create(breed_id, 1))
 	Events.resources_changed.emit()
 	return true
+
+
+## 14.0 (I1, wlasciciel 30.11): "Wloz po 3 jaja kazdej rasy" - jedno
+## piskle z kazdej rasy, ktorej jaja sa w magazynie, dopoki starczy miejsc
+## w inkubatorze i kurniku. Zwraca, ile ras wlozono.
+func can_incubate_each() -> bool:
+	for breed: Dictionary in GameData.breeds():
+		if can_incubate(String(breed.get("id", ""))):
+			return true
+	return false
+
+
+func incubate_each_breed() -> int:
+	var done := 0
+	for breed: Dictionary in GameData.breeds():
+		var breed_id := String(breed.get("id", ""))
+		if not can_incubate(breed_id):
+			continue
+		state.take_eggs(breed_id, eggs_per_chick())
+		state.incubating.append(EggBatch.create(breed_id, 1))
+		done += 1
+	if done > 0:
+		Events.notice.emit(tr("HINT_INCUBATE_EACH") % [eggs_per_chick(), done])
+		Events.resources_changed.emit()
+	return done
 
 
 ## Rozbudowuje inkubator o kolejny poziom z balance.json (z czasem budowy).
