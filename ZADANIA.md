@@ -17,16 +17,10 @@ w dokumentacji). Szczegóły: release_notes/.
 
 ## NASTĘPNE (zatwierdzone)
 
-N1. (właściciel 30.11, 11:19) Okienko „Naprawa fermy” wyskakuje non stop na
-    fermie 784697. Sprawdzić przyczynę (czy naprawa nakłada się wiele razy:
-    ferma miała 31 kur po naprawie, 30.11 rano 65). Zrobić tak, żeby
-    przestało wyskakiwać dla tej fermy. Zmienić mechanizm: komunikat
-    o naprawie (i podobne rozkazy) pokazuje się TYLKO RAZ, po zalogowaniu,
-    i koniec.
-    UWAGA: 30.11 o 11:20 Claude wysłał workflow „Rozkaz dla fermy”
-    (naprawa, 784697, dane {"fox_at": 0}) — właściciel przerwał, ale
-    wywołanie mogło już dojść. Jeśli doszło, rozkaz naprawy tej fermy
-    jest anulowany (gra go ignoruje). Sprawdzić przy upgradzie.
+N1. (właściciel 30.11, 11:24) Komunikaty o zdarzeniach z zewnątrz (naprawa
+    fermy, przywrócenie z kopii i każde podobne) mają wyskakiwać JEDEN raz
+    — po tym zdarzeniu — i koniec. Teraz „Naprawa fermy” wyskakuje cały
+    czas. Fermy 784697 NIE ruszać — jest dobrze tak, jak jest.
 N2. (właściciel 30.11, 11:22) Zmiana tempa gry na fermie admina NIE działa:
     po zmianie jajka i reszta dalej trwają tak samo. Naprawić. Dodać przycisk
     „Wyślij do wszystkich” (push zmian), żeby nowe tempo od razu obowiązywało
