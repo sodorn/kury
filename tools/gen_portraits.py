@@ -16,7 +16,9 @@ Jak to dziala:
      feTurbulence + feDisplacementMap - brzegi wygladaja jak pociagniecia
      pedzla.
   3. rsvg-convert rasteryzuje SVG, a PIL dokłada ziarno papieru, winiete
-     i lekko ociepla kolory. Wynik: assets/portraits/<id>.webp, 720x720.
+     i lekko ociepla kolory. Wynik: assets/portraits/<id>_kura_portret.webp, 720x720.
+     13.x-14.0: wiekszosc portretow (kura i kogut) to malowane obrazy
+     wlasciciela (ChatGPT) - NIE nadpisuj ich tym skryptem (podaj id).
 
 Uruchomienie:  python3 tools/gen_portraits.py [id ...]
 Wymaga: rsvg-convert (librsvg), Pillow, numpy.
@@ -1060,7 +1062,7 @@ def main(ids):
             # samej krawedzi jasna nitke (ciagnie piksele spoza obrazka).
             subprocess.run(["rsvg-convert", "-w", str(SIZE + 16), "-h", str(SIZE + 16), svg_path,
                             "-o", png_path], check=True)
-            out = os.path.join(OUT_DIR, breed_id + ".webp")
+            out = os.path.join(OUT_DIR, breed_id + "_kura_portret.webp")
             finish(png_path, out)
             if os.environ.get("KEEP_SVG"):
                 with open(os.path.join("/tmp", breed_id + "_portrait.svg"), "w") as f:

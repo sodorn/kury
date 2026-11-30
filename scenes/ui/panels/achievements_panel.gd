@@ -475,20 +475,29 @@ func _card(breed: Dictionary, owned: bool) -> Control:
 	inner.add_theme_constant_override("separation", 6)
 	card.add_child(inner)
 
-	var pic := TextureRect.new()
-	pic.name = "Portrait"
-	pic.custom_minimum_size = Vector2(0, 240)
-	pic.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var path: String = breed.get("portrait", "")
-	if not path.is_empty() and ResourceLoader.exists(path):
+	# 14.0 (wlasciciel 30.11): kura i kogut obok siebie (kogut, gdy jest portret).
+	var pics := HBoxContainer.new()
+	pics.name = "Portraits"
+	pics.custom_minimum_size = Vector2(0, 240)
+	pics.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pics.add_theme_constant_override("separation", 4)
+	pics.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(pics)
+	for key: String in ["portrait", "rooster_portrait"]:
+		var path: String = breed.get(key, "")
+		if path.is_empty() or not ResourceLoader.exists(path):
+			continue
+		var pic := TextureRect.new()
+		pic.name = "Portrait" if key == "portrait" else "RoosterPortrait"
+		pic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pic.texture = load(path)
-	if not owned:
-		# Sylwetka: ciemny, prawie czarny obraz - widac ksztalt, nie widac rasy.
-		pic.modulate = Color(0.16, 0.13, 0.18, 0.85)
-	inner.add_child(pic)
+		if not owned:
+			# Sylwetka: ciemny, prawie czarny obraz - widac ksztalt, nie widac rasy.
+			pic.modulate = Color(0.16, 0.13, 0.18, 0.85)
+		pics.add_child(pic)
 
 	var label := Label.new()
 	label.name = "Name"

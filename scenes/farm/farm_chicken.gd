@@ -71,6 +71,10 @@ var _pause_in := 0.0
 signal entered_coop(node: FarmChicken)
 
 @onready var _sprite: Sprite2D = $Sprite
+## 14.0: szerokosc, w jakiej rysowane sa SVG kur; skala grafiki wzgledem niej.
+const SVG_WIDTH := 140.0
+var _art := 1.0
+@onready var _base_offset: Vector2 = $Sprite.offset
 @onready var _mist: CPUParticles2D = $Mist
 
 
@@ -91,6 +95,11 @@ func setup(animal_breed_id: String, bounds: Rect2, chick: bool = false, sick: bo
 		push_error("FarmChicken: brak grafiki dla rasy '%s'" % breed_id)
 	else:
 		_sprite.texture = texture
+		# 14.0: miniaturki PNG sa rysowane w 2x (280x260) - zmniejszamy je do
+		# rozmiaru SVG (140x130), offset liczony w pikselach tekstury.
+		_art = SVG_WIDTH / maxf(1.0, float(texture.get_width()))
+		_sprite.scale = Vector2(_art, _art)
+		_sprite.offset = _base_offset / _art
 
 	position = _random_point()
 	_target = _random_point()
@@ -270,7 +279,7 @@ func leave() -> void:
 	set_process(false)
 	var tween := create_tween().set_parallel()
 	tween.tween_property(_sprite, "position:y", _sprite.position.y - 120.0, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_sprite, "scale", Vector2(0.4, 0.4), 0.4)
+	tween.tween_property(_sprite, "scale", Vector2(0.4, 0.4) * _art, 0.4)
 	tween.tween_property(_sprite, "modulate:a", 0.0, 0.4)
 	tween.chain().tween_callback(queue_free)
 
