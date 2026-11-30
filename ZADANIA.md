@@ -85,8 +85,22 @@ GO1. (właściciel 30.11, 13:11) GAME OVER tylko wtedy, gdy realnie nie da
       na kurę + koguta.
     - Liczyć też pisklęta i jaja w inkubatorze (wyrosną z nich kury
       i koguty) oraz jaja w magazynie (można je sprzedać).
-    - Do ustalenia z właścicielem: kolejność z dopłatą ARiMR (A2, od 13.8.0
-      raz na dobę przychodzi PRZED game over).
+    - DOPŁATA ARiMR jako przełącznik admina (właściciel 30.11, 13:13):
+      * w panelu ustawień całej gry (tam gdzie tempo i godziny dnia) pole
+        „Dopłata z ARiMR: włączona / wyłączona”; idzie na wszystkie fermy
+        przyciskiem „Wyślij na wszystkie fermy” (wiersz „ustawienia_gry”,
+        np. klucz "doplata");
+      * WŁĄCZONA (tryb łatwy, na razie domyślny - właściciel nie chce, żeby
+        ludzie tracili kury na zawsze): game over NIGDY. Gdy ferma nie może
+        grać dalej (warunki wyżej), raz na dobę przychodzi dopłata. Jeśli
+        dzisiejsza już była - zamiast game over okienko „Dopłata z ARiMR
+        przyjdzie jutro (za X h)”, gra czeka;
+      * WYŁĄCZONA (tryb na serio): dopłat nie ma, a gdy ferma nie może grać
+        dalej - GAME OVER;
+      * warunek „nie może grać dalej” ten sam w obu trybach (jedna funkcja,
+        wspólna dla dopłaty i game over), żeby dopłata nie przychodziła
+        fermie, która jeszcze może się odbić (np. ma kurę i koguta albo
+        pieniądze na nie, pisklęta, jaja w inkubatorze lub magazynie).
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
     granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
     niebieskiego światła, mniej szarości.
