@@ -18,13 +18,18 @@ w dokumentacji). Szczegóły: release_notes/.
 
 ## NASTĘPNE (zatwierdzone)
 
-P1. (właściciel 30.11, 12:50) Prezenty nie dochodzą, a przynajmniej nie od
-    razu, gdy admin wysyła na inną fermę. Sprawdzić (rozkazy gra sprawdza
-    co 60 s; od 13.8.1 każdy rozkaz działa raz - czy to nie blokuje
-    kolejnego prezentu; jeden wiersz „prezent_<kod>” na fermę - dwa
-    prezenty przed wejściem gracza = dochodzi ostatni, patrz G4).
-    Zmienić nazwę „Prezent” na „Wyślij przelew” (przycisk, okienka,
-    komunikaty, podręczniki).
+P1. (właściciel 30.11, 12:52, niepilne) „Wyślij przelew” i „Wyślij paszę”
+    dla KAŻDEGO gracza. Prezenty działają (dochodzą po chwili - gra
+    sprawdza rozkazy co 60 s).
+    - Nazwa „Prezent” -> „Wyślij przelew”.
+    - Dwa przyciski w panelu MAGAZYNU: „Wyślij przelew” (złote) i „Wyślij
+      paszę” (kg z własnego magazynu).
+    - Pola: numer fermy odbiorcy, kwota / ilość paszy i pole „Tytułem”
+      (dowolny tekst, np. „prezent”, „zapomoga”, „pomoc socjalna”) -
+      odbiorca widzi tytuł w okienku.
+    - Odejmowane nadawcy. Powiązane: G1, G3, G4 (limity, nadawca po nazwie
+      fermy, kolejka rozkazów - dziś dwa przelewy przed wejściem odbiorcy
+      = dochodzi ostatni).
 I1. (właściciel 30.11, 12:44) Inkubator: na górze listy przycisk „Włóż po
     3 jaja każdej rasy” — jednym kliknięciem wkłada 3 jaja (= jedno
     pisklę) każdej rasy, dla której są jaja w magazynie. Dziś trzeba
