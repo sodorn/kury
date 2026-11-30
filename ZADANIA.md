@@ -61,6 +61,19 @@ T2. (właściciel 30.11, 13:01) W Opcjach dla KAŻDEGO gracza nieedytowalny
     48 razy szybciej niż w naturze). Wartość zawsze aktualna, po zmianie
     przez admina odświeża się sama. Jeśli admin ustawi inne tempo dla
     grupy (np. lis ×2), pokazać to pod spodem.
+A12. (właściciel 30.11, 13:07) PANEL ADMINA zamiast przycisków na dole
+    ekranu (dziś jest ich za dużo, zasłaniają wyskakujące okienka i nie da
+    się nic kliknąć, wygląda średnio).
+    - Obok zębatki Opcji nowy okrągły przycisk: ZŁOTY HEKSAGRAM w kółku
+      (tylko ferma admina 000000).
+    - Kliknięcie otwiera pełny panel jak Kurnik / Magazyn / Opcje - zasłania
+      fermę, widać tylko panel.
+    - W panelu WSZYSTKIE akcje admina, ułożone sensownie w grupy, np.:
+      ta ferma (+1000 zł, przywołaj lisa, wywołaj zarazę, zabij psa, dzień /
+      noc / auto), inne fermy (wyślij przelew - dawny „Prezent”, lis na
+      innej fermie, zaraza / rzuć urok), cała gra (tempo, godziny dnia,
+      wyślij na wszystkie fermy).
+    - Na fermie nie zostaje żaden przycisk admina poza heksagramem.
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
     granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
     niebieskiego światła, mniej szarości.
