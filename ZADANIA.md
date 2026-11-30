@@ -10,7 +10,7 @@ Zasady:
 - Nowe zgłoszenia trafiają do „SKRZYNKI” na dole; przy przeglądzie
   przenosimy je do kolejki, do POMYSLY.md albo odrzucamy (z powodem).
 
-Stan na 30.11.2026: wersja 13.8.1 (komunikaty rozkazów raz, tempo i godziny
+Stan na 30.11.2026: wersja 13.8.2 (hotfix lisa, tempo grup ×10); 13.8.1 (komunikaty rozkazów raz, tempo i godziny
 dnia wysyłane na wszystkie fermy); wcześniej 13.8.0 (lis w nocy k6, zaraza a szczepienie
 i pisklęta, dopłata ARiMR, łopata, magazyn a psucie, Opcje: kod, godziny
 dnia, samouczek; przywracanie fermy z kopii w Actions; porządek
@@ -114,16 +114,6 @@ K1. (właściciel 30.11, 14:13 i 14:14) KRZAKI na wybiegu.
         (nad inkubatorem i nad sklepem).
       Lis ma się chować także w nowych krzakach i stamtąd się go wypłasza
       (BUSH_TAP_RADIUS, lista krzaków w farm.gd / fox.gd).
-T3. (właściciel 30.11, 14:19) Tempo GRUP (jaja, pasza, lis, ...) w panelu
-    admina jest dziś ×1 i przy krokach o 1 (T1) da się je tylko zwiększać
-    - nie da się np. zwolnić lisa o połowę. Przeskalować SKALĘ wyświetlania
-    grup: to, co dziś jest ×1, ma być pokazane jako 10 (te same rzeczywiste
-    wartości, zmienia się tylko liczba na ekranie). Wtedy 5 = o połowę
-    wolniej, 20 = 2 razy szybciej, kroki „+” / „−” co 1 (= 0,1 dawnej
-    skali), najmniej 1 (= 0,1). Tempo CAŁEJ gry (dziś ×384) bez zmian.
-    Wewnętrznie (czas.json, wiersz „ustawienia_gry”, historia tempa)
-    wartości zostają jak są - przelicza tylko okienko (wyświetla ×10,
-    zapisuje /10), żeby nie psuć zapisów ani nadrabiania czasu.
 A13. (właściciel 30.11, 15:06, NASTĘPNY RELEASE) „PARUVEX SP. Z O.O.” -
     odbiór padłych kur za pieniądze.
     - Obok łopaty (lewy dolny róg, widoczny tylko gdy leżą zwłoki) drugi
@@ -157,23 +147,6 @@ NF1. (właściciel 30.11, 15:09) NOWA FERMA z Opcji, z własnym kodem.
       „Tak” i „Anuluj”.
     - Cel (właściciel 15:14): gracz sam nadaje fermie łatwy do zapamiętania
       kod - o ile jest wolny.
-L2. (właściciel 30.11, 15:15) LIS PRZYCHODZI ZA CZĘSTO - zweryfikować.
-    Mimo płotu 80% i owczarka lis jest częściej niż raz na godzinę i zjada
-    dużo kur. Najpewniejsza przyczyna: czasy lisa w data/czas.json są
-    w czasie NATURY i mnożą się przez tempo gry (lis ×1 × tempo_gry):
-      losowanie_co 48 h      -> przy tempie 48: co 1 h, przy 384: co 7,5 min
-      powrot_z_krzakow 96-288 min -> przy 384: po 15-45 s (!)
-      karencja_na_starcie 24 h    -> przy 384: 3,75 min
-    Szansa przy rzucie 1/3, płot zatrzymuje 80% -> przy 384 lis za płotem
-    średnio co ok. 1,9 h, a wypłoszony wraca po kilkunastu sekundach.
-    Do zrobienia:
-    - sprawdzić na prawdziwych liczbach (bot / test) przy tempie 384, ile
-      wizyt na godzinę i ile kur ginie z płotem 80% + owczarkiem;
-    - zdecydować z właścicielem: lis liczony zegarem (niezależnie od
-      tempa) ALBO lis w czasie natury, a tempo grupy „lis” zwalniane przez
-      admina (wymaga T3 - dziś nie da się ustawić poniżej ×1);
-    - sprawdzić, czy owczarek przy przyjściu lisa rzeczywiście go wygania
-      i czy rzeź / łup 30-100% nie jest za ostry przy częstych wizytach.
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
     granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
     niebieskiego światła, mniej szarości.

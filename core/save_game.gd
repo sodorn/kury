@@ -73,6 +73,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"fox_roll_timer": state.fox_roll_timer,
 		"fox_hand_scared": state.fox_hand_scared,
 		"fox_comeback_left": state.fox_comeback_left,
+		"fox_comeback_streak": state.fox_comeback_streak,
 		"fox_order_done": state.fox_order_done,
 		"plague_order_done": state.plague_order_done,
 		"orders_done": state.orders_done,
@@ -154,6 +155,7 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.fox_roll_timer = maxf(0.0, float(data.get("fox_roll_timer", 0.0)))
 	state.fox_hand_scared = bool(data.get("fox_hand_scared", false))
 	state.fox_comeback_left = maxf(0.0, float(data.get("fox_comeback_left", 0.0)))
+	state.fox_comeback_streak = maxi(0, int(data.get("fox_comeback_streak", 0)))
 	state.fox_order_done = maxf(0.0, float(data.get("fox_order_done", 0.0)))
 	state.plague_order_done = maxf(0.0, float(data.get("plague_order_done", 0.0)))
 	var done: Variant = data.get("orders_done", {})

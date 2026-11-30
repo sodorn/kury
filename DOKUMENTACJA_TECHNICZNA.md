@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 13.8.1 * format zapisu w wersji 8 * Godot 4.7.2
+gra w wersji 13.8.2 * format zapisu w wersji 8 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -497,6 +497,13 @@ wizyte fox.unguarded_visit_factor (2.0) razy dluzsza.
       przerwe > 60 s nadrabia dopiero po odpowiedzi (najdluzej 6 s), wiec
       nieaktywni rozliczaja nieobecnosc nowym tempem. Odpowiedz starsza
       niz wlasna wysylka admina jest pomijana.
+  13.8.2 L2 lis przy szybkim tempie: kostka nie czesciej niz
+      fox.min_roll_real_seconds zegara, powrot z krzakow nie szybciej niz
+      fox.min_comeback_real_seconds; wraca "na pewno" najwyzej
+      fox.max_comebacks raz z rzedu, po owczarku wcale. Symulacja 12 h,
+      tempo 384, plot 80% + owczarek, gracz klika krzaki: bylo ok. 14
+      pojawien na godzine, jest ok. 1.
+  13.8.2 T3 okienko tempa: grupy pokazane x10 (TempoSheet.GROUP_SCALE).
   13.8.1 rozkazy: Game.order_is_new(sent, done) = sent > done + 1 s.
       Czas rozkazu traci w JSON koncowke (np. ...023,987654 ->
       ...023,98765), przez co naprawa wracala po kazdym wczytaniu.
@@ -967,6 +974,25 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       = 2.0 [x]
       13.8.0 (A9): ferma bez psa i bez plotu - wizyta lisa tyle razy dluzsza.
       uzycie: Simulation._fox_arrives
+
+  fox.min_roll_real_seconds
+      = 1200 [s ZEGARA]
+      13.8.2 (L2): kostka lisa idzie z tempem gry, ale nie czesciej niz co
+      tyle sekund zegara (przy tempie 48 bez znaczenia, przy 384 zamiast co
+      7,5 min - co 20 min).
+      uzycie: FarmState.fox_roll_floor
+
+  fox.min_comeback_real_seconds
+      = 120 [s ZEGARA]
+      13.8.2 (L2): wyploszony z krzakow lis wraca nie szybciej niz po tyle (do
+      3 x tyle) sekund zegara.
+      uzycie: FarmState.roll_fox_comeback
+
+  fox.max_comebacks
+      = 1 [razy]
+      13.8.2 (L2): ile razy z rzedu wyploszony lis wraca na pewno; przegnany
+      przez owczarka nie wraca na pewno.
+      uzycie: Game._fox_comes_back_soon
 
   fox.night_coop_block_max
       = 0.98 [ulamek]
@@ -1998,4 +2024,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 13.8.1.
+Koniec dokumentu - wygenerowano z wersji 13.8.2.
