@@ -15,6 +15,11 @@ on:
         description: "Kod farmy (6 cyfr)"
         required: true
         type: string
+      nazwa:
+        description: "Albo nazwa fermy (fragment) - raport zarazy i szczepien (tylko odczyt)"
+        required: false
+        default: ""
+        type: string
 
 jobs:
   sprawdz:
@@ -67,6 +72,56 @@ jobs:
           print("FARMA %s JEST W BAZIE." % kod)
           print("  ostatni zapis: %s (%s)" % (ts, kiedy))
           print("  rozmiar zapisu: %d znakow" % rozmiar)
+          PY
+
+      - name: Raport zarazy i szczepien (13.8.2, tylko odczyt)
+        env:
+          KOD: ${{ inputs.kod }}
+          NAZWA: ${{ inputs.nazwa }}
+        run: |
+          curl -sS --max-time 60 -o /tmp/wszystkie.json \
+            -H "apikey: ${{ steps.cfg.outputs.key }}" \
+            -H "Authorization: Bearer ${{ steps.cfg.outputs.key }}" \
+            "${{ steps.cfg.outputs.url }}/rest/v1/${{ steps.cfg.outputs.table }}?select=player_id,updated_at,payload"
+          python3 - <<'PY'
+          import json, os, datetime, collections
+          rows = json.load(open("/tmp/wszystkie.json", encoding="utf-8"))
+          kod = os.environ.get("KOD", "").strip()
+          nazwa = os.environ.get("NAZWA", "").strip().lower()
+          hit = [r for r in rows if isinstance(r.get("payload"), dict) and (
+              (nazwa and nazwa in str(r["payload"].get("farm_name", "")).lower())
+              or (not nazwa and r.get("player_id") == kod))]
+          if not hit:
+              print("Nie znaleziono fermy (kod %r, nazwa %r)." % (kod, nazwa)); raise SystemExit(0)
+          for r in hit:
+              p = r["payload"]
+              ts = r.get("updated_at") or 0
+              print("=" * 70)
+              print("FERMA %s  \"%s\"  zapis %s UTC  wersja zapisu %s" % (
+                  r["player_id"], p.get("farm_name", ""),
+                  datetime.datetime.fromtimestamp(ts, datetime.UTC).strftime("%Y-%m-%d %H:%M"), p.get("version")))
+              print("ognisko: on=%s rasa=%s zostalo=%s padlo=%s etap=%s przezycie=%s" % (
+                  p.get("outbreak_on"), p.get("outbreak_breed"), p.get("outbreak_left"),
+                  p.get("outbreak_dead"), p.get("outbreak_stage"), p.get("outbreak_survive")))
+              per = collections.defaultdict(lambda: collections.Counter())
+              for b in p.get("chickens") or []:
+                  c = per[b.get("breed")]
+                  c["kogut" if b.get("rooster") else "kura"] += 1
+                  c["szczep" if b.get("vax") else "NIEszczep"] += 1
+                  if b.get("sick"):
+                      c["CHORE"] += 1
+                      if b.get("vax"):
+                          c["CHORE_SZCZEPIONE(!)"] += 1
+              for ch in p.get("chicks") or []:
+                  c = per[ch.get("breed")]
+                  c["piskle"] += 1
+                  if ch.get("sick"):
+                      c["piskle_CHORE"] += 1
+              print("%-14s %s" % ("rasa", "liczby"))
+              for breed, c in sorted(per.items()):
+                  print("%-14s %s" % (breed, dict(c)))
+              dead = collections.Counter((x.get("cause"), x.get("breed")) for x in p.get("corpses") or [])
+              print("zwloki (przyczyna, rasa):", dict(dead))
           PY
 
       - name: Czy dziala wariant z kluczem w pasku adresu
