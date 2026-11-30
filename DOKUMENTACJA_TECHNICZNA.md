@@ -1802,6 +1802,10 @@ zawsze je zauwaza, takze gdy zmieniles sama cene bez podbijania numeru.
       Przywroc ferme
       uruchamia sie: recznie
 
+  raport-zarazy.yml
+      Raport zarazy z kopii
+      uruchamia sie: recznie
+
   rozkaz-dla-fermy.yml
       Rozkaz dla fermy
       uruchamia sie: recznie
