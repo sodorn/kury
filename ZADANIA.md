@@ -155,8 +155,8 @@ NF1. (właściciel 30.11, 15:09) NOWA FERMA z Opcji, z własnym kodem.
       dłuższe), zarezerwowane kody (000000 admin, 130090 kolegi).
     - ZASADA dla całej gry: każde okienko potwierdzenia ma przyciski
       „Tak” i „Anuluj”.
-    - Wiadomość właściciela urwała się na „na przykład można było sobie
-      nadać ...” - dopytać o resztę.
+    - Cel (właściciel 15:14): gracz sam nadaje fermie łatwy do zapamiętania
+      kod - o ile jest wolny.
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
     granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
     niebieskiego światła, mniej szarości.
