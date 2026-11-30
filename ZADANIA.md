@@ -101,6 +101,15 @@ GO1. (właściciel 30.11, 13:11) GAME OVER tylko wtedy, gdy realnie nie da
         wspólna dla dopłaty i game over), żeby dopłata nie przychodziła
         fermie, która jeszcze może się odbić (np. ma kurę i koguta albo
         pieniądze na nie, pisklęta, jaja w inkubatorze lub magazynie).
+K1. (właściciel 30.11, 14:13) KRZAKI na wybiegu.
+    - Górne krzaki są za wysoko - zasłaniają je liczniki (pieniądze, jaja,
+      pasza, kury). Przesunąć je trochę w dół i trochę do środka, żeby
+      były całe widoczne. Dolne krzaki - odrobinę w górę.
+    - Dziś są 4 krzaki tylko w rogach, środek pusty. Dosadzić krzaki
+      w miejscach zaznaczonych przez właściciela na czerwono (zrzut ekranu
+      z 30.11 - zapisać go w docs/ przy wdrożeniu). Lis ma się chować także
+      w nowych krzakach i stamtąd się go wypłasza (BUSH_TAP_RADIUS, lista
+      krzaków w farm.gd / fox.gd).
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
     granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
     niebieskiego światła, mniej szarości.
