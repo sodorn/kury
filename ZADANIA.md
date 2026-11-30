@@ -18,7 +18,8 @@ w dokumentacji). Szczegóły: release_notes/.
 
 ## PLAN NA 30.11 WIECZÓR (zaakceptowany przez właściciela 20:26)
 
-Kolejność (ustalona 20:59):
+Kolejność (ustalona 20:59, uzupełniona 22:43):
+0. GR1 nowe grafiki kur (miniaturki + portrety, zmiana nazw plików).
 1. Z4 (priorytet) - zaraza przy pełnym szczepieniu: przegląd wszystkich
    dróg + kopie godzinowe FermaKurzaTwarz (klucz dodany 20:59).
 2. PL1 płot - 10 poziomów, start od poziomu 1 (10%), budowa trwa.
@@ -29,6 +30,25 @@ Kolejność (ustalona 20:59):
 7. GO1 game over + przełącznik dopłaty ARiMR.
 8. A12 panel admina (heksagram, lokalnie / globalnie).
 9. C3 dziennik fermy - NA KONIEC (przynajmniej ograniczony).
+
+GR1. (właściciel 30.11, 22:43, DZIŚ) NOWE GRAFIKI KUR.
+    - Miniaturki z Gemini (4 szt., tylko kury): szabo, pawlowska (= id
+      pavlovskaya), jedwabista, czubatka - JPEG ok. 1,3-1,5 MB, bez
+      przezroczystości. Zastąpić nimi kury na wybiegu i w sklepie.
+      Wyciąć tło, zmniejszyć (ok. 256 px), zapisać jako PNG / WebP z alfą.
+    - Portrety z ChatGPT: 26 szt. (13 ras x kura + kogut) do Osiągnięć.
+      Brak: araukana, serama, brahma, feniks (zostają stare). Nazwa
+      ayam_cemani_* -> cemani_* (id rasy). PNG ok. 2 MB - skonwertować
+      do WebP ok. 512 px (dziś cały katalog portretów to 3 MB).
+    - Konwencja nazw właściciela w CAŁEJ grze:
+      <id rasy>_<kura|kogut>_<miniaturka|portret>.<rozszerzenie>,
+      np. leghorn_kura_miniaturka.svg, leghorn_kogut_portret.webp.
+      Zmienić nazwy obecnych plików (hen_white.svg -> leghorn_kura_
+      miniaturka.svg, rooster_leghorn.svg -> leghorn_kogut_miniaturka.svg,
+      leghorn.webp -> leghorn_kura_portret.webp ...), poprawić
+      data/breeds.json, testy, generatory, dokumentację.
+    - Pliki z Drive: konektor nie pobiera ich do repo (prywatne, ok. 60 MB)
+      - właściciel wgrywa je do repo (katalog grafiki_wejscie/).
 
 PL1. (właściciel 30.11, 20:26, DZIŚ) PŁOT - 10 POZIOMÓW jak kurnik.
     - Dziś płot ma 4 poziomy (50 / 65 / 80 / 95% - sprawdzić) i buduje się
