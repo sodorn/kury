@@ -105,11 +105,17 @@ K1. (właściciel 30.11, 14:13) KRZAKI na wybiegu.
     - Górne krzaki są za wysoko - zasłaniają je liczniki (pieniądze, jaja,
       pasza, kury). Przesunąć je trochę w dół i trochę do środka, żeby
       były całe widoczne. Dolne krzaki - odrobinę w górę.
-    - Dziś są 4 krzaki tylko w rogach, środek pusty. Dosadzić krzaki
-      w miejscach zaznaczonych przez właściciela na czerwono (zrzut ekranu
-      z 30.11 - zapisać go w docs/ przy wdrożeniu). Lis ma się chować także
-      w nowych krzakach i stamtąd się go wypłasza (BUSH_TAP_RADIUS, lista
-      krzaków w farm.gd / fox.gd).
+    - Zrzut z zaznaczeniami: docs/zrzuty/K1_krzaki_2026-11-30.jpg.
+      NIEBIESKIE = do przesunięcia: krzak w lewym górnym rogu (pod
+      przyciskiem gwiazdki i licznikiem pieniędzy) i w prawym górnym (pod
+      zębatką i licznikiem kur).
+    - Dziś są 4 krzaki tylko w rogach, środek pusty. CZERWONE = nowe krzaki:
+      * u góry 3 miejsca na trawie między kurnikiem a magazynem, nad
+        budynkami (pod paskiem liczników, między gwiazdką a zębatką);
+      * na dole 2 miejsca na trawie pod dolnym płotem: na lewo od ścieżki
+        (nad inkubatorem) i na prawo od ścieżki (nad sklepem).
+      Lis ma się chować także w nowych krzakach i stamtąd się go wypłasza
+      (BUSH_TAP_RADIUS, lista krzaków w farm.gd / fox.gd).
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
     granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
     niebieskiego światła, mniej szarości.
