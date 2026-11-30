@@ -537,9 +537,14 @@ func fetch_settings() -> void:
 		settings_fetched.emit({}, false)
 
 
+## 13.8.1: powod ostatniej nieudanej wysylki ustawien (do komunikatu).
+var last_settings_error := ""
+
+
 ## 13.7.0: admin zapisuje globalne ustawienia (cala gra).
 func save_settings(payload: Dictionary) -> void:
 	if not is_enabled():
+		last_settings_error = "serwer wylaczony"
 		settings_saved.emit(false)
 		return
 	var body := [{"player_id": SETTINGS_ID, "payload": payload,
@@ -549,13 +554,17 @@ func save_settings(payload: Dictionary) -> void:
 	http.accept_gzip = false
 	add_child(http)
 	http.request_completed.connect(
-			func(result: int, status: int, _head: PackedStringArray, _body: PackedByteArray) -> void:
+			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
 				http.queue_free()
-				settings_saved.emit(result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300))
+				var ok := result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300
+				last_settings_error = "" if ok else ("HTTP %d %s" % [status, _body_text(body).left(120)]
+						if result == HTTPRequest.RESULT_SUCCESS else "brak polaczenia (%d)" % result)
+				settings_saved.emit(ok))
 	var url := "%s/rest/v1/%s?on_conflict=player_id" % [_base_url(), _table()]
 	if http.request(url, _headers(["Prefer: resolution=merge-duplicates,return=minimal"]),
-			HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
+			HTTPClient.METHOD_POST, JSON.stringify(body, "", true, true)) != OK:
 		http.queue_free()
+		last_settings_error = "nie wyslano zapytania"
 		settings_saved.emit(false)
 
 

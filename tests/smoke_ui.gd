@@ -414,24 +414,45 @@ func _test_options() -> void:
 	_shot("opcje_kod.png")
 	(code_sheet.find_child("Back", true, false) as Button).emit_signal("pressed")
 	await _frames(3)
-	# 13.8.0 (B2c): godziny dnia.
+	# 13.8.1: godziny dnia i "Wyslij na wszystkie fermy" - tylko admin.
+	_check(not (panel.find_child("DayHours", true, false) as Button).visible
+			and not (panel.find_child("PublishAll", true, false) as Button).visible,
+			"13.8.1: zwykla ferma nie widzi godzin dnia ani wysylki")
+	var real_code := Cloud.player_id
+	Cloud.player_id = Game.ADMIN_CODE
+	Game.admin_draft.clear()
+	panel.close()
+	await _frames(3)
+	gear.emit_signal("pressed")
+	await _frames(5)
+	var publish := panel.find_child("PublishAll", true, false) as Button
+	_check(publish.visible and publish.text == tr("OPTIONS_PUBLISH"), "admin: przycisk Wyslij na wszystkie fermy")
 	(panel.find_child("DayHours", true, false) as Button).emit_signal("pressed")
 	await _frames(5)
 	var hours := panel.find_child("HoursSheet", true, false) as Control
-	_check(hours != null and hours.visible, "B2c: okienko godzin dnia")
-	var was_fixed := Game.state.fixed_hours
+	_check(hours != null and hours.visible, "B2c: okienko godzin dnia (admin)")
+	var was_fixed := bool(Czas.hours["stale"])
 	(hours.find_child("Mode", true, false) as Button).emit_signal("pressed")
 	await _frames(2)
-	_check(Game.state.fixed_hours != was_fixed and Daylight.fixed_hours == Game.state.fixed_hours,
-			"B2c: przelacznik slonce / stale godziny")
-	var start_h := Game.state.day_start_hour
+	_check(bool(Game.admin_draft_hours()["stale"]) != was_fixed and bool(Czas.hours["stale"]) == was_fixed,
+			"13.8.1: przelacznik godzin idzie do szkicu, nie dziala od razu")
+	var start_h := int(Game.admin_draft_hours()["od"])
 	(hours.find_child("Row_HOURS_START", true, false).find_child("Plus", true, false) as Button).emit_signal("pressed")
 	await _frames(2)
-	_check(Game.state.day_start_hour == mini(12, start_h + 1), "B2c: dzien od +1 h")
+	_check(int(Game.admin_draft_hours()["od"]) == mini(12, start_h + 1), "B2c: dzien od +1 h (szkic)")
 	_shot("opcje_godziny.png")
-	Game.set_day_hours(false, 7, 20)
 	(hours.find_child("Back", true, false) as Button).emit_signal("pressed")
 	await _frames(3)
+	_check(publish.text == tr("OPTIONS_PUBLISH_PENDING"), "admin: przycisk pokazuje niewyslane zmiany")
+	_shot("opcje_wyslij.png")
+	publish.emit_signal("pressed")
+	await _frames(3)
+	_check(bool(Czas.hours["stale"]) != was_fixed and Daylight.fixed_hours == bool(Czas.hours["stale"]),
+			"13.8.1: Wyslij - godziny dzialaja od razu u admina")
+	Czas.set_hours({"stale": false, "od": 7, "do": 20}, false)
+	Game.apply_day_hours()
+	Game.admin_draft.clear()
+	Cloud.player_id = real_code
 	# 13.8.0 (B3): samouczek z Opcji - 8 okienek, Dalej do konca.
 	(panel.find_child("Tutorial", true, false) as Button).emit_signal("pressed")
 	await _frames(5)

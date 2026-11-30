@@ -18,9 +18,18 @@ Podręcznik gracza: `PODRECZNIK_GRACZA.txt`. Szczegóły techniczne:
 
 Ferma `000000` ma dodatkowe przyciski na dole ekranu: +1000 zł, przywołaj
 lisa, lis / zaraza na innej fermie, Prezent, Rzuć urok, Zabij psa, Wywołaj
-zarazę, Dzień / Noc / Auto. W Opcjach (zębatka) widzi też **Tempo gry** —
-zmiana dotyczy WSZYSTKICH ferm; przyciski „+” / „−” zmieniają tempo
-o dokładnie 1, „÷2” / „×2” zaokrąglają do liczby całkowitej (najmniej 1).
+zarazę, Dzień / Noc / Auto.
+
+Ustawienia całej gry (od 13.8.1) — w Opcjach (zębatka):
+1. **Tempo gry** — „+” / „−” o dokładnie 1, „÷2” / „×2” zaokrąglają do
+   całości (najmniej 1). „Zapisz” tylko chowa zmianę u Ciebie.
+2. **Godziny dnia i nocy** — według słońca albo stałe godziny (czas
+   polski, dzień musi obejmować południe). Też tylko szkic.
+3. **Wyślij na wszystkie fermy** — dopiero ten przycisk wysyła tempo
+   i godziny wszystkim. Gracze w grze dostają zmianę w ciągu 15 s,
+   pozostali przy następnym wejściu (zanim gra nadrobi ich nieobecność).
+   Napis „(są niewysłane zmiany)” = coś czeka na wysłanie. Gdy wysyłka się
+   nie uda, komunikat podaje powód, a zmiany dalej czekają.
 
 Automaty w zakładce **Actions** repozytorium (Run workflow):
 

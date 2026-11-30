@@ -61,6 +61,8 @@ func _ready() -> void:
 	Cloud.settings_saved.connect(_on_settings_saved)
 	# 13.7.0: tempo gry z ostatniego pobrania - zanim nadrobimy nieobecnosc.
 	Czas.load_cache()
+	apply_day_hours()
+	_load_admin_draft()
 	Cloud.order_found.connect(_on_order)
 	Cloud.order_sent.connect(_on_order_sent)
 	load_or_start()
@@ -94,7 +96,12 @@ func _process(delta: float) -> void:
 	# Cofniety zegar systemowy albo pierwsza klatka: bierzemy delte.
 	if elapsed <= 0.0:
 		elapsed = maxf(delta, 0.0)
+	if _pending_gap > 0.0:
+		_pending_gap_wait -= elapsed
+		if _pending_gap_wait <= 0.0:
+			_flush_pending_gap()
 	apply_gap(elapsed)
+	_check_settings(elapsed)
 	_check_fox_order(elapsed)
 
 	var feed_now := int(floor(state.feed))
@@ -242,23 +249,12 @@ func _check_win() -> void:
 
 ## Bankructwo: brak pary do rozrodu i brak pieniedzy, zeby ja odtworzyc.
 ## Zgloszone raz; plansza GAME OVER ma tylko przycisk "od nowa".
-## 13.8.0 (B2c): przekazuje Daylight ustawienia godzin dnia z fermy.
+## 13.8.1: godziny dnia sa GLOBALNE (Czas.hours, ustawia admin i wysyla na
+## wszystkie fermy). Pola FarmState.fixed_hours / day_*_hour z 13.8.0 zostaja
+## w zapisie, ale nic juz z nich nie czyta.
 func apply_day_hours() -> void:
-	if state == null:
-		return
-	Daylight.configure(state.fixed_hours, state.day_start_hour, state.day_end_hour)
-
-
-## Zmiana opcji godzin dnia (Opcje). Godziny calkowite, dzien co najmniej 1 h.
-func set_day_hours(fixed: bool, start_hour: int, end_hour: int) -> void:
-	state.fixed_hours = fixed
-	# Dzien musi obejmowac poludnie - noc liczy sie od poludnia do poludnia
-	# (Daylight.night_key: lis najwyzej raz na noc).
-	state.day_start_hour = clampi(start_hour, 0, 12)
-	state.day_end_hour = clampi(end_hour, 13, 24)
-	apply_day_hours()
-	Events.resources_changed.emit()
-	save()
+	var h := Czas.hours
+	Daylight.configure(bool(h["stale"]), int(h["od"]), int(h["do"]))
 
 
 ## 13.8.0 (A2, wlasciciel 29.11): "Doplata z ARiMR". Ferma bez kur (i bez
@@ -545,36 +541,127 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 	Events.notice.emit(tr(key) % code)
 
 
-## 13.7.0: przyszly globalne ustawienia gry (historia tempa).
+## Czy po starcie przyszly juz ustawienia z serwera (tempo, godziny).
+var _settings_fetched_once := false
+## Kiedy ta sesja admina ostatnio wyslala ustawienia - starsze odpowiedzi
+## serwera (zapytanie wyslane przed zapisem) nie cofaja zmiany.
+var _settings_sent_at := 0.0
+
+
+## 13.7.0 / 13.8.1: przyszly globalne ustawienia gry - historia tempa
+## i godziny dnia. Dzialaja od razu na tej fermie.
 func _on_settings_fetched(payload: Dictionary, ok: bool) -> void:
-	if not ok:
-		return
-	var hist: Variant = payload.get("historia", [])
-	var entries: Array = hist if typeof(hist) == TYPE_ARRAY else []
-	if JSON.stringify(entries) == JSON.stringify(Czas.history()):
-		return
-	Czas.set_history(entries)
-	Events.resources_changed.emit()
+	var first := not _settings_fetched_once
+	_settings_fetched_once = true
+	if ok and float(payload.get("wyslano", 0.0)) + 1.0 >= _settings_sent_at:
+		var changed := false
+		var hist: Variant = payload.get("historia", [])
+		var entries: Array = hist if typeof(hist) == TYPE_ARRAY else []
+		if JSON.stringify(entries) != JSON.stringify(Czas.history()):
+			Czas.set_history(entries)
+			changed = true
+		var hours := Czas.normalize_hours(payload.get("godziny", {}))
+		if hours != Czas.hours:
+			Czas.set_hours(hours)
+			changed = true
+		if changed:
+			apply_day_hours()
+			Events.resources_changed.emit()
+	# Ferma po przerwie czeka na ustawienia, zanim nadrobi nieobecnosc
+	# (inaczej liczylaby ja starym tempem z pamieci urzadzenia).
+	if first:
+		_flush_pending_gap()
 
 
-## 13.7.0 (wlasciciel 29.11): admin ustawia tempo dla CALEJ gry. Nowy wpis
-## historii od teraz - ferma po dlugiej przerwie rozliczy kazdy odcinek
-## jego tempem.
+## 13.8.1 (wlasciciel 30.11): admin zmienia ustawienia LOKALNIE (szkic:
+## tempo i godziny dnia), a dopiero przycisk "Wyslij na wszystkie fermy"
+## (admin_publish) wysyla je wszystkim i wymusza przyjecie.
+const ADMIN_DRAFT_PATH := "user://ustawienia_admina_szkic.json"
+var admin_draft := {}
+
+
 func admin_set_tempo(settings: Dictionary) -> void:
 	if not is_admin():
 		return
-	var hist := Czas.history_with(settings)
-	Czas.set_history(hist)
-	Events.resources_changed.emit()
-	Cloud.save_settings({"historia": hist})
+	var entry := Czas.normalize(settings)
+	entry.erase("od")
+	admin_draft["tempo"] = entry
+	_save_admin_draft()
+	Events.notice.emit(tr("HINT_DRAFT_SAVED"))
 
 
 func admin_reset_tempo() -> void:
 	admin_set_tempo(Czas.file_settings())
 
 
+func admin_set_hours(fixed: bool, start_hour: int, end_hour: int) -> void:
+	if not is_admin():
+		return
+	admin_draft["godziny"] = Czas.normalize_hours({"stale": fixed, "od": start_hour, "do": end_hour})
+	_save_admin_draft()
+
+
+## Tempo i godziny, jakie admin widzi w okienkach: ze szkicu albo obecne.
+func admin_draft_tempo() -> Dictionary:
+	return admin_draft.get("tempo", Czas.current())
+
+
+func admin_draft_hours() -> Dictionary:
+	return admin_draft.get("godziny", Czas.hours)
+
+
+func admin_has_draft() -> bool:
+	return not admin_draft.is_empty()
+
+
+## "Wyslij na wszystkie fermy": nowy wpis historii tempa (od teraz) i godziny
+## dnia trafiaja do wiersza "ustawienia_gry". Kazda ferma pyta o niego co
+## SETTINGS_POLL_SECONDS i przy starcie (przed nadrobieniem nieobecnosci).
+func admin_publish() -> void:
+	if not is_admin():
+		return
+	var now := Time.get_unix_time_from_system()
+	var hist := Czas.history()
+	if admin_draft.has("tempo"):
+		var current := Czas.current()
+		var wanted: Dictionary = admin_draft["tempo"]
+		if float(wanted["tempo_gry"]) != float(current["tempo_gry"]) \
+				or JSON.stringify(wanted["tempo"]) != JSON.stringify(current["tempo"]):
+			hist = Czas.history_with(wanted, now)
+	var hours: Dictionary = admin_draft.get("godziny", Czas.hours)
+	Czas.set_history(hist)
+	Czas.set_hours(hours)
+	apply_day_hours()
+	_settings_sent_at = now
+	Events.resources_changed.emit()
+	Cloud.save_settings({"historia": hist, "godziny": hours, "wyslano": now})
+
+
 func _on_settings_saved(ok: bool) -> void:
-	Events.notice.emit(tr("HINT_TEMPO_SAVED") if ok else tr("HINT_TEMPO_SAVE_FAIL"))
+	if ok:
+		admin_draft.clear()
+		_save_admin_draft()
+	Events.notice.emit(tr("HINT_TEMPO_SAVED") if ok else tr("HINT_TEMPO_SAVE_FAIL") % Cloud.last_settings_error)
+
+
+func _save_admin_draft() -> void:
+	if admin_draft.is_empty():
+		if FileAccess.file_exists(ADMIN_DRAFT_PATH):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(ADMIN_DRAFT_PATH))
+		return
+	var file := FileAccess.open(ADMIN_DRAFT_PATH, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(admin_draft))
+		file.close()
+
+
+func _load_admin_draft() -> void:
+	admin_draft = {}
+	if not FileAccess.file_exists(ADMIN_DRAFT_PATH):
+		return
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(ADMIN_DRAFT_PATH))
+	if typeof(data) == TYPE_DICTIONARY:
+		admin_draft = data
 
 
 ## 13.7.0 (wlasciciel 29.11): suwak czy zwykly przycisk - osobno dla kazdego
@@ -663,13 +750,25 @@ func admin_gift(code: String, amount: int) -> void:
 var _fox_order_wait := 5.0
 
 
+## 13.8.1: ustawienia globalne (tempo, godziny) - co SETTINGS_POLL_SECONDS.
+const SETTINGS_POLL_SECONDS := 15.0
+var _settings_wait := 0.0
+
+
+func _check_settings(elapsed: float) -> void:
+	# Pierwsze pytanie idzie juz przy wczytaniu fermy (_apply_loaded).
+	_settings_wait -= elapsed
+	if _settings_wait > 0.0:
+		return
+	_settings_wait = SETTINGS_POLL_SECONDS
+	Cloud.fetch_settings()
+
+
 func _check_fox_order(elapsed: float) -> void:
 	_fox_order_wait -= elapsed
 	if _fox_order_wait > 0.0:
 		return
 	_fox_order_wait = 60.0
-	# 13.7.0: globalne tempo gry (admin) - co minute, kazda ferma.
-	Cloud.fetch_settings()
 	if not is_admin():
 		for kind: String in Cloud.ORDER_KINDS:
 			Cloud.check_order(kind)
@@ -693,8 +792,17 @@ func _on_order(kind: String, sent_at: float, payload: Dictionary = {}) -> void:
 const ORDER_VALID_DAYS := 7.0
 
 
+## 13.8.1 (wlasciciel 30.11): "Naprawa fermy" wyskakiwala w kolko. Przyczyna:
+## czas rozkazu (np. 1796...023,987654) zapisuje sie w JSON z mniejsza
+## dokladnoscia (...023,98765), wiec po wczytaniu zapisu rozkaz wygladal na
+## nowszy niz wykonany i dzialal JESZCZE RAZ. Teraz rozkaz jest nowy tylko,
+## gdy jest pozniejszy o wiecej niz sekunde - kazdy dziala dokladnie raz.
+static func order_is_new(sent_at: float, done_at: float) -> bool:
+	return sent_at > done_at + 1.0
+
+
 func _take_order(kind: String, sent_at: float) -> bool:
-	if state == null or sent_at <= float(state.orders_done.get(kind, 0.0)):
+	if state == null or not order_is_new(sent_at, float(state.orders_done.get(kind, 0.0))):
 		return false
 	state.orders_done[kind] = sent_at
 	if Time.get_unix_time_from_system() - sent_at > ORDER_VALID_DAYS * 86400.0:
@@ -746,7 +854,7 @@ func apply_repair(payload: Dictionary) -> void:
 
 
 func _on_fox_order(sent_at: float) -> void:
-	if state == null or sent_at <= state.fox_order_done:
+	if state == null or not order_is_new(sent_at, state.fox_order_done):
 		return
 	state.fox_order_done = sent_at
 	# Rozkaz starszy niz 6 h przepada - lis nie wyskakuje po tygodniu.
@@ -758,7 +866,7 @@ func _on_fox_order(sent_at: float) -> void:
 
 
 func _on_plague_order(sent_at: float) -> void:
-	if state == null or sent_at <= state.plague_order_done:
+	if state == null or not order_is_new(sent_at, state.plague_order_done):
 		return
 	state.plague_order_done = sent_at
 	if Time.get_unix_time_from_system() - sent_at > 6.0 * 3600.0:
@@ -867,9 +975,32 @@ func _apply_loaded(loaded: Dictionary) -> void:
 	if _owned_code.is_empty():
 		_owned_code = Cloud.player_id
 	_last_gap = maxf(0.0, float(loaded["elapsed"]))
-	# 13.8.0 (B2c): godziny dnia fermy obowiazuja tez przy nadrabianiu.
 	apply_day_hours()
-	_apply_elapsed(_last_gap)
+	# 13.8.1: przerwe nadrabiamy tempem i godzinami z SERWERA - najpierw
+	# pytamy o ustawienia (najdluzej SETTINGS_WAIT_SECONDS), potem liczymy.
+	if Cloud.is_enabled() and not _settings_fetched_once and _last_gap > SETTINGS_WAIT_MIN_GAP:
+		_pending_gap = _last_gap
+		_pending_gap_wait = SETTINGS_WAIT_SECONDS
+		Cloud.fetch_settings()
+	else:
+		_pending_gap = 0.0
+		_apply_elapsed(_last_gap)
+	Events.resources_changed.emit()
+
+
+const SETTINGS_WAIT_SECONDS := 6.0
+const SETTINGS_WAIT_MIN_GAP := 60.0
+var _pending_gap := 0.0
+var _pending_gap_wait := 0.0
+
+
+## Nadrabia odlozona przerwe (po przyjsciu ustawien albo po czasie).
+func _flush_pending_gap() -> void:
+	if _pending_gap <= 0.0 or state == null:
+		return
+	var gap := _pending_gap
+	_pending_gap = 0.0
+	_apply_elapsed(gap)
 	Events.resources_changed.emit()
 
 

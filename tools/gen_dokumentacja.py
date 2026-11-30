@@ -957,12 +957,24 @@ def build():
       1 na poziomie 0 .. spoil_slowdown_max na najwyzszym (liniowo).
   M1  magazyn rozbudowuje sie z jajami i pasza (bez warunku pustego).
   B2c Daylight.configure(fixed, od, do): stale godziny dnia w czasie
-      polskim (CET/CEST); FarmState.fixed_hours / day_start_hour /
-      day_end_hour, ustawiane w Opcjach. Dzien musi obejmowac poludnie
+      polskim (CET/CEST). Od 13.8.1 GLOBALNE: Czas.hours, klucz "godziny"
+      w wierszu "ustawienia_gry" (pola FarmState.fixed_hours / day_*_hour
+      zostaja w zapisie, nieuzywane). Dzien musi obejmowac poludnie
       (od <= 12, do >= 13) - noc liczy sie od poludnia do poludnia.
   B3  samouczek (scenes/ui/panels/tutorial_panel.gd): 8 okienek,
       FarmState.tutorial_seen (nowa ferma false, stare zapisy true).
-  T1  panel tempa admina: "+"/"-" o 1, x2 / /2 zaokraglane, min. 1.""")
+  T1  panel tempa admina: "+"/"-" o 1, x2 / /2 zaokraglane, min. 1.
+  13.8.1 ustawienia globalne: admin zmienia tempo i godziny w SZKICU
+      (Game.admin_draft, user://ustawienia_admina_szkic.json), przycisk
+      "Wyslij na wszystkie fermy" (Game.admin_publish) zapisuje wiersz
+      "ustawienia_gry" {historia, godziny, wyslano}. Kazda ferma pyta
+      o niego co 15 s (Game.SETTINGS_POLL_SECONDS); po wczytaniu fermy
+      przerwe > 60 s nadrabia dopiero po odpowiedzi (najdluzej 6 s), wiec
+      nieaktywni rozliczaja nieobecnosc nowym tempem. Odpowiedz starsza
+      niz wlasna wysylka admina jest pomijana.
+  13.8.1 rozkazy: Game.order_is_new(sent, done) = sent > done + 1 s.
+      Czas rozkazu traci w JSON koncowke (np. ...023,987654 ->
+      ...023,98765), przez co naprawa wracala po kazdym wczytaniu.""")
 
     # ------------------------------------------------------------------ 7
     title("7. KONFIGURACJA - wszystkie zmienne")

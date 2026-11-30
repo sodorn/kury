@@ -251,8 +251,6 @@ raw("""
     Wersja gry, kod i nazwa fermy   - do odczytania; NAZWIJ FERME
     WCZYTAJ FERME Z KODU            - wpisujesz kod INNEJ fermy (np. swojej
                                       z innego telefonu) i przechodzisz na nia
-    GODZINY DNIA I NOCY             - tryb "wedlug slonca" albo stale godziny
-                                      (np. dzien 7:00-20:00, czas polski)
     ? SAMOUCZEK                     - kilka okienek o grze, od jaj do nocy
     PRZYCISKI: SUWAK CZY KLIK       - osobno dla kazdego rodzaju przycisku
 """.rstrip("\n"))
@@ -674,9 +672,9 @@ dorasta %s. Wszystkie czasy w tej instrukcji i W GRZE (panele, budowy,
        czas(dane.load_breeds()[0]["grow_seconds"])))
 para("""
 Tempo moze zmienic admin gry - wtedy wszystkie czasy w grze skracaja sie albo
-wydluzaja. Noc jest prawdziwa (wschod i zachod slonca nad Polska) albo - po
-zmianie w Opcjach - w stalych godzinach (np. dzien 7:00-20:00, czas polski;
-dzien musi obejmowac poludnie). Dzien gospodarstwa to dzien kalendarzowy.
+wydluzaja. Noc jest prawdziwa (wschod i zachod slonca nad Polska) albo - gdy tak
+ustawi admin gry - w stalych godzinach (np. dzien 7:00-20:00, czas polski)
+na wszystkich fermach naraz. Dzien gospodarstwa to dzien kalendarzowy.
 """)
 para("""
 Gra liczy czas TAK SAMO, gdy grasz i gdy nie grasz. Zostawiona na noc ferma
