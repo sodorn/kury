@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 13.8.2
+  PODRECZNIK GRACZA *** gra w wersji 14.0.0
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -290,7 +290,8 @@
   ROZBUDOWA TRWA. Kurnik, magazyn i inkubator buduja sie od 5 minut do 60
   minut (czas przy zegarku, leci tez, gdy nie grasz). Placisz od razu, a do
   konca budowy budynek dziala na starym poziomie. Nad budynkiem wisi tabliczka
-  z czasem. Plot i pies sa od razu.
+  z czasem. Plot tez sie buduje (polowe czasu kurnika na tym samym poziomie),
+  tylko pies jest od razu.
 
 ==============================================================================
  10. MAGAZYN
@@ -431,15 +432,27 @@
   a nastepny przychodzi 5 razy pozniej niz zwykle. Z owczarkiem i kangalem
   pies sam wyrywa lisa z krzakow po jednym twoim kliknieciu.
 
-  PLOTY:
-   1. płot z siatki na drewnianych palikach
-      1 200 zl - lis zawraca w 50% podejsc
-   2. płot z siatki zgrzewanej na stalowych słupkach
-      3 000 zl - lis zawraca w 65% podejsc
-   3. płot 2 m z siatką wkopaną w ziemię
-      7 500 zl - lis zawraca w 80% podejsc
-   4. płot 2 m z podmurówką i pastuchem elektrycznym
-      18 000 zl - lis zawraca w 95% podejsc
+  PLOTY (10 poziomow; poziom 1 stoi od startu, lis zawraca tylko W DZIEN):
+   1. płotek z palet od szwagra
+      od startu - lis zawraca w 10% podejsc
+   2. płot z trzech desek i dobrych chęci
+      200 zl, budowa 2 min 30 s - lis zawraca w 20% podejsc
+   3. siatka na kury rozpięta na kijach od szczotki
+      400 zl, budowa 4 min 00 s - lis zawraca w 30% podejsc
+   4. sztachety z rozbiórki stodoły wujka
+      700 zl, budowa 6 min 00 s - lis zawraca w 40% podejsc
+   5. sztachety pomalowane na zielono jak u sołtysa
+      1 200 zl, budowa 8 min 30 s - lis zawraca w 50% podejsc
+   6. siatka leśna na dębowych słupkach
+      1 800 zl, budowa 11 min 30 s - lis zawraca w 60% podejsc
+   7. siatka z pastuchem na akumulator od Malucha
+      2 500 zl, budowa 15 min 00 s - lis zawraca w 70% podejsc
+   8. panele ogrodzeniowe na podmurówce, prosto z marketu
+      4 500 zl, budowa 19 min 00 s - lis zawraca w 80% podejsc
+   9. mur z siatką i drutem kolczastym
+      7 500 zl, budowa 24 min 00 s - lis zawraca w 90% podejsc
+  10. Fort Kurczakowo: mur, drut kolczasty i reflektory
+      11 000 zl, budowa 30 min 00 s - lis zawraca w 95% podejsc
 
   Plot dziala INACZEJ niz pies: nie wygania lisa z wybiegu, tylko z takim
   prawdopodobienstwem w ogole go nie wpuszcza. Plot i pies licza sie osobno,

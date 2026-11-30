@@ -10,62 +10,19 @@ Zasady:
 - Nowe zgłoszenia trafiają do „SKRZYNKI” na dole; przy przeglądzie
   przenosimy je do kolejki, do POMYSLY.md albo odrzucamy (z powodem).
 
-Stan na 30.11.2026: wersja 13.8.2 (hotfix lisa, tempo grup ×10); 13.8.1 (komunikaty rozkazów raz, tempo i godziny
-dnia wysyłane na wszystkie fermy); wcześniej 13.8.0 (lis w nocy k6, zaraza a szczepienie
-i pisklęta, dopłata ARiMR, łopata, magazyn a psucie, Opcje: kod, godziny
-dnia, samouczek; przywracanie fermy z kopii w Actions; porządek
-w dokumentacji). Szczegóły: release_notes/.
+Stan na 30.11.2026: wersja 14.0.0 (GR1 nowe grafiki kur i konwencja nazw,
+PL1 płot 10 poziomów z budową, NF1 nowa ferma z własnym kodem, T2 tempo
+w Opcjach, I1 jaja każdej rasy, zapis w formacie 9); wcześniej 13.8.2
+(hotfix lisa, tempo grup ×10), 13.8.1, 13.8.0. Szczegóły: release_notes/.
 
 ## PLAN NA 30.11 WIECZÓR (zaakceptowany przez właściciela 20:26)
 
 Kolejność (ustalona 20:59, uzupełniona 22:43):
-0. GR1 nowe grafiki kur (miniaturki + portrety, zmiana nazw plików).
-1. Z4 (priorytet) - zaraza przy pełnym szczepieniu: przegląd wszystkich
-   dróg + kopie godzinowe FermaKurzaTwarz (klucz dodany 20:59).
-2. PL1 płot - 10 poziomów, start od poziomu 1 (10%), budowa trwa.
-3. NF1 nowa ferma w Opcjach.
-4. T2 tempo gry widoczne w Opcjach.
-5. I1 inkubator: „Włóż po 3 jaja każdej rasy”.
-6. K1 krzaki.
-7. GO1 game over + przełącznik dopłaty ARiMR.
-8. A12 panel admina (heksagram, lokalnie / globalnie).
-9. C3 dziennik fermy - NA KONIEC (przynajmniej ograniczony).
-
-GR1. (właściciel 30.11, 22:43, DZIŚ) NOWE GRAFIKI KUR.
-    - Miniaturki z Gemini (4 szt., tylko kury): szabo, pawlowska (= id
-      pavlovskaya), jedwabista, czubatka - JPEG ok. 1,3-1,5 MB, bez
-      przezroczystości. Zastąpić nimi kury na wybiegu i w sklepie.
-      Wyciąć tło, zmniejszyć (ok. 256 px), zapisać jako PNG / WebP z alfą.
-    - Portrety z ChatGPT: 26 szt. (13 ras x kura + kogut) do Osiągnięć.
-      Brak: araukana, serama, brahma, feniks (zostają stare). Nazwa
-      ayam_cemani_* -> cemani_* (id rasy). PNG ok. 2 MB - skonwertować
-      do WebP ok. 512 px (dziś cały katalog portretów to 3 MB).
-    - Konwencja nazw właściciela w CAŁEJ grze:
-      <id rasy>_<kura|kogut>_<miniaturka|portret>.<rozszerzenie>,
-      np. leghorn_kura_miniaturka.svg, leghorn_kogut_portret.webp.
-      Zmienić nazwy obecnych plików (hen_white.svg -> leghorn_kura_
-      miniaturka.svg, rooster_leghorn.svg -> leghorn_kogut_miniaturka.svg,
-      leghorn.webp -> leghorn_kura_portret.webp ...), poprawić
-      data/breeds.json, testy, generatory, dokumentację.
-    - Pliki z Drive: konektor nie pobiera ich do repo (prywatne, ok. 60 MB)
-      - właściciel wgrywa je do repo (katalog grafiki_wejscie/).
-
-PL1. (właściciel 30.11, 20:26, DZIŚ) PŁOT - 10 POZIOMÓW jak kurnik.
-    - Dziś płot ma 4 poziomy (50 / 65 / 80 / 95% - sprawdzić) i buduje się
-      od razu. Kurnik w nocy chroni 10% na poziom, poziom 10 = 98%.
-    - Nowy płot: 10 poziomów. Ochrona w dzień: poziom 1 = 10%, 2 = 20% ...
-      9 = 90%, poziom 10 = 95% (trochę mniej niż kurnik 10 = 98%).
-    - Każdy poziom: śmieszna nazwa (w stylu kurnika i magazynu) i WŁASNA
-      grafika (10 grafik płotu).
-    - Budowa płotu trwa - połowę czasu budowy kurnika na tym samym
-      poziomie (np. płot 6 = połowa kurnika 6).
-    - Ceny 10 poziomów - rozpisać (dziś 1 200 / 3 000 / 7 500 / 18 000 zł).
-    - USTALONE (20:59): ferma zaczyna z płotem poziomu 1 (10%), jak
-      kurnik i magazyn. Skoro poziom 1 jest startowy jak w kurniku,
-      budowa płotu N = połowa budowy kurnika N (płot 2 = 2 h, płot 6 =
-      9 h 12 min, płot 10 = 24 h - czas natury).
-      Zapisy: dzisiejsze płoty przenieść na najbliższy poziom o tej samej
-      lub wyższej ochronie; farmy bez płotu -> poziom 1.
+- ZROBIONE w 14.0.0: GR1, PL1, NF1, T2, I1.
+- Z4 - odpuszczone decyzją właściciela (21:41), monitorujemy.
+- Pakiet 2 (14.1): K1 krzaki; GO1 game over + przełącznik dopłaty ARiMR;
+  A12 panel admina (heksagram, lokalnie / globalnie); C3 dziennik fermy
+  - NA KONIEC (przynajmniej ograniczony).
 
 ## NASTĘPNE (zatwierdzone)
 
@@ -103,15 +60,11 @@ P1. (właściciel 30.11, 12:52, niepilne) „Wyślij przelew” i „Wyślij pas
     - Odejmowane nadawcy. Powiązane: G1, G3, G4 (limity, nadawca po nazwie
       fermy, kolejka rozkazów - dziś dwa przelewy przed wejściem odbiorcy
       = dochodzi ostatni).
-I1. (właściciel 30.11, 12:44) Inkubator: na górze listy przycisk „Włóż po
-    3 jaja każdej rasy” — jednym kliknięciem wkłada 3 jaja (= jedno
-    pisklę) każdej rasy, dla której są jaja w magazynie. Dziś trzeba
-    klikać osobno przy każdej rasie.
-
-P2/P3. OBRAZKI — przesunięte przez właściciela 29.11 23:42. Miniaturki
-    kur i kogutów w sklepie, portrety ras w Osiągnięciach. Właściciel robi
-    je w ChatGPT (prompty i obecne obrazki na jego Dysku). Po wdrożeniu:
-    usunąć katalog propozycje/.
+P2/P3. OBRAZKI - reszta (po GR1 w 14.0): nowe miniaturki z Gemini mają
+    tylko 4 kury (szabo, jedwabista, czubatka, pawłowska); pozostałe kury
+    i wszystkie koguty na wybiegu to dalej SVG. Nowe portrety brakują dla
+    araukany, seramy, brahmy, feniksa. Gdy wszystko będzie: usunąć
+    katalog propozycje/.
 C3. DZIENNIK FERMY (właściciel 30.11, 13:01 - rozszerza dawne C3).
     - Przycisk „Zobacz dziennik fermy” w panelu MAGAZYNU (dla każdego
       gracza). Kronika po powrocie zostaje, ale wszystko trafia też do
@@ -129,11 +82,6 @@ C3. DZIENNIK FERMY (właściciel 30.11, 13:01 - rozszerza dawne C3).
     - Rotacja: trzymamy 7 dni - wpisy starsze niż tydzień znikają.
     - Zapis w stanie fermy (z limitem wielkości, żeby nie puchł zapis na
       serwerze) - widoczny na każdym urządzeniu.
-T2. (właściciel 30.11, 13:01) W Opcjach dla KAŻDEGO gracza nieedytowalny
-    wiersz „Tempo gry: ×48” - aktualne tempo (×48 = czas w grze płynie
-    48 razy szybciej niż w naturze). Wartość zawsze aktualna, po zmianie
-    przez admina odświeża się sama. Jeśli admin ustawi inne tempo dla
-    grupy (np. lis ×2), pokazać to pod spodem.
 A12. (właściciel 30.11, 13:07) PANEL ADMINA zamiast przycisków na dole
     ekranu (dziś jest ich za dużo, zasłaniają wyskakujące okienka i nie da
     się nic kliknąć, wygląda średnio).
@@ -209,27 +157,6 @@ A13. (właściciel 30.11, 15:06, NASTĘPNY RELEASE) „PARUVEX SP. Z O.O.” -
     - Zabiera to, co leży w chwili przyjazdu (łopatą można dalej chować za
       darmo). Zamówienie zapisane w stanie fermy - przyjazd także po
       powrocie do gry / przy nadrabianiu nieobecności.
-NF1. (właściciel 30.11, 15:09) NOWA FERMA z Opcji, z własnym kodem.
-    - W Opcjach (zębatka) na samej górze przycisk „Nowa ferma”.
-    - Kliknięcie -> okienko „Czy chcesz założyć nową fermę?” [Tak] [Anuluj].
-    - Po „Tak”: pole „Kod nowej fermy” (można wpisać własny, łatwy do
-      zapamiętania kod, np. 123123) albo zostawić losowy.
-    - Jeśli ferma o tym kodzie już istnieje na serwerze: komunikat np.
-      „Ferma o kodzie 123123 już istnieje - wybierz inny kod.” i nic się
-      nie zakłada.
-    - Jeśli kod jest wolny: zakładamy nową fermę pod tym kodem.
-    - Obecna ferma zostaje na serwerze pod starym kodem - da się do niej
-      wrócić przez „Wczytaj fermę z kodu” (przed założeniem przypomnieć
-      stary kod w okienku).
-    - Do ustalenia: format kodu (dziś 6 cyfr; czy dopuszczać litery /
-      dłuższe), zarezerwowane kody (000000 admin, 130090 kolegi).
-    - ZASADA dla całej gry: każde okienko potwierdzenia ma przyciski
-      „Tak” i „Anuluj”.
-    - Cel (właściciel 15:14): gracz sam nadaje fermie łatwy do zapamiętania
-      kod - o ile jest wolny.
-B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
-    granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
-    niebieskiego światła, mniej szarości.
 D1. Logowanie (decyzja właściciela 28.11, 01:08). Robimy PÓŹNIEJ. Pełny
     przepływ (a–j) i setup maili: niżej, sekcja „D1 — szczegóły”.
 D2. Historia zapisów w bazie: trigger kopiuje poprzednią wersję farmy do

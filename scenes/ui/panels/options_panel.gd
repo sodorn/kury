@@ -458,12 +458,12 @@ func _build_new_farm_sheet() -> void:
 	var yes := Button.new()
 	yes.name = "Yes"
 	yes.theme_type_variation = &"BuyButton"
-	yes.text = tr("CONFIRM_YES")
+	yes.text = tr("DIALOG_YES")
 	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(yes)
 	var no := Button.new()
 	no.name = "No"
-	no.text = tr("CONFIRM_CANCEL")
+	no.text = tr("DIALOG_CANCEL")
 	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	no.pressed.connect(func() -> void: _new_farm_sheet.hide())
 	row.add_child(no)

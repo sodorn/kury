@@ -3841,6 +3841,17 @@ func _test_strings() -> void:
 			if value.contains(form):
 				farma += 1
 	_check(farma == 0, "w tekstach gry nie ma slowa 'farma' (%d)" % farma)
+	# 14.0: zdublowany klucz po cichu nadpisuje wczesniejszy tekst.
+	var seen := {}
+	var dupes: Array[String] = []
+	for line: String in csv.split("\n"):
+		var k := line.get_slice(",", 0).strip_edges()
+		if k.is_empty() or not k == k.to_upper() or k.contains(" ") or k.contains("\""):
+			continue
+		if seen.has(k):
+			dupes.append(k)
+		seen[k] = true
+	_check(dupes.is_empty(), "klucze w strings.csv sa unikalne %s" % [dupes])
 
 	for key: String in keys:
 		var text := tr(key)

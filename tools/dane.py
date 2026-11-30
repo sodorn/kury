@@ -137,9 +137,12 @@ def apply_upgrades(bal: dict, plik: dict) -> dict:
     inc["upgrades"] = [dict(_common(lv), slots=max(1, int(lv["jaj"]) // per_chick), eggs=int(lv["jaj"]))
                        for lv in i[1:]]
 
-    b.setdefault("guard", {})["upgrades"] = [
-        {"name": lv["nazwa"], "price": float(lv["cena"]),
-         "block_chance": float(lv["lis_zawraca_proc"]) / 100.0} for lv in plik["plot"]]
+    # 14.0: plot ma poziom startowy 0 (jak kurnik) i czas budowy.
+    p = plik["plot"]
+    gu = b.setdefault("guard", {})
+    gu.update(name=p[0]["nazwa"], block_chance=float(p[0]["lis_zawraca_proc"]) / 100.0)
+    gu["upgrades"] = [dict(_common(lv), block_chance=float(lv["lis_zawraca_proc"]) / 100.0)
+                      for lv in p[1:]]
     b.setdefault("dog", {})["upgrades"] = [
         {"name": lv["nazwa"], "price": float(lv["cena"]), "interval": float(lv["probuje_co_s"]),
          "chance": float(lv["przegania_proc"]) / 100.0,
