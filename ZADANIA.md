@@ -157,6 +157,23 @@ NF1. (właściciel 30.11, 15:09) NOWA FERMA z Opcji, z własnym kodem.
       „Tak” i „Anuluj”.
     - Cel (właściciel 15:14): gracz sam nadaje fermie łatwy do zapamiętania
       kod - o ile jest wolny.
+L2. (właściciel 30.11, 15:15) LIS PRZYCHODZI ZA CZĘSTO - zweryfikować.
+    Mimo płotu 80% i owczarka lis jest częściej niż raz na godzinę i zjada
+    dużo kur. Najpewniejsza przyczyna: czasy lisa w data/czas.json są
+    w czasie NATURY i mnożą się przez tempo gry (lis ×1 × tempo_gry):
+      losowanie_co 48 h      -> przy tempie 48: co 1 h, przy 384: co 7,5 min
+      powrot_z_krzakow 96-288 min -> przy 384: po 15-45 s (!)
+      karencja_na_starcie 24 h    -> przy 384: 3,75 min
+    Szansa przy rzucie 1/3, płot zatrzymuje 80% -> przy 384 lis za płotem
+    średnio co ok. 1,9 h, a wypłoszony wraca po kilkunastu sekundach.
+    Do zrobienia:
+    - sprawdzić na prawdziwych liczbach (bot / test) przy tempie 384, ile
+      wizyt na godzinę i ile kur ginie z płotem 80% + owczarkiem;
+    - zdecydować z właścicielem: lis liczony zegarem (niezależnie od
+      tempa) ALBO lis w czasie natury, a tempo grupy „lis” zwalniane przez
+      admina (wymaga T3 - dziś nie da się ustawić poniżej ×1);
+    - sprawdzić, czy owczarek przy przyjściu lisa rzeczywiście go wygania
+      i czy rzeź / łup 30-100% nie jest za ostry przy częstych wizytach.
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
     granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
     niebieskiego światła, mniej szarości.
