@@ -18,6 +18,11 @@ w dokumentacji). Szczegóły: release_notes/.
 
 ## NASTĘPNE (zatwierdzone)
 
+I1. (właściciel 30.11, 12:44) Inkubator: na górze listy przycisk „Włóż po
+    3 jaja każdej rasy” — jednym kliknięciem wkłada 3 jaja (= jedno
+    pisklę) każdej rasy, dla której są jaja w magazynie. Dziś trzeba
+    klikać osobno przy każdej rasie.
+
 P2/P3. OBRAZKI — przesunięte przez właściciela 29.11 23:42. Miniaturki
     kur i kogutów w sklepie, portrety ras w Osiągnięciach. Właściciel robi
     je w ChatGPT (prompty i obecne obrazki na jego Dysku). Po wdrożeniu:
