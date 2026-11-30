@@ -39,12 +39,28 @@ P2/P3. OBRAZKI — przesunięte przez właściciela 29.11 23:42. Miniaturki
     kur i kogutów w sklepie, portrety ras w Osiągnięciach. Właściciel robi
     je w ChatGPT (prompty i obecne obrazki na jego Dysku). Po wdrożeniu:
     usunąć katalog propozycje/.
-C3. Dziennik wszystkich zdarzeń gry: złota ikonka dwóch „chevronów” (jak
-    belki sierżanta) w prawym dolnym rogu; rozwija listę: tytuł większymi
-    literami („Uwaga, zaraza”), pod spodem opis i godzina. Okienka
-    (kronika, zaraza, pies...) zamykasz OK, a treść zostaje w dzienniku.
-    Do tego przycisk w kurniku. Wpisy: rozbudowy, nowe rasy, zarazy, lisy,
-    dopłaty — wszystko istotne.
+C3. DZIENNIK FERMY (właściciel 30.11, 13:01 - rozszerza dawne C3).
+    - Przycisk „Zobacz dziennik fermy” w panelu MAGAZYNU (dla każdego
+      gracza). Kronika po powrocie zostaje, ale wszystko trafia też do
+      dziennika na stałe.
+    - Każdy wpis: data, godzina i krótki opis, najnowsze na górze.
+    - Wpisy z każdego istotnego zdarzenia, np.: przyszedł lis (ile kur
+      zabrał / przegoniony), zaraza (wybuch, ile padło, koniec), padłe
+      z głodu, rozbudowa budynku (rozpoczęta / skończona), kupno paszy
+      (ile kg za ile zł), kupno i sprzedaż ptaków, sprzedaż jaj, kury
+      zniosły N jaj (zbiorczo, np. na godzinę albo dobę), wykluło się N
+      piskląt, pisklęta dorosły, pies (kupiony / zmarł), szczepienie,
+      dopłata ARiMR, przelew / pasza od innej fermy, naprawa / przywrócenie
+      fermy, admin zmienił tempo gry lub godziny dnia, nowa wersja gry,
+      nowa rasa odblokowana.
+    - Rotacja: trzymamy 7 dni - wpisy starsze niż tydzień znikają.
+    - Zapis w stanie fermy (z limitem wielkości, żeby nie puchł zapis na
+      serwerze) - widoczny na każdym urządzeniu.
+T2. (właściciel 30.11, 13:01) W Opcjach dla KAŻDEGO gracza nieedytowalny
+    wiersz „Tempo gry: ×48” - aktualne tempo (×48 = czas w grze płynie
+    48 razy szybciej niż w naturze). Wartość zawsze aktualna, po zmianie
+    przez admina odświeża się sama. Jeśli admin ustawi inne tempo dla
+    grupy (np. lis ×2), pokazać to pod spodem.
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
     granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
     niebieskiego światła, mniej szarości.
