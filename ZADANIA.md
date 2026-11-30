@@ -41,8 +41,9 @@ PL1. (właściciel 30.11, 20:26, DZIŚ) PŁOT - 10 POZIOMÓW jak kurnik.
       poziomie (np. płot 6 = połowa kurnika 6).
     - Ceny 10 poziomów - rozpisać (dziś 1 200 / 3 000 / 7 500 / 18 000 zł).
     - USTALONE (20:59): ferma zaczyna z płotem poziomu 1 (10%), jak
-      kurnik i magazyn. Budowa płotu N = połowa budowy kurnika N+1
-      (płot 2 = 3 h 12 min ... płot 10 = połowa 48 h? - policzyć wg tabeli).
+      kurnik i magazyn. Skoro poziom 1 jest startowy jak w kurniku,
+      budowa płotu N = połowa budowy kurnika N (płot 2 = 2 h, płot 6 =
+      9 h 12 min, płot 10 = 24 h - czas natury).
       Zapisy: dzisiejsze płoty przenieść na najbliższy poziom o tej samej
       lub wyższej ochronie; farmy bez płotu -> poziom 1.
 
