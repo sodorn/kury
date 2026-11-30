@@ -187,3 +187,25 @@ F5. Jednorazowa pomoc „sąsiad myśliwy” jako nagroda, nie za gotówkę.
 F6. Dwie mapy, minigra z głuszcem — dopiero po wszystkim powyżej.
 F7. APK na Androida — brak Android SDK w środowisku Claude.
 F8. Zdjęcia ras w sklepie — brak plików.
+
+## LOG STANU FERMY W BAZIE (właściciel 30.11, 20:17)
+
+Pomysł: każda ferma zapisuje w bazie dziennik - zdarzenia (lis, zaraza,
+noc / dzień, zakupy...) ORAZ co jakiś czas (minuta / 5 min / godzina) pełny
+stan: kury i koguty (szczepione / nie), pisklęta, chore, martwe, jaja,
+pieniądze, pasza. Cel: dać się sprawdzić, co działo się na fermie
+w dowolnej chwili (np. „czy zaraza była mimo szczepienia”).
+
+Uwagi Claude'a (30.11):
+- Większość już mamy: kopie godzinowe saves_snapshots (pełny stan co
+  godzinę, 7 dni; odczyt kluczem serwisowym - workflow „Przywroc ferme”
+  w trybie podglądu). Brakuje sekretu SUPABASE_SERVICE_KEY w GitHubie.
+- Zdarzenia: najprościej połączyć z C3 (dziennik fermy w grze) - wpisy
+  dziennika zapisują się w stanie fermy, więc trafiają do bazy razem
+  z zapisem i do kopii godzinowych. Bez nowej tabeli.
+- Pełny stan co minutę dla ~30 ferm to ok. 43 tys. wierszy na dobę -
+  darmowy Supabase (500 MB) zapełni się w kilka-kilkanaście dni. Rozsądniej:
+  krótki „licznik” (kilkanaście liczb, nie cały zapis) co 15 min, trzymany
+  7 dni, w osobnej tabeli z RLS jak kopie.
+- Kolejność: najpierw sekret (kopie godzinowe da się oglądać od razu),
+  potem C3, potem ewentualnie licznik co 15 min.
