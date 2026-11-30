@@ -18,6 +18,13 @@ w dokumentacji). Szczegóły: release_notes/.
 
 ## NASTĘPNE (zatwierdzone)
 
+P1. (właściciel 30.11, 12:50) Prezenty nie dochodzą, a przynajmniej nie od
+    razu, gdy admin wysyła na inną fermę. Sprawdzić (rozkazy gra sprawdza
+    co 60 s; od 13.8.1 każdy rozkaz działa raz - czy to nie blokuje
+    kolejnego prezentu; jeden wiersz „prezent_<kod>” na fermę - dwa
+    prezenty przed wejściem gracza = dochodzi ostatni, patrz G4).
+    Zmienić nazwę „Prezent” na „Wyślij przelew” (przycisk, okienka,
+    komunikaty, podręczniki).
 I1. (właściciel 30.11, 12:44) Inkubator: na górze listy przycisk „Włóż po
     3 jaja każdej rasy” — jednym kliknięciem wkłada 3 jaja (= jedno
     pisklę) każdej rasy, dla której są jaja w magazynie. Dziś trzeba
