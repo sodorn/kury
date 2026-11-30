@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 13.8.2 * format zapisu w wersji 8 * Godot 4.7.2
+gra w wersji 14.0.0 * format zapisu w wersji 9 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -407,7 +407,9 @@ fox_killed - bez tego skrocona wizyta zostawiala lisa na wybiegu (blad z
 Plot i pies dzialaja niezaleznie. PLOT decyduje, czy lis w ogole wejdzie
 (block_chance). PIES skraca wizyte lisa, ktory juz wszedl. Pies stoi w
 FarmState.dog_level (0 = brak, 1 = kundel, 2 = owczarek), plot w guard_level
-(0-4).
+(0-9; 14.0: 0 = startowy plotek 10%, potem co 10% do 90%, poziom 9 = 95%).
+Od 14.0 plot sie BUDUJE jak kurnik (polowa jego czasu); w trakcie dziala
+stary plot.
 
 ```
   +======+============+=========+========+=========+
@@ -1171,8 +1173,8 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
       uzycie: FarmState.incubator_slots
 
   plot[].poziom   [nr]
-      Numer plotu, od 1 (na starcie plotu nie ma). Musza byc 4 - tyle jest
-      grafik (tools/gen_fence.py).
+      Numer plotu, 0 = startowy plotek (14.0). Musza byc 10 (0..9) - tyle jest
+      grafik (tools/gen_fence.py, fence_front_N / fence_side_N).
       uzycie: GameData.apply_upgrades
 
   plot[].nazwa   [tekst]
@@ -1180,8 +1182,13 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
       uzycie: panel kurnika
 
   plot[].cena   [zl]
-      Cena plotu. Stawia sie od razu.
+      Cena przejscia NA ten poziom (poziom 0: pomijana).
       uzycie: Game.upgrade_building
+
+  plot[].budowa   [czas NATURY]
+      14.0: plot sie buduje jak kurnik; czas = polowa kurnika na tym samym
+      poziomie (test). W trakcie dziala stary plot.
+      uzycie: Simulation._advance_construction
 
   plot[].lis_zawraca_proc   [%]
       W ilu procentach podejsc lis zawraca przy plocie i w ogole nie wchodzi.
@@ -1301,12 +1308,24 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
     jaj, 9000 zl, 60.0 min
 
   PLOT:
-    1. płot z siatki na drewnianych palikach - 1200 zl, lis zawraca w 50%
-    2. płot z siatki zgrzewanej na stalowych słupkach - 3000 zl, lis zawraca w
-    65%
-    3. płot 2 m z siatką wkopaną w ziemię - 7500 zl, lis zawraca w 80%
-    4. płot 2 m z podmurówką i pastuchem elektrycznym - 18000 zl, lis zawraca
-    w 95%
+    0. płotek z palet od szwagra - 0 zl, lis zawraca w 10%, 0.0 min
+    1. płot z trzech desek i dobrych chęci - 200 zl, lis zawraca w 20%, 2.5
+    min
+    2. siatka na kury rozpięta na kijach od szczotki - 400 zl, lis zawraca w
+    30%, 4.0 min
+    3. sztachety z rozbiórki stodoły wujka - 700 zl, lis zawraca w 40%, 6.0
+    min
+    4. sztachety pomalowane na zielono jak u sołtysa - 1200 zl, lis zawraca w
+    50%, 8.5 min
+    5. siatka leśna na dębowych słupkach - 1800 zl, lis zawraca w 60%, 11.5
+    min
+    6. siatka z pastuchem na akumulator od Malucha - 2500 zl, lis zawraca w
+    70%, 15.0 min
+    7. panele ogrodzeniowe na podmurówce, prosto z marketu - 4500 zl, lis
+    zawraca w 80%, 19.0 min
+    8. mur z siatką i drutem kolczastym - 7500 zl, lis zawraca w 90%, 24.0 min
+    9. Fort Kurczakowo: mur, drut kolczasty i reflektory - 11000 zl, lis
+    zawraca w 95%, 30.0 min
 
   PIES:
     1. stary głuchy kundel - 100 zl, co 4 s, przegania 50%, zagryza 0%
@@ -1338,17 +1357,23 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
       Rzadkosc (RARITY_COMMON itp.) - tylko napis.
 
   sprite             [sciezka res://]
-      Grafika kury na wybiegu.
+      Miniaturka kury (wybieg, sklep): <id>_kura_miniaturka.svg/.png (PNG
+      280x260 z alfa - rysowany w 2x, gra zmniejsza do 140x130).
 
   rooster_sprite     [sciezka res://]
-      Grafika koguta.
+      Miniaturka koguta: <id>_kogut_miniaturka.svg.
 
   photo              [sciezka res://]
       Zdjecie rasy (zapasowe - plikow na razie nie ma).
 
   portrait           [sciezka res://]
-      Malowany portret rasy (tools/gen_portraits.py) w sklepie i w oknie nowej
-      rasy. Pierwszy wybor przed zdjeciem i rysunkiem z wybiegu.
+      Portret kury (<id>_kura_portret.webp, 720x720) - Osiagniecia i okno
+      nowej rasy. 14.0: malowane obrazy wlasciciela; 4 rasy maja jeszcze stary
+      z tools/gen_portraits.py.
+
+  rooster_portrait   [sciezka res://]
+      14.0: portret koguta (<id>_kogut_portret.webp). Opcjonalny - Osiagniecia
+      pokazuja kure i koguta obok siebie, gdy jest.
 
   facts              [lista kluczy tekstu]
       Trzy ciekawostki o rasie w oknie nowej rasy (sprawdzone w zrodlach).
@@ -1517,11 +1542,11 @@ tego gra pokazuje stare teksty.
 Zapis to jeden dokument JSON (SaveGame.to_dict). Lokalnie lezy w
 user://save.json - w przegladarce Godot mapuje user:// na IndexedDB strony.
 Ten sam dokument jedzie na serwer jako pole payload. Aktualna wersja
-formatu: 8 (SaveGame.VERSION).
+formatu: 9 (SaveGame.VERSION).
 
 ```
   {
-    "version": 8,                 wersja FORMATU (nie gry)
+    "version": 9,                 wersja FORMATU (nie gry)
     "saved_at": 1795508306.0,     ostatnia POLICZONA chwila (unix, ZEGAR)
     "money": 1431.0, "feed": 1040.0, "days": 12, "day_fraction": 0.4,
     "eggs": {"leghorn": 40}, "egg_ages": {"leghorn": [...]},
@@ -1540,7 +1565,9 @@ Migracje (SaveGame._migrate) podnosza stary zapis krok po kroku do aktualnej
 wersji: 1 -> 2 inkubator, piskleta, dni; 2 -> 3 jaja wedlug rasy, choroby,
 glod, lis; 3 -> 4 poziomy budynkow; 4 -> 5 koguty (kazda rasa dostaje
 jednego w prezencie); 5 -> 6 obrona rozbita na plot i psa (stary poziom 0-5
-przeliczony hojnie na pare plot+pies).
+przeliczony hojnie na pare plot+pies); 6 -> 7 piec psow zamiast dwoch; 7 ->
+8 liczniki w czasie natury (13.7.0); 8 -> 9 (14.0) plot z 4 na 10 poziomow:
+guard_level 0/1/2/3/4 -> 0/4/6/7/9 (ta sama albo lepsza ochrona).
 
 ZASADA: dodajesz pole do zapisu -> czytaj je w from_dict z wartoscia
 domyslna. Zmieniasz znaczenie istniejacego pola -> podnies SaveGame.VERSION
@@ -1895,7 +1922,7 @@ zmieniac. Pilnuja tylko, zeby konfiguracja miala sens:
 ```
   - kazda rasa: price > sell_price > 0, 0 < egg_value < price
   - economy.rooster_price_multiplier miedzy 1 a 20
-  - plot: dokladnie 4 poziomy (tyle jest grafik), kazdy drozszy
+  - plot: dokladnie 10 poziomow 0-9 (tyle jest grafik), kazdy drozszy
     i nie slabszy od poprzedniego, block_chance w (0, 1]
   - psy: dokladnie 2 (kundel, owczarek - tyle jest grafik); interval > 0,
     chance i kill_chance w [0, 1]; owczarek drozszy i w niczym nie
@@ -1908,7 +1935,7 @@ zmieniac. Pilnuja tylko, zeby konfiguracja miala sens:
   - magazyn: z kazdym poziomem jednostka paszy nie mniejsza
     i tanszy kilogram; teksty bez slow "rabat" i "hurt"
   - rozbudowy.json: kolejne numery poziomow, kazdy z nazwa,
-    10 poziomow kurnika/magazynu/inkubatora, 4 ploty, 2 psy
+    10 poziomow kurnika/magazynu/inkubatora i plotu, psy
   - choroba: zaraza co minute, 30-100% stada co 10%, 3-12 h spokoju
   - skup, szczepienie: cena > 0; leku nie ma
   - KAZDY klucz balance.json, rozbudowy.json i breeds.json ma opis
@@ -1927,7 +1954,7 @@ zmieniac. Pilnuja tylko, zeby konfiguracja miala sens:
   przywroc_ferme.py     przywrocenie fermy z kopii godzinowej (D4,
                         workflow przywroc-ferme.yml)
   gen_buildings.py      warianty grafik budynkow na poziomy 3 i 6
-  gen_fence.py          grafiki plotu, poziomy 1-4
+  gen_fence.py          grafiki plotu, poziomy 0-9 (front 1-9, boki 0-9)
   gen_roosters.py       grafiki kogutow
   gen_ground.py         tlo / trawa
   pastel_pass.py        ujednolicenie palety grafik
@@ -1974,8 +2001,10 @@ przegenerowane dokumenty, wiec lokalna kopia moze byc o commit w tyle.
 ```
   1. data/breeds.json - nowy wpis (wszystkie pola z rozdzialu 7, nowe id)
   2. data/strings.csv - klucze name, desc, lore
-  3. grafiki: assets/sprites/animals/hen_*.svg, rooster_*.svg,
-     zdjecie assets/photos/<id>.jpg
+  3. grafiki (konwencja wlasciciela, 14.0):
+     assets/sprites/animals/<id>_kura_miniaturka.svg|png,
+     <id>_kogut_miniaturka.svg, assets/portraits/<id>_kura_portret.webp,
+     <id>_kogut_portret.webp
   4. testy maja na sztywno liczbe ras (17) i opis rasy w sklepie -
      do poprawy w tests/run_tests.gd
 ```
@@ -2028,4 +2057,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 13.8.2.
+Koniec dokumentu - wygenerowano z wersji 14.0.0.

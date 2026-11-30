@@ -6,6 +6,14 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.0.0** (30.11.2026): GR1 nowe miniaturki (PNG 280x260, skala
+  w farm_chicken.gd) i portrety kur + kogutów (WebP 720), konwencja nazw
+  `<id>_<kura|kogut>_<miniaturka|portret>.<roz>`, pole rooster_portrait
+  w breeds.json; PL1 płot 10 poziomów (rozbudowy.json plot 0-9, 10-95%,
+  budowa = połowa kurnika, zapis v9: guard 0/1/2/3/4 -> 0/4/6/7/9);
+  NF1 „Nowa ferma” w Opcjach (Game.request_new_farm, Cloud.check_code,
+  zarezerwowane 000000); T2 tempo w Opcjach (tylko odczyt); I1 „Włóż po
+  3 jaja każdej rasy”. Okienka potwierdzeń: DIALOG_YES / DIALOG_CANCEL.
 - Wersja **13.8.2** (30.11.2026, hotfix): lis - przegnany owczarkiem nie
   wraca na pewno, wygoniony palcem wraca na pewno raz, kostka nie częściej
   niż co 20 min zegara, powrót nie szybciej niż 2 min (fox.min_*_real_seconds,
@@ -44,7 +52,8 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   `release_notes/<wersja>_<data>_<GG-MM>.md`.
 - Każdy niezrealizowany pomysł -> ZADANIA.md (kolejka) albo POMYSLY.md.
 - Ferma właściciela: 666478. Admin: 000000. Ferma 130090 to kolega —
-  NIE RUSZAĆ.
+  NIE RUSZAĆ. Ferma 784697 (FermaKurzaTwarz) — nie dotykać.
+- „Dopisz do zadań” = TYLKO wpis w ZADANIA.md, nic więcej.
 - Commit kończy się liniami Co-Authored-By / Claude-Session.
 - Wdrażać od razu; sprawdzenie: `git fetch origin +gh-pages:refs/remotes/
   origin/gh-pages` i `git show origin/gh-pages:version.json`.
@@ -61,17 +70,19 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   teksty w data/strings.csv (tr()).
 - Simulation.advance(state, sekundy ZEGARA) — jedna funkcja dla gry na
   żywo i nadrabiania nieobecności; grupy czasu x Czas.factor.
-- Grafika własna SVG (ThorVG: bez filtrów). Kontur #8A6A55.
+- Grafika własna SVG (ThorVG: bez filtrów). Kontur #8A6A55. Od 14.0 część
+  miniaturek to PNG z Gemini, portrety WebP z ChatGPT.
 - Testy jako sceny (nie `-s`). Testy NIGDY na prawdziwą bazę
   (KURY_BEZ_SERWERA=1, Cloud.use_test_server).
 - Noc: Daylight (słońce nad Polską albo stałe godziny fermy); „noc” liczy
   się od południa do południa (Daylight.night_key).
 
-## Wskaźniki (13.8.0, 30.11.2026)
+## Wskaźniki (14.0.0, 30.11.2026)
 
-- Testy logiki: 0 błędów (ok. 2500 sprawdzeń), także KURY_BEZ_SERWERA=1.
+- Testy logiki: 0 błędów (ok. 2550-2600 sprawdzeń, liczba się waha -
+  część testów losuje), także KURY_BEZ_SERWERA=1.
 - Test dymny: OK (xvfb + opengl3).
-- Format zapisu: 8. Nowe pola 13.8.0 (subsidy_day, fixed_hours,
+- Format zapisu: 9 (14.0: migracja płotu). Nowe pola 13.8.0 (subsidy_day, fixed_hours,
   day_start_hour, day_end_hour, tutorial_seen, Chick.sick) — opcjonalne,
   stare zapisy wczytują się bez migracji.
 

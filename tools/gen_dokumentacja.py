@@ -337,10 +337,12 @@ OPISY_ROZ = {
     "inkubator[].budowa": ("czas NATURY", "Czas budowy jak w kurniku.", "Simulation._advance_construction"),
     "inkubator[].jaj": ("szt.", "Ile jaj grzeje sie naraz. Miejsca (pisklęta naraz) = jaj / "
                         "incubator.eggs_per_chick, w dol.", "FarmState.incubator_slots"),
-    "plot[].poziom": ("nr", "Numer plotu, od 1 (na starcie plotu nie ma). Musza byc 4 - tyle jest "
-                      "grafik (tools/gen_fence.py).", "GameData.apply_upgrades"),
+    "plot[].poziom": ("nr", "Numer plotu, 0 = startowy plotek (14.0). Musza byc 10 (0..9) - tyle jest "
+                      "grafik (tools/gen_fence.py, fence_front_N / fence_side_N).", "GameData.apply_upgrades"),
     "plot[].nazwa": ("tekst", "Nazwa plotu w panelu kurnika.", "panel kurnika"),
-    "plot[].cena": ("zl", "Cena plotu. Stawia sie od razu.", "Game.upgrade_building"),
+    "plot[].cena": ("zl", "Cena przejscia NA ten poziom (poziom 0: pomijana).", "Game.upgrade_building"),
+    "plot[].budowa": ("czas NATURY", "14.0: plot sie buduje jak kurnik; czas = polowa kurnika na tym "
+                      "samym poziomie (test). W trakcie dziala stary plot.", "Simulation._advance_construction"),
     "plot[].lis_zawraca_proc": ("%", "W ilu procentach podejsc lis zawraca przy plocie i w ogole nie "
                                 "wchodzi.", "FarmState.fox_block_chance"),
     "pies[].poziom": ("nr", "Numer psa, od 1. Musza byc 2: kundel i owczarek (od numeru zalezy "
@@ -906,7 +908,7 @@ def build():
     head("6.5 Pies i plot")
     para("Plot i pies dzialaja niezaleznie. PLOT decyduje, czy lis w ogole wejdzie (block_chance). "
          "PIES skraca wizyte lisa, ktory juz wszedl. Pies stoi w FarmState.dog_level (0 = brak, "
-         "1 = kundel, 2 = owczarek), plot w guard_level (0-4).")
+         "1 = kundel, 2 = owczarek), plot w guard_level (0-9; 14.0: 0 = startowy plotek 10%, potem co 10% do 90%, poziom 9 = 95%). Od 14.0 plot sie BUDUJE jak kurnik (polowa jego czasu); w trakcie dziala stary plot.")
     dogs = BALX["buildings"]["dog"]["upgrades"]
     table(["poz.", "cena", "rzut co", "szansa", "zagryza"],
           [[i + 1, "%s zl" % fmt(d["price"]), "%s s" % fmt(d["interval"]),
@@ -1046,8 +1048,9 @@ def build():
     L.append("")
     L.append("  PLOT:")
     for lv in ROZ["plot"]:
-        L.extend(wrap_into("%d. %s - %s zl, lis zawraca w %s%%" % (
-            lv["poziom"], lv["nazwa"], fmt(lv["cena"]), fmt(lv["lis_zawraca_proc"])), "    "))
+        L.extend(wrap_into("%d. %s - %s zl, lis zawraca w %s%%, %s min" % (
+            lv["poziom"], lv["nazwa"], fmt(lv["cena"]), fmt(lv["lis_zawraca_proc"]),
+            fmt(round(dane.real("budowy", lv.get("budowa", 0)) / 60.0, 1))), "    "))
     L.append("")
     L.append("  PIES:")
     for lv in ROZ["pies"]:
@@ -1152,7 +1155,7 @@ def build():
     para("Migracje (SaveGame._migrate) podnosza stary zapis krok po kroku do aktualnej wersji: "
          "1 -> 2 inkubator, piskleta, dni; 2 -> 3 jaja wedlug rasy, choroby, glod, lis; 3 -> 4 "
          "poziomy budynkow; 4 -> 5 koguty (kazda rasa dostaje jednego w prezencie); 5 -> 6 obrona "
-         "rozbita na plot i psa (stary poziom 0-5 przeliczony hojnie na pare plot+pies).")
+         "rozbita na plot i psa (stary poziom 0-5 przeliczony hojnie na pare plot+pies); 6 -> 7 piec psow zamiast dwoch; 7 -> 8 liczniki w czasie natury (13.7.0); 8 -> 9 (14.0) plot z 4 na 10 poziomow: guard_level 0/1/2/3/4 -> 0/4/6/7/9 (ta sama albo lepsza ochrona).")
     para("ZASADA: dodajesz pole do zapisu -> czytaj je w from_dict z wartoscia domyslna. Zmieniasz "
          "znaczenie istniejacego pola -> podnies SaveGame.VERSION i dopisz krok w _migrate. Zapisy "
          "graczy nie moga przestac sie wczytywac.")
@@ -1402,7 +1405,7 @@ def build():
     block("""
   - kazda rasa: price > sell_price > 0, 0 < egg_value < price
   - economy.rooster_price_multiplier miedzy 1 a 20
-  - plot: dokladnie 4 poziomy (tyle jest grafik), kazdy drozszy
+  - plot: dokladnie 10 poziomow 0-9 (tyle jest grafik), kazdy drozszy
     i nie slabszy od poprzedniego, block_chance w (0, 1]
   - psy: dokladnie 2 (kundel, owczarek - tyle jest grafik); interval > 0,
     chance i kill_chance w [0, 1]; owczarek drozszy i w niczym nie
@@ -1415,7 +1418,7 @@ def build():
   - magazyn: z kazdym poziomem jednostka paszy nie mniejsza
     i tanszy kilogram; teksty bez slow "rabat" i "hurt"
   - rozbudowy.json: kolejne numery poziomow, kazdy z nazwa,
-    10 poziomow kurnika/magazynu/inkubatora, 4 ploty, 2 psy
+    10 poziomow kurnika/magazynu/inkubatora i plotu, psy
   - choroba: zaraza co minute, 30-100% stada co 10%, 3-12 h spokoju
   - skup, szczepienie: cena > 0; leku nie ma
   - KAZDY klucz balance.json, rozbudowy.json i breeds.json ma opis
@@ -1433,7 +1436,7 @@ def build():
   przywroc_ferme.py     przywrocenie fermy z kopii godzinowej (D4,
                         workflow przywroc-ferme.yml)
   gen_buildings.py      warianty grafik budynkow na poziomy 3 i 6
-  gen_fence.py          grafiki plotu, poziomy 1-4
+  gen_fence.py          grafiki plotu, poziomy 0-9 (front 1-9, boki 0-9)
   gen_roosters.py       grafiki kogutow
   gen_ground.py         tlo / trawa
   pastel_pass.py        ujednolicenie palety grafik

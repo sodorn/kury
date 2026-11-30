@@ -466,7 +466,8 @@ para("""
 ROZBUDOWA TRWA. Kurnik, magazyn i inkubator buduja sie od %d minut do %d minut
 (czas przy zegarku, leci tez, gdy nie grasz). Placisz od razu, a do konca
 budowy budynek dziala na starym poziomie. Nad budynkiem wisi tabliczka
-z czasem. Plot i pies sa od razu.
+z czasem. Plot tez sie buduje (polowe czasu kurnika na tym samym poziomie),
+tylko pies jest od razu.
 """ % (min(u.get("build_minutes", 0) for u in coop["upgrades"]),
        max(u.get("build_minutes", 0) for u in coop["upgrades"])))
 
@@ -583,12 +584,14 @@ a owczarek i kangal go ZAGRYZAJA - wtedy lis zostaje rozszarpany na wybiegu,
 a nastepny przychodzi %g razy pozniej niz zwykle. Z owczarkiem i kangalem
 pies sam wyrywa lisa z krzakow po jednym twoim kliknieciu.
 """ % (fox["hp_min"], fox["hp_max"], fox["hp_mean"], fox["killed_return_multiplier"]))
-guard = BAL["buildings"]["guard"]["upgrades"]
+gcfg = BAL["buildings"]["guard"]
+guard = gcfg["upgrades"]
 raw("")
-raw("  PLOTY:")
-for nr, u in enumerate(guard, start=1):
-    raw("  %2d. %s\n      %s - lis zawraca w %.0f%% podejsc" % (nr, u["name"], zl(u["price"]),
-                                                            u["block_chance"] * 100))
+raw("  PLOTY (10 poziomow; poziom 1 stoi od startu, lis zawraca tylko W DZIEN):")
+raw("   1. %s\n      od startu - lis zawraca w %.0f%% podejsc" % (gcfg["name"], gcfg["block_chance"] * 100))
+for nr, u in enumerate(guard, start=2):
+    raw("  %2d. %s\n      %s, budowa %s - lis zawraca w %.0f%% podejsc" % (
+        nr, u["name"], zl(u["price"]), czas(u["build_minutes"] * 60.0), u["block_chance"] * 100))
 para("""
 Plot dziala INACZEJ niz pies: nie wygania lisa z wybiegu, tylko z takim
 prawdopodobienstwem w ogole go nie wpuszcza. Plot i pies licza sie osobno,
