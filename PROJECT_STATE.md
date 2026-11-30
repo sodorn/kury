@@ -6,6 +6,11 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **13.8.1** (30.11.2026): rozkazy (naprawa, prezent, lis,
+  zaraza) działają i pokazują komunikat dokładnie raz (Game.order_is_new,
+  tolerancja 1 s na zaokrąglenie czasu w JSON); tempo i godziny dnia
+  globalne - szkic admina + „Wyślij na wszystkie fermy” (Game.admin_publish),
+  ferma pyta co 15 s i przed nadrobieniem przerwy.
 - Wersja **13.8.0** (30.11.2026). Gra: https://sodorn.github.io/kury/
   (Godot 4.7.2, eksport Web bez wątków; repo sodorn/kury, gałąź main,
   zbudowana gra na gh-pages).

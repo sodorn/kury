@@ -10,21 +10,13 @@ Zasady:
 - Nowe zgłoszenia trafiają do „SKRZYNKI” na dole; przy przeglądzie
   przenosimy je do kolejki, do POMYSLY.md albo odrzucamy (z powodem).
 
-Stan na 30.11.2026: wersja 13.8.0 (lis w nocy k6, zaraza a szczepienie
+Stan na 30.11.2026: wersja 13.8.1 (komunikaty rozkazów raz, tempo i godziny
+dnia wysyłane na wszystkie fermy); wcześniej 13.8.0 (lis w nocy k6, zaraza a szczepienie
 i pisklęta, dopłata ARiMR, łopata, magazyn a psucie, Opcje: kod, godziny
 dnia, samouczek; przywracanie fermy z kopii w Actions; porządek
 w dokumentacji). Szczegóły: release_notes/.
 
 ## NASTĘPNE (zatwierdzone)
-
-N1. (właściciel 30.11, 11:24) Komunikaty o zdarzeniach z zewnątrz (naprawa
-    fermy, przywrócenie z kopii i każde podobne) mają wyskakiwać JEDEN raz
-    — po tym zdarzeniu — i koniec. Teraz „Naprawa fermy” wyskakuje cały
-    czas. Fermy 784697 NIE ruszać — jest dobrze tak, jak jest.
-N2. (właściciel 30.11, 11:22) Zmiana tempa gry na fermie admina NIE działa:
-    po zmianie jajka i reszta dalej trwają tak samo. Naprawić. Dodać przycisk
-    „Wyślij do wszystkich” (push zmian), żeby nowe tempo od razu obowiązywało
-    na wszystkich fermach — u graczy aktywnych i nieaktywnych.
 
 P2/P3. OBRAZKI — przesunięte przez właściciela 29.11 23:42. Miniaturki
     kur i kogutów w sklepie, portrety ras w Osiągnięciach. Właściciel robi
@@ -117,6 +109,9 @@ G5. Nazwy ferm: filtr brzydkich słów i unikalność.
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
   telefonie sprawdzić, czy nie zasłania magazynu.
+- (13.8.1) Przycisk „Wyślij na wszystkie fermy”: sprawdzić na prawdziwej
+  bazie (gracze w grze ≤ 15 s, nieaktywni przy wejściu). Jeśli przy wysyłce
+  pojawi się komunikat z „HTTP …” — podać jego treść.
 - (13.8.0) Stałe godziny dnia: dzień musi obejmować południe (od ≤ 12,
   do ≥ 13), bo „noc” liczy się od południa do południa (lis raz na noc).
 - (13.6.0) Pole "Nazwij fermę" to zwykłe pole tekstowe Godota - na

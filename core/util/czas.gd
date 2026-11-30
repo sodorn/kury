@@ -25,6 +25,26 @@ const TEMPO_MAX := 100000.0
 
 ## Historia ustawien admina, od najstarszego. Pusta = tempo z pliku.
 static var _history: Array = []
+## 13.8.1 (wlasciciel 30.11): godziny dnia i nocy sa GLOBALNE - ustawia je
+## admin i wysyla na wszystkie fermy razem z tempem (wiersz "ustawienia_gry",
+## klucz "godziny"). stale = false: dzien wedlug slonca.
+static var hours := {"stale": false, "od": 7, "do": 20}
+
+
+## Poprawne godziny: dzien obejmuje poludnie (od <= 12, do >= 13), bo noc
+## liczy sie od poludnia do poludnia (Daylight.night_key).
+static func normalize_hours(raw: Variant) -> Dictionary:
+	var src: Dictionary = raw if typeof(raw) == TYPE_DICTIONARY else {}
+	return {"stale": bool(src.get("stale", false)),
+			"od": clampi(int(src.get("od", 7)), 0, 12),
+			"do": clampi(int(src.get("do", 20)), 13, 24)}
+
+
+static func set_hours(raw: Variant, persist: bool = true) -> void:
+	hours = normalize_hours(raw)
+	Daylight.configure(bool(hours["stale"]), int(hours["od"]), int(hours["do"]))
+	if persist:
+		_save_cache()
 
 
 ## Zamienia czas pisany po ludzku na sekundy: "30 s", "15 min", "6 h",
@@ -206,13 +226,14 @@ static func load_cache() -> void:
 		var hist: Variant = (json.data as Dictionary).get("historia", [])
 		if typeof(hist) == TYPE_ARRAY:
 			set_history(hist, false)
+		set_hours((json.data as Dictionary).get("godziny", {}), false)
 
 
 static func _save_cache() -> void:
 	var file := FileAccess.open(CACHE_PATH, FileAccess.WRITE)
 	if file == null:
 		return
-	file.store_string(JSON.stringify({"historia": _history}))
+	file.store_string(JSON.stringify({"historia": _history, "godziny": hours}))
 	file.close()
 
 

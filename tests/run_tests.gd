@@ -1846,6 +1846,19 @@ func _test_v138_rules() -> void:
 	stary_zapis.erase("tutorial_seen")
 	_check((SaveGame.from_dict(stary_zapis)["state"] as FarmState).tutorial_seen,
 			"B3: stare fermy nie dostaja samouczka")
+	# --- 13.8.1: rozkaz dziala dokladnie raz mimo zaokraglenia w zapisie ---
+	var sent := 1796034023.987654
+	var zapis: float = JSON.parse_string(JSON.stringify({"t": sent}))["t"]
+	_check(zapis < sent and not Game.order_is_new(sent, zapis) and Game.order_is_new(sent + 60.0, zapis),
+			"13.8.1: naprawa/prezent po wczytaniu zapisu nie wraca")
+	# --- 13.8.1: godziny dnia globalne (Czas.hours) ---
+	Czas.set_hours({"stale": true, "od": 15, "do": 5}, false)
+	_check(int(Czas.hours["od"]) == 12 and int(Czas.hours["do"]) == 13, "13.8.1: godziny obejmuja poludnie")
+	Game.apply_day_hours()
+	_check(Daylight.fixed_hours, "13.8.1: godziny z ustawien globalnych trafiaja do Daylight")
+	Czas.set_hours({}, false)
+	Game.apply_day_hours()
+	_check(not Daylight.fixed_hours, "13.8.1: domyslnie wedlug slonca")
 	_restore_event("fox", fox_snap)
 
 
@@ -2849,9 +2862,19 @@ func _test_time_system() -> void:
 	_check(Czas.history().is_empty(), "zwykla ferma nie zmienia tempa gry")
 	var moj := Cloud.player_id
 	Cloud.player_id = Game.ADMIN_CODE
+	Game.admin_draft.clear()
 	Game.admin_set_tempo({"tempo_gry": 10.0, "tempo": {"lis": 2.0}})
+	_check(Czas.history().is_empty() and Game.admin_has_draft(),
+			"13.8.1: Zapisz w okienku tempa tylko chowa szkic (nic jeszcze nie dziala)")
+	Game.admin_publish()
 	_check(is_equal_approx(Czas.factor("jaja"), 10.0) and is_equal_approx(Czas.factor("lis"), 20.0),
-			"admin ustawia tempo dla calej gry (10, lis x2)")
+			"admin ustawia tempo dla calej gry (10, lis x2) po Wyslij na wszystkie fermy")
+	# Odpowiedz serwera wyslana PRZED zapisem nie cofa zmiany admina.
+	Game._on_settings_fetched({"historia": []}, true)
+	_check(is_equal_approx(Czas.factor("jaja"), 10.0), "13.8.1: stara odpowiedz serwera nie cofa wysylki")
+	Game._settings_sent_at = 0.0
+	Game.admin_draft.clear()
+	Game._save_admin_draft()
 	Game._on_settings_fetched({"historia": [{"od": 0.0, "tempo_gry": 3.0, "tempo": {}}]}, true)
 	_check(is_equal_approx(Czas.factor("jaja"), 3.0), "ferma bierze tempo z serwera")
 	Game._on_settings_fetched({}, false)

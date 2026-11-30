@@ -15,6 +15,8 @@ var _name_edit: LineEdit
 var _buttons_sheet: ButtonsSheet
 var _tempo_sheet: TempoSheet
 var _tempo_button: Button
+var _hours_button: Button
+var _publish_button: Button
 var _code_sheet: PanelContainer
 var _hours_sheet: PanelContainer
 var _hours_mode: Button
@@ -108,11 +110,12 @@ func _build_sheet() -> void:
 	load_button.pressed.connect(open_code)
 	box.add_child(load_button)
 	# 13.8.0 (B2c): stale godziny dnia i nocy.
-	var hours_button := Button.new()
-	hours_button.name = "DayHours"
-	hours_button.text = tr("OPTIONS_DAY_HOURS")
-	hours_button.pressed.connect(open_hours)
-	box.add_child(hours_button)
+	# 13.8.1: godziny dnia sa globalne - ustawia je tylko admin.
+	_hours_button = Button.new()
+	_hours_button.name = "DayHours"
+	_hours_button.text = tr("OPTIONS_DAY_HOURS")
+	_hours_button.pressed.connect(open_hours)
+	box.add_child(_hours_button)
 	# 13.8.0 (B3): samouczek jeszcze raz.
 	var tutorial_button := Button.new()
 	tutorial_button.name = "Tutorial"
@@ -133,6 +136,16 @@ func _build_sheet() -> void:
 	_tempo_button.text = tr("OPTIONS_TEMPO")
 	_tempo_button.pressed.connect(open_tempo)
 	box.add_child(_tempo_button)
+	# 13.8.1 (wlasciciel 30.11): zmiany tempa i godzin czekaja w szkicu,
+	# dopiero ten przycisk wysyla je na WSZYSTKIE fermy.
+	_publish_button = Button.new()
+	_publish_button.name = "PublishAll"
+	_publish_button.theme_type_variation = &"BuyButton"
+	_publish_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_publish_button.pressed.connect(func() -> void:
+		Game.admin_publish()
+		_refresh_values())
+	box.add_child(_publish_button)
 	var note := Label.new()
 	note.theme_type_variation = &"NoteLabel"
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -313,18 +326,23 @@ func _build_hours_sheet() -> void:
 	_hours_mode.name = "Mode"
 	_hours_mode.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hours_mode.pressed.connect(func() -> void:
-		Game.set_day_hours(not Game.state.fixed_hours, Game.state.day_start_hour, Game.state.day_end_hour)
+		var h := Game.admin_draft_hours()
+		Game.admin_set_hours(not bool(h["stale"]), int(h["od"]), int(h["do"]))
 		_refresh_hours())
 	box.add_child(_hours_mode)
 	_hours_start = _hours_row(box, "HOURS_START", func(delta: int) -> void:
-		Game.set_day_hours(Game.state.fixed_hours, Game.state.day_start_hour + delta, Game.state.day_end_hour))
+		var h := Game.admin_draft_hours()
+		Game.admin_set_hours(bool(h["stale"]), int(h["od"]) + delta, int(h["do"])))
 	_hours_end = _hours_row(box, "HOURS_END", func(delta: int) -> void:
-		Game.set_day_hours(Game.state.fixed_hours, Game.state.day_start_hour, Game.state.day_end_hour + delta))
+		var h := Game.admin_draft_hours()
+		Game.admin_set_hours(bool(h["stale"]), int(h["od"]), int(h["do"]) + delta))
 	var back := Button.new()
 	back.name = "Back"
 	back.theme_type_variation = &"PrimaryButton"
 	back.text = tr("OPTIONS_CLOSE")
-	back.pressed.connect(func() -> void: _hours_sheet.hide())
+	back.pressed.connect(func() -> void:
+		_hours_sheet.hide()
+		_refresh_values())
 	box.add_child(back)
 	_hours_sheet.hide()
 
@@ -364,11 +382,12 @@ func _hours_row(box: VBoxContainer, key: String, change: Callable) -> Label:
 
 
 func _refresh_hours() -> void:
-	if _hours_sheet == null or Game.state == null:
+	if _hours_sheet == null:
 		return
-	_hours_mode.text = tr("HOURS_FIXED") if Game.state.fixed_hours else tr("HOURS_SUN")
-	_hours_start.text = "%d:00" % Game.state.day_start_hour
-	_hours_end.text = "%d:00" % Game.state.day_end_hour
+	var h := Game.admin_draft_hours()
+	_hours_mode.text = tr("HOURS_FIXED") if bool(h["stale"]) else tr("HOURS_SUN")
+	_hours_start.text = "%d:00" % int(h["od"])
+	_hours_end.text = "%d:00" % int(h["do"])
 
 
 func open_hours() -> void:
@@ -427,6 +446,9 @@ func is_renaming() -> bool:
 
 func _refresh_values() -> void:
 	_tempo_button.visible = Game.is_admin()
+	_hours_button.visible = Game.is_admin()
+	_publish_button.visible = Game.is_admin()
+	_publish_button.text = tr("OPTIONS_PUBLISH_PENDING") if Game.admin_has_draft() else tr("OPTIONS_PUBLISH")
 	_version.text = GameData.VERSION
 	_code.text = Cloud.player_id
 	_name.text = Game.farm_label(Game.state.farm_name if Game.state != null else "")

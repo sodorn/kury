@@ -1,9 +1,9 @@
 class_name TempoSheet
 extends PanelContainer
 ## 13.7.0 (wlasciciel 29.11): ferma admina (000000), Opcje -> "Tempo gry".
-## Tempo glowne i tempo kazdej grupy (Czas.GROUPS). "Zapisz dla wszystkich"
-## zmienia czas na WSZYSTKICH fermach (wiersz "ustawienia_gry" w bazie).
-## Do zapisu zmiany sa tylko w tym okienku.
+## Tempo glowne i tempo kazdej grupy (Czas.GROUPS). 13.8.1: "Zapisz" chowa
+## zmiane w szkicu admina; na WSZYSTKIE fermy wysyla ja dopiero przycisk
+## "Wyslij na wszystkie fermy" w Opcjach.
 
 var _pending := {}
 var _values := {}
@@ -49,14 +49,16 @@ func _ready() -> void:
 	save.text = tr("TEMPO_SAVE")
 	save.pressed.connect(func() -> void:
 		Game.admin_set_tempo(pending_settings())
-		hide())
+		hide()
+		_refresh_options())
 	box.add_child(save)
 	var reset := Button.new()
 	reset.name = "Reset"
 	reset.text = tr("TEMPO_RESET") % _fmt(float(Czas.file_settings()["tempo_gry"]))
 	reset.pressed.connect(func() -> void:
 		Game.admin_reset_tempo()
-		hide())
+		hide()
+		_refresh_options())
 	box.add_child(reset)
 	var cancel := Button.new()
 	cancel.name = "Cancel"
@@ -65,9 +67,16 @@ func _ready() -> void:
 	box.add_child(cancel)
 
 
+func _refresh_options() -> void:
+	var options := get_parent()
+	if options != null and options.has_method("_refresh_values"):
+		options.call("_refresh_values")
+
+
 ## Otwiera z obecnymi ustawieniami gry.
 func open() -> void:
-	var now := Czas.current()
+	# 13.8.1: pokazuje szkic admina (niewyslane zmiany), jesli jest.
+	var now := Game.admin_draft_tempo()
 	_pending = {"tempo_gry": float(now["tempo_gry"])}
 	for group: String in Czas.GROUPS:
 		_pending[group] = float((now["tempo"] as Dictionary)[group])
