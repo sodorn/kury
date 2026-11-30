@@ -124,6 +124,21 @@ T3. (właściciel 30.11, 14:19) Tempo GRUP (jaja, pasza, lis, ...) w panelu
     Wewnętrznie (czas.json, wiersz „ustawienia_gry”, historia tempa)
     wartości zostają jak są - przelicza tylko okienko (wyświetla ×10,
     zapisuje /10), żeby nie psuć zapisów ani nadrabiania czasu.
+A13. (właściciel 30.11, 15:06, NASTĘPNY RELEASE) „PARÓWEKS SP. Z O.O.” -
+    odbiór padłych kur za pieniądze.
+    - Obok łopaty (lewy dolny róg, widoczny tylko gdy leżą zwłoki) drugi
+      okrągły przycisk: furgonetka z wielką parówką namalowaną na boku.
+    - Kliknięcie -> okienko: „Zadzwonić do Janusza z firmy Paróweks Sp. z o.o.?”
+      [Zadzwoń] [Anuluj].
+    - Po „Zadzwoń”: furgonetka przyjeżdża po losowym czasie 10-30 min
+      (czas zegara). W tym czasie przycisk pokazuje, że Janusz jest
+      w drodze (bez drugiego zamówienia).
+    - Przyjazd: animacja - furgonetka z parówką wjeżdża na fermę, „wciąga”
+      wszystkie zwłoki z wybiegu i odjeżdża. Za każdą padłą kurę +1 zł
+      (komunikat: „Paróweks zabrał N kur, +N zł”).
+    - Zabiera to, co leży w chwili przyjazdu (łopatą można dalej chować za
+      darmo). Zamówienie zapisane w stanie fermy - przyjazd także po
+      powrocie do gry / przy nadrabianiu nieobecności.
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
     granatach i fioletach zamiast bieli i żółci. Na farmie w nocy więcej
     niebieskiego światła, mniej szarości.
