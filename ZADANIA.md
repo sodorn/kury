@@ -16,6 +16,33 @@ i pisklęta, dopłata ARiMR, łopata, magazyn a psucie, Opcje: kod, godziny
 dnia, samouczek; przywracanie fermy z kopii w Actions; porządek
 w dokumentacji). Szczegóły: release_notes/.
 
+## PLAN NA 30.11 WIECZÓR (zaakceptowany przez właściciela 20:26)
+
+Kolejność:
+1. C3 dziennik fermy - DZIŚ przynajmniej w ograniczonej postaci (przycisk
+   w magazynie, najważniejsze zdarzenia z datą i godziną, 7 dni).
+2. NF1 nowa ferma - przycisk „Nowa ferma” w Opcjach, zaczęcie gry od nowa
+   (Tak / Anuluj; własny kod, jeśli wolny).
+3. PL1 płot - 10 poziomów (niżej).
+4. Z4 (priorytet), T2, I1, K1, GO1 - według planu z 20:17.
+5. A12 panel admina - jeśli starczy czasu.
+
+PL1. (właściciel 30.11, 20:26, DZIŚ) PŁOT - 10 POZIOMÓW jak kurnik.
+    - Dziś płot ma 4 poziomy (50 / 65 / 80 / 95% - sprawdzić) i buduje się
+      od razu. Kurnik w nocy chroni 10% na poziom, poziom 10 = 98%.
+    - Nowy płot: 10 poziomów. Ochrona w dzień: poziom 1 = 10%, 2 = 20% ...
+      9 = 90%, poziom 10 = 95% (trochę mniej niż kurnik 10 = 98%).
+    - Każdy poziom: śmieszna nazwa (w stylu kurnika i magazynu) i WŁASNA
+      grafika (10 grafik płotu).
+    - Budowa płotu trwa - połowę czasu budowy kurnika na tym samym
+      poziomie (np. płot 6 = połowa kurnika 6).
+    - Ceny 10 poziomów - rozpisać (dziś 1 200 / 3 000 / 7 500 / 18 000 zł).
+    - Do ustalenia: czy ferma zaczyna bez płotu (0%), czy z płotem
+      poziomu 1 (10%) jak z kurnikiem; jak policzyć czas budowy, skoro
+      kurnik poziom 1 to start (0 min) - propozycja: płot N = połowa
+      kurnika N+1. Zapisy: obecne poziomy 1-4 przenieść na najbliższą
+      ochronę (50% -> 5, 65% -> 6/7, 80% -> 8, 95% -> 10).
+
 ## NASTĘPNE (zatwierdzone)
 
 !!! PRIORYTET
