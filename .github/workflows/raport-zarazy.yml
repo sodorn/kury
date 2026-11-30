@@ -28,5 +28,5 @@ jobs:
         env:
           KOD: ${{ inputs.kod }}
           NAZWA: ${{ inputs.nazwa }}
-          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY || secrets.SUPBASE_SERVICE_KEY }}
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python3 tools/raport_zarazy.py
