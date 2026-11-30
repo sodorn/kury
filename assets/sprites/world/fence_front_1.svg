@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="86" viewBox="0 0 1080 86">
 <!-- WYGENEROWANE przez tools/gen_fence.py - nie edytuj recznie.
-     Poziom 1: mocny plot - wyzszy, trzy poprzeczki. -->
+     Poziom 2: plot z trzech desek i dobrych checi. -->
 <defs>
 <linearGradient id="post" x1="0" y1="0" x2="0" y2="86" gradientUnits="userSpaceOnUse">
   <stop offset="0" stop-color="#FBEBCB"/>

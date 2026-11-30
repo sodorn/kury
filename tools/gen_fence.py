@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rysuje plot w czterech wersjach - po jednej na kazdy poziom rozbudowy.
+"""Rysuje plot - po jednej wersji na kazdy poziom rozbudowy (14.0: 10 poziomow).
 
 Tomek: "Kolejne upgrade plotu i budynkow powinny ulepszac ich wyglad tez."
 Poziom 0 (plot z pierwszego dnia) to plik fence_front.svg, rysowany recznie.
@@ -119,29 +119,104 @@ def build(name, height, line, sw, p0, p1, rail, body, opis):
     print("zapisano %s.svg (%dx%d)" % (name, WIDTH, height))
 
 
-# 1 - mocny plot: wyzsze slupki, trzy poprzeczki, ciemniejsze drewno
+# 14.0 (wlasciciel 30.11): DZIESIEC poziomow plotu (0 = fence_front.svg ze
+# startu, rysowany w tools/gen_ground.py). Kazdy wyzszy od poprzedniego.
+
+
+def insulators(y, color="#F2C230"):
+    """Zolte izolatory pastucha na slupkach + drut."""
+    out = ['<g stroke="#5E5A52" stroke-width="2">']
+    for a, b in ((50, GATE_FROM), (GATE_TO, WIDTH - 50)):
+        out.append('<path d="M%d %g %d %g" stroke="#C9CDD2" stroke-width="2.4"/>' % (a, y, b, y))
+    out.append("</g>")
+    return out
+
+
+def lamps(top):
+    """Reflektory na wysokich slupach (Fort Kurczakowo)."""
+    out = []
+    for x in (70, 330, 760, 1010):
+        out.append('<rect x="%d" y="%d" width="12" height="%d" rx="3" fill="#8F8A80" stroke="{line}" stroke-width="2.5"/>'
+                   % (x - 6, top, 40))
+        out.append('<path d="M%d %d h28 l-6 14 h-16 Z" fill="#4B4F55" stroke="{line}" stroke-width="2.5"/>'
+                   % (x - 14, top - 6))
+        out.append('<ellipse cx="%d" cy="%d" rx="9" ry="4" fill="#FFF3A8"/>' % (x, top + 8))
+    return out
+
+
+# 1 - plot z trzech desek: wyzsze slupki, trzy poprzeczki
 H = 86
 build("fence_front_1", H, "#7E4F2A", 3.4, "#FBEBCB", "#DCC79F", "#F2E4C4",
       rails([24, 44, 64], 11, 0) + posts(10, H - 6, 60, 16),
-      "Poziom 1: mocny plot - wyzszy, trzy poprzeczki.")
+      "Poziom 2: plot z trzech desek i dobrych checi.")
 
-# 2 - sztachety: gesty plot z zaostrzonymi koncami
+# 2 - siatka na kury na kijach od szczotki: cienkie kije, rzadka siatka
+H = 92
+body = mesh(14, H - 8, "#A9B3BC", step=32)
+body += rails([12], 6, 0)
+body += posts(6, H - 6, 75, 10)
+build("fence_front_2", H, "#7E4F2A", 3.0, "#F6E2BC", "#D7BC8C", "#E9D3A8", body,
+      "Poziom 3: siatka na kury rozpieta na kijach od szczotki.")
+
+# 3 - sztachety z rozbiorki stodoly (dawny poziom 2)
 H = 98
 body = rails([34, 62], 11, 0)
 body += posts(16, H - 6, 30, 13, first=48, pointed=True)
 body += posts(8, H - 6, 120, 20, first=42)
-build("fence_front_2", H, "#7E4F2A", 3.4, "#FDF0D6", "#D9C098", "#E8D4AC", body,
-      "Poziom 2: sztachety - gesty plot z zaostrzonymi koncami.")
+build("fence_front_3", H, "#7E4F2A", 3.4, "#FDF0D6", "#D9C098", "#E8D4AC", body,
+      "Poziom 4: sztachety z rozbiorki stodoly wujka.")
 
-# 3 - slupki z siatka
+# 4 - sztachety pomalowane na zielono jak u soltysa
+H = 104
+body = rails([36, 68], 11, 0)
+body += posts(14, H - 6, 28, 14, first=46, pointed=True)
+body += posts(6, H - 6, 112, 22, first=40)
+build("fence_front_4", H, "#3F5A2C", 3.4, "#9CCB6A", "#6E9E44", "#86B65A", body,
+      "Poziom 5: sztachety pomalowane na zielono jak u soltysa.")
+
+# 5 - siatka lesna na debowych slupkach (dawny poziom 3)
 H = 112
 body = mesh(22, H - 10, "#9AA6B1")
 body += rails([16, H - 22], 10, 0)
 body += posts(8, H - 6, 90, 18)
-build("fence_front_3", H, "#6E5240", 3.4, "#F4E3C2", "#CFB58A", "#D9BE91", body,
-      "Poziom 3: drewniane slupki z napieta stalowa siatka.")
+build("fence_front_5", H, "#6E5240", 3.4, "#F4E3C2", "#CFB58A", "#D9BE91", body,
+      "Poziom 6: siatka lesna na debowych slupkach.")
 
-# 4 - mur z siatka i drutem kolczastym
+# 6 - siatka z pastuchem: jak 5 + dwa druty pastucha z izolatorami
+H = 117
+body = mesh(26, H - 10, "#9AA6B1")
+body += rails([H - 22], 10, 0)
+body += insulators(12) + insulators(30)
+body += posts(8, H - 6, 90, 18)
+body.append('<g fill="#F2C230" stroke="{line}" stroke-width="2">')
+x = 42
+while x < WIDTH - 40:
+    if not (GATE_FROM < x < GATE_TO - 20):
+        body.append('<rect x="%g" y="8" width="8" height="8" rx="2"/><rect x="%g" y="26" width="8" height="8" rx="2"/>'
+                    % (x + 5, x + 5))
+    x += 90
+body.append("</g>")
+build("fence_front_6", H, "#6E5240", 3.4, "#F4E3C2", "#CFB58A", "#D9BE91", body,
+      "Poziom 7: siatka z pastuchem na akumulator od Malucha.")
+
+# 7 - panele ogrodzeniowe na podmurowce
+H = 122
+body = []
+for a, b in ((50, GATE_FROM), (GATE_TO, WIDTH - 50)):
+    body.append('<rect x="%d" y="%d" width="%d" height="22" rx="4" fill="#C9C4B8" stroke="{line}" stroke-width="{sw}"/>'
+                % (a, H - 28, b - a))
+    body.append('<g stroke="#5D7A57" stroke-width="3">')
+    xx = a + 10
+    while xx < b - 4:
+        body.append('<path d="M%g 18 V%d"/>' % (xx, H - 28))
+        xx += 14
+    body.append('<path d="M%d 22 H%d M%d %d H%d M%d %d H%d"/>' % (a, b, a, H // 2, b, a, H - 34, b))
+    body.append("</g>")
+body += posts(6, H - 6, 120, 16)
+build("fence_front_7", H, "#3E4A3C", 3.4, "#7E9C76", "#5D7A57", "#C9C4B8", body,
+      "Poziom 8: panele ogrodzeniowe na podmurowce, prosto z marketu.")
+
+# 8 - mur z siatka i drutem kolczastym (dawny poziom 4)
 H = 128
 body = mesh(30, H - 22, "#B6C0C8", step=22)
 body.append('<rect x="50" y="%d" width="%d" height="20" rx="5" fill="#C8C2B4" stroke="{line}" stroke-width="{sw}"/>'
@@ -150,7 +225,6 @@ body.append('<rect x="%d" y="%d" width="%d" height="20" rx="5" fill="#C8C2B4" st
             % (GATE_TO, H - 26, WIDTH - 50 - GATE_TO))
 body += rails([24], 9, 0)
 body += posts(4, H - 6, 110, 24)
-# drut kolczasty na szczycie
 body.append('<g stroke="#8C98A2" stroke-width="2.4" fill="none">')
 for a, b in ((50, GATE_FROM), (GATE_TO, WIDTH - 50)):
     body.append('<path d="M%d 12 %d 12"/>' % (a, b))
@@ -159,25 +233,65 @@ for a, b in ((50, GATE_FROM), (GATE_TO, WIDTH - 50)):
         body.append('<path d="M%g 4 %g 20M%g 4 %g 20"/>' % (x - 6, x + 6, x + 6, x - 6))
         x += 28
 body.append("</g>")
-build("fence_front_4", H, "#5E5A52", 3.8, "#E7E3D8", "#B9B4A6", "#CFC9BA", body,
-      "Poziom 4: betonowe slupki, stalowa siatka i drut kolczasty.")
+build("fence_front_8", H, "#5E5A52", 3.8, "#E7E3D8", "#B9B4A6", "#CFC9BA", body,
+      "Poziom 9: mur z siatka i drutem kolczastym.")
+
+# 9 - Fort Kurczakowo: ceglany mur, drut kolczasty, reflektory
+H = 150
+body = []
+for a, b in ((50, GATE_FROM), (GATE_TO, WIDTH - 50)):
+    body.append('<rect x="%d" y="44" width="%d" height="%d" rx="4" fill="#B8664A" stroke="{line}" stroke-width="{sw}"/>'
+                % (a, b - a, H - 50))
+    body.append('<g stroke="#8E4A35" stroke-width="2" fill="none">')
+    row = 0
+    yy = 44 + 16
+    while yy < H - 8:
+        body.append('<path d="M%d %d H%d"/>' % (a, yy, b))
+        xx = a + (0 if row % 2 else 18)
+        while xx < b:
+            body.append('<path d="M%d %d V%d"/>' % (xx, yy - 16, yy))
+            xx += 36
+        yy += 16
+        row += 1
+    body.append("</g>")
+    body.append('<rect x="%d" y="38" width="%d" height="10" rx="3" fill="#D8D2C4" stroke="{line}" stroke-width="2.5"/>'
+                % (a - 4, b - a + 8))
+body.append('<g stroke="#8C98A2" stroke-width="2.4" fill="none">')
+for a, b in ((50, GATE_FROM), (GATE_TO, WIDTH - 50)):
+    for y in (24, 34):
+        body.append('<path d="M%d %d %d %d"/>' % (a, y, b, y))
+    x = a + 14
+    while x < b:
+        body.append('<path d="M%g 18 %g 30M%g 18 %g 30"/>' % (x - 6, x + 6, x + 6, x - 6))
+        x += 26
+body.append("</g>")
+body += lamps(2)
+build("fence_front_9", H, "#5A3A2C", 3.8, "#E7E3D8", "#B9B4A6", "#CFC9BA", body,
+      "Poziom 10: Fort Kurczakowo - mur, drut kolczasty i reflektory.")
 
 
 # --- 13.0.2: boki wybiegu w stylu kazdego poziomu ---------------------------
 # Wczesniej boki i tyl byly wypalone w ground.svg (zawsze drewniane) - po
 # rozbudowie plotu zmienial sie tylko przod (zgloszenie wlasciciela 27.11).
 # Tyl to teraz ta sama tekstura co przod (sprite FenceBack w farm.tscn),
-# a boki - waskie pionowe paski z tego pliku: fence_side_0..4.svg.
+# a boki - waskie pionowe paski z tego pliku: fence_side_0..9.svg (14.0).
 SIDE_W = 48
 SIDE_H = 730          # od y=850 do y=1580 w swiecie
 SIDE_STYLE = [
     # (linia, slupek jasny, slupek ciemny, poprzeczka, krok slupkow, szer. slupka)
-    ("#7E4F2A", "#FBEBCB", "#DCC79F", "#F2E4C4", 68, 16),
-    ("#7E4F2A", "#FBEBCB", "#DCC79F", "#E9D6AE", 60, 18),
-    ("#7E4F2A", "#FDF0D6", "#D9C098", "#E8D4AC", 30, 14),
-    ("#6E5240", "#F4E3C2", "#CFB58A", "#D9BE91", 90, 18),
-    ("#5E5A52", "#E7E3D8", "#B9B4A6", "#CFC9BA", 110, 24),
+    ("#7E4F2A", "#FBEBCB", "#DCC79F", "#F2E4C4", 68, 16),   # 0 start
+    ("#7E4F2A", "#FBEBCB", "#DCC79F", "#E9D6AE", 60, 18),   # 1 trzy deski
+    ("#7E4F2A", "#F6E2BC", "#D7BC8C", "#E9D3A8", 75, 10),   # 2 kije + siatka
+    ("#7E4F2A", "#FDF0D6", "#D9C098", "#E8D4AC", 30, 14),   # 3 sztachety
+    ("#3F5A2C", "#9CCB6A", "#6E9E44", "#86B65A", 28, 14),   # 4 zielone sztachety
+    ("#6E5240", "#F4E3C2", "#CFB58A", "#D9BE91", 90, 18),   # 5 siatka lesna
+    ("#6E5240", "#F4E3C2", "#CFB58A", "#D9BE91", 90, 18),   # 6 + pastuch
+    ("#3E4A3C", "#7E9C76", "#5D7A57", "#C9C4B8", 120, 16),  # 7 panele
+    ("#5E5A52", "#E7E3D8", "#B9B4A6", "#CFC9BA", 110, 24),  # 8 mur + siatka
+    ("#5A3A2C", "#D8D2C4", "#B8664A", "#B8664A", 100, 26),  # 9 fort
 ]
+MESH_SIDES = (2, 5, 6, 7, 8)
+WALL_SIDES = (8, 9)
 
 
 def side(level):
@@ -188,7 +302,7 @@ def side(level):
            "<!-- WYGENEROWANE przez tools/gen_fence.py - bok wybiegu, poziom %d -->" % level,
            '<defs><linearGradient id="post" x1="0" y1="0" x2="0" y2="60" gradientUnits="userSpaceOnUse">'
            '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>' % (p0, p1)]
-    if level >= 3:
+    if level in MESH_SIDES:
         # pas siatki wzdluz boku
         out.append('<rect x="%g" y="20" width="14" height="%d" fill="none" stroke="%s" stroke-width="2"/>'
                    % (cx - 7, SIDE_H - 40, "#9AA6B1"))
@@ -198,9 +312,9 @@ def side(level):
             out.append('<path d="M%g %g %g %g M%g %g %g %g"/>' % (cx - 7, y, cx + 7, y + 14, cx + 7, y, cx - 7, y + 14))
             y += 14
         out.append("</g>")
-    if level == 4:
-        out.append('<rect x="%g" y="10" width="20" height="%d" rx="5" fill="#C8C2B4" stroke="%s" stroke-width="3"/>'
-                   % (cx - 10, SIDE_H - 20, line))
+    if level in WALL_SIDES:
+        out.append('<rect x="%g" y="10" width="20" height="%d" rx="5" fill="%s" stroke="%s" stroke-width="3"/>'
+                   % (cx - 10, SIDE_H - 20, "#B8664A" if level == 9 else "#C8C2B4", line))
         out.append('<path d="M%g 10 V%d" stroke="#8C98A2" stroke-width="2.4"/>' % (cx + 14, SIDE_H - 10))
     else:
         out.append('<rect x="%g" y="10" width="11" height="%d" rx="4" fill="%s" stroke="%s" stroke-width="2.5"/>'
@@ -216,5 +330,5 @@ def side(level):
     print("zapisano fence_side_%d.svg" % level)
 
 
-for _lv in range(5):
+for _lv in range(len(SIDE_STYLE)):
     side(_lv)

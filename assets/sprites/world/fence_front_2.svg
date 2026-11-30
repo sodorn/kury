@@ -1,53 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="98" viewBox="0 0 1080 98">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="92" viewBox="0 0 1080 92">
 <!-- WYGENEROWANE przez tools/gen_fence.py - nie edytuj recznie.
-     Poziom 2: sztachety - gesty plot z zaostrzonymi koncami. -->
+     Poziom 3: siatka na kury rozpieta na kijach od szczotki. -->
 <defs>
-<linearGradient id="post" x1="0" y1="0" x2="0" y2="98" gradientUnits="userSpaceOnUse">
-  <stop offset="0" stop-color="#FDF0D6"/>
-  <stop offset="1" stop-color="#D9C098"/>
+<linearGradient id="post" x1="0" y1="0" x2="0" y2="92" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#F6E2BC"/>
+  <stop offset="1" stop-color="#D7BC8C"/>
 </linearGradient>
 </defs>
-<rect x="50" y="34" width="430" height="11" rx="4" fill="#E8D4AC" stroke="#7E4F2A" stroke-width="2.5"/>
-<rect x="600" y="34" width="430" height="11" rx="4" fill="#E8D4AC" stroke="#7E4F2A" stroke-width="2.5"/>
-<rect x="50" y="62" width="430" height="11" rx="4" fill="#E8D4AC" stroke="#7E4F2A" stroke-width="2.5"/>
-<rect x="600" y="62" width="430" height="11" rx="4" fill="#E8D4AC" stroke="#7E4F2A" stroke-width="2.5"/>
-<path d="M48 28L54.5 16L61 28V92H48Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M78 28L84.5 16L91 28V92H78Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M108 28L114.5 16L121 28V92H108Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M138 28L144.5 16L151 28V92H138Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M168 28L174.5 16L181 28V92H168Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M198 28L204.5 16L211 28V92H198Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M228 28L234.5 16L241 28V92H228Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M258 28L264.5 16L271 28V92H258Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M288 28L294.5 16L301 28V92H288Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M318 28L324.5 16L331 28V92H318Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M348 28L354.5 16L361 28V92H348Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M378 28L384.5 16L391 28V92H378Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M408 28L414.5 16L421 28V92H408Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M438 28L444.5 16L451 28V92H438Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M468 28L474.5 16L481 28V92H468Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M588 28L594.5 16L601 28V92H588Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M618 28L624.5 16L631 28V92H618Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M648 28L654.5 16L661 28V92H648Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M678 28L684.5 16L691 28V92H678Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M708 28L714.5 16L721 28V92H708Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M738 28L744.5 16L751 28V92H738Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M768 28L774.5 16L781 28V92H768Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M798 28L804.5 16L811 28V92H798Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M828 28L834.5 16L841 28V92H828Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M858 28L864.5 16L871 28V92H858Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M888 28L894.5 16L901 28V92H888Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M918 28L924.5 16L931 28V92H918Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M948 28L954.5 16L961 28V92H948Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M978 28L984.5 16L991 28V92H978Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M1008 28L1014.5 16L1021 28V92H1008Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<path d="M1038 28L1044.5 16L1051 28V92H1038Z" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<rect x="42" y="8" width="20" height="84" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<rect x="162" y="8" width="20" height="84" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<rect x="282" y="8" width="20" height="84" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<rect x="402" y="8" width="20" height="84" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<rect x="642" y="8" width="20" height="84" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<rect x="762" y="8" width="20" height="84" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<rect x="882" y="8" width="20" height="84" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
-<rect x="1002" y="8" width="20" height="84" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.4"/>
+<g stroke="#A9B3BC" stroke-width="2.2" stroke-opacity="0.75" fill="none">
+<path d="M50 46 82 14"/>
+<path d="M50 78 114 14"/>
+<path d="M76 84 146 14"/>
+<path d="M108 84 178 14"/>
+<path d="M140 84 210 14"/>
+<path d="M172 84 242 14"/>
+<path d="M204 84 274 14"/>
+<path d="M236 84 306 14"/>
+<path d="M268 84 338 14"/>
+<path d="M300 84 370 14"/>
+<path d="M332 84 402 14"/>
+<path d="M364 84 434 14"/>
+<path d="M396 84 466 14"/>
+<path d="M428 84 480 32"/>
+<path d="M460 84 480 64"/>
+<path d="M82 84 50 52"/>
+<path d="M114 84 50 20"/>
+<path d="M146 84 76 14"/>
+<path d="M178 84 108 14"/>
+<path d="M210 84 140 14"/>
+<path d="M242 84 172 14"/>
+<path d="M274 84 204 14"/>
+<path d="M306 84 236 14"/>
+<path d="M338 84 268 14"/>
+<path d="M370 84 300 14"/>
+<path d="M402 84 332 14"/>
+<path d="M434 84 364 14"/>
+<path d="M466 84 396 14"/>
+<path d="M480 66 428 14"/>
+<path d="M480 34 460 14"/>
+<path d="M600 46 632 14"/>
+<path d="M600 78 664 14"/>
+<path d="M626 84 696 14"/>
+<path d="M658 84 728 14"/>
+<path d="M690 84 760 14"/>
+<path d="M722 84 792 14"/>
+<path d="M754 84 824 14"/>
+<path d="M786 84 856 14"/>
+<path d="M818 84 888 14"/>
+<path d="M850 84 920 14"/>
+<path d="M882 84 952 14"/>
+<path d="M914 84 984 14"/>
+<path d="M946 84 1016 14"/>
+<path d="M978 84 1030 32"/>
+<path d="M1010 84 1030 64"/>
+<path d="M632 84 600 52"/>
+<path d="M664 84 600 20"/>
+<path d="M696 84 626 14"/>
+<path d="M728 84 658 14"/>
+<path d="M760 84 690 14"/>
+<path d="M792 84 722 14"/>
+<path d="M824 84 754 14"/>
+<path d="M856 84 786 14"/>
+<path d="M888 84 818 14"/>
+<path d="M920 84 850 14"/>
+<path d="M952 84 882 14"/>
+<path d="M984 84 914 14"/>
+<path d="M1016 84 946 14"/>
+<path d="M1030 66 978 14"/>
+<path d="M1030 34 1010 14"/>
+</g>
+<rect x="50" y="12" width="430" height="6" rx="4" fill="#E9D3A8" stroke="#7E4F2A" stroke-width="2.5"/>
+<rect x="600" y="12" width="430" height="6" rx="4" fill="#E9D3A8" stroke="#7E4F2A" stroke-width="2.5"/>
+<rect x="42" y="6" width="10" height="80" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.0"/>
+<rect x="117" y="6" width="10" height="80" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.0"/>
+<rect x="192" y="6" width="10" height="80" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.0"/>
+<rect x="267" y="6" width="10" height="80" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.0"/>
+<rect x="342" y="6" width="10" height="80" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.0"/>
+<rect x="417" y="6" width="10" height="80" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.0"/>
+<rect x="642" y="6" width="10" height="80" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.0"/>
+<rect x="717" y="6" width="10" height="80" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.0"/>
+<rect x="792" y="6" width="10" height="80" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.0"/>
+<rect x="867" y="6" width="10" height="80" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.0"/>
+<rect x="942" y="6" width="10" height="80" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.0"/>
+<rect x="1017" y="6" width="10" height="80" rx="5" fill="url(#post)" stroke="#7E4F2A" stroke-width="3.0"/>
 </svg>
