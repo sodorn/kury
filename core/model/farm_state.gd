@@ -87,6 +87,8 @@ var fox_lurk_taps: int = 0
 var fox_hp_max: int = 0
 ## 13.0.4: lis wygoniony z krzakow wraca NA PEWNO po tylu sekundach (zapis).
 var fox_comeback_left: float = 0.0
+## 13.8.2 (L2): ile razy z rzedu lis wrocil "na pewno" po wygonieniu.
+var fox_comeback_streak: int = 0
 ## 13.0.6: czas UNIX ostatniego wykonanego rozkazu lisa od admina (zapis).
 var fox_order_done: float = 0.0
 ## 13.0.7: to samo dla rozkazu zarazy.
@@ -130,6 +132,31 @@ static func disease_size_factor(flock: int) -> float:
 ## 13.8.0 (wlasciciel 29.11 23:51): w nocy chroni TYLKO kurnik. Poziom
 ## kurnika 1..9 (coop_level 0..8) = 10..90%, poziom 10 = 98%. Nawet na
 ## ostatnim poziomie lis ma 2% szansy.
+## 13.8.2 (wlasciciel 30.11, L2): czasy lisa ida z tempem gry, ale przy
+## bardzo szybkim tempie maja dolna granice w czasie ZEGARA - inaczej przy
+## tempie 384 kostka lecialaby co 7,5 min, a wypłoszony lis wracal po 15 s.
+## Zwraca czas natury (mnozony dalej przez tempo grupy "lis").
+static func fox_real_floor(key: String, default_real: float) -> float:
+	var fox: Dictionary = GameData.balance().get("fox", {})
+	return maxf(0.0, float(fox.get(key, default_real))) * Czas.factor("lis")
+
+
+## Odstep miedzy kostkami lisa (czas natury): z czas.json (razy kary
+## i premie z Simulation), nie krocej niz fox.min_roll_real_seconds zegara.
+static func fox_roll_floor(interval_nature: float) -> float:
+	return maxf(interval_nature, fox_real_floor("min_roll_real_seconds", 1200.0))
+
+
+## Lis wygoniony z krzakow wraca po czas.json powrot_z_krzakow (natura), ale
+## nie szybciej niz fox.min_comeback_real_seconds zegara (do 3 x tyle).
+func roll_fox_comeback() -> float:
+	var fox: Dictionary = GameData.balance().get("fox", {})
+	var nature := randf_range(float(fox.get("comeback_min_seconds", 5760.0)),
+			float(fox.get("comeback_max_seconds", 17280.0)))
+	var floor_nature := fox_real_floor("min_comeback_real_seconds", 120.0)
+	return maxf(nature, randf_range(floor_nature, floor_nature * 3.0))
+
+
 func night_coop_block() -> float:
 	var fox: Dictionary = GameData.balance().get("fox", {})
 	var per := float(fox.get("night_coop_block_per_level", 0.1))

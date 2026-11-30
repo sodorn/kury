@@ -217,6 +217,13 @@ OPISY = {
                           "FarmState.roll_night_share"),
     "fox.night_kill_edge_chance": ("ulamek", "Szansa na krance nocnego lupu: tyle na rowno 30% i tyle "
                                    "samo na 100% stada.", "FarmState.roll_night_share"),
+    "fox.min_roll_real_seconds": ("s ZEGARA", "13.8.2 (L2): kostka lisa idzie z tempem gry, ale nie czesciej "
+                                  "niz co tyle sekund zegara (przy tempie 48 bez znaczenia, przy 384 "
+                                  "zamiast co 7,5 min - co 20 min).", "FarmState.fox_roll_floor"),
+    "fox.min_comeback_real_seconds": ("s ZEGARA", "13.8.2 (L2): wyploszony z krzakow lis wraca nie szybciej niz "
+                                      "po tyle (do 3 x tyle) sekund zegara.", "FarmState.roll_fox_comeback"),
+    "fox.max_comebacks": ("razy", "13.8.2 (L2): ile razy z rzedu wyploszony lis wraca na pewno; przegnany "
+                          "przez owczarka nie wraca na pewno.", "Game._fox_comes_back_soon"),
     "fox.unguarded_visit_factor": ("x", "13.8.0 (A9): ferma bez psa i bez plotu - wizyta lisa tyle "
                                    "razy dluzsza.", "Simulation._fox_arrives"),
     "buildings.storage.spoil_slowdown_max": ("x", "13.8.0 (A8): na najwyzszym poziomie magazynu jaja "
@@ -972,6 +979,13 @@ def build():
       przerwe > 60 s nadrabia dopiero po odpowiedzi (najdluzej 6 s), wiec
       nieaktywni rozliczaja nieobecnosc nowym tempem. Odpowiedz starsza
       niz wlasna wysylka admina jest pomijana.
+  13.8.2 L2 lis przy szybkim tempie: kostka nie czesciej niz
+      fox.min_roll_real_seconds zegara, powrot z krzakow nie szybciej niz
+      fox.min_comeback_real_seconds; wraca "na pewno" najwyzej
+      fox.max_comebacks raz z rzedu, po owczarku wcale. Symulacja 12 h,
+      tempo 384, plot 80% + owczarek, gracz klika krzaki: bylo ok. 14
+      pojawien na godzine, jest ok. 1.
+  13.8.2 T3 okienko tempa: grupy pokazane x10 (TempoSheet.GROUP_SCALE).
   13.8.1 rozkazy: Game.order_is_new(sent, done) = sent > done + 1 s.
       Czas rozkazu traci w JSON koncowke (np. ...023,987654 ->
       ...023,98765), przez co naprawa wracala po kazdym wczytaniu.""")

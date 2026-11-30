@@ -401,6 +401,18 @@ func _test_options() -> void:
 	_check(is_equal_approx(float(tsheet.pending_settings()["tempo_gry"]), maxf(1.0, half - 1.0)),
 			"T1: przycisk - odejmuje dokladnie 1")
 	_check((tsheet.find_child("Example", true, false) as Label).text.contains("leghorna"), "tempo admina: przyklad czasow")
+	# 13.8.2 (T3): grupy x10 - dawne x1 to 10, "-" zwalnia o 0,1.
+	var lis_value := tsheet.find_child("Row_lis", true, false).find_child("Value", true, false) as Label
+	_check(lis_value.text == "10", "T3: tempo grupy x1 pokazane jako 10 (jest '%s')" % lis_value.text)
+	(tsheet.find_child("Row_lis", true, false).get_child(1) as Button).pressed.emit()
+	await _frames(2)
+	_check(is_equal_approx(float(tsheet.pending_settings()["tempo"]["lis"]), 0.9),
+			"T3: '-' przy lisie daje 9 = 0,9 dawnej skali")
+	tsheet.scale_value("lis", 0.5)
+	await _frames(2)
+	_check(is_equal_approx(float(tsheet.pending_settings()["tempo"]["lis"]), 0.5)
+			or is_equal_approx(float(tsheet.pending_settings()["tempo"]["lis"]), 0.4),
+			"T3: lisa da sie zwolnic ponizej dawnego x1")
 	_shot("opcje_tempo_admin.png")
 	tsheet.queue_free()
 	# 13.8.0 (B2a): wczytanie fermy z kodu w Opcjach, nie w kurniku.
@@ -1600,8 +1612,9 @@ func _test_bush_dog_rush() -> void:
 	await _seconds(1.0)
 	_check(lis.phase == FarmFox.Phase.LEAVE, "owczarek przegania lisa z krzakow")
 	_check(pies.position.distance_to(pies_start) > 60.0, "pies naprawde biegnie za lisem")
-	_check(Game.state.fox_lurk_left <= 0.0 and Game.state.fox_comeback_left > 0.0,
-			"lis odszedl i wroci za kilka minut")
+	# 13.8.2 (L2): przegnany przez owczarka NIE wraca na pewno - czeka na kostke.
+	_check(Game.state.fox_lurk_left <= 0.0 and Game.state.fox_comeback_left == 0.0,
+			"lis przegnany przez owczarka odszedl i nie wraca na pewno")
 	_shot("pies_goni_z_krzakow.png")
 	await _seconds(2.5)
 	Game.state.dog_level = stary_pies

@@ -79,15 +79,23 @@ func open() -> void:
 	var now := Game.admin_draft_tempo()
 	_pending = {"tempo_gry": float(now["tempo_gry"])}
 	for group: String in Czas.GROUPS:
-		_pending[group] = float((now["tempo"] as Dictionary)[group])
+		# 13.8.2 (T3): grupy w okienku x10 - dawne x1 pokazuje sie jako 10,
+		# wiec admin moze grupe tez zwolnic (5 = o polowe wolniej).
+		_pending[group] = round(float((now["tempo"] as Dictionary)[group]) * GROUP_SCALE)
 	_refresh()
 	show()
+
+
+## 13.8.2 (T3, wlasciciel 30.11): skala wyswietlania tempa GRUP. Wewnatrz
+## (czas.json, "ustawienia_gry", historia) wartosci bez zmian - okienko
+## pokazuje x10 i zapisuje /10. Tempo calej gry bez skali.
+const GROUP_SCALE := 10.0
 
 
 func pending_settings() -> Dictionary:
 	var tempo := {}
 	for group: String in Czas.GROUPS:
-		tempo[group] = float(_pending.get(group, 1.0))
+		tempo[group] = float(_pending.get(group, GROUP_SCALE)) / GROUP_SCALE
 	return {"tempo_gry": float(_pending.get("tempo_gry", 1.0)), "tempo": tempo}
 
 
@@ -142,7 +150,7 @@ func _add_row(box: VBoxContainer, key: String, text: String) -> void:
 func _refresh() -> void:
 	for key: String in _values:
 		var value: Label = _values[key]
-		value.text = ("×%s" if key == "tempo_gry" else "×%s") % _fmt(float(_pending.get(key, 1.0)))
+		value.text = ("×%s" if key == "tempo_gry" else "%s") % _fmt(float(_pending.get(key, 1.0)))
 	var s := pending_settings()
 	var g := float(s["tempo_gry"])
 	var t: Dictionary = s["tempo"]

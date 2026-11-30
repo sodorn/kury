@@ -6,6 +6,10 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **13.8.2** (30.11.2026, hotfix): lis - przegnany owczarkiem nie
+  wraca na pewno, wygoniony palcem wraca na pewno raz, kostka nie częściej
+  niż co 20 min zegara, powrót nie szybciej niż 2 min (fox.min_*_real_seconds,
+  max_comebacks); okienko tempa: grupy ×10 (TempoSheet.GROUP_SCALE).
 - Wersja **13.8.1** (30.11.2026): rozkazy (naprawa, prezent, lis,
   zaraza) działają i pokazują komunikat dokładnie raz (Game.order_is_new,
   tolerancja 1 s na zaokrąglenie czasu w JSON); tempo i godziny dnia

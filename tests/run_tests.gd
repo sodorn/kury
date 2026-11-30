@@ -1846,6 +1846,44 @@ func _test_v138_rules() -> void:
 	stary_zapis.erase("tutorial_seen")
 	_check((SaveGame.from_dict(stary_zapis)["state"] as FarmState).tutorial_seen,
 			"B3: stare fermy nie dostaja samouczka")
+	# --- 13.8.2 (L2): lis przy tempie 384 ---
+	var hist_save := Czas.history()
+	Czas.set_history([{"od": 0.0, "tempo_gry": 384.0, "tempo": {}}], false)
+	var lis_fast := _fresh_state(["leghorn"], 10.0)
+	_check(FarmState.fox_roll_floor(172800.0) / Czas.factor("lis") >= 1199.0,
+			"L2: przy tempie 384 kostka lisa nie czesciej niz co 20 min zegara")
+	var cb_min := INF
+	for i in 200:
+		cb_min = minf(cb_min, lis_fast.roll_fox_comeback() / Czas.factor("lis"))
+	_check(cb_min >= 119.0, "L2: wygoniony lis wraca najwczesniej po 2 min zegara (%.0f s)" % cb_min)
+	Czas.set_history([{"od": 0.0, "tempo_gry": 48.0, "tempo": {}}], false)
+	_check(is_equal_approx(FarmState.fox_roll_floor(172800.0), 172800.0),
+			"L2: przy tempie 48 kostka lisa bez zmian (co 1 h zegara)")
+	Czas.set_history(hist_save, false)
+	# Wygoniony z krzakow wraca na pewno tylko raz; przegnany psem - wcale.
+	var poke := _fresh_state(["leghorn"], 10.0)
+	Game.state = poke
+	poke.fox_lurk_left = 20.0
+	poke.fox_taps_left = 1
+	poke.fox_lurk_taps = 1
+	Game.poke_lurking_fox()
+	var first_cb := poke.fox_comeback_left > 0.0
+	poke.fox_comeback_left = 0.0
+	poke.fox_comeback_streak = 1
+	poke.fox_lurk_left = 20.0
+	poke.fox_taps_left = 1
+	Game.poke_lurking_fox()
+	_check(first_cb and poke.fox_comeback_left == 0.0, "L2: lis wraca na pewno tylko raz z rzedu")
+	poke.fox_comeback_streak = 0
+	poke.dog_level = 4
+	poke.fox_lurk_left = 20.0
+	var day_force := Daylight.force
+	Daylight.force = 0
+	Game.poke_lurking_fox()
+	Daylight.force = day_force
+	_check(poke.fox_comeback_left == 0.0 and poke.fox_lurk_left <= 0.0,
+			"L2: lis przegnany przez owczarka nie wraca na pewno")
+	Game.state = stary
 	# --- 13.8.1: rozkaz dziala dokladnie raz mimo zaokraglenia w zapisie ---
 	var sent := 1796034023.987654
 	var zapis: float = JSON.parse_string(JSON.stringify({"t": sent}))["t"]
@@ -2279,13 +2317,15 @@ func _test_v13_basics() -> void:
 		_advance(wielka, 1.0 * _scale())
 		minelo += 1.0
 	_check(minelo <= 130.0, "duzy lup zabrany w okolo 1-2 minuty, nie w godzine (%.0f s)" % minelo)
-	# Wygoniony z krzakow wraca na pewno po 2-6 minutach.
+	# Wygoniony z krzakow (palcem) wraca na pewno po 2-6 minutach.
+	# 13.8.2: przegnany przez owczarka juz NIE wraca na pewno (test L2).
 	var wraca := Game.state
 	Game.state = _fresh_state(["leghorn", "leghorn", "leghorn", "leghorn", "leghorn", "leghorn"], 100000.0)
 	_arm_fox(Game.state)
 	Game.state.fox_roll_timer = 0.0
 	Game.state.fox_lurk_left = 20.0
-	Game.state.set_building_level("dog", 4)
+	Game.state.fox_lurk_taps = 1
+	Game.state.fox_taps_left = 1
 	Game.poke_lurking_fox()
 	var cb := Game.state.fox_comeback_left
 	_check(cb / _scale() >= 120.0 and cb / _scale() <= 360.0, "lis z krzakow wraca za 2-6 min (%.0f s)" % (cb / _scale()))

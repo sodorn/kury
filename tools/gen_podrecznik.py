@@ -512,7 +512,10 @@ raw("""
     bij go palcem (pasek zycia); po kazdym trafieniu jednym dlugim susem
     przeskakuje do innego krzaka i znow sie chowa. Z owczarkiem albo
     kangalem pies od razu rzuca sie na wyploszonego lisa i przegania go.
-    Wygoniony z krzakow wraca NA PEWNO po %g-%g minutach.
+    Wygoniony palcem z krzakow wraca NA PEWNO po %g-%g minutach (raz;
+    wygoniony drugi raz z rzedu czeka juz na zwykla kostke). Przegnany
+    przez owczarka nie wraca na pewno. Przy bardzo szybkim tempie gry
+    lis i tak nie rzuca kostka czesciej niz co 20 minut.
     W NOCY (13.8.0) jest inaczej - patrz LIS W NOCY nizej.
     Pod plotem plot losuje, czy lisa zatrzyma. Jesli tak - lis drapie,
     zawraca i znika w krzakach. Jesli nie - przeskakuje plot.

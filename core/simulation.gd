@@ -644,6 +644,7 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 			return
 		state.fox_comeback_left = 0.0
 		state.fox_roll_timer = 0.0
+		state.fox_comeback_streak += 1
 		var again := 0.0 if offline else state.fox_lurk_seconds()
 		if again > 0.0:
 			state.fox_lurk_left = again
@@ -680,7 +681,9 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 	#    noc odpalal kostke w pierwszej sekundzie po powrocie - stad lis
 	#    witajacy gracza prawie po kazdej dluzszej przerwie.
 	state.fox_roll_timer += real * tempo
-	var interval := float(fox.get("roll_seconds", 172800.0))
+	# 13.8.2 (L2): dolna granica w czasie zegara przy szybkim tempie (przed
+	# kara za reczne przegonienie - ta dalej skraca odstep).
+	var interval := FarmState.fox_roll_floor(float(fox.get("roll_seconds", 172800.0)))
 	# Przegoniony golymi rekami lis wraca szybciej. Pies albo plot zdejmuja
 	# te kare — gospodarstwo wyglada na pilnowane.
 	if state.fox_hand_scared and state.dog_level <= 0 and state.guard_level <= 0:
@@ -693,6 +696,7 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 
 	if randf() >= float(fox.get("chance", 0.3333)):
 		return
+	state.fox_comeback_streak = 0
 
 	# 4. W grze aktywnej lis najpierw czai sie w krzakach, potem podchodzi
 	#    pod plot. Przy grze w tle nie ma komu tego pokazywac.
@@ -708,6 +712,8 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 static func _fox_at_fence(state: FarmState, out: Dictionary, budget: int,
 		offline: bool) -> void:
 	# 13.1.0: w nocy kury sa w kurniku - chroni kurnik (10% na poziom), nie plot.
+	# 13.8.2: lis doszedl do plotu - seria "powrotow na pewno" sie konczy.
+	state.fox_comeback_streak = 0
 	var block := state.fox_block_chance()
 	if Daylight.is_night(_clock_start + float(out.get("_t", 0.0))):
 		block = state.night_coop_block()

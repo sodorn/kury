@@ -1578,9 +1578,12 @@ func fox_taps_left() -> int:
 ## szybciej - po czas.json lis.powrot_z_krzakow_min..max (czas natury,
 ## grupa "lis"), bez kostki.
 func _fox_comes_back_soon() -> void:
-	var fox_cfg: Dictionary = GameData.balance().get("fox", {})
-	state.fox_comeback_left = randf_range(float(fox_cfg.get("comeback_min_seconds", 5760.0)),
-			float(fox_cfg.get("comeback_max_seconds", 17280.0)))
+	# 13.8.2 (L2): wraca na pewno tylko RAZ - wygoniony drugi raz z rzedu
+	# czeka juz na zwykla kostke.
+	if state.fox_comeback_streak >= int(GameData.balance().get("fox", {}).get("max_comebacks", 1)):
+		state.fox_roll_timer = 0.0
+		return
+	state.fox_comeback_left = state.roll_fox_comeback()
 
 
 ## 13.1.1 (wlasciciel 27.11): klik w lisa czajacego sie w krzakach. Trzeba
@@ -1593,7 +1596,10 @@ func poke_lurking_fox() -> bool:
 	# 13.0.2 (ZADANIA A10): od owczarka (poziom 4) wzwyz pies wyrywa sie do krzakow.
 	if state.dog_level >= 4 and not Daylight.is_night_now():
 		Simulation.fox_leaves(state)
-		_fox_comes_back_soon()
+		# 13.8.2 (L2): lis przegnany przez psa NIE wraca na pewno - czeka na
+		# zwykla kostke. Dawniej wracal po kilka minut i tak w kolko
+		# (symulacja: ok. 10 pojawien na godzine z owczarkiem).
+		state.fox_roll_timer = 0.0
 		# 13.2.0: bez napisu - pies naprawde biegnie, a lis ucieka.
 		Events.fox_dog_rush.emit()
 		return true
