@@ -101,19 +101,17 @@ GO1. (właściciel 30.11, 13:11) GAME OVER tylko wtedy, gdy realnie nie da
         wspólna dla dopłaty i game over), żeby dopłata nie przychodziła
         fermie, która jeszcze może się odbić (np. ma kurę i koguta albo
         pieniądze na nie, pisklęta, jaja w inkubatorze lub magazynie).
-K1. (właściciel 30.11, 14:13) KRZAKI na wybiegu.
-    - Górne krzaki są za wysoko - zasłaniają je liczniki (pieniądze, jaja,
-      pasza, kury). Przesunąć je trochę w dół i trochę do środka, żeby
-      były całe widoczne. Dolne krzaki - odrobinę w górę.
-    - Zrzut z zaznaczeniami: docs/zrzuty/K1_krzaki_2026-11-30.jpg.
-      NIEBIESKIE = do przesunięcia: krzak w lewym górnym rogu (pod
-      przyciskiem gwiazdki i licznikiem pieniędzy) i w prawym górnym (pod
-      zębatką i licznikiem kur).
-    - Dziś są 4 krzaki tylko w rogach, środek pusty. CZERWONE = nowe krzaki:
-      * u góry 3 miejsca na trawie między kurnikiem a magazynem, nad
-        budynkami (pod paskiem liczników, między gwiazdką a zębatką);
-      * na dole 2 miejsca na trawie pod dolnym płotem: na lewo od ścieżki
-        (nad inkubatorem) i na prawo od ścieżki (nad sklepem).
+K1. (właściciel 30.11, 14:13 i 14:14) KRZAKI na wybiegu.
+    Zrzut z zaznaczeniami: docs/zrzuty/K1_krzaki_2026-11-30.jpg.
+    - NIEBIESKIE (góra): krzaki w lewym i prawym górnym rogu zasłaniają
+      przyciski gwiazdki i zębatki - przesunąć je trochę do środka, żeby
+      nic się nie zasłaniało. Dolne istniejące krzaki są OK - nie ruszać.
+    - CZERWONE = nowe krzaki. Zaznaczenia są przybliżone - rozplanować
+      ładnie i równo tam, gdzie jest wolne miejsce:
+      * u góry na trawie między kurnikiem a magazynem, nad budynkami
+        (pod paskiem liczników, między gwiazdką a zębatką);
+      * na dole na trawie pod dolnym płotem, po obu stronach ścieżki
+        (nad inkubatorem i nad sklepem).
       Lis ma się chować także w nowych krzakach i stamtąd się go wypłasza
       (BUSH_TAP_RADIUS, lista krzaków w farm.gd / fox.gd).
 B2b. Nocny motyw interfejsu: wszystkie okienka w ciemnych, stonowanych
