@@ -113,6 +113,10 @@ func _test_buildings() -> void:
 		if id == "coop":
 			await _check_dog_offer(panel)
 		if id == "incubator":
+			# 14.0 (I1): przycisk "Wloz po 3 jaja kazdej rasy" na gorze listy.
+			var each := panel.find_child("IncubateEach", true, false) as Button
+			_check(each != null and each.visible and each.text.contains("każdej rasy"),
+					"I1: przycisk wkladania jaj kazdej rasy")
 			await _check_incubator_upgrade(panel)
 		await _tap(Vector2(540, 260))
 		await _frames(30)
@@ -147,7 +151,7 @@ func _check_dog_offer(panel: Control) -> void:
 		teksty.append(button.text)
 		if button.text.contains(tr("PANEL_BUY_DOG").split(" za")[0]) and pies < 0:
 			pies = index
-		if button.text.contains(tr("PANEL_BUY_GUARD").split(" za")[0]) and plot < 0:
+		if button.text.contains(tr("PANEL_GUARD_SLIDE").split(" za")[0]) and plot < 0:
 			plot = index
 		index += 1
 	_check(pies >= 0, "jest przycisk zakupu psa: %s" % "; ".join(teksty))
@@ -477,6 +481,25 @@ func _test_options() -> void:
 			nxt.emit_signal("pressed")
 			await _frames(1)
 		_check(not tut.is_showing() and Game.state.tutorial_seen, "B3: samouczek konczy sie po 8 okienkach")
+	# 14.0 (T2, NF1): tempo gry w Opcjach i okienko "Nowa ferma".
+	gear.emit_signal("pressed")
+	await _frames(5)
+	var tempo_now := panel.find_child("OPTIONS_TEMPO_NOW", true, false) as Label
+	_check(tempo_now != null and tempo_now.text == "×%s" % str(int(round(float(Czas.current()["tempo_gry"])))),
+			"T2: Opcje pokazuja tempo gry (%s)" % (tempo_now.text if tempo_now else "brak"))
+	_shot("opcje_14.png")
+	(panel.find_child("NewFarm", true, false) as Button).emit_signal("pressed")
+	await _frames(5)
+	var nf := panel.find_child("NewFarmSheet", true, false) as Control
+	_check(nf != null and nf.visible and (nf.find_child("Ask", true, false) as Label).text.contains(Cloud.player_id),
+			"NF1: okienko Nowa ferma z przypomnieniem obecnego kodu")
+	_shot("nowa_ferma.png")
+	var code_before := Cloud.player_id
+	(nf.find_child("No", true, false) as Button).emit_signal("pressed")
+	await _frames(3)
+	_check(not nf.visible and Cloud.player_id == code_before, "NF1: Anuluj niczego nie zmienia")
+	panel.close()
+	await _frames(3)
 	# Lopata (A6): widac ja przy zwlokach, zakopuje wszystkie.
 	var shovel := _main.get_node_or_null("Hud/Root/Shovel") as Button
 	Game.state.corpses.append(Corpse.create("leghorn", Vector2(500, 1300), "disease"))
@@ -648,7 +671,7 @@ func _test_shop() -> void:
 		await _frames(30)
 	await _dismiss_unlock_popup()
 	_check(Game.state.hen_count() == hens_before + 1, "zakup kury dziala po przesunieciu suwaka do 2/3")
-	_check(_nodes_of_type("FarmChicken").size() == Game.state.hen_count(), "kupiona kura pojawila sie na wybiegu")
+	_check(_nodes_of_type("FarmChicken").size() == Game.state.hen_count(), "kupiona kura pojawila sie na wybiegu (wezly %d, kury %d, noc %s)" % [_nodes_of_type("FarmChicken").size(), Game.state.hen_count(), Daylight.is_night_now()])
 	_shot("panel_po_zakupach.png")
 
 	# Kogut: kupiony przez sklep ma stanac na wybiegu z wlasna grafika.

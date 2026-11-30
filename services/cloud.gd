@@ -406,6 +406,43 @@ func _load_or_create_player_id() -> String:
 
 
 ## Losuje nowy kod farmy. Uzywane, gdy gracz zaklada gospodarstwo od zera.
+## 14.0 (NF1): czy ferma o tym kodzie juz jest na serwerze. Wynik:
+## sygnal code_checked(code, exists, ok) - ok = false, gdy serwer nie odpowiedzial.
+signal code_checked(code: String, exists: bool, ok: bool)
+
+
+func check_code(code: String) -> void:
+	if not is_enabled():
+		code_checked.emit(code, false, false)
+		return
+	var url := "%s/rest/v1/%s?player_id=eq.%s&select=player_id&limit=1" % [
+			_base_url(), _table(), code.uri_encode()]
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				http.queue_free()
+				var ok := result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300
+				var rows: Variant = JSON.parse_string(_body_text(body)) if ok else null
+				if ok and rows is Array:
+					code_checked.emit(code, not (rows as Array).is_empty(), true)
+				else:
+					code_checked.emit(code, false, false))
+	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
+		http.queue_free()
+		code_checked.emit(code, false, false)
+
+
+## 14.0 (NF1): nowa ferma pod wybranym (wolnym) kodem.
+func use_new_player_id(code: String) -> void:
+	player_id = code
+	base_updated_at = -1
+	pulled_updated_at = 0
+	_store_player_id(player_id)
+
+
 func new_player_id() -> String:
 	player_id = str(randi_range(CODE_MIN, CODE_MAX))
 	base_updated_at = -1

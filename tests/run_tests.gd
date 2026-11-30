@@ -1897,6 +1897,41 @@ func _test_v138_rules() -> void:
 	_check(poke.fox_comeback_left == 0.0 and poke.fox_lurk_left <= 0.0,
 			"L2: lis przegnany przez owczarka nie wraca na pewno")
 	Game.state = stary
+	# --- 14.0 (I1): po 3 jaja kazdej rasy ---
+	var inku := _fresh_state(["leghorn", "brahma"], 100.0)
+	inku.add_egg("leghorn", 7)
+	inku.add_egg("brahma", 3)
+	inku.add_egg("marans", 2)
+	inku.incubator_level = 3
+	Game.state = inku
+	var wlozone := Game.incubate_each_breed()
+	_check(wlozone == 2 and inku.incubating.size() == 2 and int(inku.eggs.get("leghorn", 0)) == 4
+			and int(inku.eggs.get("brahma", 0)) == 0 and int(inku.eggs.get("marans", 0)) == 2,
+			"I1: po jednym pisklęciu z kazdej rasy z co najmniej 3 jajami (%d)" % wlozone)
+	inku.incubator_level = 0
+	inku.incubating.clear()
+	inku.add_egg("brahma", 30)
+	inku.add_egg("marans", 30)
+	var sloty := Game.incubator_slots()
+	Game.incubate_each_breed()
+	_check(inku.incubating.size() == mini(sloty, 3), "I1: nie wiecej niz miejsc w inkubatorze")
+	Game.state = stary
+	# --- 14.0 (NF1): nowa ferma z wlasnym kodem (bez serwera) ---
+	if not Cloud.is_enabled():
+		var kod_przed := Cloud.player_id
+		var stan_przed := Game.state
+		var wynik := []
+		var cb := func(ok: bool, text: String) -> void: wynik.append([ok, text])
+		Game.new_farm_result.connect(cb)
+		Game.request_new_farm("12")
+		Game.request_new_farm("000000")
+		Game.request_new_farm("123123")
+		Game.new_farm_result.disconnect(cb)
+		_check(wynik.size() == 3 and not wynik[0][0] and not wynik[1][0] and wynik[2][0]
+				and Cloud.player_id == "123123" and Game.state != stan_przed and not Game.state.tutorial_seen,
+				"NF1: zly kod i kod admina odrzucone, wolny kod daje nowa ferme")
+		Cloud.use_new_player_id(kod_przed)
+		Game.state = stan_przed
 	# --- 14.0: plot 10 poziomow - migracja zapisu 8 -> 9 ---
 	for pair: Array in [[0, 0], [1, 4], [2, 6], [3, 7], [4, 9]]:
 		var z8 := SaveGame.to_dict(_fresh_state(["leghorn"], 1.0))
