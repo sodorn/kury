@@ -42,6 +42,7 @@ dymny ze zrzutami), wdrożone i sprawdzone na gh-pages, gałąź vX.Y.Z.
      (z pytaniem Tak / Anuluj);
    - K1 krzaki (górne do środka, nowe u góry i na dole, lis się w nich
      chowa).
+   BB1 (czas budowy, P2) idzie do 14.2.0 razem z TM1 (ta sama skala).
 
 Na następny wieczór (za dużo na raz): A13 Paruvex (grafika furgonetki
 i animacja), C3 dziennik fermy, P2/P3 obrazki.
@@ -88,6 +89,22 @@ GS1. [P1] (właściciel 1.12, 15:42) Panel admina -> „Godziny dnia i nocy”:
     Aktywne tylko w trybie „stałe godziny”. Zrzut: tryb według słońca,
     a godziny 7:00 / 21:00 dalej dają się zmieniać.
 
+BB1. [P2] (właściciel 1.12, 18:10) REVIEW I BALANS CZASU BUDOWY (kurnik,
+    magazyn, inkubator, płot). Dziś przy x384 budynek stawia się w
+    kilkadziesiąt sekund - za szybko. Cel: czas ZEGARA przy domyślnym
+    tempie (po TM1 = obecne ustawienia admina), najniższe bardzo krótko,
+    najwyższe bardzo długo. Propozycja (poziom budowany 1..9):
+    - kurnik / magazyn / inkubator: 10 min, 20 min, 40 min, 1 h, 1 h 15 min,
+      1 h 30 min, 2 h 30 min, 4 h, 6 h;
+    - płot = połowa budynku: 5 min, 10 min, 20 min, 30 min, 38 min, 45 min,
+      1 h 15 min, 2 h, 3 h.
+    - Tempo całej gry i grupa „budowy” dalej skracają / wydłużają te czasy
+      (główne tempo wpływa na wszystko, grupy niezależnie na swój element).
+    - W rozbudowy.json zapisać jako czas natury = czas zegara x domyślne
+      tempo, albo przejść na czas zegara przy tempie domyślnym - wybrać
+      prostsze; test: czas budowy na zegarze = tabela wyżej.
+    - Trwające budowy w zapisach graczy zostawić (kończą się po staremu).
+
 TX1. [P2] (właściciel 1.12, 16:53) Okienko „Tempo gry”: opis odsyła do
     „Wyślij na wszystkie fermy” „w Opcjach” - ten przycisk jest od 14.1.2
     w Panelu admina (heksagram). Poprawić napis (i podobne w godzinach dnia).
@@ -98,6 +115,8 @@ SZ1. [P2] (właściciel 1.12, 16:53) Spokój po zarazie - zamiast stałych 3-6 d
     szybsza zaraza = krótszy spokój, wolniejsza = dłuższy. Nadal dłuższy
     niż zwykła przerwa między losowaniami. Migracja zapisu: trwający
     spokój przyciąć do nowej długości.
+    - (18:10) Właściciel: główne tempo gry wpływa na wszystko, grupa
+      „choroba” dodatkowo na zarazę - spokój skaluje się OBOMA.
 
 TM1. [P2] (właściciel 1.12, 16:53) NOWA SKALA mnożników grup tempa (okienko
     „Tempo gry” w Panelu admina):
@@ -178,7 +197,8 @@ C3. DZIENNIK FERMY (właściciel 30.11, 13:01 - rozszerza dawne C3).
     - Rotacja: trzymamy 7 dni - wpisy starsze niż tydzień znikają.
     - Zapis w stanie fermy (z limitem wielkości, żeby nie puchł zapis na
       serwerze) - widoczny na każdym urządzeniu.
-A12b. (z A12, zostało po 14.1.2) W części GLOBALNIE panelu admina dodać:
+A12b. (z A12, zostało po 14.1.2) W części GLOBALNIE panelu admina dodać
+    (18:10: „na wszystkie” = na WSZYSTKIE fermy, bez wyjątków):
     dzień / noc / auto, lis i zaraza na WSZYSTKICH fermach naraz oraz
     dopłatę ARiMR wł./wył. (razem z GO1).
 A12. ZROBIONE w 14.1.2 (1.12). (właściciel 30.11, 13:07) PANEL ADMINA zamiast przycisków na dole
