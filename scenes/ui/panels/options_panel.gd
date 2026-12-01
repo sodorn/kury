@@ -799,11 +799,14 @@ func _refresh_tempo() -> void:
 	var now := Czas.current()
 	var game := float(now["tempo_gry"])
 	_tempo_now.text = "×%s" % _fmt_tempo(game)
+	# 14.2.0 (TG1): kazda grupa w czasie zegara (np. "leghorn znosi jajo co 5 min").
 	var lines: Array[String] = []
 	for group: String in Czas.GROUPS:
-		var factor := float((now["tempo"] as Dictionary).get(group, 1.0))
-		if not is_equal_approx(factor, 1.0):
-			lines.append("%s: ×%s" % [tr("TEMPO_GROUP_" + group.to_upper()), _fmt_tempo(game * factor)])
+		var nature := TempoSheet.reference_nature(group)
+		if nature <= 0.0:
+			continue
+		lines.append("%s %s" % [tr("TEMPO_REF_" + group.to_upper()),
+				NumberFormat.duration(nature / maxf(0.000001, Czas.factor(group)))])
 	_tempo_groups.text = "\n".join(lines)
 	_tempo_groups.visible = not lines.is_empty()
 

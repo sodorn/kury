@@ -11,7 +11,7 @@ extends RefCounted
 
 const PATH := "user://save.json"
 ## Numer formatu zapisu. Podnosic przy KAZDEJ zmianie ukladu pol.
-const VERSION := 10
+const VERSION := 11
 
 
 ## Zamienia stan gry na slownik gotowy do zapisu.
@@ -429,6 +429,13 @@ static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 		if float(data.get("disease_calm", 0.0)) > 0.0:
 			data["disease_calm"] = maxf(float(data["disease_calm"]) / OLD_REAL_TO_NATURE, 3.0 * 86400.0)
 		data["version"] = 10
+	if from_version < 11:
+		# 14.2.0 (SZ1, wlasciciel 1.12): spokoj po zarazie w czasie NATURY,
+		# 1 doba zegara przy domyslnym tempie. Trwajacy spokoj (dotad sekundy
+		# zegara) najwyzej 1 doba, przeliczony na czas natury.
+		if float(data.get("disease_calm", 0.0)) > 0.0:
+			data["disease_calm"] = minf(float(data["disease_calm"]), 86400.0) * Czas.default_factor("choroba")
+		data["version"] = 11
 	return data
 
 

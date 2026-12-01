@@ -795,7 +795,9 @@ func set_farm_name(raw: String) -> void:
 ## `done` dostaje true, gdy nazwa nadana. Bez serwera (gra lokalna) - od razu.
 func request_farm_name(raw: String, done: Callable) -> void:
 	var clean := FarmState.clean_farm_name(raw)
-	if clean.is_empty() or not Cloud.is_enabled() or clean.to_lower() == state.farm_name.to_lower():
+	# Serwer testowy (testy) nie odpowiada - tam nadajemy od razu.
+	if clean.is_empty() or not Cloud.is_enabled() or Cloud.is_test_server() \
+			or clean.to_lower() == state.farm_name.to_lower():
 		set_farm_name(clean)
 		done.call(true)
 		return
