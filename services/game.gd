@@ -176,6 +176,7 @@ func apply_gap(elapsed: float, focused: bool = DisplayServer.window_is_focused()
 
 ## Zglasza do UI, co przyniosl ostatni krok symulacji.
 func _report(result: Dictionary) -> void:
+	_journal_result(result, Time.get_unix_time_from_system())
 	# Ostrzezenie o braku paszy pokazujemy raz, przy przejsciu w glod,
 	# a nie co klatke.
 	var hungry := bool(result["out_of_feed"]) and not state.chickens.is_empty()
@@ -458,6 +459,7 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 	_apply_loaded(remote)
 	save()
 	if forced:
+		journal(tr("JOURNAL_LOADED"))
 		Events.farm_loaded.emit()
 		Events.notice.emit(tr("HINT_CODE_RESTORED"))
 	elif conflict:
@@ -947,6 +949,8 @@ func send_transfer(kind: String, code: String, amount: float, title: String) -> 
 	save()
 	Cloud.send_transfer(kind, code, {"amount": amount, "title": title.strip_edges().left(TITLE_MAX),
 			"from_name": state.farm_name})
+	journal(tr("JOURNAL_TRANSFER_OUT") % [NumberFormat.money(amount) if kind == "przelew"
+			else NumberFormat.weight(amount), code if is_admin() else "?"])
 	return true
 
 
@@ -999,6 +1003,7 @@ func _on_transfers(rows: Array) -> void:
 			money += amount
 			what = NumberFormat.money(amount)
 		lines.append(tr("TRANSFER_LINE") % [what, who] + ("" if title.is_empty() else "\n" + tr("TRANSFER_TITLE_LINE") % title))
+		journal(tr("JOURNAL_TRANSFER_IN") % [what, who] + ("" if title.is_empty() else " – " + title))
 	while state.transfers_done.size() > 300:
 		state.transfers_done.remove_at(0)
 	if lines.is_empty():
@@ -1052,6 +1057,7 @@ func cast_curse(code: String) -> bool:
 	Events.resources_changed.emit()
 	save()
 	Cloud.send_order("zaraza", code, {"curse": true, "from_name": state.farm_name})
+	journal(tr("JOURNAL_CURSE_SENT"))
 	return true
 
 
@@ -1198,6 +1204,7 @@ func _on_plague_order(sent_at: float, payload: Dictionary = {}) -> void:
 	if cursed:
 		if state.outbreak_on:
 			Events.notice.emit(tr("HINT_CURSED_BY") % farm_label(from_name))
+			journal(tr("HINT_CURSED_BY") % farm_label(from_name))
 		else:
 			Events.alert.emit(tr("ALERT_CURSE_FAILED_TITLE"), tr("ALERT_CURSE_FAILED_BODY") % farm_label(from_name))
 
@@ -1534,6 +1541,7 @@ func _apply_elapsed(elapsed: float) -> void:
 		return
 	var flock_before := state.hen_count()
 	var result := Simulation.advance(state, seconds, true)
+	_journal_result(result, Time.get_unix_time_from_system() - seconds)
 	# 14.2.0 (A13): Janusz przyjechal, gdy gracza nie bylo - zwloki zabrane.
 	_check_paruvex(false)
 	_check_unlocks()
@@ -1639,6 +1647,8 @@ func _log_text(entry: Dictionary) -> String:
 			return tr("LOG_BUILT") % building_title(String(entry.get("id", "")))
 		"dog_died":
 			return tr("LOG_DOG_DIED") % _dog_name(int(entry.get("level", 1)))
+		"corpse_plague":
+			return tr("LOG_CORPSE_PLAGUE")
 	return String(entry["kind"])
 
 
@@ -1711,6 +1721,7 @@ func sell_eggs(count: int = 0) -> float:
 		if earned_all <= 0.0:
 			return 0.0
 		state.money += earned_all
+		journal(tr("JOURNAL_SOLD_EGGS") % [state.egg_count(), NumberFormat.money(earned_all)])
 		state.eggs.clear()
 		state.egg_ages.clear()
 		Events.resources_changed.emit()
@@ -1723,6 +1734,7 @@ func sell_eggs(count: int = 0) -> float:
 	if earned <= 0.0:
 		return 0.0
 	state.money += earned
+	journal(tr("JOURNAL_SOLD_EGGS") % [count, NumberFormat.money(earned)])
 	Events.resources_changed.emit()
 	return earned
 
@@ -1749,6 +1761,7 @@ func buy_feed(option: int = 0, packs: int = 1) -> bool:
 		return false
 	state.money -= price
 	state.feed += float(pack["size"]) * packs
+	journal(tr("JOURNAL_FEED") % [NumberFormat.weight(float(pack["size"]) * packs), NumberFormat.money(price)])
 	_reported_no_feed = false
 	Events.resources_changed.emit()
 	return true
@@ -1790,6 +1803,8 @@ func buy_hen(breed_id: String, rooster: bool = false) -> bool:
 	state.money -= price
 	var hen := Chicken.create_rooster(breed_id) if rooster else Chicken.create(breed_id)
 	state.chickens.append(hen)
+	journal(tr("JOURNAL_BOUGHT_ROOSTER" if rooster else "JOURNAL_BOUGHT_HEN") % [
+			tr(String(def.get("name", ""))), NumberFormat.money(price)])
 	Events.hen_added.emit(hen)
 	# Kura bez koguta swojej rasy nie zniesie ani jednego jajka. Lepiej
 	# powiedziec to od razu, niz pozwolic graczowi myslec, ze gra jest zepsuta.
@@ -1866,6 +1881,8 @@ func sell_hen(breed_id: String, rooster: bool = false) -> float:
 	var price := FarmState.hen_sell_price(breed_id, false, rooster)
 	state.chickens.remove_at(index)
 	state.money += price
+	journal(tr("JOURNAL_SOLD_ROOSTER" if rooster else "JOURNAL_SOLD_HEN") % [
+			tr(String(GameData.breed(breed_id).get("name", ""))), NumberFormat.money(price)])
 	Events.hen_removed.emit(breed_id)
 	Events.resources_changed.emit()
 	# Sprzedany kogut moze byc ostatnim kogutem swojej rasy — wtedy cala
@@ -1949,6 +1966,7 @@ func buy_vaccine() -> bool:
 		count += 1
 	Events.resources_changed.emit()
 	Events.notice.emit(tr("HINT_VACCINATED") % count)
+	journal(tr("HINT_VACCINATED") % count)
 	return true
 
 
@@ -2045,6 +2063,7 @@ func upgrade_building(building_id: String) -> bool:
 		Events.resources_changed.emit()
 		Events.notice.emit(tr("HINT_BUILD_STARTED") % [tr(String(upgrade.get("name", ""))),
 				NumberFormat.duration(seconds)])
+		journal(tr("JOURNAL_BUILD_STARTED") % [tr(String(upgrade.get("name", ""))), NumberFormat.money(price)])
 		save()
 		return true
 	state.set_building_level(building_id, state.building_level(building_id) + 1)
@@ -2176,6 +2195,56 @@ func upgrade_incubator() -> bool:
 	return upgrade_building("incubator")
 
 
+# --- dziennik fermy (14.2.0, C3) ------------------------------------------
+
+## Dopisuje wpis do dziennika (domyslnie z obecna chwila). Wpisy starsze niz
+## tydzien i ponad limit znikaja.
+func journal(text: String, when: float = -1.0) -> void:
+	if state == null or text.is_empty():
+		return
+	if when < 0.0:
+		when = Time.get_unix_time_from_system()
+	state.journal.append([when, text])
+	var cutoff := Time.get_unix_time_from_system() - FarmState.JOURNAL_DAYS * 86400.0
+	while not state.journal.is_empty() and (float((state.journal[0] as Array)[0]) < cutoff
+			or state.journal.size() > FarmState.JOURNAL_MAX):
+		state.journal.remove_at(0)
+
+
+## Zdarzenia z symulacji do dziennika. `start` - chwila (unix) poczatku
+## przeliczonego odcinka; wpis "t" w logu to sekundy od tego poczatku.
+func _journal_result(result: Dictionary, start: float) -> void:
+	if state == null:
+		return
+	for entry: Dictionary in result.get("log", []):
+		journal(_log_text(entry), start + float(entry.get("t", 0.0)))
+	var end := Time.get_unix_time_from_system()
+	if int(result.get("died_hunger", 0)) > 0:
+		journal(tr("JOURNAL_HUNGER") % int(result["died_hunger"]), end)
+	# Jaja, wylegi i dorastanie - zbiorczo, jeden wpis na godzine zegara.
+	for key: String in ["eggs_laid", "hatched", "grown_up"]:
+		var n := int(result.get(key, 0))
+		if n > 0:
+			state.journal_counts[key] = int(state.journal_counts.get(key, 0)) + n
+	var hour := int(end / 3600.0)
+	if state.journal_hour < 0:
+		state.journal_hour = hour
+	if hour != state.journal_hour:
+		_journal_flush_counts(float(hour) * 3600.0 - 1.0)
+		state.journal_hour = hour
+
+
+func _journal_flush_counts(when: float) -> void:
+	var parts: Array[String] = []
+	for key: String in ["eggs_laid", "hatched", "grown_up"]:
+		var n := int(state.journal_counts.get(key, 0))
+		if n > 0:
+			parts.append(tr("JOURNAL_COUNT_" + key.to_upper()) % n)
+	state.journal_counts = {}
+	if not parts.is_empty():
+		journal(tr("JOURNAL_HOUR") % ", ".join(parts), when)
+
+
 # --- Paruvex (14.2.0, A13) ------------------------------------------------
 
 const PARUVEX_DRIVE_SECONDS := 2.5
@@ -2195,6 +2264,7 @@ func call_paruvex() -> bool:
 	var wait := randf_range(float(cfg.get("arrive_min", 600.0)), float(cfg.get("arrive_max", 1800.0)))
 	state.paruvex_eta = Time.get_unix_time_from_system() + wait
 	Events.notice.emit(tr("HINT_PARUVEX_CALLED") % NumberFormat.duration(wait))
+	journal(tr("JOURNAL_PARUVEX_CALLED"))
 	Events.resources_changed.emit()
 	save()
 	return true
@@ -2228,8 +2298,10 @@ func paruvex_collect() -> int:
 	var pay := float(GameData.balance().get("paruvex", {}).get("price_per_corpse", 1.0)) * count
 	state.corpses.clear()
 	state.money += pay
-	Events.notice.emit(tr("HINT_PARUVEX_DONE") % [count, NumberFormat.money(pay)] if count > 0 \
-			else tr("HINT_PARUVEX_EMPTY"))
+	var paruvex_text := tr("HINT_PARUVEX_DONE") % [count, NumberFormat.money(pay)] if count > 0 \
+			else tr("HINT_PARUVEX_EMPTY")
+	Events.notice.emit(paruvex_text)
+	journal(paruvex_text)
 	Events.resources_changed.emit()
 	save()
 	return count
@@ -2283,6 +2355,7 @@ func buy_dog(level: int) -> bool:
 	if not state.dogs_owned.has(level):
 		state.dogs_owned.append(level)
 	Events.notice.emit(tr("HINT_DOG_BOUGHT") % _dog_name(level))
+	journal(tr("HINT_DOG_BOUGHT") % _dog_name(level))
 	Events.resources_changed.emit()
 	save()
 	return true
@@ -2351,6 +2424,7 @@ func give_dog_to_shelter() -> bool:
 	state.dog_age = 0.0
 	state.dog_life = 0.0
 	Events.notice.emit(tr("HINT_DOG_SHELTER") % name)
+	journal(tr("HINT_DOG_SHELTER") % name)
 	Events.resources_changed.emit()
 	save()
 	return true
