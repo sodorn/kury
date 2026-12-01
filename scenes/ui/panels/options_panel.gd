@@ -134,14 +134,10 @@ func _build_admin_sheet() -> void:
 	_admin_box.add_theme_constant_override("separation", 12)
 	scroll.add_child(_admin_box)
 
+	# 14.2.0 (PA1): LOKALNIE = tylko ferma admina; INNA FERMA = jedna wskazana
+	# (wybor z listy + Tak / Anuluj); GLOBALNIE = wszystkie fermy.
 	_admin_header("ADMIN_LOCAL_HEADER", "ADMIN_LOCAL_NOTE")
-	var local_grid := GridContainer.new()
-	local_grid.name = "Local"
-	local_grid.columns = 2
-	local_grid.add_theme_constant_override("h_separation", 10)
-	local_grid.add_theme_constant_override("v_separation", 10)
-	_admin_box.add_child(local_grid)
-	var local := [
+	_admin_grid("Local", &"BuyButton", [
 		["Money", "ADMIN_BTN_MONEY", func() -> void: Game.admin_add_money(1000.0)],
 		["Fox", "ADMIN_BTN_FOX", func() -> void: _admin_then(func() -> void: Game.admin_call_fox())],
 		["Plague", "ADMIN_BTN_PLAGUE", func() -> void: _admin_then(func() -> void: Game.admin_outbreak())],
@@ -149,23 +145,19 @@ func _build_admin_sheet() -> void:
 		["Day", "ADMIN_BTN_DAY", func() -> void: Daylight.force = 0],
 		["Night", "ADMIN_BTN_NIGHT", func() -> void: Daylight.force = 1],
 		["Auto", "ADMIN_BTN_AUTO", func() -> void: Daylight.force = -1],
+	])
+	_admin_header("ADMIN_OTHER_HEADER", "ADMIN_OTHER_NOTE")
+	_admin_grid("Other", &"OtherFarmButton", [
 		["FoxElsewhere", "ADMIN_BTN_FOX_ELSEWHERE", func() -> void:
-			_hud_dialog("_ask_farm", ["ADMIN_FOX_ELSEWHERE_TITLE", Game.admin_fox_elsewhere])],
+			_hud_dialog("_pick_and_confirm", ["ADMIN_FOX_ELSEWHERE_TITLE", "ADMIN_FOX_ELSEWHERE_ASK",
+					Game.admin_fox_elsewhere])],
 		["PlagueElsewhere", "ADMIN_BTN_PLAGUE_ELSEWHERE", func() -> void:
-			_hud_dialog("_ask_farm", ["ADMIN_PLAGUE_ELSEWHERE_TITLE", Game.admin_plague_elsewhere])],
-		["Curse", "ADMIN_BTN_CURSE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_CURSE_TITLE", "_ask_curse"])],
+			_hud_dialog("_pick_and_confirm", ["ADMIN_PLAGUE_ELSEWHERE_TITLE", "ADMIN_PLAGUE_ELSEWHERE_ASK",
+					Game.admin_plague_elsewhere])],
 		["Gift", "ADMIN_BTN_GIFT", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_GIFT_TITLE", "_ask_gift_amount"])],
-	]
-	for spec: Array in local:
-		var button := Button.new()
-		button.name = "Admin_" + String(spec[0])
-		button.text = tr(spec[1])
-		button.theme_type_variation = &"BuyButton"
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.custom_minimum_size = Vector2(0, 92)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(spec[2])
-		local_grid.add_child(button)
+		["Curse", "ADMIN_BTN_CURSE", func() -> void:
+			_hud_dialog("_pick_and_confirm", ["ADMIN_PICK_CURSE_TITLE", "ADMIN_CURSE_ASK", Game.admin_curse])],
+	])
 
 	_admin_header("ADMIN_GLOBAL_HEADER", "ADMIN_GLOBAL_NOTE")
 	var close_button := Button.new()
@@ -182,6 +174,25 @@ func _build_admin_sheet() -> void:
 		node.custom_minimum_size = Vector2(0, 92)
 		_admin_box.add_child(node)
 	_admin_sheet.hide()
+
+
+func _admin_grid(grid_name: String, style: StringName, specs: Array) -> void:
+	var grid := GridContainer.new()
+	grid.name = grid_name
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_admin_box.add_child(grid)
+	for spec: Array in specs:
+		var button := Button.new()
+		button.name = "Admin_" + String(spec[0])
+		button.text = tr(spec[1])
+		button.theme_type_variation = style
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.custom_minimum_size = Vector2(0, 92)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(spec[2])
+		grid.add_child(button)
 
 
 func _admin_header(title_key: String, note_key: String) -> void:
@@ -584,6 +595,13 @@ func _refresh_hours() -> void:
 	_hours_mode.text = tr("HOURS_FIXED") if bool(h["stale"]) else tr("HOURS_SUN")
 	_hours_start.text = "%d:00" % int(h["od"])
 	_hours_end.text = "%d:00" % int(h["do"])
+	# 14.2.0 (GS1): wedlug slonca godziny sa wyszarzone i zablokowane.
+	var fixed := bool(h["stale"])
+	for value: Label in [_hours_start, _hours_end]:
+		var row := value.get_parent()
+		row.modulate = Color(1, 1, 1, 1.0 if fixed else 0.4)
+		for name: String in ["Minus", "Plus"]:
+			(row.get_node(name) as Button).disabled = not fixed
 
 
 func open_hours() -> void:

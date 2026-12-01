@@ -93,6 +93,10 @@ signal game_won(reason: String)
 @warning_ignore("unused_signal")
 signal alert(title: String, message: String)
 
+## 14.2.0 (WK1): wczytano ferme z kodu (albo zalozono ferme admina) -
+## wszystkie wyskakujace okienka maja sie zamknac.
+signal farm_loaded()
+
 
 ## Gry nie da sie kontynuowac: brak pary do rozrodu i brak pieniedzy na nia.
 ## Pokazuje pelnoekranowe GAME OVER.

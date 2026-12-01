@@ -11,6 +11,7 @@ var _list: VBoxContainer
 
 
 func _ready() -> void:
+	theme_type_variation = &"SheetPanel"
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -34,7 +35,7 @@ func _ready() -> void:
 	scroll.add_child(_list)
 	var cancel := Button.new()
 	cancel.name = "Cancel"
-	cancel.text = tr("ADMIN_CANCEL")
+	cancel.text = tr("DIALOG_CANCEL")
 	cancel.pressed.connect(queue_free)
 	box.add_child(cancel)
 	_note(tr("ACH_FARMS_LOADING"))

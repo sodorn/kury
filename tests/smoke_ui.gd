@@ -454,7 +454,7 @@ func _test_options() -> void:
 	_check(publish.is_visible_in_tree() and publish.text == tr("OPTIONS_PUBLISH")
 			and admin_sheet.is_ancestor_of(publish), "admin: Wyslij na wszystkie fermy w panelu admina")
 	var local_grid := admin_sheet.find_child("Local", true, false) as GridContainer
-	_check(local_grid != null and local_grid.get_child_count() == 11
+	_check(local_grid != null and local_grid.get_child_count() == 7 and admin_sheet.find_child("Other", true, false).get_child_count() == 4
 			and (local_grid.get_child(0) as Button).theme_type_variation == &"BuyButton"
 			and publish.theme_type_variation != &"" , "A12: LOKALNIE zielone, GLOBALNIE osobno")
 	_shot("admin_panel.png")
@@ -578,7 +578,16 @@ func _test_options() -> void:
 		_check(ask != null, "po wyborze fermy okno kwoty")
 		_shot("admin_prezent_kwota.png")
 		if ask != null:
-			ask.queue_free()
+			_check(ask.find_child("TitleEdit", true, false) != null, "14.2.0 (PT1): przelew admina ma pole Tytulem")
+			await _frames(15)
+			var x := ask.get_node_or_null("CloseX") as CloseX
+			_check(x != null and x.is_visible_in_tree(), "14.2.0 (XZ1): okienko kwoty ma czerwony X")
+			if x != null:
+				x.pressed.emit()
+				await _frames(3)
+				_check(not is_instance_valid(ask) or ask.is_queued_for_deletion(), "XZ1: X zamyka okienko")
+			if is_instance_valid(ask):
+				ask.queue_free()
 	await _frames(3)
 	await _test_send_sheet()
 
