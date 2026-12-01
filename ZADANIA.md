@@ -15,7 +15,7 @@ PL1 płot 10 poziomów z budową, NF1 nowa ferma z własnym kodem, T2 tempo
 w Opcjach, I1 jaja każdej rasy, zapis w formacie 9); wcześniej 13.8.2
 (hotfix lisa, tempo grup ×10), 13.8.1, 13.8.0. Szczegóły: release_notes/.
 
-## PLAN NA 1.12 WIECZÓR (wersja 18:23, czeka na akceptację - NIC NIE WDRAŻAĆ)
+## PLAN NA 1.12 WIECZÓR (ZAAKCEPTOWANY przez właściciela 18:29)
 
 Każde wydanie osobno: testy logiki (z serwerem i bez), test dymny ze
 zrzutami, wdrożenie, sprawdzenie gh-pages, gałąź vX.Y.Z, release notes.
@@ -36,7 +36,9 @@ zrzutami, wdrożenie, sprawdzenie gh-pages, gałąź vX.Y.Z, release notes.
 3. 14.3.0 - P3 (dziś):
    - A13 Paruvex (furgonetka z parówką, Janusz, +1 zł za kurę);
    - ZW1 zwłoki niepochowane dobę = zaraza (także przy szczepieniu),
-     nowy suwak w TG1; zwłoki nie znikają same.
+     nowy suwak w TG1; zwłoki nie znikają same;
+   - KL1 klątwy: włącz / wyłącz w grze + „przebija szczepienie” (domyślnie
+     tak) - GLOBALNIE w panelu admina.
 4. 14.4.0 - PN1 kod PIN fermy (wersja w grze; ochrona serwerowa = D1).
 5. 14.5.0 - zaległe (jeśli starczy czasu; inaczej następny wieczór):
    - GO1 game over tylko gdy naprawdę koniec + przełącznik dopłaty ARiMR
@@ -136,6 +138,19 @@ PN1. (właściciel 1.12, 18:26) KOD PIN FERMY.
       bezpośredniego odczytu / zapisu tabeli, SQL do uruchomienia przez
       właściciela; przelewy, rozkazy i automaty trzeba przepiąć) - to
       część D1, większa robota.
+
+KL1. (właściciel 1.12, 18:29, wdrażamy DZIŚ) KLĄTWY - DWA PRZEŁĄCZNIKI
+    W PANELU ADMINA, część GLOBALNIE (idą przez „ustawienia_gry” jak
+    tempo, na wszystkie fermy):
+    - „Klątwy: włączone / wyłączone” - domyślnie WŁĄCZONE. Wyłączone =
+      gracze w ogóle nie widzą przycisku „Rzuć klątwę” w magazynie
+      (funkcji nie ma w grze); klątwa wysłana wcześniej, a jeszcze nie
+      odebrana, też nie działa.
+    - „Klątwa przebija szczepienie: tak / nie” - domyślnie TAK (klątwa to
+      magia, szczepienie nie chroni; zaraza wybucha mimo szczepień - wyjątek
+      od Z4 jak ZW1). NIE = jak dziś: zaszczepiona ferma odbija klątwę
+      (ALERT_CURSE_FAILED).
+    - Admina „Urok na fermę…” działa zawsze, niezależnie od przełączników.
 
 WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
