@@ -790,6 +790,30 @@ func set_farm_name(raw: String) -> void:
 	save()
 
 
+## 14.2.0 (NZ1, wlasciciel 1.12): nazwa fermy musi byc unikalna. Serwer
+## sprawdza, czy inna ferma juz jej nie ma; dopiero wtedy ja nadajemy.
+## `done` dostaje true, gdy nazwa nadana. Bez serwera (gra lokalna) - od razu.
+func request_farm_name(raw: String, done: Callable) -> void:
+	var clean := FarmState.clean_farm_name(raw)
+	if clean.is_empty() or not Cloud.is_enabled() or clean.to_lower() == state.farm_name.to_lower():
+		set_farm_name(clean)
+		done.call(true)
+		return
+	Cloud.name_checked.connect(func(name: String, taken: bool, ok: bool) -> void:
+		if name != clean:
+			return
+		if not ok:
+			Events.notice.emit(tr("HINT_NAME_CHECK_FAILED"))
+			done.call(false)
+		elif taken:
+			Events.notice.emit(tr("HINT_NAME_TAKEN") % clean)
+			done.call(false)
+		else:
+			set_farm_name(clean)
+			done.call(true), CONNECT_ONE_SHOT)
+	Cloud.check_name(clean)
+
+
 ## Nazwa do pokazania innym graczom: pusta -> "Ferma Bez Nazwy".
 func farm_label(name: String) -> String:
 	var clean := FarmState.clean_farm_name(name)
@@ -2090,6 +2114,127 @@ func incubate_each_breed() -> int:
 ## Rozbudowuje inkubator o kolejny poziom z balance.json (z czasem budowy).
 func upgrade_incubator() -> bool:
 	return upgrade_building("incubator")
+
+
+# --- psy w sklepie (14.2.0, PS1) -------------------------------------------
+
+## Wszystkie psy z data/rozbudowy.json (poziom = indeks + 1).
+func dog_entries() -> Array:
+	return GameData.balance().get("buildings", {}).get("dog", {}).get("upgrades", [])
+
+
+func dog_entry(level: int) -> Dictionary:
+	var ups := dog_entries()
+	if level <= 0 or level > ups.size():
+		return {}
+	return ups[level - 1]
+
+
+## Od ktorego poziomu kurnika (1-10) pies jest w sklepie.
+func dog_coop_from(level: int) -> int:
+	return int(dog_entry(level).get("coop_from", 1))
+
+
+func dog_allowed(level: int) -> bool:
+	return state.coop_level + 1 >= dog_coop_from(level)
+
+
+## Dlaczego nie mozna kupic psa (pusty tekst = mozna).
+func dog_block_reason(level: int) -> String:
+	if dog_entry(level).is_empty():
+		return "?"
+	if not dog_allowed(level):
+		return tr("PANEL_DOG_LOCKED") % dog_coop_from(level)
+	if state.dog_level > 0:
+		return tr("PANEL_DOG_HAVE_ONE")
+	if state.money < float(dog_entry(level).get("price", 0)):
+		return tr("PANEL_DOG_POOR")
+	return ""
+
+
+## Kupno psa wybranego poziomu - bez kupowania slabszych. Tylko gdy nie
+## ma sie psa (lepszego bierze sie po oddaniu obecnego do schroniska).
+func buy_dog(level: int) -> bool:
+	var reason := dog_block_reason(level)
+	if not reason.is_empty():
+		Events.notice.emit(reason)
+		return false
+	state.money -= float(dog_entry(level).get("price", 0))
+	state.set_building_level("dog", level)
+	if not state.dogs_owned.has(level):
+		state.dogs_owned.append(level)
+	Events.notice.emit(tr("HINT_DOG_BOUGHT") % _dog_name(level))
+	Events.resources_changed.emit()
+	save()
+	return true
+
+
+## 14.2.0 (OS1): statystyki rasy w CZASIE ZEGARA przy obecnym tempie gry
+## (panel osiagniec, karta rasy). `short` - jedna linijka na mala karte.
+func breed_stats_lines(breed_id: String, short: bool = false) -> PackedStringArray:
+	var breed := GameData.breed(breed_id)
+	var out: PackedStringArray = []
+	if breed.is_empty():
+		return out
+	var egg := NumberFormat.duration(Czas.to_real("jaja", float(breed.get("egg_seconds", 0))))
+	var hatch := NumberFormat.duration(Czas.to_real("inkubacja", float(breed.get("incubate_seconds", 0))))
+	var grow := NumberFormat.duration(Czas.to_real("dorastanie", float(breed.get("grow_seconds", 0))))
+	if short:
+		out.append(tr("BREED_STAT_SHORT") % [egg, hatch, grow])
+		return out
+	out.append(tr("BREED_STAT_EGG") % [egg, NumberFormat.small_money(FarmState.egg_value(breed_id))])
+	out.append(tr("BREED_STAT_HATCH") % hatch)
+	out.append(tr("BREED_STAT_GROW") % grow)
+	out.append(tr("BREED_STAT_PRICE") % [NumberFormat.money(float(breed.get("price", 0))),
+			NumberFormat.money(FarmState.hen_buy_price(breed_id, true))])
+	out.append(tr("BREED_STAT_COOP") % breed_required_level(breed_id))
+	return out
+
+
+## Portret psa (14.2.0) - assets/portraits/pies_<poziom>_portret.webp.
+func dog_portrait(level: int) -> Texture2D:
+	var path := "res://assets/portraits/pies_%d_portret.webp" % level
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+## Pelny opis psa (sklep, panel osiagniec): co robi, jak dlugo zyje (czas
+## ZEGARA przy obecnym tempie), ograniczenia.
+func dog_stats_text(level: int) -> String:
+	var dog := dog_entry(level)
+	if dog.is_empty():
+		return ""
+	var lines: Array[String] = []
+	lines.append(tr("DOG_STAT_ATTACK") % [NumberFormat.amount_only(float(dog.get("interval", 0))),
+			roundi(float(dog.get("chance", 0.0)) * 100.0)])
+	lines.append(tr("DOG_STAT_DAMAGE") % [int(dog.get("damage_min", 0)), int(dog.get("damage_max", 0))])
+	var kill := roundi(float(dog.get("kill_chance", 0.0)) * 100.0)
+	lines.append(tr("DOG_STAT_KILL") % kill if kill > 0 else tr("DOG_STAT_NO_KILL"))
+	var deaf := roundi(float(dog.get("deaf_chance", 0.0)) * 100.0)
+	if deaf > 0:
+		lines.append(tr("DOG_STAT_DEAF") % deaf)
+	var quit := roundi(float(dog.get("quit_chance", 0.0)) * 100.0)
+	if quit > 0:
+		lines.append(tr("DOG_STAT_QUIT") % [quit, NumberFormat.amount_only(float(dog.get("quit_after", 0)))])
+	lines.append(tr("DOG_STAT_LIFE") % [
+		NumberFormat.duration(Czas.to_real("pies", float(dog.get("life_seconds_min", 0)))),
+		NumberFormat.duration(Czas.to_real("pies", float(dog.get("life_seconds_max", 0))))])
+	lines.append(tr("DOG_STAT_NIGHT"))
+	lines.append(tr("DOG_STAT_FROM") % [dog_coop_from(level), NumberFormat.money(float(dog.get("price", 0)))])
+	return "\n".join(lines)
+
+
+## Oddaje psa do schroniska - za darmo, bez zwrotu pieniedzy.
+func give_dog_to_shelter() -> bool:
+	if state.dog_level <= 0:
+		return false
+	var name := _dog_name(state.dog_level)
+	state.dog_level = 0
+	state.dog_age = 0.0
+	state.dog_life = 0.0
+	Events.notice.emit(tr("HINT_DOG_SHELTER") % name)
+	Events.resources_changed.emit()
+	save()
+	return true
 
 
 ## Nazwa psa danego poziomu z data/rozbudowy.json.

@@ -69,6 +69,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"dog_level": state.dog_level,
 		"dog_age": state.dog_age,
 		"dog_life": state.dog_life,
+		"dogs_owned": state.dogs_owned,
 		"construction": state.construction,
 		"egg_ages": state.egg_ages,
 		"rooster_hints": state.rooster_hints,
@@ -149,6 +150,15 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.dog_life = maxf(0.0, float(data.get("dog_life", 0.0)))
 	if state.dog_level > 0 and state.dog_life <= 0.0:
 		state.roll_dog_life()
+	# 14.2.0: stare zapisy nie znaja historii psow - liczy sie obecny pies.
+	state.dogs_owned.clear()
+	var owned_dogs: Variant = data.get("dogs_owned", [])
+	if owned_dogs is Array:
+		for level: Variant in owned_dogs:
+			if int(level) > 0 and not state.dogs_owned.has(int(level)):
+				state.dogs_owned.append(int(level))
+	if state.dog_level > 0 and not state.dogs_owned.has(state.dog_level):
+		state.dogs_owned.append(state.dog_level)
 	# Wizyty lisa nie przenosimy przez zapis: gracz, ktory wylaczyl gre
 	# w trakcie, nie ma czego przeganiac po powrocie.
 	state.fox_visit_left = 0.0

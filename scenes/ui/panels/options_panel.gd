@@ -761,13 +761,15 @@ func open_rename() -> void:
 func confirm_rename() -> void:
 	if _rename == null:
 		return
-	Game.set_farm_name(_name_edit.text)
-	_rename.hide()
-	_refresh_values()
-	if Game.state.farm_name.is_empty():
-		Events.notice.emit(tr("HINT_FARM_UNNAMED"))
-	else:
-		Events.notice.emit(tr("HINT_FARM_RENAMED") % Game.state.farm_name)
+	Game.request_farm_name(_name_edit.text, func(named: bool) -> void:
+		if not named:
+			return
+		_rename.hide()
+		_refresh_values()
+		if Game.state.farm_name.is_empty():
+			Events.notice.emit(tr("HINT_FARM_UNNAMED"))
+		else:
+			Events.notice.emit(tr("HINT_FARM_RENAMED") % Game.state.farm_name))
 
 
 func is_renaming() -> bool:

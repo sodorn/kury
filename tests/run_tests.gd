@@ -1568,9 +1568,30 @@ func _test_dog() -> void:
 	Game.new_game()
 	Game.state.money = float(dogs[0].get("price", 0))
 	_check(Game.state.guard_level == 0, "zaczynamy bez plotu")
-	_check(Game.upgrade_building("dog"), "psa kupuje sie bez kupowania plotu")
+	_check(Game.buy_dog(1), "psa kupuje sie bez kupowania plotu")
 	_check(Game.state.dog_level == 1, "kundel na podworku")
 	_check(Game.state.guard_level == 0, "zakup psa nie stawia plotu")
+	# 14.2.0 (PS1): pies co drugi poziom kurnika, kupowany od razu, schronisko.
+	var dog_froms: Array[int] = []
+	for level in range(1, dogs.size() + 1):
+		dog_froms.append(Game.dog_coop_from(level))
+	_check(dog_froms == [1, 3, 5, 7, 9], "PS1: psy od kurnika 1, 3, 5, 7, 9 (%s)" % str(dog_froms))
+	Game.state.money = 100000.0
+	_check(not Game.buy_dog(2), "PS1: drugiego psa nie kupisz, gdy masz psa")
+	_check(Game.give_dog_to_shelter() and Game.state.dog_level == 0, "PS1: schronisko zabiera psa")
+	var before := Game.state.money
+	Game.state.coop_level = 5
+	_check(not Game.buy_dog(4), "PS1: owczarek dopiero od 7. poziomu kurnika")
+	Game.state.coop_level = 6
+	_check(Game.buy_dog(4) and Game.state.dog_level == 4, "PS1: owczarek od razu, bez kundli")
+	_check(is_equal_approx(before - Game.state.money, float(dogs[3].get("price", 0))), "PS1: zaplacono za owczarka")
+	_check(Game.state.dogs_owned.has(1) and Game.state.dogs_owned.has(4), "OS1: historia psow")
+	var dog_text := Game.dog_stats_text(4)
+	_check(not dog_text.is_empty() and not dog_text.contains("%s") and not dog_text.contains("%d"), "OS1: opis psa podstawiony")
+	var saved := SaveGame.from_dict(SaveGame.to_dict(Game.state))
+	_check((saved["state"] as FarmState).dogs_owned.has(4), "OS1: historia psow w zapisie")
+	Game.give_dog_to_shelter()
+	Game.state.coop_level = 0
 
 	# Czas wizyty i lup maleja z kazdym psem. Stado liczne, zeby lis mial
 	# co zabierac i zeby roznica w lupie byla widoczna.

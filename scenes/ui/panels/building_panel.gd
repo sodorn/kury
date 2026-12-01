@@ -172,21 +172,7 @@ func _build_coop() -> void:
 	_add_upgrade("coop", func(upgrade: Dictionary) -> String:
 			return tr("UPG_COOP_EFFECT") % NumberFormat.count(int(upgrade.get("capacity", 0)),
 					"miejsce", "miejsca", "miejsc"))
-	_add_purchase("dog", "PANEL_BUY_DOG", func(upgrade: Dictionary) -> String:
-			var text := tr("PANEL_DOG_NEXT") % [String(upgrade.get("name", "")),
-					NumberFormat.amount_only(float(upgrade.get("interval", 0))),
-					int(round(float(upgrade.get("chance", 0.0)) * 100.0))]
-			var kill := int(round(float(upgrade.get("kill_chance", 0.0)) * 100.0))
-			if kill > 0:
-				text += tr("PANEL_DOG_NEXT_KILL") % kill
-			var deaf := int(round(float(upgrade.get("deaf_chance", 0.0)) * 100.0))
-			if deaf > 0:
-				text += tr("PANEL_DOG_NEXT_DEAF") % deaf
-			var quit := int(round(float(upgrade.get("quit_chance", 0.0)) * 100.0))
-			if quit > 0:
-				text += tr("PANEL_DOG_NEXT_QUIT") % [quit,
-						NumberFormat.amount_only(float(upgrade.get("quit_after", 0)))]
-			return text)
+	# 14.2.0 (PS1): psy przeniesione do sklepu (na dole listy ras).
 	# 14.0: plot sie BUDUJE jak kurnik (10 poziomow, pasek budowy).
 	_add_upgrade("guard", func(upgrade: Dictionary) -> String:
 			return tr("PANEL_GUARD_EFFECT") % int(round(float(upgrade.get("block_chance", 0.0)) * 100.0)),
@@ -536,6 +522,15 @@ func _build_shop() -> void:
 
 	for breed: Dictionary in GameData.breeds():
 		_add_breed_card(breed)
+	# 14.2.0 (PS1, wlasciciel 1.12): psy w sklepie pod kurami - kazdy dostepny
+	# od swojego poziomu kurnika, kupowany od razu, bez slabszych.
+	var dogs_head := Label.new()
+	dogs_head.name = "DogsHeader"
+	dogs_head.theme_type_variation = &"TitleLabel"
+	dogs_head.text = tr("PANEL_SHOP_DOGS")
+	_actions.add_child(dogs_head)
+	for level in range(1, Game.dog_entries().size() + 1):
+		_add_dog_card(level)
 
 
 ## Stan choroby w jednej linijce: ognisko w toku albo ryzyko wybuchu przy
@@ -1211,6 +1206,77 @@ func _add_breed_card(breed: Dictionary) -> void:
 		numbers.text = tr(egg_key) % [
 			NumberFormat.small_money(FarmState.egg_value(breed_id)),
 			NumberFormat.duration(Czas.to_real("jaja", float(breed.get("egg_seconds", 0))))])
+
+
+## 14.2.0 (PS1): karta psa w sklepie - portret, opis, Kup / Oddaj do schroniska.
+func _add_dog_card(level: int) -> void:
+	var dog := Game.dog_entry(level)
+	var card := VBoxContainer.new()
+	card.name = "Dog_%d" % level
+	card.add_theme_constant_override("separation", 10)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 20)
+	var picture := TextureRect.new()
+	picture.custom_minimum_size = Vector2(170, 170)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.texture = Game.dog_portrait(level)
+	top.add_child(picture)
+	var texts := VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.add_theme_constant_override("separation", 4)
+	var title := Label.new()
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.text = String(dog.get("name", ""))
+	texts.add_child(title)
+	var yours := Label.new()
+	yours.name = "Yours"
+	yours.add_theme_color_override("font_color", Color("#2F5A1E"))
+	yours.text = tr("PANEL_DOG_YOURS")
+	texts.add_child(yours)
+	var stats := Label.new()
+	stats.theme_type_variation = &"NoteLabel"
+	stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texts.add_child(stats)
+	top.add_child(texts)
+	card.add_child(top)
+	var locked_note := Label.new()
+	locked_note.name = "LockedNote"
+	locked_note.add_theme_font_size_override("font_size", 22)
+	locked_note.add_theme_color_override("font_color", Color("#9A8C80"))
+	card.add_child(locked_note)
+	var buy := Button.new()
+	buy.name = "BuyDog"
+	buy.theme_type_variation = &"BuyButton"
+	buy.custom_minimum_size = Vector2(0, 88)
+	buy.pressed.connect(func() -> void:
+		Game.buy_dog(level)
+		_refresh())
+	card.add_child(buy)
+	var shelter := Button.new()
+	shelter.name = "Shelter"
+	shelter.theme_type_variation = &"CullButton"
+	shelter.custom_minimum_size = Vector2(0, 88)
+	shelter.text = tr("PANEL_DOG_SHELTER")
+	shelter.pressed.connect(func() -> void:
+		var hud := get_parent().get_parent()
+		if hud != null and hud.has_method("_confirm"):
+			hud.call("_confirm", tr("DOG_SHELTER_ASK") % String(dog.get("name", "")), func() -> void:
+				Game.give_dog_to_shelter()
+				_refresh()))
+	card.add_child(shelter)
+	_actions.add_child(card)
+	_refreshers.append(func() -> void:
+		var mine := Game.state.dog_level == level
+		yours.visible = mine
+		stats.text = Game.dog_stats_text(level)
+		var locked := not Game.dog_allowed(level)
+		locked_note.visible = locked
+		locked_note.text = tr("PANEL_DOG_LOCKED") % Game.dog_coop_from(level)
+		buy.visible = not mine
+		buy.text = tr("PANEL_BUY_DOG_LEVEL") % NumberFormat.money(float(dog.get("price", 0)))
+		buy.disabled = not Game.dog_block_reason(level).is_empty()
+		shelter.visible = mine)
 
 
 ## Suwak do siatki kupna i sprzedazy na karcie rasy: pol szerokosci karty.
