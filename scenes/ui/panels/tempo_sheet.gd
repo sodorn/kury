@@ -1,9 +1,13 @@
 class_name TempoSheet
 extends PanelContainer
-## 13.7.0 (wlasciciel 29.11): ferma admina (000000), Opcje -> "Tempo gry".
-## Tempo glowne i tempo kazdej grupy (Czas.GROUPS). 13.8.1: "Zapisz" chowa
-## zmiane w szkicu admina; na WSZYSTKIE fermy wysyla ja dopiero przycisk
-## "Wyslij na wszystkie fermy" w Opcjach.
+## 13.7.0 (wlasciciel 29.11): ferma admina (000000), okienko "Tempo gry".
+## 14.2.0 (TG1, wlasciciel 1.12): grupy ustawia sie w CZASIE ZEGARA, nie
+## mnoznikiem - kazda grupa ma jedna wartosc wzorcowa (np. "jajo leghorna
+## co 11 min"), a zmiana przelicza mnoznik grupy (w srodku dalej
+## Czas.factor = tempo_gry x mnoznik grupy). Tempo calej gry zostaje
+## mnoznikiem i dziala na wszystko. "Domyslne" = wartosci z data/czas.json
+## (od 14.2.0 = ustawienia admina z 1.12). "Zapisz" chowa szkic; na
+## WSZYSTKIE fermy wysyla dopiero "Wyslij na wszystkie fermy" (Panel admina).
 
 var _pending := {}
 var _values := {}
@@ -37,7 +41,7 @@ func _ready() -> void:
 	box.add_child(hint)
 	_add_row(box, "tempo_gry", tr("TEMPO_GLOBAL"))
 	for group: String in Czas.GROUPS:
-		_add_row(box, group, tr("TEMPO_GROUP_" + group.to_upper()))
+		_add_row(box, group, tr("TEMPO_GROUP_" + group.to_upper()) + " – " + tr("TEMPO_REF_" + group.to_upper()))
 	_example = Label.new()
 	_example.name = "Example"
 	_example.theme_type_variation = &"NoteLabel"
@@ -54,15 +58,17 @@ func _ready() -> void:
 	box.add_child(save)
 	var reset := Button.new()
 	reset.name = "Reset"
-	reset.text = tr("TEMPO_RESET") % _fmt(float(Czas.file_settings()["tempo_gry"]))
+	reset.text = tr("TEMPO_RESET_ALL")
 	reset.pressed.connect(func() -> void:
-		Game.admin_reset_tempo()
-		hide()
-		_refresh_options())
+		var base := Czas.file_settings()
+		_pending = {"tempo_gry": float(base["tempo_gry"])}
+		for group: String in Czas.GROUPS:
+			_pending[group] = float((base["tempo"] as Dictionary)[group])
+		_refresh())
 	box.add_child(reset)
 	var cancel := Button.new()
 	cancel.name = "Cancel"
-	cancel.text = tr("ADMIN_CANCEL")
+	cancel.text = tr("DIALOG_CANCEL")
 	cancel.pressed.connect(hide)
 	box.add_child(cancel)
 
@@ -73,42 +79,115 @@ func _refresh_options() -> void:
 		options.call("_refresh_values")
 
 
-## Otwiera z obecnymi ustawieniami gry.
+## Otwiera z obecnymi ustawieniami gry (albo niewyslanym szkicem admina).
 func open() -> void:
-	# 13.8.1: pokazuje szkic admina (niewyslane zmiany), jesli jest.
 	var now := Game.admin_draft_tempo()
 	_pending = {"tempo_gry": float(now["tempo_gry"])}
 	for group: String in Czas.GROUPS:
-		# 13.8.2 (T3): grupy w okienku x10 - dawne x1 pokazuje sie jako 10,
-		# wiec admin moze grupe tez zwolnic (5 = o polowe wolniej).
-		_pending[group] = round(float((now["tempo"] as Dictionary)[group]) * GROUP_SCALE)
+		_pending[group] = float((now["tempo"] as Dictionary).get(group, 1.0))
 	_refresh()
 	show()
 
 
-## 13.8.2 (T3, wlasciciel 30.11): skala wyswietlania tempa GRUP. Wewnatrz
-## (czas.json, "ustawienia_gry", historia) wartosci bez zmian - okienko
-## pokazuje x10 i zapisuje /10. Tempo calej gry bez skali.
-const GROUP_SCALE := 10.0
-
-
+## Mnozniki do zapisu (jak w historii ustawien): tempo_gry + tempo grup.
 func pending_settings() -> Dictionary:
 	var tempo := {}
 	for group: String in Czas.GROUPS:
-		tempo[group] = float(_pending.get(group, GROUP_SCALE)) / GROUP_SCALE
+		tempo[group] = clampf(float(_pending.get(group, 1.0)), Czas.TEMPO_MIN, Czas.TEMPO_MAX)
 	return {"tempo_gry": float(_pending.get("tempo_gry", 1.0)), "tempo": tempo}
 
 
-## Mnozy tempo `key` (przyciski ÷2 / ×2). 13.8.0 (T1, wlasciciel 29.11):
-## wynik zawsze calkowity, najmniej 1.
-func scale_value(key: String, factor: float) -> void:
-	_pending[key] = whole_tempo(float(_pending.get(key, 1.0)) * factor)
+## Wartosc wzorcowa grupy w CZASIE NATURY (sekundy). Na zegarku:
+## / (tempo_gry x mnoznik grupy).
+static func reference_nature(group: String) -> float:
+	var bal := GameData.balance()
+	var leghorn := GameData.breed("leghorn")
+	match group:
+		"jaja":
+			return float(leghorn.get("egg_seconds", 0.0))
+		"pasza":
+			return float(bal.get("hunger", {}).get("grace_seconds", 0.0))
+		"inkubacja":
+			return float(leghorn.get("incubate_seconds", 0.0))
+		"dorastanie":
+			return float(leghorn.get("grow_seconds", 0.0))
+		"psucie":
+			return float(bal.get("economy", {}).get("egg_spoil_seconds", 0.0))
+		"lis":
+			return float(bal.get("fox", {}).get("roll_seconds", 0.0))
+		"choroba":
+			return float(bal.get("disease", {}).get("calm_seconds_min", 0.0))
+		"budowy":
+			var ups: Array = bal.get("buildings", {}).get("coop", {}).get("upgrades", [])
+			return float((ups[0] as Dictionary).get("build_seconds", 0.0)) if not ups.is_empty() else 0.0
+		"pies":
+			var dogs: Array = bal.get("buildings", {}).get("dog", {}).get("upgrades", [])
+			if dogs.is_empty():
+				return 0.0
+			var dog: Dictionary = dogs[0]
+			return (float(dog.get("life_seconds_min", 0.0)) + float(dog.get("life_seconds_max", 0.0))) / 2.0
+		"zwloki":
+			return float(bal.get("disease", {}).get("corpse_plague_seconds", 0.0))
+	return 0.0
+
+
+## Czas wzorcowy grupy na ZEGARKU przy ustawieniach z okienka (sekundy).
+func clock_seconds(group: String) -> float:
+	var factor := float(_pending.get("tempo_gry", 1.0)) * float(_pending.get(group, 1.0))
+	return reference_nature(group) / maxf(0.000001, factor)
+
+
+## Ustawia czas wzorcowy grupy na zegarku -> przelicza mnoznik grupy.
+func set_clock(group: String, seconds: float) -> void:
+	var nature := reference_nature(group)
+	if nature <= 0.0:
+		return
+	seconds = maxf(1.0, seconds)
+	var factor := nature / (seconds * maxf(0.000001, float(_pending.get("tempo_gry", 1.0))))
+	_pending[group] = clampf(factor, Czas.TEMPO_MIN, Czas.TEMPO_MAX)
 	_refresh()
 
 
-## 13.8.0 (T1): "+" / "−" zmieniaja tempo o DOKLADNIE 1.
+## Krok "+" / "−" dopasowany do skali: do 10 min co minute, do 1 h co 5 min,
+## do doby co 15 min, wyzej co godzine.
+static func clock_step(seconds: float) -> float:
+	if seconds < 600.0:
+		return 60.0
+	if seconds < 3600.0:
+		return 300.0
+	if seconds < 86400.0:
+		return 900.0
+	return 3600.0
+
+
+## ÷2 / ×2. Tempo calej gry: mnoznik (calkowity). Grupa: CZAS na zegarku
+## (×2 = dwa razy dluzej).
+func scale_value(key: String, factor: float) -> void:
+	if key == "tempo_gry":
+		_pending[key] = whole_tempo(float(_pending.get(key, 1.0)) * factor)
+		_refresh()
+	else:
+		set_clock(key, clock_seconds(key) * factor)
+
+
+## "+" / "−". Tempo calej gry o dokladnie 1; grupa o krok czasu.
 func step_value(key: String, delta: int) -> void:
-	_pending[key] = whole_tempo(round(float(_pending.get(key, 1.0))) + delta)
+	if key == "tempo_gry":
+		_pending[key] = whole_tempo(round(float(_pending.get(key, 1.0))) + delta)
+		_refresh()
+		return
+	var now := clock_seconds(key)
+	var step := clock_step(now if delta > 0 else now - 1.0)
+	set_clock(key, maxf(60.0, now + delta * step))
+
+
+## Grupa wraca do wartosci domyslnej (data/czas.json).
+func default_value(key: String) -> void:
+	var base := Czas.file_settings()
+	if key == "tempo_gry":
+		_pending[key] = float(base["tempo_gry"])
+	else:
+		_pending[key] = float((base["tempo"] as Dictionary)[key])
 	_refresh()
 
 
@@ -129,7 +208,7 @@ func _add_row(box: VBoxContainer, key: String, text: String) -> void:
 	for pair: Array in [["÷2", 0.5], ["−", -1], ["+", 1], ["×2", 2.0]]:
 		var button := Button.new()
 		button.text = pair[0]
-		button.custom_minimum_size = Vector2(120, 76)
+		button.custom_minimum_size = Vector2(96, 76)
 		if pair[0] == "−" or pair[0] == "+":
 			var delta: int = pair[1]
 			button.pressed.connect(func() -> void: step_value(key, delta))
@@ -141,28 +220,36 @@ func _add_row(box: VBoxContainer, key: String, text: String) -> void:
 			var value := Label.new()
 			value.name = "Value"
 			value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			value.custom_minimum_size = Vector2(180, 0)
+			value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			value.custom_minimum_size = Vector2(150, 0)
 			value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(value)
 			_values[key] = value
+	var reset := Button.new()
+	reset.name = "Default"
+	reset.text = tr("TEMPO_DEFAULT")
+	reset.custom_minimum_size = Vector2(0, 76)
+	reset.pressed.connect(func() -> void: default_value(key))
+	row.add_child(reset)
 
 
 func _refresh() -> void:
+	var base := Czas.file_settings()
 	for key: String in _values:
 		var value: Label = _values[key]
-		value.text = ("×%s" if key == "tempo_gry" else "%s") % _fmt(float(_pending.get(key, 1.0)))
-	var s := pending_settings()
-	var g := float(s["tempo_gry"])
-	var t: Dictionary = s["tempo"]
-	var real := func(group: String, nature: float) -> String:
-		return NumberFormat.duration(nature / maxf(0.000001, g * float(t[group])))
-	_example.text = tr("TEMPO_EXAMPLE") % [
-		real.call("jaja", float(GameData.breed("leghorn").get("egg_seconds", 0.0))),
-		real.call("inkubacja", float(GameData.breed("leghorn").get("incubate_seconds", 0.0))),
-		real.call("dorastanie", float(GameData.breed("leghorn").get("grow_seconds", 0.0))),
-		real.call("lis", float(GameData.balance().get("fox", {}).get("roll_seconds", 0.0))),
-		real.call("budowy", float(GameData.balance()["buildings"]["coop"]["upgrades"][0].get("build_seconds", 0.0))),
-	]
+		if key == "tempo_gry":
+			value.text = "×%s" % _fmt(float(_pending.get(key, 1.0)))
+			continue
+		var text := NumberFormat.duration(clock_seconds(key))
+		# Lis: kostka nie czesciej niz fox.min_roll_real_seconds zegara.
+		if key == "lis":
+			var floor_s := float(GameData.balance().get("fox", {}).get("min_roll_real_seconds", 0.0))
+			if clock_seconds(key) < floor_s:
+				text = tr("TEMPO_FOX_FLOOR") % NumberFormat.duration(floor_s)
+		var is_default := absf(float(_pending.get(key, 1.0)) - float((base["tempo"] as Dictionary)[key])) < 0.0001 \
+				and absf(float(_pending.get("tempo_gry", 1.0)) - float(base["tempo_gry"])) < 0.0001
+		value.text = text + ("" if not is_default else "\n" + tr("TEMPO_IS_DEFAULT"))
+	_example.text = tr("TEMPO_EXAMPLE2") % _fmt(float(base["tempo_gry"]))
 
 
 static func _fmt(value: float) -> String:

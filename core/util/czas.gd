@@ -16,11 +16,11 @@ extends RefCounted
 ## jest czasem biologicznym i idzie zawsze w zwyklym tempie.
 
 const GROUPS: Array[String] = ["jaja", "pasza", "inkubacja", "dorastanie", "psucie", "lis",
-		"choroba", "budowy", "pies"]
+		"choroba", "budowy", "pies", "zwloki"]
 const CACHE_PATH := "user://ustawienia_gry.json"
 ## Najwiecej wpisow historii trzymanych w bazie i w pamieci.
 const HISTORY_MAX := 50
-const TEMPO_MIN := 0.01
+const TEMPO_MIN := 0.0001
 const TEMPO_MAX := 100000.0
 
 ## Historia ustawien admina, od najstarszego. Pusta = tempo z pliku.
@@ -54,6 +54,36 @@ static func normalize_pauses(raw: Variant) -> Array:
 	while out.size() > 50:
 		out.pop_front()
 	return out
+
+
+## 14.2.0 (KL1, GO1): przelaczniki calej gry od admina (wiersz
+## "ustawienia_gry", klucz "przelaczniki"): klatwy wlaczone, klatwa przebija
+## szczepienie, doplaty ARiMR. Brak klucza = wartosc domyslna.
+const SWITCH_DEFAULTS := {"klatwy": true, "klatwa_przebija": true, "doplaty": true}
+static var switches: Dictionary = SWITCH_DEFAULTS.duplicate()
+## 14.2.0 (A12b): akcje admina na WSZYSTKICH fermach - {"lis": unix, "zaraza": unix}
+## (kazda ferma wykonuje raz, jesli swieze) i dzien / noc dla wszystkich.
+static var global_actions: Dictionary = {}
+static var global_day_night := -1
+
+
+static func normalize_switches(raw: Variant) -> Dictionary:
+	var out := SWITCH_DEFAULTS.duplicate()
+	if typeof(raw) == TYPE_DICTIONARY:
+		for key: String in SWITCH_DEFAULTS:
+			if (raw as Dictionary).has(key):
+				out[key] = bool((raw as Dictionary)[key])
+	return out
+
+
+static func set_switches(raw: Variant, persist: bool = true) -> void:
+	switches = normalize_switches(raw)
+	if persist:
+		_save_cache()
+
+
+static func switch_on(key: String) -> bool:
+	return bool(switches.get(key, SWITCH_DEFAULTS.get(key, true)))
 
 
 static func set_pause_state(raw_pauses: Variant, is_paused: bool, is_blocked: bool, is_off: bool,
@@ -144,6 +174,24 @@ static func parse(value: Variant) -> float:
 			return 0.0
 		total += amount * seconds
 	return total
+
+
+## 14.2.0: "X zegara" w plikach danych = czas ZEGARA przy DOMYSLNYM tempie
+## (tempo_gry i grupa z data/czas.json) -> czas natury. Zwykly zapis bez
+## slowa "zegara" to czas natury jak dotad.
+static func parse_for(group: String, value: Variant) -> float:
+	var text := str(value).to_lower()
+	if not text.contains("zegar"):
+		return parse(value)
+	for word: String in ["zegara", "zegar"]:
+		text = text.replace(word, "")
+	return parse(text) * default_factor(group)
+
+
+## Mnoznik grupy przy tempie z pliku (bez ustawien admina).
+static func default_factor(group: String) -> float:
+	var base := file_settings()
+	return float(base["tempo_gry"]) * float((base["tempo"] as Dictionary).get(group, 1.0))
 
 
 static func _unit_seconds(unit: String) -> float:
@@ -292,6 +340,11 @@ static func load_cache() -> void:
 				bool((json.data as Dictionary).get("pauza", false)),
 				bool((json.data as Dictionary).get("blokada", false)),
 				bool((json.data as Dictionary).get("wylaczona", false)), false)
+		set_switches((json.data as Dictionary).get("przelaczniki", {}), false)
+		var acts: Variant = (json.data as Dictionary).get("akcje", {})
+		global_actions = (acts as Dictionary).duplicate() if acts is Dictionary else {}
+		global_day_night = clampi(int((json.data as Dictionary).get("dzien_noc", -1)), -1, 1)
+		Daylight.global_force = global_day_night
 
 
 static func _save_cache() -> void:
@@ -299,7 +352,8 @@ static func _save_cache() -> void:
 	if file == null:
 		return
 	file.store_string(JSON.stringify({"historia": _history, "godziny": hours, "pauzy": pauses, "pauza": paused_flag,
-			"blokada": blocked, "wylaczona": shut_down}))
+			"blokada": blocked, "wylaczona": shut_down, "przelaczniki": switches,
+			"akcje": global_actions, "dzien_noc": global_day_night}))
 	file.close()
 
 

@@ -11,6 +11,10 @@ const LON := 21.01
 
 ## Do testow: -1 = wedlug slonca, 0 = zawsze dzien, 1 = zawsze noc.
 static var force := -1
+## 14.2.0 (A12b): dzien / noc wymuszone przez admina na WSZYSTKICH fermach
+## (wiersz ustawien, klucz "dzien_noc"): -1 = normalnie, 0 = dzien, 1 = noc.
+## Lokalne `force` (przyciski admina na jego fermie, testy) ma pierwszenstwo.
+static var global_force := -1
 
 
 ## Wysokosc slonca w stopniach w chwili `unix` (sekundy UTC).
@@ -64,6 +68,8 @@ static func _last_sunday_utc(year: int, month: int) -> float:
 static func is_night(unix: float) -> bool:
 	if force >= 0:
 		return force == 1
+	if global_force >= 0:
+		return global_force == 1
 	if fixed_hours:
 		var hour := polish_hour(unix)
 		return hour < day_start or hour >= day_end

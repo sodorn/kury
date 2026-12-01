@@ -154,10 +154,9 @@ func _check_dog_offer(panel: Control) -> void:
 		if button.text.contains(tr("PANEL_GUARD_SLIDE").split(" za")[0]) and plot < 0:
 			plot = index
 		index += 1
-	_check(pies >= 0, "jest przycisk zakupu psa: %s" % "; ".join(teksty))
+	# 14.2.0 (PS1): psa nie kupuje sie juz w kurniku - jest w sklepie.
+	_check(pies < 0, "14.2.0: w kurniku nie ma juz zakupu psa: %s" % "; ".join(teksty))
 	_check(plot >= 0, "jest przycisk zakupu plotu")
-	if pies >= 0 and plot >= 0:
-		_check(pies < plot, "pies stoi przed plotem (tanszy)")
 	# Szukamy NIEPODSTAWIONYCH wzorcow, a nie samego znaku procenta — napis
 	# o plocie slusznie zawiera "60%".
 	for tekst in teksty:
@@ -178,8 +177,8 @@ func _check_dog_offer(panel: Control) -> void:
 	var opis := " | ".join(opisy)
 	var nastepny := String(Game.state.upgrade_entry("coop").get("name", ""))
 	_check(opis.contains(nastepny), "nad suwakiem widac nazwe nastepnego kurnika '%s' (%s)" % [nastepny, opis])
-	_check(opis.contains(_first_name("dog")) and opis.contains(_first_name("guard")),
-			"nad suwakami widac nazwe psa i plotu z pliku rozbudow (%s)" % opis)
+	_check(opis.contains(_first_name("guard")),
+			"nad suwakiem widac nazwe plotu z pliku rozbudow (%s)" % opis)
 	_shot("panel_kurnik_suwaki.png")
 
 
@@ -404,19 +403,31 @@ func _test_options() -> void:
 	await _frames(2)
 	_check(is_equal_approx(float(tsheet.pending_settings()["tempo_gry"]), maxf(1.0, half - 1.0)),
 			"T1: przycisk - odejmuje dokladnie 1")
-	_check((tsheet.find_child("Example", true, false) as Label).text.contains("leghorna"), "tempo admina: przyklad czasow")
-	# 13.8.2 (T3): grupy x10 - dawne x1 to 10, "-" zwalnia o 0,1.
-	var lis_value := tsheet.find_child("Row_lis", true, false).find_child("Value", true, false) as Label
-	_check(lis_value.text == "10", "T3: tempo grupy x1 pokazane jako 10 (jest '%s')" % lis_value.text)
-	(tsheet.find_child("Row_lis", true, false).get_child(1) as Button).pressed.emit()
+	# 14.2.0 (TG1): grupy w CZASIE ZEGARA - "+" wydluza czas, "×2" podwaja,
+	# "Domyslne" wraca do pliku; tempo calej gry dziala na wszystko.
+	tsheet.default_value("tempo_gry")
+	tsheet.default_value("budowy")
 	await _frames(2)
-	_check(is_equal_approx(float(tsheet.pending_settings()["tempo"]["lis"]), 0.9),
-			"T3: '-' przy lisie daje 9 = 0,9 dawnej skali")
-	tsheet.scale_value("lis", 0.5)
+	_check(absf(tsheet.clock_seconds("budowy") - 600.0) < 1.0, "TG1: domyslnie kurnik poz. 2 buduje sie 10 min")
+	var bud_value := tsheet.find_child("Row_budowy", true, false).find_child("Value", true, false) as Label
+	_check(bud_value.text.contains("10 min"), "TG1: okienko pokazuje czas na zegarku (%s)" % bud_value.text)
+	(tsheet.find_child("Row_budowy", true, false).get_child(3) as Button).pressed.emit()
 	await _frames(2)
-	_check(is_equal_approx(float(tsheet.pending_settings()["tempo"]["lis"]), 0.5)
-			or is_equal_approx(float(tsheet.pending_settings()["tempo"]["lis"]), 0.4),
-			"T3: lisa da sie zwolnic ponizej dawnego x1")
+	_check(absf(tsheet.clock_seconds("budowy") - 900.0) < 1.0, "TG1: '+' dodaje 5 min (%.0f s)" % tsheet.clock_seconds("budowy"))
+	tsheet.scale_value("budowy", 2.0)
+	await _frames(2)
+	_check(absf(tsheet.clock_seconds("budowy") - 1800.0) < 1.0, "TG1: 'x2' podwaja czas")
+	var stary_f := float(tsheet.pending_settings()["tempo"]["budowy"])
+	tsheet.scale_value("tempo_gry", 2.0)
+	await _frames(2)
+	_check(absf(tsheet.clock_seconds("budowy") - 900.0) < 1.0
+			and is_equal_approx(float(tsheet.pending_settings()["tempo"]["budowy"]), stary_f),
+			"TG1: 2x szybsza cala gra = czasy grup o polowe krotsze")
+	tsheet.default_value("tempo_gry")
+	(tsheet.find_child("Row_budowy", true, false).find_child("Default", true, false) as Button).pressed.emit()
+	await _frames(2)
+	_check(absf(tsheet.clock_seconds("budowy") - 600.0) < 1.0, "TG1: Domyslne wraca do 10 min")
+	_check(tsheet.find_child("Row_zwloki", true, false) != null, "ZW1: suwak 'Zwloki roznosza zaraze'")
 	_shot("opcje_tempo_admin.png")
 	tsheet.queue_free()
 	# 13.8.0 (B2a): wczytanie fermy z kodu w Opcjach, nie w kurniku.
@@ -454,7 +465,7 @@ func _test_options() -> void:
 	_check(publish.is_visible_in_tree() and publish.text == tr("OPTIONS_PUBLISH")
 			and admin_sheet.is_ancestor_of(publish), "admin: Wyslij na wszystkie fermy w panelu admina")
 	var local_grid := admin_sheet.find_child("Local", true, false) as GridContainer
-	_check(local_grid != null and local_grid.get_child_count() == 11
+	_check(local_grid != null and local_grid.get_child_count() == 8 and admin_sheet.find_child("Other", true, false).get_child_count() == 5
 			and (local_grid.get_child(0) as Button).theme_type_variation == &"BuyButton"
 			and publish.theme_type_variation != &"" , "A12: LOKALNIE zielone, GLOBALNIE osobno")
 	_shot("admin_panel.png")
@@ -578,7 +589,16 @@ func _test_options() -> void:
 		_check(ask != null, "po wyborze fermy okno kwoty")
 		_shot("admin_prezent_kwota.png")
 		if ask != null:
-			ask.queue_free()
+			_check(ask.find_child("TitleEdit", true, false) != null, "14.2.0 (PT1): przelew admina ma pole Tytulem")
+			await _frames(15)
+			var x := ask.get_node_or_null("CloseX") as CloseX
+			_check(x != null and x.is_visible_in_tree(), "14.2.0 (XZ1): okienko kwoty ma czerwony X")
+			if x != null:
+				x.pressed.emit()
+				await _frames(3)
+				_check(not is_instance_valid(ask) or ask.is_queued_for_deletion(), "XZ1: X zamyka okienko")
+			if is_instance_valid(ask):
+				ask.queue_free()
 	await _frames(3)
 	await _test_send_sheet()
 
@@ -652,7 +672,12 @@ func _test_shop() -> void:
 	await _tap(_canvas_point(shop, Vector2(0, -150)))
 	await _frames(30)
 	var actions: VBoxContainer = _main.get_node("Hud/Root/BuildingPanel/Sheet/Content/Scroll/Gutter/Scrollable/Actions")
-	var rows := actions.get_children()
+	var all_rows := actions.get_children()
+	# 14.2.0 (PS1): pod kartami ras naglowek "Psy" i karty psow.
+	var dogs_at := actions.get_node("DogsHeader").get_index()
+	_check(all_rows.size() == dogs_at + 1 + Game.dog_entries().size(),
+			"14.2.0: na dole sklepu naglowek Psy i %d kart psow" % Game.dog_entries().size())
+	var rows := all_rows.slice(0, dogs_at)
 	# 13.1.0 (wlasciciel 29.11): dwie kolumny (kup pasze | sprzedaj jaja),
 	# pod nimi "sprzedaj 80% kur", szczepienie, notka i karty ras.
 	_check(rows.size() == 4 + GameData.breeds().size(),
@@ -1735,7 +1760,8 @@ func _test_bush_dog_rush() -> void:
 	var lis := lisy[0] as FarmFox
 	var krzak: Node2D = null
 	var best := INF
-	for bush_name: String in ["BushLeftTop", "BushRightTop", "BushLeftBottom", "BushRightBottom"]:
+	# 14.2.0 (K1): wszystkie krzaki, z ktorych wychodzi lis (takze nowe).
+	for bush_name: String in farm.BUSHES:
 		var bush := farm.get_node("Objects/" + bush_name) as Node2D
 		if bush.position.distance_to(lis.position) < best:
 			best = bush.position.distance_to(lis.position)
@@ -1777,13 +1803,14 @@ func _test_fox_lurk_and_fence() -> void:
 	_check(not lis.input_pickable, "schowany lis nie jest klikalny")
 	var najblizszy := INF
 	var jego_krzak: Node2D = null
-	for bush_name: String in ["BushLeftTop", "BushRightTop", "BushLeftBottom", "BushRightBottom"]:
+	for bush_name: String in farm.BUSHES:
 		var bush := farm.get_node("Objects/" + bush_name) as Node2D
 		var d := bush.position.distance_to(lis.position)
 		if d < najblizszy:
 			najblizszy = d
 			jego_krzak = bush
-	_check(najblizszy < 80.0, "lis stoi przy krzaku (%.0f px)" % najblizszy)
+	_check(najblizszy < 80.0, "lis stoi przy krzaku (%.0f px, lis %s, krzak %s)" % [najblizszy, str(lis.position),
+			jego_krzak.name if jego_krzak != null else "-"])
 	_check(not run.has_point(lis.position), "w krzakach lis jest poza wybiegiem")
 	_shot("lis_w_krzakach.png")
 	await _tap(_canvas_point(jego_krzak, Vector2(0, -55)))
@@ -1915,6 +1942,9 @@ func _test_game_over_screen() -> void:
 	_check(over != null and not over.visible, "plansza GAME OVER czeka ukryta")
 	var code := Cloud.player_id
 	Game.game_over_enabled = true
+	# 14.2.0 (GO1): game over tylko przy wylaczonych doplatach ARiMR.
+	var sw_go := Czas.switches.duplicate()
+	Czas.set_switches({"doplaty": false}, false)
 	Game.state.chickens.clear()
 	Game.state.chicks.clear()
 	Game.state.incubating.clear()
@@ -1940,6 +1970,7 @@ func _test_game_over_screen() -> void:
 	_check(Game.state.hen_count() > 0 and Game.state.money > 3.0, "restart daje swieza ferme")
 	_check(Cloud.player_id == code, "kod fermy zostaje ten sam")
 	Game.game_over_enabled = false
+	Czas.set_switches(sw_go, false)
 
 
 ## Osiagniecia: gwiazdka w lewym gornym rogu, siatka kart ras, zdobyta karta

@@ -166,6 +166,7 @@ func _show_amount(code: String, name: String) -> void:
 	var keypad := CodeKeypad.new()
 	keypad.name = "Amount"
 	keypad.amount_mode = true
+	keypad.amount_unit = "kg" if kind == "pasza" else "zł"
 	_box.add_child(keypad)
 	var label := Label.new()
 	label.text = tr("SEND_TITLE_LABEL")

@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.1.2 * format zapisu w wersji 10 * Godot 4.7.2
+gra w wersji 14.2.0 * format zapisu w wersji 11 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -170,8 +170,8 @@ natura.
 
 ```
   czas na zegarku  =  czas natury / (tempo_gry x tempo[grupa])
-  tempo_gry z pliku = 48   (1 = jak w naturze)
-  grupy: jaja,pasza,inkubacja,dorastanie,psucie,lis,choroba,budowy,pies
+  tempo_gry z pliku = 384   (1 = jak w naturze)
+  grupy: jaja,pasza,inkubacja,dorastanie,psucie,lis,choroba,budowy,pies,zwloki
 ```
 
 Stan gry trzyma liczniki w czasie natury (postep jajka, wylegu, dorastania,
@@ -295,7 +295,7 @@ magazynie. Magazyn ma limit (FarmState.egg_capacity): jajo, ktore sie nie
 miesci, przepada. FarmState.add_egg zwraca, ile faktycznie weszlo.
 
 Gnicie: FarmState.egg_ages trzyma wiek jaj kazdej rasy (ZEGAR). Jajo starsze
-niz economy.egg_spoil_hours (4.0 h) znika. Sklep sprzedaje partiami po
+niz economy.egg_spoil_hours (0.4167 h) znika. Sklep sprzedaje partiami po
 economy.egg_sale_lot (100) - FarmState.oldest_eggs wybiera NAJSTARSZE jaja
 ze wszystkich ras, bo te zgnija najpierw.
 
@@ -322,9 +322,9 @@ Magazyn ceny NIE zmienia (od 12.26). W tekstach gry nie ma slow "rabat" ani
   zuzycie na sekunde GRY = (dorosle + pisklęta * chick_feed_multiplier)
                            * feed_per_hen_minute / 60
   brak paszy:
-    przez grace_minutes (9.0 min GRY = 9.0 min zegara) nic sie nie dzieje
+    przez grace_minutes (0.9375 min GRY = 0.94 min zegara) nic sie nie dzieje
     potem co  death_interval_seconds / max(1, stado / reference_hens)
-             = 150.0 s GRY / max(1, stado / 10)   pada jedna losowa kura
+             = 15.625 s GRY / max(1, stado / 10)   pada jedna losowa kura
 ```
 
 Bez paszy stoi tez inkubator i odchow - inaczej stado odnawialoby sie
@@ -333,20 +333,20 @@ szybciej, niz gloduje.
 ### 6.3 Choroba (od 12.20: ogniska)
 
 ```
-  karencja:   pierwsze 30.0 min ZEGARA fermy - nic
-  kostka:     co 60.0 s ZEGARA (gra aktywna i w tle tak samo)
-              szansa = rate_per_hour(stado) * 60.0 / 3600
-              rate_per_hour: 10->0.0/h, 20->0.05/h, 50->0.5/h, 100->1.5/h
+  karencja:   pierwsze 6.25 min ZEGARA fermy - nic
+  kostka:     co 12.5 s ZEGARA (gra aktywna i w tle tak samo)
+              szansa = rate_per_hour(stado) * 12.5 / 3600
+              rate_per_hour: 10->0.0/h, 20->0.24/h, 50->2.4/h, 100->7.2/h
               (miedzy punktami liniowo, poza nimi plasko)
   wybuch:     losuje JEDNA rase (kazda z rowna szansa) i zaraza
               WSZYSTKIE jej zdrowe, niezaszczepione ptaki; inne rasy
               odporne. Szansa wyzdrowienia 0.0..0.3 co 0.1 (raz na ognisko)
-              pierwszy ptak od razu, kolejne co 60.0 s ZEGARA
-  przebieg:   chory nie znosi; po 5.0 min ZEGARA pada albo zdrowieje
+              pierwszy ptak od razu, kolejne co 12.5 s ZEGARA
+  przebieg:   chory nie znosi; po 1.0417 min ZEGARA pada albo zdrowieje
               (wtedy odporny do konca zycia, flaga vaccinated)
   leczenie:   BRAK. Chora mozna tylko sprzedac do McDonalda za 5 zl
   koniec:     nikt nie choruje i nie ma kogo zarazic -> spokoj
-              72.0..144.0 h ZEGARA (kostka nie rzuca)
+              24.0..24.0 h ZEGARA (kostka nie rzuca)
   szczepienie: vaccine_price + vaccine_price_per_hen * zdrowe bez
               szczepienia = 0 + 5 * n zl; chroni zdrowe do konca
               zycia, chorych NIE leczy
@@ -362,8 +362,8 @@ loss_budget - po powrocie gracza ognisko rusza dalej.
 ```
    [BRAK LISA]
        |  co klatke: fox_roll_timer += krok (ZEGAR)
-       |  karencja 30.0 min ZEGARA i stado >= 5, inaczej czekaj
-       |  odstep = roll_minutes (60.0 min), w grze i w tle
+       |  karencja 6.25 min ZEGARA i stado >= 5, inaczej czekaj
+       |  odstep = roll_minutes (12.5 min), w grze i w tle
        |           * hand_return_factor (0.1), gdy ostatni lis przegoniony
        |             PALCEM i ferma nie ma ani psa, ani plotu
        |           * fox_next_multiplier (5.0 po zagryzieniu, potem 1)
@@ -510,6 +510,22 @@ wizyte fox.unguarded_visit_factor (2.0) razy dluzsza.
   14.1.1 spokoj po zarazie liczony ZEGAREM (czas.json spokoj_po_ognisku_*,
       3-6 d), niezaleznie od tempa; migracja zapisu 9 -> 10 podnosi
       trwajacy spokoj do 3 dni.
+  14.2.0 (zapis v11): domyslne tempo w czas.json = x384 i grupy admina
+      z 1.12; nowa grupa "zwloki"; "X zegara" w plikach (Czas.parse_for)
+      = czas zegara przy domyslnym tempie. TempoSheet: grupy w czasie
+      zegara (reference_nature). Budowy 10 min..24 h zegara, plot polowa.
+      Spokoj po zarazie: 1 doba zegara (natura, grupa choroba).
+      ZW1: zwloki lis/zaraza nie znikaja, po dobie zaraza z
+      outbreak_pierce (przebija szczepienie). KL1/GO1: Czas.switches
+      (klatwy, klatwa_przebija, doplaty) w wierszu ustawien
+      "przelaczniki"; A12b: "akcje" {lis, zaraza} i "dzien_noc"
+      (Daylight.global_force). Doplaty: 10 zl/kure dziennie, ferma
+      z 0 kur - 100 zl x poziom kurnika raz na dobe; game over tylko
+      przy wylaczonych doplatach. PS1: psy w sklepie (pies.kurnik_od),
+      Game.buy_dog / give_dog_to_shelter, dogs_owned. PN1: wiersz
+      "pin_<kod>" {hash, salt}, Game.submit_pin, user://piny.json.
+      C3: FarmState.journal (7 dni, 400 wpisow). A13: paruvex_eta,
+      balance.paruvex. XZ1: CloseX. NZ1: Cloud.check_name.
   14.1.2 panel admina (A12): zloty heksagram obok zebatki (OptionsPanel
       _hex, tylko Game.is_admin()), AdminSheet: LOKALNIE (BuyButton) i
       GLOBALNIE (SellButton: Tempo, DayHours, PublishAll, Global_*).
@@ -568,19 +584,14 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
 ### balance.json -> subsidy
 
 ```
-  subsidy.breed
-      = leghorn [id rasy]
-      13.8.0 (A2): rasa w darmowym zestawie z ARiMR.
+  subsidy.per_hen
+      = 10 [zl]
+      14.2.0 (GO1): dzienna doplata ARiMR za kazda dorosla kure.
       uzycie: Game.check_subsidy
 
-  subsidy.hens
-      = 2 [szt.]
-      Ile kur w zestawie z ARiMR.
-      uzycie: Game.check_subsidy
-
-  subsidy.roosters
-      = 1 [szt.]
-      Ile kogutow w zestawie z ARiMR (plus worek paszy).
+  subsidy.rescue_per_coop_level
+      = 100 [zl]
+      Pomoc interwencyjna dla fermy z 0 kur: tyle x poziom kurnika.
       uzycie: Game.check_subsidy
 ```
 
@@ -628,7 +639,7 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: Game.sell_eggs, Game.egg_sale_lot
 
   economy.feed_per_hen_minute
-      = 0.004 [kg / min GRY]
+      = 0.0384 [kg / min GRY]
       Ile paszy zjada jeden dorosly ptak (kura albo kogut) na minute GRY. Na
       godzine zegara: wartosc * 60 * scale.
       uzycie: FarmState.feed_per_minute, Simulation._step
@@ -639,7 +650,7 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: FarmState.feed_per_minute
 
   economy.egg_spoil_hours
-      = 4.0 [h ZEGARA]
+      = 0.4167 [h ZEGARA]
       Po tylu godzinach niesprzedane jajo w magazynie gnije i znika. 0 wylacza
       gnicie. Wiek jaj trzyma FarmState.egg_ages.
       uzycie: Simulation._advance_egg_spoilage, FarmState.age_eggs
@@ -741,13 +752,13 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: Simulation._advance_hunger
 
   hunger.grace_minutes
-      = 9.0 [min GRY]
+      = 0.9375 [min GRY]
       Po skonczeniu paszy przez tyle minut nic sie nie dzieje. Potem zaczynaja
       padac kury.
       uzycie: Simulation._advance_hunger
 
   hunger.death_interval_seconds
-      = 150.0 [s GRY]
+      = 15.625 [s GRY]
       Odstep miedzy kolejnymi padnieciami z glodu przy stadzie o wielkosci
       reference_hens. Wieksze stado pada proporcjonalnie szybciej: odstep = ta
       liczba / max(1, stado / reference_hens).
@@ -817,13 +828,13 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: Simulation._mutate_outbreak
 
   disease.roll_seconds
-      = 60.0 [s ZEGARA]
+      = 12.5 [s ZEGARA]
       Co tyle sekund leci kostka na wybuch choroby (gra aktywna i w tle tak
       samo).
       uzycie: Simulation._advance_disease
 
   disease.rate_per_hour
-      = [[10, 0.0], [20, 0.05000000000000001], [50, 0.5], [100, 1.5]] [lista
+      = [[10, 0.0], [20, 0.24], [50, 2.4], [100, 7.199999999999999]] [lista
       [ptaki, szansa/h]]
       Krzywa szansy na wybuch na GODZINE od wielkosci stada (dorosle ptaki).
       Miedzy punktami liniowo, ponizej pierwszego i powyzej ostatniego plasko.
@@ -831,36 +842,55 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: FarmState.disease_rate_per_hour
 
   disease.grace_minutes
-      = 30.0 [min ZEGARA]
+      = 6.25 [min ZEGARA]
       Przez tyle minut od zalozenia fermy nikt nie choruje.
       uzycie: Simulation._advance_disease
 
   disease.death_minutes
-      = 5.0 [min ZEGARA]
+      = 1.0417 [min ZEGARA]
       Chora kura pada po tylu minutach REALNYCH. Leku nie ma (od 12.20).
       uzycie: Simulation._advance_disease
 
   disease.spread_seconds
-      = 60.0 [s ZEGARA]
+      = 12.5 [s ZEGARA]
       W trakcie ogniska co tyle sekund zaraza przechodzi na kolejna zdrowa,
       niezaszczepiona kure.
       uzycie: Simulation._spread_outbreak
 
   disease.spread_min_seconds
-      = 1.0 [s]
+      = 0.2083 [s]
       Najszybsze roznoszenie: zaraza nie przechodzi czesciej niz co tyle
       sekund.
       uzycie: Simulation._spread_outbreak
 
   disease.calm_hours_min
-      = 72.0 [h ZEGARA]
+      = 24.0 [h ZEGARA]
       Najkrotszy spokoj po wygasnieciu ogniska (kostka nie rzuca).
       uzycie: Simulation._end_outbreak
 
   disease.calm_hours_max
-      = 144.0 [h ZEGARA]
+      = 24.0 [h ZEGARA]
       Najdluzszy spokoj po ognisku. Losowany z przedzialu min..max.
       uzycie: Simulation._end_outbreak
+```
+
+### balance.json -> paruvex
+
+```
+  paruvex.arrive_min
+      = 600 [s ZEGARA]
+      14.2.0 (A13): Janusz przyjezdza najwczesniej po tylu sekundach.
+      uzycie: Game.call_paruvex
+
+  paruvex.arrive_max
+      = 1800 [s ZEGARA]
+      Najpozniej po tylu sekundach.
+      uzycie: Game.call_paruvex
+
+  paruvex.price_per_corpse
+      = 1 [zl]
+      Ile Paruvex placi za jedna padla kure.
+      uzycie: Game.paruvex_collect
 ```
 
 ### balance.json -> fox
@@ -1055,24 +1085,24 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: FarmState.roll_night_share
 
   fox.roll_minutes
-      = 60.0 [min ZEGARA]
+      = 12.5 [min ZEGARA]
       Co tyle minut leci kostka na przyjscie lisa - w grze i w tle tak samo
       (od 12.21).
       uzycie: Simulation._advance_fox
 
   fox.grace_minutes
-      = 30.0 [min ZEGARA]
+      = 6.25 [min ZEGARA]
       Przez tyle minut od zalozenia fermy lis nie przychodzi.
       uzycie: Simulation._advance_fox
 
   fox.lurk_comeback_min_minutes
-      = 2.0 [min]
+      = 0.4167 [min]
       Lis wygoniony z krzakow wraca NA PEWNO (bez kostki) po losowym czasie
       min..max minut zegara.
       uzycie: Game.poke_lurking_fox, Simulation._advance_fox
 
   fox.lurk_comeback_max_minutes
-      = 6.0 [min]
+      = 1.25 [min]
       Najdluzszy czas powrotu lisa wygonionego z krzakow.
       uzycie: Game.poke_lurking_fox
 ```
@@ -1241,7 +1271,11 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
 
   pies[].cena   [zl]
       Cena psa.
-      uzycie: Game.upgrade_building
+      uzycie: Game.buy_dog
+
+  pies[].kurnik_od   [poziom]
+      14.2.0 (PS1): od tego poziomu kurnika (1-10) pies jest w sklepie.
+      uzycie: Game.dog_allowed
 
   pies[].probuje_co_s   [s ZEGARA]
       Co tyle sekund wizyty lisa pies rzuca kostka.
@@ -1296,72 +1330,71 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
 ```
   KURNIK:
     0. budka z palet po dziadku - 20 miejsc, 0 zl, 0.0 min
-    1. szopa kryta papą z dobudówką z desek - 35 miejsc, 800 zl, 5.0 min
-    2. stary kamper bez kół przerobiony na kurnik - 55 miejsc, 4800 zl, 8.0
+    1. szopa kryta papą z dobudówką z desek - 35 miejsc, 800 zl, 0.0 min
+    2. stary kamper bez kół przerobiony na kurnik - 55 miejsc, 4800 zl, 0.0
     min
-    3. ocieplony garaż blaszany 4×6 m - 80 miejsc, 12000 zl, 12.0 min
-    4. kurnik z płyty warstwowej 5×6 m - 110 miejsc, 24500 zl, 17.0 min
-    5. murowany kurnik 5×7 m stawiany ze szwagrem - 150 miejsc, 45000 zl, 23.0
+    3. ocieplony garaż blaszany 4×6 m - 80 miejsc, 12000 zl, 0.1 min
+    4. kurnik z płyty warstwowej 5×6 m - 110 miejsc, 24500 zl, 0.2 min
+    5. murowany kurnik 5×7 m stawiany ze szwagrem - 150 miejsc, 45000 zl, 0.4
     min
-    6. murowany kurnik 8×8 m z wybiegiem - 200 miejsc, 90000 zl, 30.0 min
-    7. kurnik 10×10 m z automatycznym karmieniem - 270 miejsc, 150000 zl, 38.0
+    6. murowany kurnik 8×8 m z wybiegiem - 200 miejsc, 90000 zl, 0.7 min
+    7. kurnik 10×10 m z automatycznym karmieniem - 270 miejsc, 150000 zl, 1.0
     min
     8. nowoczesny kurnik 12×12 m z wolierą i wentylacją - 360 miejsc, 300000
-    zl, 48.0 min
+    zl, 1.8 min
     9. kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska - 500 miejsc,
-    500000 zl, 60.0 min
+    500000 zl, 3.1 min
 
   MAGAZYN:
     0. lodówka w piwnicy - 200 jaj, 0 zl, 0.0 min
-    1. zardzewiały Żuk bez kół - 1000 jaj, 600 zl, 5.0 min
-    2. garaż blaszany 3×5 m - 3000 jaj, 3000 zl, 8.0 min
-    3. kontener z regałami - 10000 jaj, 10500 zl, 12.0 min
-    4. kontener-chłodnia i silos na paszę - 25000 jaj, 30000 zl, 17.0 min
+    1. zardzewiały Żuk bez kół - 1000 jaj, 600 zl, 0.0 min
+    2. garaż blaszany 3×5 m - 3000 jaj, 3000 zl, 0.0 min
+    3. kontener z regałami - 10000 jaj, 10500 zl, 0.1 min
+    4. kontener-chłodnia i silos na paszę - 25000 jaj, 30000 zl, 0.2 min
     5. magazyn z płyty warstwowej 8×10 m i silos 10 t - 60000 jaj, 80000 zl,
-    23.0 min
-    6. hala stalowa 12×15 m z chłodnią - 150000 jaj, 200000 zl, 30.0 min
-    7. hala 20×20 m z chłodnią i silosami 2×30 t - 350000 jaj, 540000 zl, 38.0
+    0.4 min
+    6. hala stalowa 12×15 m z chłodnią - 150000 jaj, 200000 zl, 0.7 min
+    7. hala 20×20 m z chłodnią i silosami 2×30 t - 350000 jaj, 540000 zl, 1.0
     min
     8. centrum logistyczne 800 m² z sortownią jaj - 800000 jaj, 1000000 zl,
-    48.0 min
+    1.8 min
     9. jajeczny pałac: hala 1500 m², silosy 2×150 t i waga - 2000000 jaj,
-    1800000 zl, 60.0 min
+    1800000 zl, 3.1 min
 
   INKUBATOR:
     0. pudło ze styropianu z żarówką po babci - 9 jaj, 0 zl, 0.0 min
-    1. inkubator na 18 jaj z obracaniem - 18 jaj, 250 zl, 5.0 min
-    2. inkubator na 30 jaj z wyświetlaczem - 30 jaj, 300 zl, 8.0 min
-    3. inkubator na 48 jaj z automatycznym nawilżaniem - 48 jaj, 450 zl, 12.0
+    1. inkubator na 18 jaj z obracaniem - 18 jaj, 250 zl, 0.0 min
+    2. inkubator na 30 jaj z wyświetlaczem - 30 jaj, 300 zl, 0.0 min
+    3. inkubator na 48 jaj z automatycznym nawilżaniem - 48 jaj, 450 zl, 0.1
     min
-    4. inkubator na 72 jaja z alarmem i zasilaniem 12 V - 72 jaj, 700 zl, 17.0
+    4. inkubator na 72 jaja z alarmem i zasilaniem 12 V - 72 jaj, 700 zl, 0.2
     min
-    5. szafka lęgowa na 100 jaj z klujnikiem - 100 jaj, 1800 zl, 23.0 min
-    6. szafa lęgowa na 150 jaj z klujnikiem - 150 jaj, 2400 zl, 30.0 min
-    7. szafa lęgowa na 200 jaj z alarmem GSM - 200 jaj, 3200 zl, 38.0 min
-    8. wylęgarnia na 270 jaj z agregatem prądotwórczym - 270 jaj, 6500 zl,
-    48.0 min
+    5. szafka lęgowa na 100 jaj z klujnikiem - 100 jaj, 1800 zl, 0.4 min
+    6. szafa lęgowa na 150 jaj z klujnikiem - 150 jaj, 2400 zl, 0.7 min
+    7. szafa lęgowa na 200 jaj z alarmem GSM - 200 jaj, 3200 zl, 1.0 min
+    8. wylęgarnia na 270 jaj z agregatem prądotwórczym - 270 jaj, 6500 zl, 1.8
+    min
     9. profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat - 360
-    jaj, 9000 zl, 60.0 min
+    jaj, 9000 zl, 3.1 min
 
   PLOT:
     0. płotek z palet od szwagra - 0 zl, lis zawraca w 10%, 0.0 min
-    1. płot z trzech desek i dobrych chęci - 200 zl, lis zawraca w 20%, 2.5
+    1. płot z trzech desek i dobrych chęci - 200 zl, lis zawraca w 20%, 0.0
     min
     2. siatka na kury rozpięta na kijach od szczotki - 400 zl, lis zawraca w
-    30%, 4.0 min
-    3. sztachety z rozbiórki stodoły wujka - 700 zl, lis zawraca w 40%, 6.0
+    30%, 0.0 min
+    3. sztachety z rozbiórki stodoły wujka - 700 zl, lis zawraca w 40%, 0.0
     min
     4. sztachety pomalowane na zielono jak u sołtysa - 1200 zl, lis zawraca w
-    50%, 8.5 min
-    5. siatka leśna na dębowych słupkach - 1800 zl, lis zawraca w 60%, 11.5
-    min
+    50%, 0.1 min
+    5. siatka leśna na dębowych słupkach - 1800 zl, lis zawraca w 60%, 0.2 min
     6. siatka z pastuchem na akumulator od Malucha - 2500 zl, lis zawraca w
-    70%, 15.0 min
+    70%, 0.3 min
     7. panele ogrodzeniowe na podmurówce, prosto z marketu - 4500 zl, lis
-    zawraca w 80%, 19.0 min
-    8. mur z siatką i drutem kolczastym - 7500 zl, lis zawraca w 90%, 24.0 min
+    zawraca w 80%, 0.5 min
+    8. mur z siatką i drutem kolczastym - 7500 zl, lis zawraca w 90%, 0.9 min
     9. Fort Kurczakowo: mur, drut kolczasty i reflektory - 11000 zl, lis
-    zawraca w 95%, 30.0 min
+    zawraca w 95%, 1.6 min
 
   PIES:
     1. stary głuchy kundel - 100 zl, co 4 s, przegania 50%, zagryza 0%
@@ -1459,23 +1492,23 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
   +=============+======+======+======+=======+=======+=======+=======+=====+
   | id          | cena | sprz | jajo | j/rok | j.min | wyl.h | ros.h | lvl |
   +=============+======+======+======+=======+=======+=======+=======+=====+
-  | leghorn     |   35 |   24 |  0.7 |   280 |  39.1 |  10.5 |  63.0 |   0 |
-  | rhode       |   45 |   31 |  0.8 |   249 |  44.0 |  10.5 |  70.0 |   0 |
-  | szabo       |   70 |   49 |  2.6 |    75 | 146.1 |  10.5 |  84.0 |   0 |
-  | nagoszyja   |   90 |   63 |  5.8 |   181 |  60.5 |  10.5 |  77.0 |   1 |
-  | marans      |  120 |   84 |  5.8 |   181 |  60.5 |  10.5 |  84.0 |   1 |
-  | araukana    |  150 |  105 |  5.9 |   200 |  54.8 |  10.5 |  84.0 |   2 |
-  | jedwabista  |  180 |  126 |   12 |   100 | 109.6 |  10.5 | 126.0 |   2 |
-  | serama      |  220 |  154 |   11 |   120 |  91.3 |  10.5 |  70.0 |   3 |
-  | brahma      |  250 |  175 |  8.5 |   149 |  73.5 |  10.5 |  98.0 |   3 |
-  | czubatka    |  280 |  196 |   15 |   100 | 109.6 |  10.5 |  84.0 |   4 |
-  | pavlovskaya |  400 |  280 |   19 |    75 | 146.1 |  10.5 |  91.0 |   4 |
-  | feniks      |  500 |  350 |   20 |    75 | 146.1 |  10.5 |  91.0 |   5 |
-  | deathlayer  |  600 |  420 |  6.7 |   224 |  48.9 |  10.5 |  77.0 |   5 |
-  | sultanka    |  800 |  560 |   19 |   100 | 109.6 |  10.5 |  91.0 |   6 |
-  | onagadori   | 1500 | 1050 |   39 |    70 | 156.5 |  10.5 |  91.0 |   7 |
-  | dongtao     | 2500 | 1750 |   58 |    60 | 182.6 |  10.5 | 105.0 |   8 |
-  | cemani      | 4000 | 2800 |   93 |    80 | 137.0 |  10.5 |  91.0 |   9 |
+  | leghorn     |   35 |   24 |  0.7 |   280 |   2.0 |   0.5 |   3.3 |   0 |
+  | rhode       |   45 |   31 |  0.8 |   249 |   2.3 |   0.5 |   3.6 |   0 |
+  | szabo       |   70 |   49 |  2.6 |    75 |   7.6 |   0.5 |   4.4 |   0 |
+  | nagoszyja   |   90 |   63 |  5.8 |   181 |   3.2 |   0.5 |   4.0 |   1 |
+  | marans      |  120 |   84 |  5.8 |   181 |   3.2 |   0.5 |   4.4 |   1 |
+  | araukana    |  150 |  105 |  5.9 |   200 |   2.9 |   0.5 |   4.4 |   2 |
+  | jedwabista  |  180 |  126 |   12 |   100 |   5.7 |   0.5 |   6.6 |   2 |
+  | serama      |  220 |  154 |   11 |   120 |   4.8 |   0.5 |   3.6 |   3 |
+  | brahma      |  250 |  175 |  8.5 |   149 |   3.8 |   0.5 |   5.1 |   3 |
+  | czubatka    |  280 |  196 |   15 |   100 |   5.7 |   0.5 |   4.4 |   4 |
+  | pavlovskaya |  400 |  280 |   19 |    75 |   7.6 |   0.5 |   4.7 |   4 |
+  | feniks      |  500 |  350 |   20 |    75 |   7.6 |   0.5 |   4.7 |   5 |
+  | deathlayer  |  600 |  420 |  6.7 |   224 |   2.5 |   0.5 |   4.0 |   5 |
+  | sultanka    |  800 |  560 |   19 |   100 |   5.7 |   0.5 |   4.7 |   6 |
+  | onagadori   | 1500 | 1050 |   39 |    70 |   8.2 |   0.5 |   4.7 |   7 |
+  | dongtao     | 2500 | 1750 |   58 |    60 |   9.5 |   0.5 |   5.5 |   8 |
+  | cemani      | 4000 | 2800 |   93 |    80 |   7.1 |   0.5 |   4.7 |   9 |
   +-------------+------+------+------+-------+-------+-------+-------+-----+
 ```
 
@@ -1569,6 +1602,9 @@ tego gra pokazuje stare teksty.
   fox_repelled()
   game_won(reason: String)
   alert(title: String, message: String)
+  farm_loaded()
+  paruvex_arrived()
+  pin_required(code: String)
   game_over()
   away_report(report: Dictionary)
 ```
@@ -1578,11 +1614,11 @@ tego gra pokazuje stare teksty.
 Zapis to jeden dokument JSON (SaveGame.to_dict). Lokalnie lezy w
 user://save.json - w przegladarce Godot mapuje user:// na IndexedDB strony.
 Ten sam dokument jedzie na serwer jako pole payload. Aktualna wersja
-formatu: 10 (SaveGame.VERSION).
+formatu: 11 (SaveGame.VERSION).
 
 ```
   {
-    "version": 10,                 wersja FORMATU (nie gry)
+    "version": 11,                 wersja FORMATU (nie gry)
     "saved_at": 1795508306.0,     ostatnia POLICZONA chwila (unix, ZEGAR)
     "money": 1431.0, "feed": 1040.0, "days": 12, "day_fraction": 0.4,
     "eggs": {"leghorn": 40}, "egg_ages": {"leghorn": [...]},
@@ -2093,4 +2129,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.1.2.
+Koniec dokumentu - wygenerowano z wersji 14.2.0.

@@ -17,6 +17,10 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 	_feed.is_feed = true
+	# 14.2.0 (XZ1): czerwony X w kazdym wyskakujacym okienku.
+	CloseX.watch(get_tree())
+	Events.farm_loaded.connect(_close_all_popups)
+	Events.pin_required.connect(_ask_pin_for_load)
 	# 14.1.2 (A12): pasek przyciskow admina na dole usuniety - wszystko
 	# w panelu admina (zloty heksagram obok zebatki).
 	_make_night_label()
@@ -24,6 +28,8 @@ func _ready() -> void:
 	# 13.8.0 (A6): lopata do zakopania zwlok, pod panelami.
 	var shovel := ShovelButton.new()
 	_root.add_child(shovel)
+	# 14.2.0 (A13): Paruvex obok lopaty.
+	_root.add_child(ParuvexButton.new())
 	_root.move_child(shovel, _root.get_node("AchievementsPanel").get_index())
 	# 13.8.0 (B3): samouczek nad wszystkim.
 	_root.add_child(Tutorial.new())
@@ -74,38 +80,19 @@ func _refresh() -> void:
 	_animals.set_value_of(state.coop_occupied(), state.coop_capacity())
 
 
-## 13.0.6: admin wpisuje numer fermy, na ktora wyslac lisa.
-func _ask_farm(title_key: String, action: Callable) -> void:
-	var old := _root.get_node_or_null("FoxFarmAsk")
-	if old != null:
-		old.queue_free()
-	var panel := PanelContainer.new()
-	panel.name = "FoxFarmAsk"
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	panel.custom_minimum_size = Vector2(620, 0)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 16)
-	panel.add_child(box)
-	var title := Label.new()
-	title.text = tr(title_key)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(title)
-	var keypad := CodeKeypad.new()
-	box.add_child(keypad)
-	keypad.submitted.connect(func(code: String) -> void:
-		panel.queue_free()
-		action.call(code))
-	var cancel := Button.new()
-	cancel.text = tr("ADMIN_CANCEL")
-	cancel.pressed.connect(panel.queue_free)
-	box.add_child(cancel)
-	_root.add_child(panel)
+## 14.2.0 (PA1, wlasciciel 1.12): kazda akcja admina na INNEJ fermie -
+## wybor fermy z listy (bez wpisywania kodu), potem potwierdzenie Tak / Anuluj.
+## `ask_key` - pytanie z %s na nazwe i kod fermy.
+func _pick_and_confirm(title_key: String, ask_key: String, action: Callable) -> void:
+	_pick_farm(title_key, func(code: String, name: String) -> void:
+		_confirm(tr(ask_key) % _farm_line(code, name), func() -> void: action.call(code)))
 
 
-## 13.6.0: lista ferm (nazwa + kod) do wyboru.
+func _farm_line(code: String, name: String) -> String:
+	return "„%s” · %s" % [Game.farm_label(name), code]
+
+
+## Lista ferm (nazwa + kod) do wyboru.
 func _pick_farm(title_key: String, action: Callable) -> void:
 	for old_name: String in ["FarmPicker", "FoxFarmAsk"]:
 		var old := _root.get_node_or_null(old_name)
@@ -122,13 +109,15 @@ func _pick_farm(title_key: String, action: Callable) -> void:
 func _dialog(text: String) -> Array:
 	var old := _root.get_node_or_null("FoxFarmAsk")
 	if old != null:
+		old.name = "FoxFarmAskOld"
 		old.queue_free()
 	var panel := PanelContainer.new()
 	panel.name = "FoxFarmAsk"
+	panel.theme_type_variation = &"SheetPanel"
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	panel.custom_minimum_size = Vector2(620, 0)
+	panel.custom_minimum_size = Vector2(720, 0)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 16)
 	panel.add_child(box)
@@ -141,36 +130,63 @@ func _dialog(text: String) -> Array:
 	return [panel, box]
 
 
-func _ask_gift_amount(code: String, name: String) -> void:
-	var parts := _dialog(tr("ADMIN_GIFT_AMOUNT") % ("„%s” · %s" % [Game.farm_label(name), code]))
+## Pytanie Tak / Anuluj.
+func _confirm(text: String, action: Callable) -> void:
+	var parts := _dialog(text)
 	var panel: PanelContainer = parts[0]
 	var box: VBoxContainer = parts[1]
-	var keypad := CodeKeypad.new()
-	keypad.amount_mode = true
-	box.add_child(keypad)
-	keypad.submitted.connect(func(amount: String) -> void:
+	var yes := Button.new()
+	yes.name = "Yes"
+	yes.theme_type_variation = &"SellButton"
+	yes.text = tr("DIALOG_YES")
+	yes.custom_minimum_size = Vector2(0, 100)
+	yes.pressed.connect(func() -> void:
 		panel.queue_free()
-		Game.admin_gift(code, int(amount)))
+		action.call())
+	box.add_child(yes)
 	var cancel := Button.new()
-	cancel.text = tr("ADMIN_CANCEL")
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.custom_minimum_size = Vector2(0, 90)
 	cancel.pressed.connect(panel.queue_free)
 	box.add_child(cancel)
 
 
-func _ask_curse(code: String, name: String) -> void:
-	var parts := _dialog(tr("ADMIN_CURSE_ASK") % ("„%s” · %s" % [Game.farm_label(name), code]))
+## Przelew admina: kwota + Tytulem (PT1).
+func _ask_gift_amount(code: String, name: String) -> void:
+	var parts := _dialog(tr("ADMIN_GIFT_AMOUNT") % _farm_line(code, name))
 	var panel: PanelContainer = parts[0]
 	var box: VBoxContainer = parts[1]
-	var go := Button.new()
-	go.name = "CurseGo"
-	go.text = tr("ADMIN_CURSE_DO")
-	go.custom_minimum_size = Vector2(0, 100)
-	go.pressed.connect(func() -> void:
+	var keypad := CodeKeypad.new()
+	keypad.name = "Amount"
+	keypad.amount_mode = true
+	box.add_child(keypad)
+	var label := Label.new()
+	label.text = tr("SEND_TITLE_LABEL")
+	box.add_child(label)
+	var title_edit := LineEdit.new()
+	title_edit.name = "TitleEdit"
+	title_edit.placeholder_text = tr("TRANSFER_ADMIN_TITLE")
+	title_edit.max_length = Game.TITLE_MAX
+	title_edit.custom_minimum_size = Vector2(0, 80)
+	box.add_child(title_edit)
+	var send := func() -> void:
+		if not keypad.code().is_valid_int() or int(keypad.code()) <= 0:
+			Events.notice.emit(tr("HINT_GIFT_BAD_AMOUNT"))
+			return
 		panel.queue_free()
-		Game.admin_curse(code))
+		Game.admin_gift(code, int(keypad.code()), title_edit.text)
+	keypad.submitted.connect(func(_amount: String) -> void: send.call())
+	var go := Button.new()
+	go.name = "Send"
+	go.theme_type_variation = &"BuyButton"
+	go.text = tr("SEND_GO")
+	go.custom_minimum_size = Vector2(0, 100)
+	go.pressed.connect(send)
 	box.add_child(go)
 	var cancel := Button.new()
-	cancel.text = tr("ADMIN_CANCEL")
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
 	cancel.pressed.connect(panel.queue_free)
 	box.add_child(cancel)
 
@@ -189,3 +205,96 @@ func _apply_safe_area() -> void:
 	_top_bar.add_theme_constant_override("margin_top", BAR_MARGIN + SafeArea.top_inset(get_viewport()))
 
 
+## 14.2.0 (WK1, wlasciciel 1.12): po wczytaniu fermy z kodu nie zostaje
+## zadne okienko - Opcje, klawiatura kodu, panele budynkow, osiagniecia.
+func _close_all_popups() -> void:
+	CloseX.close_all(get_tree())
+	for node in _root.get_children():
+		if node is OptionsPanel:
+			(node as OptionsPanel).close()
+		elif node.name == "BuildingPanel" and (node as Control).visible:
+			node.call("close")
+		elif node.name == "AchievementsPanel" and node.has_method("is_open") and node.call("is_open"):
+			node.call("close_panel")
+
+
+## 14.2.0 (PN1): wczytywana ferma ma PIN - 4 cyfry, Anuluj = nie wczytujemy.
+func _ask_pin_for_load(code: String) -> void:
+	var parts := _dialog(tr("PIN_ASK_LOAD") % code)
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	panel.name = "PinAsk"
+	var keypad := CodeKeypad.new()
+	keypad.name = "PinKeypad"
+	keypad.code_length = Game.PIN_LENGTH
+	box.add_child(keypad)
+	keypad.submitted.connect(func(pin: String) -> void:
+		if Game.submit_pin(code, pin):
+			panel.queue_free()
+		else:
+			keypad.clear())
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.pressed.connect(func() -> void:
+		Game.cancel_pin()
+		panel.queue_free())
+	box.add_child(cancel)
+
+
+## 14.2.0 (PN1): Opcje -> PIN fermy. Bez PIN-u: nowy (dwa razy). Z PIN-em:
+## Zmien (nowy dwa razy) albo Usun.
+func open_pin_settings() -> void:
+	if not Game.has_pin():
+		_ask_new_pin("")
+		return
+	var parts := _dialog(tr("PIN_HAVE"))
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	var change := Button.new()
+	change.name = "PinChange"
+	change.text = tr("PIN_CHANGE")
+	change.custom_minimum_size = Vector2(0, 90)
+	change.pressed.connect(func() -> void:
+		panel.queue_free()
+		_ask_new_pin(""))
+	box.add_child(change)
+	var remove := Button.new()
+	remove.name = "PinRemove"
+	remove.theme_type_variation = &"CullButton"
+	remove.text = tr("PIN_REMOVE")
+	remove.custom_minimum_size = Vector2(0, 90)
+	remove.pressed.connect(func() -> void:
+		panel.queue_free()
+		_confirm(tr("PIN_REMOVE_ASK"), Game.remove_pin))
+	box.add_child(remove)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
+
+
+## Nowy PIN: `first` pusty = pierwsze wpisanie, inaczej powtorzenie.
+func _ask_new_pin(first: String) -> void:
+	var parts := _dialog(tr("PIN_NEW") if first.is_empty() else tr("PIN_REPEAT"))
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	panel.name = "PinNew"
+	var keypad := CodeKeypad.new()
+	keypad.name = "PinKeypad"
+	keypad.code_length = Game.PIN_LENGTH
+	box.add_child(keypad)
+	keypad.submitted.connect(func(pin: String) -> void:
+		panel.queue_free()
+		if first.is_empty():
+			_ask_new_pin(pin)
+		elif pin == first:
+			Game.set_pin(pin)
+		else:
+			Events.notice.emit(tr("HINT_PIN_MISMATCH")))
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)

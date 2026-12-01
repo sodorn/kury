@@ -15,7 +15,9 @@ PL1 płot 10 poziomów z budową, NF1 nowa ferma z własnym kodem, T2 tempo
 w Opcjach, I1 jaja każdej rasy, zapis w formacie 9); wcześniej 13.8.2
 (hotfix lisa, tempo grup ×10), 13.8.1, 13.8.0. Szczegóły: release_notes/.
 
-## PLAN NA 1.12 WIECZÓR (OSTATECZNY 19:03, start ok. 20:00)
+## PLAN NA 1.12 WIECZÓR (OSTATECZNY 19:03) - ZROBIONE w 14.2.0 (1.12, ok. 21:30)
+
+Zrobione wszystko z listy 1-18 (w tym GO1, A12b, K1). Niżej plan dla historii.
 
 JEDNO WDROŻENIE: wersja 14.2.0 (decyzja właściciela 19:03 - bez osobnej
 wersji dla każdej rzeczy). Praca na gałęzi roboczej, na main jeden push
@@ -71,7 +73,7 @@ Kolejność (ustalona 20:59, uzupełniona 22:43):
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
-PL1b. [P1] (właściciel 1.12, 18:07) PŁOT 10 POZIOMÓW - właściciel nie
+ZROBIONE 14.2.0 - PL1b. [P1] (właściciel 1.12, 18:07) PŁOT 10 POZIOMÓW - właściciel nie
     widzi tej zmiany. Wg kodu weszła w 14.0.0 (rozbudowy.json plot 0-9,
     fence_front_0..9 / fence_side_0..9, budowa = połowa kurnika, migracja
     zapisu 8 -> 9). Sprawdzić na żywo na fermie 666478 (bez zmian w niej):
@@ -87,7 +89,7 @@ PL1b. [P1] (właściciel 1.12, 18:07) PŁOT 10 POZIOMÓW - właściciel nie
       wszystko buduje się prawie od razu. Do decyzji właściciela: czasy
       budowy w ZEGARZE (np. minimum zegarowe jak u lisa) - jakie.
 
-TG1. [P1] (właściciel 1.12, 18:19) REGULATORY TEMPA W PRAWDZIWYM CZASIE
+ZROBIONE 14.2.0 - TG1. [P1] (właściciel 1.12, 18:19) REGULATORY TEMPA W PRAWDZIWYM CZASIE
     zamiast mnożników (ZASTĘPUJE TM1 - skala x1 / 0,5 / 0,25 odpada).
     - Tempo całej gry zostaje mnożnikiem (x384 = czas leci 384 razy
       szybciej niż w naturze).
@@ -114,7 +116,7 @@ TG1. [P1] (właściciel 1.12, 18:19) REGULATORY TEMPA W PRAWDZIWYM CZASIE
       i spokój po zarazie (SZ1) pokazać tak, jak naprawdę działają.
     - Wykonalne: tak (opinia Claude 18:19).
 
-PA1. [P1?] (właściciel 1.12, 18:23) PANEL ADMINA - TRZY KATEGORIE:
+ZROBIONE 14.2.0 - PA1. [P1?] (właściciel 1.12, 18:23) PANEL ADMINA - TRZY KATEGORIE:
     - LOKALNIE (zielone) = tylko ferma admina: +1000 zł, Przywołaj lisa,
       Wywołaj zarazę, Zabij psa, Dzień / Noc / Dzień-noc auto.
     - INNA FERMA (nowa kategoria pod LOKALNIE, osobny kolor) = jedna
@@ -126,7 +128,7 @@ PA1. [P1?] (właściciel 1.12, 18:23) PANEL ADMINA - TRZY KATEGORIE:
       (lis, zaraza, przelew, urok) - jak w „Wyślij przelew” / „Rzuć urok”
       (_pick_farm). Koniec z wpisywaniem kodu (_ask_farm) w tych akcjach.
 
-PN1. (właściciel 1.12, 18:26) KOD PIN FERMY.
+ZROBIONE 14.2.0 - PN1. (właściciel 1.12, 18:26) KOD PIN FERMY.
     - Opcje -> „Zabezpiecz kodem PIN”: gracz wpisuje 4 cyfry (dwa razy),
       OK. Bez PIN-u ferma otwarta jak dziś.
     - Wczytanie fermy z kodem na innym urządzeniu (albo po wyczyszczeniu
@@ -146,7 +148,7 @@ PN1. (właściciel 1.12, 18:26) KOD PIN FERMY.
       właściciela; przelewy, rozkazy i automaty trzeba przepiąć) - to
       część D1, większa robota.
 
-KL1. (właściciel 1.12, 18:29, wdrażamy DZIŚ) KLĄTWY - DWA PRZEŁĄCZNIKI
+ZROBIONE 14.2.0 - KL1. (właściciel 1.12, 18:29, wdrażamy DZIŚ) KLĄTWY - DWA PRZEŁĄCZNIKI
     W PANELU ADMINA, część GLOBALNIE (idą przez „ustawienia_gry” jak
     tempo, na wszystkie fermy):
     - „Klątwy: włączone / wyłączone” - domyślnie WŁĄCZONE. Wyłączone =
@@ -159,7 +161,7 @@ KL1. (właściciel 1.12, 18:29, wdrażamy DZIŚ) KLĄTWY - DWA PRZEŁĄCZNIKI
       (ALERT_CURSE_FAILED).
     - Admina „Urok na fermę…” działa zawsze, niezależnie od przełączników.
 
-LS1. [P1] (właściciel 1.12, 18:37) SPRAWDZIĆ LISA PRZY PŁOCIE. Na fermie
+ZROBIONE 14.2.0 - LS1. [P1] (właściciel 1.12, 18:37) SPRAWDZIĆ LISA PRZY PŁOCIE. Na fermie
     admina lis przywołany kilka razy z rzędu - za każdym razem płot
     wytrzymał i lis odszedł z niczym, a płot ma 50% (powinien przejść
     mniej więcej co drugi raz). Sprawdzić: czy „Przywołaj lisa” losuje
@@ -168,7 +170,7 @@ LS1. [P1] (właściciel 1.12, 18:37) SPRAWDZIĆ LISA PRZY PŁOCIE. Na fermie
     to kurnik, nie płot), pies, czy to zwykły pech (test statystyczny
     na wielu wizytach).
 
-PS1. [P1] (właściciel 1.12, 18:50, DZIŚ) PSY W SKLEPIE, POZIOM PSA ZALEŻY
+ZROBIONE 14.2.0 - PS1. [P1] (właściciel 1.12, 18:50, DZIŚ) PSY W SKLEPIE, POZIOM PSA ZALEŻY
     OD POZIOMU KURNIKA (koniec ścieżki kundel -> kundel -> ... po śmierci).
     - Psy znikają z panelu kurnika („Kup psa”), są w SKLEPIE na samym dole
       listy, pod kurami - działają jak kury: za niski poziom kurnika =
@@ -191,7 +193,7 @@ PS1. [P1] (właściciel 1.12, 18:50, DZIŚ) PSY W SKLEPIE, POZIOM PSA ZALEŻY
       wziąć lepszego, najpierw oddajesz obecnego).
     - Migracja zapisu: obecny pies zostaje bez zmian.
 
-NZ1. [P1] (właściciel 1.12, 18:50, DZIŚ) UNIKALNE NAZWY FERM - nie mogą
+ZROBIONE 14.2.0 - NZ1. [P1] (właściciel 1.12, 18:50, DZIŚ) UNIKALNE NAZWY FERM - nie mogą
     być dwie fermy o tej samej nazwie (bez względu na wielkość liter).
     Sprawdzenie na serwerze przy nadawaniu / zmianie nazwy; zajęta =
     komunikat. Istniejące duplikaty (jeśli są): zostawić, ale nowej
@@ -206,7 +208,7 @@ SIM1. (właściciel 1.12, 19:00, NASTĘPNE WDROŻENIE - nie dziś) SYMULACJE
     bankrutuje i co go zabija (lis, zaraza, pasza, ceny). Raport +
     propozycje zmian liczb do akceptacji. Właściciel też testuje ręcznie.
 
-OS1. [P1] (właściciel 1.12, 19:15, DZIŚ) STATYSTYKI W PANELU OSIĄGNIĘĆ.
+ZROBIONE 14.2.0 - OS1. [P1] (właściciel 1.12, 19:15, DZIŚ) STATYSTYKI W PANELU OSIĄGNIĘĆ.
     Dziś gra opisuje tylko NASTĘPNEGO psa do kupienia, a o psie, którego
     mamy, nic (zrzut: kurnik pokazuje „duży agresywny kundel... 60%”, a
     posiadany to „mały tchórzliwy kundel” bez opisu).
@@ -220,13 +222,13 @@ OS1. [P1] (właściciel 1.12, 19:15, DZIŚ) STATYSTYKI W PANELU OSIĄGNIĘĆ.
     - Obrazki psów na razie obecne ikonki (później do wymiany - P2/P3).
     - Te same statystyki psa w sklepie (PS1) przy każdym psie.
 
-PK1. [P1] (właściciel 1.12, 19:50, DZIŚ) BŁĄD: „Wyślij paszę” (magazyn,
+ZROBIONE 14.2.0 - PZROBIONE 14.2.0 - K1. [P1] (właściciel 1.12, 19:50, DZIŚ) BŁĄD: „Wyślij paszę” (magazyn,
     SendSheet) pokazuje ilość w ZŁOTÓWKACH („200 zł”), a ma być w KG
     („200 kg”). Sprawdzić też komunikaty po wysłaniu / odebraniu paszy
     i potwierdzenie - wszędzie kg. Przy okazji: w tytule okienka znak
     „?” spada sam do nowej linii po nazwie fermy - poprawić zawijanie.
 
-XZ1. [P1] (właściciel 1.12, 19:53, DZIŚ) PRZYCISK „X” W KAŻDYM OKIENKU.
+ZROBIONE 14.2.0 - XZ1. [P1] (właściciel 1.12, 19:53, DZIŚ) PRZYCISK „X” W KAŻDYM OKIENKU.
     Dziś np. Opcje nie mają sensownego zamykania - trzeba kliknąć obok.
     - KAŻDE wyskakujące okienko (Opcje, Panel admina, tempo, godziny,
       klawiatury kwoty / kodu, wysyłka, pytania Tak / Anuluj, nowa ferma,
@@ -236,18 +238,18 @@ XZ1. [P1] (właściciel 1.12, 19:53, DZIŚ) PRZYCISK „X” W KAŻDYM OKIENKU.
     - X = to samo co Anuluj / Zamknij (nic się nie zapisuje ani nie wysyła).
     - Test dymny: w każdym okienku jest X i zamyka je.
 
-WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
+ZROBIONE 14.2.0 - WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
     „Anuluj”. Ma być tak: wpisuję kod, klikam „Wczytaj” / „OK”, ferma się
     wczytuje i WSZYSTKIE okienka same się zamykają.
 
-GS1. [P1] (właściciel 1.12, 15:42) Panel admina -> „Godziny dnia i nocy”:
+ZROBIONE 14.2.0 - GS1. [P1] (właściciel 1.12, 15:42) Panel admina -> „Godziny dnia i nocy”:
     w trybie „według słońca” wiersze „Dzień od” / „Noc od” mają być
     ZABLOKOWANE i WYSZARZONE (godziny i przyciski - / + nieaktywne).
     Aktywne tylko w trybie „stałe godziny”. Zrzut: tryb według słońca,
     a godziny 7:00 / 21:00 dalej dają się zmieniać.
 
-BB1. [P1] (właściciel 1.12, 18:10; podniesione do P1 19:23) BALANS CZASU
+ZROBIONE 14.2.0 - BB1. [P1] (właściciel 1.12, 18:10; podniesione do P1 19:23) BALANS CZASU
     BUDOWY (kurnik, magazyn, inkubator, płot). Dziś przy obecnym tempie
     budowa trwa kilkanaście-kilkadziesiąt sekund (zrzut: inkubator
     „budowa 51 s”, płot 26 s, kurnik 32 s), a na kurę czeka się godzinami
@@ -268,11 +270,11 @@ BB1. [P1] (właściciel 1.12, 18:10; podniesione do P1 19:23) BALANS CZASU
     - Trwające budowy w zapisach graczy kończą się po staremu.
     - Test: czas budowy na zegarze = tabela wyżej przy domyślnym tempie.
 
-TX1. [P2] (właściciel 1.12, 16:53) Okienko „Tempo gry”: opis odsyła do
+ZROBIONE 14.2.0 - TX1. [P2] (właściciel 1.12, 16:53) Okienko „Tempo gry”: opis odsyła do
     „Wyślij na wszystkie fermy” „w Opcjach” - ten przycisk jest od 14.1.2
     w Panelu admina (heksagram). Poprawić napis (i podobne w godzinach dnia).
 
-SZ1. [P2] (właściciel 1.12, 16:53) Spokój po zarazie - zamiast stałych 3-6 dni
+ZROBIONE 14.2.0 - SZ1. [P2] (właściciel 1.12, 16:53) Spokój po zarazie - zamiast stałych 3-6 dni
     zegara (14.1.1, za długo, „głupie”): 1 DZIEŃ wytchnienia przy
     domyślnym tempie, POWIĄZANY z regulatorem zarazy (grupa „choroba”):
     szybsza zaraza = krótszy spokój, wolniejsza = dłuższy. Nadal dłuższy
@@ -299,7 +301,7 @@ TM1. ZASTĄPIONE PRZEZ TG1 (18:19). (właściciel 1.12, 16:53) NOWA SKALA mnożn
       poprawnie (stare wpisy w starej skali przeliczyć), nadrabianie
       offline bez skoków.
 
-PT1. [P2] (właściciel 1.12, 15:41) Przelew z panelu admina („Wyślij
+ZROBIONE 14.2.0 - PT1. [P2] (właściciel 1.12, 15:41) Przelew z panelu admina („Wyślij
     przelew”, okienko „Ile złotych dla fermy ...?”) - brak pola TYTUŁEM.
     Dodać wpisanie tytułu przelewu (jak u graczy w magazynie, do 40 znaków),
     tytuł ma dojść do odbiorcy. Zrzut: okienko z klawiaturą kwoty dla
@@ -343,7 +345,7 @@ P2/P3. OBRAZKI - reszta (po GR1 w 14.0): nowe miniaturki z Gemini mają
     i wszystkie koguty na wybiegu to dalej SVG. Nowe portrety brakują dla
     araukany, seramy, brahmy, feniksa. Gdy wszystko będzie: usunąć
     katalog propozycje/.
-C3. DZIENNIK FERMY (właściciel 30.11, 13:01 - rozszerza dawne C3).
+ZROBIONE 14.2.0 - C3. DZIENNIK FERMY (właściciel 30.11, 13:01 - rozszerza dawne C3).
     - Przycisk „Zobacz dziennik fermy” w panelu MAGAZYNU (dla każdego
       gracza). Kronika po powrocie zostaje, ale wszystko trafia też do
       dziennika na stałe.
@@ -360,7 +362,7 @@ C3. DZIENNIK FERMY (właściciel 30.11, 13:01 - rozszerza dawne C3).
     - Rotacja: trzymamy 7 dni - wpisy starsze niż tydzień znikają.
     - Zapis w stanie fermy (z limitem wielkości, żeby nie puchł zapis na
       serwerze) - widoczny na każdym urządzeniu.
-A12b. (z A12, zostało po 14.1.2) W części GLOBALNIE panelu admina dodać
+ZROBIONE 14.2.0 - A12b. (z A12, zostało po 14.1.2) W części GLOBALNIE panelu admina dodać
     (18:10: „na wszystkie” = na WSZYSTKIE fermy, bez wyjątków):
     dzień / noc / auto, lis i zaraza na WSZYSTKICH fermach naraz oraz
     dopłatę ARiMR wł./wył. (razem z GO1).
@@ -384,7 +386,7 @@ A12. ZROBIONE w 14.1.2 (1.12). (właściciel 30.11, 13:07) PANEL ADMINA zamiast 
       * Każda funkcja, która ma sens w obu miejscach (dzień / noc, lis,
         zaraza ...), jest w obu kategoriach.
     - Na fermie nie zostaje żaden przycisk admina poza heksagramem.
-GO1. (właściciel 30.11, 13:11) GAME OVER tylko wtedy, gdy realnie nie da
+ZROBIONE 14.2.0 - GO1. (właściciel 30.11, 13:11) GAME OVER tylko wtedy, gdy realnie nie da
     się grać dalej. Sprawdzić i poprawić Simulation.check_bankrupt:
     - Gra TRWA, dopóki ferma ma kury, które mogą dać jaja (kura + kogut tej
       rasy) - nawet przy 0 zł.
@@ -443,7 +445,7 @@ K1. (właściciel 30.11, 14:13 i 14:14) KRZAKI na wybiegu.
         (nad inkubatorem i nad sklepem).
       Lis ma się chować także w nowych krzakach i stamtąd się go wypłasza
       (BUSH_TAP_RADIUS, lista krzaków w farm.gd / fox.gd).
-ZW1. [P3] (właściciel 1.12, 18:14, zmiana 18:16, wdrażamy DZIŚ)
+ZROBIONE 14.2.0 - ZW1. [P3] (właściciel 1.12, 18:14, zmiana 18:16, wdrażamy DZIŚ)
     NIEPOCHOWANE ZWŁOKI WYWOŁUJĄ ZARAZĘ.
     - Zwłoki kur padłych na zarazę albo zabitych przez lisa, leżące
       niepochowane przez 1 DOBĘ (24 h prawdziwego czasu przy domyślnym
@@ -461,7 +463,7 @@ ZW1. [P3] (właściciel 1.12, 18:14, zmiana 18:16, wdrażamy DZIŚ)
     - Komunikat, dlaczego wybuchła zaraza, i ostrzeżenie wcześniej
       (np. kilka godzin przed: „pochowaj zwłoki, bo wybuchnie zaraza”).
 
-A13. [P3] (właściciel 30.11, 15:06; 1.12 18:14: aktualne, wdrażamy DZIŚ) „PARUVEX SP. Z O.O.” -
+ZROBIONE 14.2.0 - A13. [P3] (właściciel 30.11, 15:06; 1.12 18:14: aktualne, wdrażamy DZIŚ) „PARUVEX SP. Z O.O.” -
     odbiór padłych kur za pieniądze.
     - Obok łopaty (lewy dolny róg, widoczny tylko gdy leżą zwłoki) drugi
       okrągły przycisk: furgonetka z wielką parówką namalowaną na boku.

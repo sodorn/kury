@@ -81,6 +81,9 @@ static func build() -> Theme:
 	_apply_button(theme, "SellButton", GOLD)
 	theme.set_type_variation("CullButton", "Button")
 	_apply_button(theme, "CullButton", CULL_RED)
+	# 14.2.0 (PA1): panel admina - akcje na INNEJ fermie (niebieskie).
+	theme.set_type_variation("OtherFarmButton", "Button")
+	_apply_button(theme, "OtherFarmButton", Color("B9D8F0"))
 
 	_apply_line_edit(theme)
 

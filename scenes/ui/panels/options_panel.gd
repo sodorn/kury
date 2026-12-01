@@ -11,6 +11,8 @@ var _gear: Button
 var _hex: Button
 var _admin_sheet: PanelContainer
 var _admin_box: VBoxContainer
+var _switch_buttons := {}
+var _pin_button: Button
 var _dim: ColorRect
 var _sheet: PanelContainer
 var _version: Label
@@ -134,14 +136,10 @@ func _build_admin_sheet() -> void:
 	_admin_box.add_theme_constant_override("separation", 12)
 	scroll.add_child(_admin_box)
 
+	# 14.2.0 (PA1): LOKALNIE = tylko ferma admina; INNA FERMA = jedna wskazana
+	# (wybor z listy + Tak / Anuluj); GLOBALNIE = wszystkie fermy.
 	_admin_header("ADMIN_LOCAL_HEADER", "ADMIN_LOCAL_NOTE")
-	var local_grid := GridContainer.new()
-	local_grid.name = "Local"
-	local_grid.columns = 2
-	local_grid.add_theme_constant_override("h_separation", 10)
-	local_grid.add_theme_constant_override("v_separation", 10)
-	_admin_box.add_child(local_grid)
-	var local := [
+	_admin_grid("Local", &"BuyButton", [
 		["Money", "ADMIN_BTN_MONEY", func() -> void: Game.admin_add_money(1000.0)],
 		["Fox", "ADMIN_BTN_FOX", func() -> void: _admin_then(func() -> void: Game.admin_call_fox())],
 		["Plague", "ADMIN_BTN_PLAGUE", func() -> void: _admin_then(func() -> void: Game.admin_outbreak())],
@@ -149,23 +147,23 @@ func _build_admin_sheet() -> void:
 		["Day", "ADMIN_BTN_DAY", func() -> void: Daylight.force = 0],
 		["Night", "ADMIN_BTN_NIGHT", func() -> void: Daylight.force = 1],
 		["Auto", "ADMIN_BTN_AUTO", func() -> void: Daylight.force = -1],
+		["PinReset", "ADMIN_BTN_PIN_RESET_OWN", func() -> void:
+			_hud_dialog("_confirm", [tr("ADMIN_PIN_RESET_OWN_ASK"), func() -> void: Game.admin_reset_pin(Cloud.player_id)])],
+	])
+	_admin_header("ADMIN_OTHER_HEADER", "ADMIN_OTHER_NOTE")
+	_admin_grid("Other", &"OtherFarmButton", [
 		["FoxElsewhere", "ADMIN_BTN_FOX_ELSEWHERE", func() -> void:
-			_hud_dialog("_ask_farm", ["ADMIN_FOX_ELSEWHERE_TITLE", Game.admin_fox_elsewhere])],
+			_hud_dialog("_pick_and_confirm", ["ADMIN_FOX_ELSEWHERE_TITLE", "ADMIN_FOX_ELSEWHERE_ASK",
+					Game.admin_fox_elsewhere])],
 		["PlagueElsewhere", "ADMIN_BTN_PLAGUE_ELSEWHERE", func() -> void:
-			_hud_dialog("_ask_farm", ["ADMIN_PLAGUE_ELSEWHERE_TITLE", Game.admin_plague_elsewhere])],
-		["Curse", "ADMIN_BTN_CURSE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_CURSE_TITLE", "_ask_curse"])],
+			_hud_dialog("_pick_and_confirm", ["ADMIN_PLAGUE_ELSEWHERE_TITLE", "ADMIN_PLAGUE_ELSEWHERE_ASK",
+					Game.admin_plague_elsewhere])],
 		["Gift", "ADMIN_BTN_GIFT", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_GIFT_TITLE", "_ask_gift_amount"])],
-	]
-	for spec: Array in local:
-		var button := Button.new()
-		button.name = "Admin_" + String(spec[0])
-		button.text = tr(spec[1])
-		button.theme_type_variation = &"BuyButton"
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.custom_minimum_size = Vector2(0, 92)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(spec[2])
-		local_grid.add_child(button)
+		["Curse", "ADMIN_BTN_CURSE", func() -> void:
+			_hud_dialog("_pick_and_confirm", ["ADMIN_PICK_CURSE_TITLE", "ADMIN_CURSE_ASK", Game.admin_curse])],
+		["PinResetOther", "ADMIN_BTN_PIN_RESET", func() -> void:
+			_hud_dialog("_pick_and_confirm", ["ADMIN_PIN_RESET_TITLE", "ADMIN_PIN_RESET_ASK", Game.admin_reset_pin])],
+	])
 
 	_admin_header("ADMIN_GLOBAL_HEADER", "ADMIN_GLOBAL_NOTE")
 	var close_button := Button.new()
@@ -181,7 +179,57 @@ func _build_admin_sheet() -> void:
 		node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		node.custom_minimum_size = Vector2(0, 92)
 		_admin_box.add_child(node)
+	# 14.2.0 (A12b): dzien / noc / auto, lis i zaraza na WSZYSTKIE fermy.
+	_admin_grid("GlobalActions", &"SellButton", [
+		["AllDay", "ADMIN_ALL_DAY", func() -> void: _ask_global_action("ADMIN_ALL_DAY", func() -> void: Game.admin_global_day_night(0))],
+		["AllNight", "ADMIN_ALL_NIGHT", func() -> void: _ask_global_action("ADMIN_ALL_NIGHT", func() -> void: Game.admin_global_day_night(1))],
+		["AllAuto", "ADMIN_ALL_AUTO", func() -> void: _ask_global_action("ADMIN_ALL_AUTO", func() -> void: Game.admin_global_day_night(-1))],
+		["AllFox", "ADMIN_ALL_FOX", func() -> void: _ask_global_action("ADMIN_ALL_FOX", func() -> void: Game.admin_global_action("lis"))],
+		["AllPlague", "ADMIN_ALL_PLAGUE", func() -> void: _ask_global_action("ADMIN_ALL_PLAGUE", func() -> void: Game.admin_global_action("zaraza"))],
+	])
+	# 14.2.0 (KL1, GO1): przelaczniki calej gry - dzialaja OD RAZU (Tak / Anuluj).
+	for key: String in Czas.SWITCH_DEFAULTS:
+		var sw := Button.new()
+		sw.name = "Switch_" + key
+		sw.theme_type_variation = &"SellButton"
+		sw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sw.custom_minimum_size = Vector2(0, 92)
+		sw.pressed.connect(_ask_switch.bind(key, sw))
+		_admin_box.add_child(sw)
+		_switch_buttons[key] = sw
 	_admin_sheet.hide()
+
+
+func _admin_grid(grid_name: String, style: StringName, specs: Array) -> void:
+	var grid := GridContainer.new()
+	grid.name = grid_name
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_admin_box.add_child(grid)
+	for spec: Array in specs:
+		var button := Button.new()
+		button.name = "Admin_" + String(spec[0])
+		button.text = tr(spec[1])
+		button.theme_type_variation = style
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.custom_minimum_size = Vector2(0, 92)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(spec[2])
+		grid.add_child(button)
+
+
+func _ask_global_action(key: String, action: Callable) -> void:
+	_hud_dialog("_confirm", [tr("GLOBAL_ACTION_ASK") % tr(key), action])
+
+
+## 14.2.0 (KL1, GO1): Tak / Anuluj, potem przelacznik na wszystkie fermy.
+func _ask_switch(key: String, button: Button) -> void:
+	var on := Czas.switch_on(key)
+	var apply := func() -> void:
+		Game.admin_set_switch(key, not on)
+		_refresh_values()
+	_hud_dialog("_confirm", [tr("GLOBAL_SWITCH_ASK") % button.text, apply])
 
 
 func _admin_header(title_key: String, note_key: String) -> void:
@@ -288,6 +336,11 @@ func _build_sheet() -> void:
 	rename_button.text = tr("OPTIONS_RENAME")
 	rename_button.pressed.connect(open_rename)
 	box.add_child(rename_button)
+	# 14.2.0 (PN1): PIN fermy.
+	_pin_button = Button.new()
+	_pin_button.name = "Pin"
+	_pin_button.pressed.connect(func() -> void: _hud_dialog("open_pin_settings", []))
+	box.add_child(_pin_button)
 	# 13.8.0 (B2a): wczytanie fermy z kodu - przeniesione z panelu kurnika.
 	var load_button := Button.new()
 	load_button.name = "LoadCode"
@@ -584,6 +637,13 @@ func _refresh_hours() -> void:
 	_hours_mode.text = tr("HOURS_FIXED") if bool(h["stale"]) else tr("HOURS_SUN")
 	_hours_start.text = "%d:00" % int(h["od"])
 	_hours_end.text = "%d:00" % int(h["do"])
+	# 14.2.0 (GS1): wedlug slonca godziny sa wyszarzone i zablokowane.
+	var fixed := bool(h["stale"])
+	for value: Label in [_hours_start, _hours_end]:
+		var row := value.get_parent()
+		row.modulate = Color(1, 1, 1, 1.0 if fixed else 0.4)
+		for name: String in ["Minus", "Plus"]:
+			(row.get_node(name) as Button).disabled = not fixed
 
 
 func open_hours() -> void:
@@ -743,13 +803,15 @@ func open_rename() -> void:
 func confirm_rename() -> void:
 	if _rename == null:
 		return
-	Game.set_farm_name(_name_edit.text)
-	_rename.hide()
-	_refresh_values()
-	if Game.state.farm_name.is_empty():
-		Events.notice.emit(tr("HINT_FARM_UNNAMED"))
-	else:
-		Events.notice.emit(tr("HINT_FARM_RENAMED") % Game.state.farm_name)
+	Game.request_farm_name(_name_edit.text, func(named: bool) -> void:
+		if not named:
+			return
+		_rename.hide()
+		_refresh_values()
+		if Game.state.farm_name.is_empty():
+			Events.notice.emit(tr("HINT_FARM_UNNAMED"))
+		else:
+			Events.notice.emit(tr("HINT_FARM_RENAMED") % Game.state.farm_name))
 
 
 func is_renaming() -> bool:
@@ -758,6 +820,7 @@ func is_renaming() -> bool:
 
 func _refresh_values() -> void:
 	_hex.visible = Game.is_admin()
+	_pin_button.text = tr("OPTIONS_PIN_CHANGE") if Game.has_pin() else tr("OPTIONS_PIN_SET")
 	_tempo_button.visible = Game.is_admin()
 	_hours_button.visible = Game.is_admin()
 	_publish_button.visible = Game.is_admin()
@@ -767,6 +830,8 @@ func _refresh_values() -> void:
 		button.visible = Game.is_admin()
 		button.text = tr("GLOBAL_%s_%s" % [what.to_upper(), "OFF" if bool(st[what]) else "ON"])
 	_publish_button.text = tr("OPTIONS_PUBLISH_PENDING") if Game.admin_has_draft() else tr("OPTIONS_PUBLISH")
+	for key: String in _switch_buttons:
+		(_switch_buttons[key] as Button).text = tr("GLOBAL_SWITCH_%s_%s" % [key.to_upper(), "OFF" if Czas.switch_on(key) else "ON"])
 	_version.text = GameData.VERSION
 	_refresh_tempo()
 	_code.text = Cloud.player_id
@@ -779,11 +844,14 @@ func _refresh_tempo() -> void:
 	var now := Czas.current()
 	var game := float(now["tempo_gry"])
 	_tempo_now.text = "×%s" % _fmt_tempo(game)
+	# 14.2.0 (TG1): kazda grupa w czasie zegara (np. "leghorn znosi jajo co 5 min").
 	var lines: Array[String] = []
 	for group: String in Czas.GROUPS:
-		var factor := float((now["tempo"] as Dictionary).get(group, 1.0))
-		if not is_equal_approx(factor, 1.0):
-			lines.append("%s: ×%s" % [tr("TEMPO_GROUP_" + group.to_upper()), _fmt_tempo(game * factor)])
+		var nature := TempoSheet.reference_nature(group)
+		if nature <= 0.0:
+			continue
+		lines.append("%s %s" % [tr("TEMPO_REF_" + group.to_upper()),
+				NumberFormat.duration(nature / maxf(0.000001, Czas.factor(group)))])
 	_tempo_groups.text = "\n".join(lines)
 	_tempo_groups.visible = not lines.is_empty()
 

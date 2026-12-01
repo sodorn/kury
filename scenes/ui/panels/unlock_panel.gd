@@ -135,6 +135,11 @@ func _fill(breed: Dictionary) -> void:
 	var facts: PackedStringArray = []
 	for key: Variant in breed.get("facts", []):
 		facts.append("•  " + tr(String(key)))
+	# 14.2.0 (OS1): na karcie z panelu osiagniec - statystyki w czasie zegara.
+	if _card_mode:
+		facts.append("")
+		facts.append(tr("STATS_NOW_TITLE"))
+		facts.append_array(Game.breed_stats_lines(String(breed.get("id", ""))))
 	_facts.text = "\n".join(facts)
 	_facts.visible = not facts.is_empty()
 	_facts_title.visible = _facts.visible
