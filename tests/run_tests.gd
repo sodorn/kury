@@ -4676,6 +4676,16 @@ func _test_pin() -> void:
 	Game._on_cloud_pulled(payload, true, "434343")
 	Game._on_pin_fetched("434343", {}, true)
 	_check(Cloud.player_id == "434343" and wymagany.is_empty(), "PN1: ferma bez PIN-u wczytuje sie od razu")
+	# 14.2.3: ferma admina tez wymaga PIN-u.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.PIN_PATH))
+	wymagany.clear()
+	Game._force_pull = true
+	Game._restore_code = Game.ADMIN_CODE
+	Game._on_cloud_pulled(payload, true, Game.ADMIN_CODE)
+	Game._on_pin_fetched(Game.ADMIN_CODE, {"hash": Game.pin_hash(sol, "1357"), "salt": sol}, true)
+	_check(wymagany == [Game.ADMIN_CODE] and Cloud.player_id != Game.ADMIN_CODE,
+			"14.2.3: ferma admina z PIN-em pyta o PIN")
+	Game.cancel_pin()
 	# 14.2.2: klawiatura PIN-u - 4 pola, OK po 4 cyfrach.
 	var kp := CodeKeypad.new()
 	kp.code_length = Game.PIN_LENGTH

@@ -39,6 +39,8 @@ func _ready() -> void:
 	# Wczytanie farmy po kodzie konczy sie odpowiedzia serwera, a nie
 	# nacisnieciem przycisku — dlatego czekamy na nia tutaj.
 	Cloud.pulled.connect(_on_pulled)
+	# 14.2.3: zamykamy dopiero, gdy ferma naprawde wczytana (po PIN-ie).
+	Events.farm_loaded.connect(_on_farm_loaded)
 	if Game.should_show_intro():
 		_open()
 
@@ -113,12 +115,15 @@ func _show_status(text: String) -> void:
 
 
 ## Serwer odpowiedzial na proste o farme spod wpisanego kodu.
-func _on_pulled(payload: Dictionary, ok: bool, _for_player: String) -> void:
+func _on_pulled(_payload: Dictionary, _ok: bool, _for_player: String) -> void:
 	if not visible or not _choice.visible:
 		return
 	_load_button.disabled = false
-	if ok and (not payload.is_empty() or Game.is_admin()):
-		# Game juz podmienil stan; nie ma po co pokazywac kodu, gracz go zna.
+
+
+## 14.2.3: ferma wczytana z kodu (takze po podaniu PIN-u) - zamykamy ekran.
+func _on_farm_loaded() -> void:
+	if visible and _choice.visible:
 		_close()
 
 

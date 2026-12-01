@@ -442,8 +442,9 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 			Events.notice.emit(tr("HINT_SAVE_BROKEN"))
 		return
 	# 14.2.0 (PN1): ferma z PIN-em - najpierw PIN (chyba ze to urzadzenie
-	# go juz zna albo admin). Ferma czeka w `_pin_wait`.
-	if forced and not _pin_passed.has(for_player) and not is_admin_code(for_player) \
+	# go juz zna). Ferma czeka w `_pin_wait`.
+	# 14.2.3: PIN takze dla fermy admina (wlasciciel 1.12).
+	if forced and not _pin_passed.has(for_player) \
 			and Cloud.is_enabled() and (not Cloud.is_test_server() or pin_check_in_tests):
 		_pin_wait = {"code": for_player, "payload": payload, "stamp": Cloud.pulled_updated_at}
 		Cloud.fetch_pin(for_player)
