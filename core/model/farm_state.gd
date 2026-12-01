@@ -28,6 +28,8 @@ var day_start_hour: int = 7
 var day_end_hour: int = 20
 ## 13.8.0 (A2): dzien (day_index) ostatniej doplaty z ARiMR - raz na dobe.
 var subsidy_day: int = -1
+## 14.2.0 (GO1): dzien ostatniej DZIENNEJ doplaty (10 zl za kure).
+var daily_subsidy_day: int = -1
 
 
 ## Numer dnia kalendarzowego czasu polskiego (zimowego, jak Daylight).
