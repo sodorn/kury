@@ -1760,7 +1760,8 @@ func _test_bush_dog_rush() -> void:
 	var lis := lisy[0] as FarmFox
 	var krzak: Node2D = null
 	var best := INF
-	for bush_name: String in ["BushLeftTop", "BushRightTop", "BushLeftBottom", "BushRightBottom"]:
+	# 14.2.0 (K1): wszystkie krzaki, z ktorych wychodzi lis (takze nowe).
+	for bush_name: String in farm.BUSHES:
 		var bush := farm.get_node("Objects/" + bush_name) as Node2D
 		if bush.position.distance_to(lis.position) < best:
 			best = bush.position.distance_to(lis.position)
@@ -1940,6 +1941,9 @@ func _test_game_over_screen() -> void:
 	_check(over != null and not over.visible, "plansza GAME OVER czeka ukryta")
 	var code := Cloud.player_id
 	Game.game_over_enabled = true
+	# 14.2.0 (GO1): game over tylko przy wylaczonych doplatach ARiMR.
+	var sw_go := Czas.switches.duplicate()
+	Czas.set_switches({"doplaty": false}, false)
 	Game.state.chickens.clear()
 	Game.state.chicks.clear()
 	Game.state.incubating.clear()
@@ -1965,6 +1969,7 @@ func _test_game_over_screen() -> void:
 	_check(Game.state.hen_count() > 0 and Game.state.money > 3.0, "restart daje swieza ferme")
 	_check(Cloud.player_id == code, "kod fermy zostaje ten sam")
 	Game.game_over_enabled = false
+	Czas.set_switches(sw_go, false)
 
 
 ## Osiagniecia: gwiazdka w lewym gornym rogu, siatka kart ras, zdobyta karta
