@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.2.4 * format zapisu w wersji 11 * Godot 4.7.2
+gra w wersji 14.2.5 * format zapisu w wersji 12 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -1314,15 +1314,14 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
       Najmocniejsze ugryzienie (losowo rowno z przedzialu).
       uzycie: FarmState.dog_damage
 
-  pies[].zyje_min   [czas NATURY]
-      Najkrotsze zycie psa (np. "288 d"; na zegarku / tempo psa z czas.json).
-      Losowane przy zakupie rozkladem Gaussa: srodek przedzialu, odchylenie
-      1/4 szerokosci.
+  pies[].zyje_min_h   [h ZEGARA]
+      14.2.5: najkrotsze zycie psa w prawdziwych godzinach (bez tempa).
+      Losowane przy zakupie rozkladem Gaussa (srodek przedzialu).
       uzycie: FarmState.roll_dog_life
 
-  pies[].zyje_max   [czas NATURY]
-      Najdluzsze zycie psa. Po nim pies umiera (Simulation._advance_dog), plot
-      zostaje.
+  pies[].zyje_max_h   [h ZEGARA]
+      Najdluzsze zycie psa w godzinach. Po nim pies umiera
+      (Simulation._advance_dog).
       uzycie: FarmState.roll_dog_life
 ```
 
@@ -1615,11 +1614,11 @@ tego gra pokazuje stare teksty.
 Zapis to jeden dokument JSON (SaveGame.to_dict). Lokalnie lezy w
 user://save.json - w przegladarce Godot mapuje user:// na IndexedDB strony.
 Ten sam dokument jedzie na serwer jako pole payload. Aktualna wersja
-formatu: 11 (SaveGame.VERSION).
+formatu: 12 (SaveGame.VERSION).
 
 ```
   {
-    "version": 11,                 wersja FORMATU (nie gry)
+    "version": 12,                 wersja FORMATU (nie gry)
     "saved_at": 1795508306.0,     ostatnia POLICZONA chwila (unix, ZEGAR)
     "money": 1431.0, "feed": 1040.0, "days": 12, "day_fraction": 0.4,
     "eggs": {"leghorn": 40}, "egg_ages": {"leghorn": [...]},
@@ -2130,4 +2129,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.2.4.
+Koniec dokumentu - wygenerowano z wersji 14.2.5.

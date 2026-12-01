@@ -818,7 +818,7 @@ func roll_dog_life() -> void:
 	if ups.is_empty():
 		return
 	var cfg: Dictionary = ups[mini(dog_level, ups.size()) - 1]
-	# 13.7.0: czas natury (sekundy), na zegarku / tempo grupy "pies".
+	# 14.2.5: sekundy ZEGARA (data: zyje_min_h / zyje_max_h w godzinach).
 	var low := float(cfg.get("life_seconds_min", 864000.0))
 	var high := maxf(low, float(cfg.get("life_seconds_max", 864000.0)))
 	dog_life = clampf(randfn((low + high) / 2.0, maxf(1.0, (high - low) / 4.0)), low, high)

@@ -2650,8 +2650,8 @@ func dog_stats_text(level: int) -> String:
 	if quit > 0:
 		lines.append(tr("DOG_STAT_QUIT") % [quit, NumberFormat.amount_only(float(dog.get("quit_after", 0)))])
 	lines.append(tr("DOG_STAT_LIFE") % [
-		NumberFormat.duration(Czas.to_real("pies", float(dog.get("life_seconds_min", 0)))),
-		NumberFormat.duration(Czas.to_real("pies", float(dog.get("life_seconds_max", 0))))])
+		NumberFormat.duration(float(dog.get("life_seconds_min", 0))),
+		NumberFormat.duration(float(dog.get("life_seconds_max", 0)))])
 	lines.append(tr("DOG_STAT_NIGHT"))
 	lines.append(tr("DOG_STAT_FROM") % [dog_coop_from(level), NumberFormat.money(float(dog.get("price", 0)))])
 	return "\n".join(lines)

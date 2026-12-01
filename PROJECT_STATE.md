@@ -6,6 +6,8 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.2.5** (1.12.2026, zapis v12): życie psa w godzinach zegara
+  (rozbudowy.json pies.zyje_min_h / zyje_max_h).
 - Wersja **14.2.4** (1.12.2026): pomoc interwencyjna ARiMR jednorazowa.
 - Wersja **14.2.3** (1.12.2026): PIN wymagany też dla fermy admina; ekran
   startowy czeka na PIN.

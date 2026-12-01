@@ -150,8 +150,8 @@ def apply_upgrades(bal: dict, plik: dict) -> dict:
          "damage_min": int(lv["obrazenia_min"]), "damage_max": int(lv["obrazenia_max"]),
          "deaf_chance": float(lv["nie_slyszy_proc"]) / 100.0,
          "quit_chance": float(lv["tchorzy_proc"]) / 100.0, "quit_after": float(lv["tchorzy_po_s"]),
-         "life_days_min": real("pies", lv["zyje_min"]) / 86400.0,
-         "life_days_max": real("pies", lv["zyje_max"]) / 86400.0}
+         "life_days_min": float(lv["zyje_min_h"]) / 24.0,
+         "life_days_max": float(lv["zyje_max_h"]) / 24.0}
         for lv in plik["pies"]]
     return bal
 
