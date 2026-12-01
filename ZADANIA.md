@@ -107,6 +107,18 @@ TG1. [P1] (właściciel 1.12, 18:19) REGULATORY TEMPA W PRAWDZIWYM CZASIE
       i spokój po zarazie (SZ1) pokazać tak, jak naprawdę działają.
     - Wykonalne: tak (opinia Claude 18:19).
 
+PA1. [P1?] (właściciel 1.12, 18:23) PANEL ADMINA - TRZY KATEGORIE:
+    - LOKALNIE (zielone) = tylko ferma admina: +1000 zł, Przywołaj lisa,
+      Wywołaj zarazę, Zabij psa, Dzień / Noc / Dzień-noc auto.
+    - INNA FERMA (nowa kategoria pod LOKALNIE, osobny kolor) = jedna
+      wskazana ferma. Krótkie nazwy, z których od razu widać, że to cudza
+      ferma, np. „Lis na fermę…”, „Zaraza na fermę…”, „Przelew na fermę…”,
+      „Urok na fermę…” (+ PT1 tytuł przelewu).
+    - GLOBALNIE (złote) - bez zmian (+ A12b).
+    - WYBÓR FERMY Z LISTY wszędzie, gdzie admin robi coś na innej fermie
+      (lis, zaraza, przelew, urok) - jak w „Wyślij przelew” / „Rzuć urok”
+      (_pick_farm). Koniec z wpisywaniem kodu (_ask_farm) w tych akcjach.
+
 WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
     „Anuluj”. Ma być tak: wpisuję kod, klikam „Wczytaj” / „OK”, ferma się
