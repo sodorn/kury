@@ -43,9 +43,11 @@ dymny ze zrzutami), wdrożone i sprawdzone na gh-pages, gałąź vX.Y.Z.
    - K1 krzaki (górne do środka, nowe u góry i na dole, lis się w nich
      chowa).
    BB1 (czas budowy, P2) idzie do 14.2.0 razem z TM1 (ta sama skala).
+4. 14.4.0 - P3 (1.12, 18:14 - też dziś):
+   - A13 Paruvex (furgonetka z parówką, Janusz, +1 zł za kurę);
+   - ZW1 zwłoki niepochowane 6 h = zaraza.
 
-Na następny wieczór (za dużo na raz): A13 Paruvex (grafika furgonetki
-i animacja), C3 dziennik fermy, P2/P3 obrazki.
+Na następny wieczór (za dużo na raz): C3 dziennik fermy, P2/P3 obrazki.
 
  (zaakceptowany przez właściciela 20:26)
 
@@ -261,7 +263,17 @@ K1. (właściciel 30.11, 14:13 i 14:14) KRZAKI na wybiegu.
         (nad inkubatorem i nad sklepem).
       Lis ma się chować także w nowych krzakach i stamtąd się go wypłasza
       (BUSH_TAP_RADIUS, lista krzaków w farm.gd / fox.gd).
-A13. (właściciel 30.11, 15:06, NASTĘPNY RELEASE) „PARUVEX SP. Z O.O.” -
+ZW1. [P3] (właściciel 1.12, 18:14, wdrażamy DZIŚ) NIEPOCHOWANE ZWŁOKI
+    WYWOŁUJĄ ZARAZĘ. Zwłoki kur padłych na zarazę albo zabitych przez lisa,
+    jeśli leżą niepochowane dłużej niż 6 h, automatycznie wywołują zarazę
+    na fermie. Sprzątnięcie łopatą albo Paruvex (A13) przed upływem 6 h
+    = brak zarazy. Liczone zegarem, jak samo leżenie zwłok (dziś znikają
+    same po 24 h zegara - psucie.zwloki_leza_na_zegarku). Komunikat dla
+    gracza, dlaczego wybuchła. Ostrzeżenie wcześniej (np. „zwłoki leżą
+    już 5 h - pochowaj je”). Do potwierdzenia: czy także przy pełnym
+    szczepieniu (Z4 mówi, że wtedy zaraza nie wybucha).
+
+A13. [P3] (właściciel 30.11, 15:06; 1.12 18:14: aktualne, wdrażamy DZIŚ) „PARUVEX SP. Z O.O.” -
     odbiór padłych kur za pieniądze.
     - Obok łopaty (lewy dolny róg, widoczny tylko gdy leżą zwłoki) drugi
       okrągły przycisk: furgonetka z wielką parówką namalowaną na boku.
