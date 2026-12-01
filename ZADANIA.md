@@ -37,7 +37,8 @@ zrzutami, wdrożenie, sprawdzenie gh-pages, gałąź vX.Y.Z, release notes.
    - A13 Paruvex (furgonetka z parówką, Janusz, +1 zł za kurę);
    - ZW1 zwłoki niepochowane dobę = zaraza (także przy szczepieniu),
      nowy suwak w TG1; zwłoki nie znikają same.
-4. 14.4.0 - zaległe (jeśli starczy czasu; inaczej następny wieczór):
+4. 14.4.0 - PN1 kod PIN fermy (wersja w grze; ochrona serwerowa = D1).
+5. 14.5.0 - zaległe (jeśli starczy czasu; inaczej następny wieczór):
    - GO1 game over tylko gdy naprawdę koniec + przełącznik dopłaty ARiMR
      (GLOBALNIE, domyślnie włączona);
    - A12b GLOBALNIE: dzień / noc / auto, lis, zaraza na WSZYSTKIE fermy
@@ -115,6 +116,26 @@ PA1. [P1?] (właściciel 1.12, 18:23) PANEL ADMINA - TRZY KATEGORIE:
     - WYBÓR FERMY Z LISTY wszędzie, gdzie admin robi coś na innej fermie
       (lis, zaraza, przelew, urok) - jak w „Wyślij przelew” / „Rzuć urok”
       (_pick_farm). Koniec z wpisywaniem kodu (_ask_farm) w tych akcjach.
+
+PN1. (właściciel 1.12, 18:26) KOD PIN FERMY.
+    - Opcje -> „Zabezpiecz kodem PIN”: gracz wpisuje 4 cyfry (dwa razy),
+      OK. Bez PIN-u ferma otwarta jak dziś.
+    - Wczytanie fermy z kodem na innym urządzeniu (albo po wyczyszczeniu
+      przeglądarki) = trzeba podać PIN; zły PIN = nie wchodzi. Urządzenie,
+      na którym PIN podano poprawnie, pamięta go (bez pytania co chwilę).
+    - Opcje: „Zmień PIN” / „Usuń PIN” (z podaniem starego).
+    - Panel admina: LOKALNIE i INNA FERMA (lista ferm) -> „Reset PIN-u”
+      (Tak / Anuluj): PIN znika, ferma otwarta, właściciel może nadać nowy.
+    - PIN zapisany jako skrót (hash z solą), nie jawnie.
+    - Limit prób (np. 5 złych -> 15 min blokady), bo 4 cyfry to tylko
+      10 000 kombinacji.
+    - POZIOM OCHRONY (wyjaśnione właścicielowi 18:26): wersja w grze
+      zatrzymuje zwykłych graczy, ale klucz bazy jest publiczny w grze,
+      więc ktoś z wiedzą techniczną ominie PIN przez API. Pełna ochrona =
+      sprawdzanie PIN-u na serwerze (funkcje Supabase + zablokowanie
+      bezpośredniego odczytu / zapisu tabeli, SQL do uruchomienia przez
+      właściciela; przelewy, rozkazy i automaty trzeba przepiąć) - to
+      część D1, większa robota.
 
 WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
