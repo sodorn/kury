@@ -27,6 +27,9 @@ zrzutami, wdrożenie, sprawdzenie gh-pages, gałąź vX.Y.Z, release notes.
    - PA1 panel admina: LOKALNIE / INNA FERMA / GLOBALNIE, wybór fermy
      z listy wszędzie; PT1 tytuł przelewu admina (to samo okienko).
    - LS1 sprawdzić lisa przy płocie (P1) i naprawić, jeśli źle losuje.
+1b. 14.1.4 - P1:
+   - PS1 psy w sklepie, poziom psa zależy od kurnika, kurnik bez psa;
+   - NZ1 unikalne nazwy ferm.
 2. 14.2.0 - P1/P2, czas gry (zapis v11):
    - najpierw odczyt AKTUALNYCH ustawień admina z bazy (automat w Actions,
      tylko odczyt) = nowe wartości domyślne;
@@ -161,6 +164,25 @@ LS1. [P1] (właściciel 1.12, 18:37) SPRAWDZIĆ LISA PRZY PŁOCIE. Na fermie
     dzień / noc (według zegara mogła być noc, a gra liczyła dzień - noc
     to kurnik, nie płot), pies, czy to zwykły pech (test statystyczny
     na wielu wizytach).
+
+PS1. [P1] (właściciel 1.12, 18:50, DZIŚ) PSY W SKLEPIE, POZIOM PSA ZALEŻY
+    OD POZIOMU KURNIKA (koniec ścieżki kundel -> kundel -> ... po śmierci).
+    - Psy znikają z panelu kurnika („Kup psa”), są w SKLEPIE na samym dole
+      listy, pod kurami - działają jak kury: za niski poziom kurnika =
+      pies wyszarzony (z napisem, od którego poziomu).
+    - Każdego dostępnego psa można kupić od razu (bez kupowania
+      słabszych). Brak psa też jest OK.
+    - Kurnik (poziom 1-10) -> pies: stary głuchy kundel 1, mały tchórzliwy
+      kundel 2, duży agresywny kundel 3, owczarek niemiecki 6, kangal 8.
+    - Pies umrze -> kupujesz w sklepie dowolnego dostępnego (np. od razu
+      owczarka przy kurniku 6+).
+    - Migracja zapisu: obecny pies zostaje bez zmian.
+
+NZ1. [P1] (właściciel 1.12, 18:50, DZIŚ) UNIKALNE NAZWY FERM - nie mogą
+    być dwie fermy o tej samej nazwie (bez względu na wielkość liter).
+    Sprawdzenie na serwerze przy nadawaniu / zmianie nazwy; zajęta =
+    komunikat. Istniejące duplikaty (jeśli są): zostawić, ale nowej
+    zajętej nazwy nadać się nie da.
 
 WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
@@ -462,7 +484,8 @@ G3. Wymagane przed G1/G2: logowanie (D1) i funkcja po stronie serwera
     (RPC), która sprawdza nadawcę i pilnuje limitów.
 G4. Kolejka rozkazów: osobna tabela "orders" zamiast jednego wiersza na
     rodzaj i fermę (dziś dwa prezenty przed wejściem -> dochodzi ostatni).
-G5. Nazwy ferm: filtr brzydkich słów i unikalność.
+G5. (właściciel 1.12, 18:50) Filtr brzydkich słów - ODRZUCONE (dopisek
+    Claude, właściciel go nie chciał). Unikalność nazw -> NZ1 (dziś).
 
 ## ODRZUCONE
 

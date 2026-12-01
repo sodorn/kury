@@ -186,7 +186,7 @@ F4. Obrońca droższy od owczarka: alpaka albo gęsi (nie głuszec —
 F5. Jednorazowa pomoc „sąsiad myśliwy” jako nagroda, nie za gotówkę.
 F6. Dwie mapy, minigra z głuszcem — dopiero po wszystkim powyżej.
 F7. APK na Androida — brak Android SDK w środowisku Claude.
-F8. Zdjęcia ras w sklepie — brak plików.
+F8. ODRZUCONE (właściciel 1.12, 18:50) - zdjęcia ras w sklepie, zostaje jak jest.
 
 ## LOG STANU FERMY W BAZIE (właściciel 30.11, 20:17)
 
