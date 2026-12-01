@@ -359,9 +359,10 @@ static func _advance_disease(state: FarmState, step: float, out: Dictionary, bud
 			_end_outbreak(state, out)
 		return
 
-	# 3. Spokoj po ognisku: 3-12 godzin bez rzucania kostka.
+	# 3. Spokoj po ognisku. 14.1.1 (wlasciciel 1.12): liczony ZEGAREM -
+	#    co najmniej 3 prawdziwe dni (czas.json), bez wzgledu na tempo gry.
 	if state.disease_calm > 0.0:
-		state.disease_calm = maxf(0.0, state.disease_calm - real)
+		state.disease_calm = maxf(0.0, state.disease_calm - real / maxf(0.0001, Czas.factor("choroba")))
 		return
 
 	# 4. Karencja na starcie gry (wiek farmy przeliczony na czas natury).
@@ -510,7 +511,7 @@ static func _pick_chick_for_infection(state: FarmState, breed_id: String) -> Chi
 
 
 ## Koniec ogniska: wszystkie zarazone padly albo poszly do McDonalda i nie ma
-## kogo wiecej zarazic. Potem 3-12 godzin spokoju.
+## kogo wiecej zarazic. Potem spokoj: 3-6 PRAWDZIWYCH dni (zegar, 14.1.1).
 static func _end_outbreak(state: FarmState, out: Dictionary) -> void:
 	var disease: Dictionary = GameData.balance().get("disease", {})
 	var low := maxf(0.0, float(disease.get("calm_seconds_min", 518400.0)))

@@ -160,8 +160,8 @@
 		"smierc_chorej_po": "4 h",
 		"zarazanie_co": "48 min",
 		"zarazanie_najszybciej_co": "48 s",
-		"spokoj_po_ognisku_min": "6 d",
-		"spokoj_po_ognisku_max": "24 d",
-		"_opis": "szansa_na_dobe: pary [liczba ptakow, szansa wybuchu na dobe w naturze], miedzy punktami liniowo; powyzej 50 ptakow rosnie wykladniczo (balance.json disease.exp_*)."
+		"spokoj_po_ognisku_min": "3 d",
+		"spokoj_po_ognisku_max": "6 d",
+		"_opis": "spokoj_po_ognisku_*: CZAS ZEGARA (prawdziwe dni, bez tempa) - od 14.1.1 (wlasciciel 1.12: co najmniej 3 realne dni). szansa_na_dobe: pary [liczba ptakow, szansa wybuchu na dobe w naturze], miedzy punktami liniowo; powyzej 50 ptakow rosnie wykladniczo (balance.json disease.exp_*)."
 	}
 }

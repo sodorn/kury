@@ -17,6 +17,7 @@ var _tempo_sheet: TempoSheet
 var _tempo_button: Button
 var _hours_button: Button
 var _publish_button: Button
+var _global_buttons := {}
 var _code_sheet: PanelContainer
 var _tempo_now: Label
 var _tempo_groups: Label
@@ -162,6 +163,17 @@ func _build_sheet() -> void:
 		Game.admin_publish()
 		_refresh_values())
 	box.add_child(_publish_button)
+	# 14.1.1 (wlasciciel 1.12): zatrzymanie, blokada logowania i wylaczenie
+	# gry - dzialaja OD RAZU na wszystkie fermy (z potwierdzeniem).
+	for what: String in ["pauza", "blokada", "wylaczenie"]:
+		var global := Button.new()
+		global.name = "Global_" + what
+		global.theme_type_variation = &"SellButton"
+		global.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var key := what
+		global.pressed.connect(func() -> void: _ask_global(key))
+		box.add_child(global)
+		_global_buttons[what] = global
 	var note := Label.new()
 	note.theme_type_variation = &"NoteLabel"
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -489,6 +501,46 @@ func open_new_farm() -> void:
 	_new_farm_sheet.show()
 
 
+## Potwierdzenie przycisku globalnego (Tak / Anuluj).
+func _ask_global(what: String) -> void:
+	var on := not bool(Game.admin_global_state()[what])
+	var old := get_node_or_null("GlobalAsk")
+	if old != null:
+		old.queue_free()
+	var ask := PanelContainer.new()
+	ask.name = "GlobalAsk"
+	ask.theme_type_variation = &"SheetPanel"
+	ask.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	ask.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	ask.grow_vertical = Control.GROW_DIRECTION_BOTH
+	ask.custom_minimum_size = Vector2(800, 0)
+	add_child(ask)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 18)
+	ask.add_child(box)
+	var text := Label.new()
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.text = tr("GLOBAL_%s_ASK_%s" % [what.to_upper(), "ON" if on else "OFF"])
+	box.add_child(text)
+	var yes := Button.new()
+	yes.name = "Yes"
+	yes.theme_type_variation = &"SellButton"
+	yes.text = tr("DIALOG_YES")
+	yes.custom_minimum_size = Vector2(0, 96)
+	yes.pressed.connect(func() -> void:
+		Game.admin_set_global(what, on)
+		ask.queue_free()
+		_refresh_values())
+	box.add_child(yes)
+	var no := Button.new()
+	no.name = "Cancel"
+	no.text = tr("DIALOG_CANCEL")
+	no.custom_minimum_size = Vector2(0, 96)
+	no.pressed.connect(ask.queue_free)
+	box.add_child(no)
+
+
 func open_code() -> void:
 	if _code_sheet == null:
 		_build_code_sheet()
@@ -540,6 +592,11 @@ func _refresh_values() -> void:
 	_tempo_button.visible = Game.is_admin()
 	_hours_button.visible = Game.is_admin()
 	_publish_button.visible = Game.is_admin()
+	var st := Game.admin_global_state()
+	for what: String in _global_buttons:
+		var button: Button = _global_buttons[what]
+		button.visible = Game.is_admin()
+		button.text = tr("GLOBAL_%s_%s" % [what.to_upper(), "OFF" if bool(st[what]) else "ON"])
 	_publish_button.text = tr("OPTIONS_PUBLISH_PENDING") if Game.admin_has_draft() else tr("OPTIONS_PUBLISH")
 	_version.text = GameData.VERSION
 	_refresh_tempo()

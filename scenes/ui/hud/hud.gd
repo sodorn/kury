@@ -26,6 +26,8 @@ func _ready() -> void:
 	_root.move_child(shovel, _root.get_node("AchievementsPanel").get_index())
 	# 13.8.0 (B3): samouczek nad wszystkim.
 	_root.add_child(Tutorial.new())
+	# 14.1.1: zaslona globalnej pauzy / blokady / wylaczenia - nad wszystkim.
+	_root.add_child(FrozenOverlay.new())
 	_refresh()
 
 

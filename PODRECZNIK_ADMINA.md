@@ -43,6 +43,39 @@ Automaty w zakładce **Actions** repozytorium (Run workflow):
 | Sprawdz zapis warunkowy | próba zapisu warunkowego na prawdziwej bazie |
 | Utrzymaj baze Supabase przy zyciu | codzienne zapytanie, żeby darmowy projekt nie zasnął |
 
+## 1a. Zatrzymanie gry, blokada logowania, wyłączenie (od 14.1.1)
+
+W Opcjach fermy admina są trzy przyciski. Działają OD RAZU na wszystkie
+fermy (gry sprawdzają co 15 s), każdy pyta Tak / Anuluj:
+
+- **Zatrzymaj grę globalnie** — czas na wszystkich fermach staje. Gracze
+  widzą zasłonę „Gra wstrzymana przez admina” i nic nie zrobią. Po
+  wznowieniu czas zatrzymania nie liczy się do niczego — także graczom,
+  których wtedy nie było w grze.
+- **Zablokuj logowanie** — gracze widzą „przerwa techniczna” i nie wejdą
+  (nowi też nie). Czas stoi.
+- **Wyłącz grę** — wszystkie otwarte gry zapisują się, po 20 s serwer robi
+  kopię zapasową wszystkich ferm, gra stoi. Wynik kopii pokaże się
+  w okienku.
+
+Ten sam przycisk włącza z powrotem (napis się zmienia). Czas stoi, dopóki
+choć jedno z trzech jest włączone. Twoja ferma admina też stoi, ale Ty
+widzisz wszystko i możesz grę wznowić.
+
+### Jednorazowo: żeby „Wyłącz grę” mogło zrobić kopię
+
+Kopię robi funkcja `public.snapshot_ferm()` (rozdział 6). Gra wywołuje ją
+z kluczem publicznym, więc trzeba jej na to pozwolić. Supabase → SQL Editor
+→ wklej i **Run**:
+
+```sql
+alter function public.snapshot_ferm() security definer;
+grant execute on function public.snapshot_ferm() to anon;
+```
+
+Oczekiwany wynik: „Success. No rows returned”. Bez tego „Wyłącz grę”
+działa, ale okienko powie, że kopia nie wyszła — zostają kopie godzinowe.
+
 ## 2. Przywróć fermę z kopii (GitHub Actions, od 13.8.0)
 
 Kopie robi baza co godzinę (rozdział 6), trzyma 7 dni. Automat „Przywróć

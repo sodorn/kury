@@ -584,6 +584,30 @@ func check_transfers() -> void:
 		http.queue_free()
 
 
+## 14.1.1: kopia wszystkich ferm na serwerze (funkcja public.snapshot_ferm
+## przez RPC). Wymaga jednorazowego SQL (PODRECZNIK_ADMINA.md, rozdzial 6).
+signal snapshot_done(ok: bool, info: String)
+
+
+func run_snapshot() -> void:
+	if not is_enabled():
+		snapshot_done.emit(false, "serwer wylaczony")
+		return
+	var http := HTTPRequest.new()
+	http.timeout = 30.0
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				http.queue_free()
+				var ok := result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300
+				snapshot_done.emit(ok, _body_text(body).left(120) if ok else "HTTP %d %s" % [status, _body_text(body).left(120)]))
+	var url := "%s/rest/v1/rpc/snapshot_ferm" % _base_url()
+	if http.request(url, _headers(), HTTPClient.METHOD_POST, "{}") != OK:
+		http.queue_free()
+		snapshot_done.emit(false, "nie wyslano zapytania")
+
+
 ## Sprawdza, czy ktos (admin) nie wyslal rozkazu `kind` na te ferme.
 func check_order(kind: String) -> void:
 	if not is_enabled() or player_id.is_empty():

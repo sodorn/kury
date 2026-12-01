@@ -465,6 +465,33 @@ func _test_options() -> void:
 	await _frames(3)
 	_check(bool(Czas.hours["stale"]) != was_fixed and Daylight.fixed_hours == bool(Czas.hours["stale"]),
 			"13.8.1: Wyslij - godziny dzialaja od razu u admina")
+	# 14.1.1: przyciski globalne admina + zaslona u gracza.
+	var gp := panel.find_child("Global_pauza", true, false) as Button
+	_check(gp != null and gp.visible and panel.find_child("Global_wylaczenie", true, false) != null,
+			"admin: Zatrzymaj gre / Zablokuj logowanie / Wylacz gre")
+	if gp != null:
+		gp.pressed.emit()
+		await _frames(3)
+		_shot("admin_pauza_pytanie.png")
+		var gask := panel.find_child("GlobalAsk", true, false)
+		_check(gask != null and gask.find_child("Yes", true, false) != null, "pauza: potwierdzenie Tak / Anuluj")
+		if gask != null:
+			gask.queue_free()
+	Cloud.player_id = real_code
+	var t0 := Time.get_unix_time_from_system()
+	Czas.set_pause_state([[t0 - 5.0, 0.0]], true, false, false, false)
+	var overlay := _main.find_child("FrozenOverlay", true, false) as FrozenOverlay
+	if overlay != null:
+		overlay.refresh()
+	await _frames(3)
+	_check(overlay != null and overlay.visible, "gracz widzi zaslone pauzy")
+	_shot("gracz_pauza.png")
+	Czas.set_pause_state([], false, false, false, false)
+	if overlay != null:
+		overlay.refresh()
+	await _frames(2)
+	_check(overlay != null and not overlay.visible, "po wznowieniu zaslona znika")
+	Cloud.player_id = Game.ADMIN_CODE
 	Czas.set_hours({"stale": false, "od": 7, "do": 20}, false)
 	Game.apply_day_hours()
 	Game.admin_draft.clear()
