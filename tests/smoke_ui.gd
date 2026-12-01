@@ -512,6 +512,17 @@ func _test_options() -> void:
 	await _frames(3)
 	_check(overlay != null and overlay.visible, "gracz widzi zaslone pauzy")
 	_shot("gracz_pauza.png")
+	# 14.2.1: z zaslony da sie wejsc tylko na ferme admina.
+	if overlay != null:
+		(overlay.find_child("AdminLogin", true, false) as Button).pressed.emit()
+		await _frames(3)
+		var akp := overlay.find_child("AdminKeypad", true, false) as CodeKeypad
+		_check(akp != null and akp.is_visible_in_tree(), "14.2.1: zaslona ma wejscie admina")
+		if akp != null:
+			akp.submitted.emit("123456")
+			await _frames(2)
+			_check(Cloud.player_id == real_code, "14.2.1: inny kod niz 000000 nie wchodzi")
+		_shot("gracz_pauza_admin.png")
 	Czas.set_pause_state([], false, false, false, false)
 	if overlay != null:
 		overlay.refresh()

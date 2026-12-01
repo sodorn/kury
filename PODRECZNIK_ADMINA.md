@@ -74,7 +74,8 @@ fermy (gry sprawdzają co 15 s), każdy pyta Tak / Anuluj:
   wznowieniu czas zatrzymania nie liczy się do niczego — także graczom,
   których wtedy nie było w grze.
 - **Zablokuj logowanie** — gracze widzą „przerwa techniczna” i nie wejdą
-  (nowi też nie). Czas stoi.
+  (nowi też nie). Czas stoi. Od 14.2.1 na zasłonie jest „Wejście admina” – wpuszcza
+  tylko na fermę 000000, żebyś mógł odblokować grę.
 - **Wyłącz grę** — wszystkie otwarte gry zapisują się, po 20 s serwer robi
   kopię zapasową wszystkich ferm, gra stoi. Wynik kopii pokaże się
   w okienku.
