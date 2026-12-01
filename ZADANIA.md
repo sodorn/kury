@@ -38,7 +38,8 @@ przechodzi na następny wieczór):
     obecny pies opisany.
 8. TG1 suwaki tempa w czasie zegara (najpierw odczyt AKTUALNYCH ustawień
    admina z bazy = domyślne), przycisk „Domyślne”.
-9. BB1 czasy budowy 10 min ... 6 h, płot połowa (załatwia PL1b).
+9. BB1 (P1) czasy budowy 10 min ... 24 h (najwyższy kilka razy dłużej
+   niż wylęg + dorastanie kury), płot połowa (załatwia PL1b).
 10. SZ1 spokój po zarazie 1 dzień.
 11. C3 DZIENNIK FERMY w ograniczonym zakresie (właściciel 19:03: DZIŚ,
     pomoże w weryfikacji) - najważniejsze zdarzenia z godziną, 7 dni.
@@ -221,21 +222,26 @@ GS1. [P1] (właściciel 1.12, 15:42) Panel admina -> „Godziny dnia i nocy”:
     Aktywne tylko w trybie „stałe godziny”. Zrzut: tryb według słońca,
     a godziny 7:00 / 21:00 dalej dają się zmieniać.
 
-BB1. [P2] (właściciel 1.12, 18:10) REVIEW I BALANS CZASU BUDOWY (kurnik,
-    magazyn, inkubator, płot). Dziś przy x384 budynek stawia się w
-    kilkadziesiąt sekund - za szybko. Cel: czas ZEGARA przy domyślnym
-    tempie (po TM1 = obecne ustawienia admina), najniższe bardzo krótko,
-    najwyższe bardzo długo. Propozycja (poziom budowany 1..9):
-    - kurnik / magazyn / inkubator: 10 min, 20 min, 40 min, 1 h, 1 h 15 min,
-      1 h 30 min, 2 h 30 min, 4 h, 6 h;
-    - płot = połowa budynku: 5 min, 10 min, 20 min, 30 min, 38 min, 45 min,
-      1 h 15 min, 2 h, 3 h.
-    - Tempo całej gry i grupa „budowy” dalej skracają / wydłużają te czasy
-      (główne tempo wpływa na wszystko, grupy niezależnie na swój element).
-    - W rozbudowy.json zapisać jako czas natury = czas zegara x domyślne
-      tempo, albo przejść na czas zegara przy tempie domyślnym - wybrać
-      prostsze; test: czas budowy na zegarze = tabela wyżej.
-    - Trwające budowy w zapisach graczy zostawić (kończą się po staremu).
+BB1. [P1] (właściciel 1.12, 18:10; podniesione do P1 19:23) BALANS CZASU
+    BUDOWY (kurnik, magazyn, inkubator, płot). Dziś przy obecnym tempie
+    budowa trwa kilkanaście-kilkadziesiąt sekund (zrzut: inkubator
+    „budowa 51 s”, płot 26 s, kurnik 32 s), a na kurę czeka się godzinami
+    - bez sensu.
+    - Punkt odniesienia (obecne tempo, szacunek z czas.json przy x384 i
+      grupach 24 - do potwierdzenia odczytem z bazy): wylęg ok. 33 min,
+      dorastanie ok. 3,3 h (leghorn) ... 6,6 h (jedwabista), czyli kura
+      „od jaja” ok. 4-7 h.
+    - Zasada: każdy kolejny poziom dłużej; najwyższy WIELOKROTNIE dłużej
+      niż wylęg + dorastanie kury.
+    - Czasy ZEGARA przy domyślnym tempie, poziom budowany 2..10:
+      kurnik / magazyn / inkubator: 10 min, 20 min, 45 min, 1 h 30 min,
+      3 h, 5 h, 8 h, 14 h, 24 h;
+      płot (połowa): 5 min, 10 min, 23 min, 45 min, 1 h 30 min, 2 h 30 min,
+      4 h, 7 h, 12 h.
+    - Główne tempo gry i suwak „budowy” (TG1) dalej je skracają /
+      wydłużają. W TG1 wartość wzorcowa: „Kurnik poz. 2: 10 min”.
+    - Trwające budowy w zapisach graczy kończą się po staremu.
+    - Test: czas budowy na zegarze = tabela wyżej przy domyślnym tempie.
 
 TX1. [P2] (właściciel 1.12, 16:53) Okienko „Tempo gry”: opis odsyła do
     „Wyślij na wszystkie fermy” „w Opcjach” - ten przycisk jest od 14.1.2
