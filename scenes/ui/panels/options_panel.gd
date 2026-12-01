@@ -11,6 +11,7 @@ var _gear: Button
 var _hex: Button
 var _admin_sheet: PanelContainer
 var _admin_box: VBoxContainer
+var _switch_buttons := {}
 var _dim: ColorRect
 var _sheet: PanelContainer
 var _version: Label
@@ -173,6 +174,16 @@ func _build_admin_sheet() -> void:
 		node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		node.custom_minimum_size = Vector2(0, 92)
 		_admin_box.add_child(node)
+	# 14.2.0 (KL1, GO1): przelaczniki calej gry - dzialaja OD RAZU (Tak / Anuluj).
+	for key: String in Czas.SWITCH_DEFAULTS:
+		var sw := Button.new()
+		sw.name = "Switch_" + key
+		sw.theme_type_variation = &"SellButton"
+		sw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sw.custom_minimum_size = Vector2(0, 92)
+		sw.pressed.connect(_ask_switch.bind(key, sw))
+		_admin_box.add_child(sw)
+		_switch_buttons[key] = sw
 	_admin_sheet.hide()
 
 
@@ -193,6 +204,15 @@ func _admin_grid(grid_name: String, style: StringName, specs: Array) -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(spec[2])
 		grid.add_child(button)
+
+
+## 14.2.0 (KL1, GO1): Tak / Anuluj, potem przelacznik na wszystkie fermy.
+func _ask_switch(key: String, button: Button) -> void:
+	var on := Czas.switch_on(key)
+	var apply := func() -> void:
+		Game.admin_set_switch(key, not on)
+		_refresh_values()
+	_hud_dialog("_confirm", [tr("GLOBAL_SWITCH_ASK") % button.text, apply])
 
 
 func _admin_header(title_key: String, note_key: String) -> void:
@@ -787,6 +807,8 @@ func _refresh_values() -> void:
 		button.visible = Game.is_admin()
 		button.text = tr("GLOBAL_%s_%s" % [what.to_upper(), "OFF" if bool(st[what]) else "ON"])
 	_publish_button.text = tr("OPTIONS_PUBLISH_PENDING") if Game.admin_has_draft() else tr("OPTIONS_PUBLISH")
+	for key: String in _switch_buttons:
+		(_switch_buttons[key] as Button).text = tr("GLOBAL_SWITCH_%s_%s" % [key.to_upper(), "OFF" if Czas.switch_on(key) else "ON"])
 	_version.text = GameData.VERSION
 	_refresh_tempo()
 	_code.text = Cloud.player_id

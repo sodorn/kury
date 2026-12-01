@@ -93,6 +93,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"fox_night_at": state.fox_night_at,
 		"outbreak_saved": state.outbreak_saved,
 		"disease_calm": state.disease_calm,
+		"outbreak_pierce": state.outbreak_pierce,
 		"fox_visit_left": state.fox_visit_left,
 		"fox_pending": state.fox_pending,
 		"event_dry": state.event_dry,
@@ -199,6 +200,7 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.fox_night_at = maxf(0.0, float(data.get("fox_night_at", 0.0)))
 	state.outbreak_saved = maxi(0, int(data.get("outbreak_saved", 0)))
 	state.disease_calm = maxf(0.0, float(data.get("disease_calm", 0.0)))
+	state.outbreak_pierce = bool(data.get("outbreak_pierce", false)) and state.outbreak_on
 	state.fox_massacre = false
 	state.rooster_hints = Dictionary(data.get("rooster_hints", {}))
 	# Licznik suchych minut przenosi sie przez zapis — na tym polega narastanie

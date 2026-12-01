@@ -195,7 +195,14 @@ func _report(result: Dictionary) -> void:
 	# Choroba (12.20): okienko tylko przy WYBUCHU ogniska. Kolejne zarazenia
 	# co minute widac na wybiegu (zielona poswiata), wiec okienko co minute
 	# byloby tylko zawalidroga.
-	if int(result.get("outbreak", 0)) > 0:
+	# 14.2.0 (ZW1): ostrzezenie przed zaraza od zwlok i sama zaraza od zwlok.
+	if int(result.get("corpse_warning", 0)) > 0:
+		Events.notice.emit(tr("HINT_CORPSE_WARNING") % NumberFormat.duration(Czas.to_real("zwloki",
+				float(GameData.balance().get("disease", {}).get("corpse_warn_seconds", 0.0)))))
+	if int(result.get("corpse_plague", 0)) > 0:
+		Events.alert.emit(tr("ALERT_CORPSE_PLAGUE_TITLE"), tr("ALERT_CORPSE_PLAGUE_BODY") % _breed_name(
+				String(result.get("outbreak_breed", state.outbreak_breed))))
+	elif int(result.get("outbreak", 0)) > 0:
 		Events.alert.emit(tr("ALERT_SICK_TITLE"), tr("ALERT_SICK_BODY") % _breed_name(
 				String(result.get("outbreak_breed", state.outbreak_breed))))
 		Events.resources_changed.emit()
@@ -605,6 +612,11 @@ func _on_settings_fetched(payload: Dictionary, ok: bool) -> void:
 			# Gra staje (albo jest wylaczana) - zapis od razu, zeby byl swiezy.
 			if Czas.frozen_now() and not was_frozen and state != null:
 				save()
+		# 14.2.0 (KL1, GO1): przelaczniki calej gry.
+		var sw := Czas.normalize_switches(payload.get("przelaczniki", {}))
+		if sw != Czas.switches:
+			Czas.set_switches(sw)
+			changed = true
 		if changed:
 			apply_day_hours()
 			Events.resources_changed.emit()
@@ -674,6 +686,7 @@ func admin_publish() -> void:
 	Czas.set_hours(hours)
 	apply_day_hours()
 	_settings_sent_at = now
+	_publishing_draft = true
 	Events.resources_changed.emit()
 	Cloud.save_settings(_settings_payload(now))
 
@@ -682,13 +695,28 @@ func admin_publish() -> void:
 func _settings_payload(now: float) -> Dictionary:
 	return {"historia": Czas.history(), "godziny": Czas.hours, "wyslano": now,
 			"pauzy": Czas.pauses, "pauza": Czas.paused_flag, "blokada": Czas.blocked,
-			"wylaczona": Czas.shut_down}
+			"wylaczona": Czas.shut_down, "przelaczniki": Czas.switches}
 
 
 ## 14.1.1 (wlasciciel 1.12): przyciski admina dzialajace OD RAZU na wszystkie
 ## fermy. "pauza" - czas stoi; "blokada" - logowanie zablokowane i czas
 ## stoi; "wylaczenie" - kopia zapasowa, potem gra wylaczona i czas stoi.
 ## Czas stoi, dopoki choc jedno z trzech jest wlaczone.
+## 14.2.0 (KL1, GO1): przelacznik calej gry - OD RAZU na wszystkie fermy
+## (jak pauza). `key`: "klatwy", "klatwa_przebija", "doplaty".
+func admin_set_switch(key: String, on: bool) -> void:
+	if not is_admin() or not Czas.SWITCH_DEFAULTS.has(key):
+		return
+	var sw := Czas.switches.duplicate()
+	sw[key] = on
+	Czas.set_switches(sw)
+	var now := Time.get_unix_time_from_system()
+	_settings_sent_at = now
+	_publishing_draft = false
+	Cloud.save_settings(_settings_payload(now))
+	Events.resources_changed.emit()
+
+
 func admin_global_state() -> Dictionary:
 	return {"pauza": Czas.paused_flag, "blokada": Czas.blocked, "wylaczenie": Czas.shut_down}
 
@@ -708,6 +736,7 @@ func admin_set_global(what: String, on: bool) -> void:
 		(pauses[-1] as Array)[1] = now
 	Czas.set_pause_state(pauses, bool(st["pauza"]), bool(st["blokada"]), bool(st["wylaczenie"]))
 	_settings_sent_at = now
+	_publishing_draft = false
 	save()
 	Cloud.save_settings(_settings_payload(now))
 	Events.resources_changed.emit()
@@ -723,11 +752,21 @@ func _on_snapshot_done(ok: bool, info: String) -> void:
 			tr("ALERT_BACKUP_OK") % info if ok else tr("ALERT_BACKUP_FAIL") % info)
 
 
+## 14.2.0: szkic (tempo, godziny) czyscimy tylko po "Wyslij na wszystkie
+## fermy" - przelacznik albo pauza wysylaja wiersz bez szkicu.
+var _publishing_draft := false
+
+
 func _on_settings_saved(ok: bool) -> void:
-	if ok:
+	if ok and _publishing_draft:
 		admin_draft.clear()
 		_save_admin_draft()
-	Events.notice.emit(tr("HINT_TEMPO_SAVED") if ok else tr("HINT_TEMPO_SAVE_FAIL") % Cloud.last_settings_error)
+	var was_publish := _publishing_draft
+	_publishing_draft = false
+	if was_publish or not ok:
+		Events.notice.emit(tr("HINT_TEMPO_SAVED") if ok else tr("HINT_TEMPO_SAVE_FAIL") % Cloud.last_settings_error)
+	else:
+		Events.notice.emit(tr("HINT_SWITCH_SAVED"))
 
 
 func _save_admin_draft() -> void:
@@ -841,7 +880,13 @@ func admin_curse(code: String) -> void:
 		return
 	if code != Cloud.player_id:
 		_curse_codes.append(code)
-	_admin_order("zaraza", code)
+	# 14.2.0 (KL1): urok admina = klatwa, ktora dziala zawsze i przebija
+	# szczepienie (niezaleznie od przelacznikow graczy).
+	if code == Cloud.player_id or code.strip_edges().length() != Cloud.CODE_LENGTH:
+		_admin_order("zaraza", code)
+		return
+	Cloud.send_order("zaraza", code.strip_edges(), {"curse": true, "admin": true,
+			"from_name": tr("TRANSFER_ADMIN_TITLE")})
 
 
 ## 13.6.0: prezent pieniezny od fermy admina dla innej fermy.
@@ -972,6 +1017,9 @@ func curse_cost() -> float:
 
 
 func curse_block_reason(code: String = "") -> String:
+	# 14.2.0 (KL1): admin moze wylaczyc klatwy w calej grze.
+	if not Czas.switch_on("klatwy"):
+		return tr("HINT_CURSES_OFF")
 	if state.curse_day == FarmState.day_index(Time.get_unix_time_from_system()):
 		return tr("HINT_CURSE_TODAY")
 	if state.money < curse_cost():
@@ -1135,9 +1183,16 @@ func _on_plague_order(sent_at: float, payload: Dictionary = {}) -> void:
 		return
 	var from_name := str(payload.get("from_name", ""))
 	var cursed := bool(payload.get("curse", false))
+	var by_admin := bool(payload.get("admin", false))
+	# 14.2.0 (KL1): klatwy wylaczone przez admina - klatwa gracza nie dziala
+	# (urok admina dziala zawsze).
+	if cursed and not by_admin and not Czas.switch_on("klatwy"):
+		return
 	if state.outbreak_on or state.chickens.is_empty():
 		return
-	_summon_outbreak()
+	# Klatwa to magia - przebija szczepienie, gdy admin tak ustawil
+	# (domyslnie tak); urok admina przebija zawsze.
+	_summon_outbreak(cursed and (by_admin or Czas.switch_on("klatwa_przebija")))
 	# 14.1.0: klatwa od innego gracza - mowimy od kogo.
 	if cursed:
 		if state.outbreak_on:
@@ -1175,11 +1230,11 @@ func admin_outbreak() -> void:
 	_summon_outbreak()
 
 
-func _summon_outbreak() -> void:
+func _summon_outbreak(pierce: bool = false) -> void:
 	# Pelny zestaw licznikow jak w Simulation.advance - zaraza od razu kogos
 	# zaraza i liczy straty.
 	var out := {"died_disease": 0, "died_hunger": 0, "fox_took": 0, "got_sick": 0, "log": []}
-	Simulation._start_outbreak(state, out, 1 << 30)
+	Simulation._start_outbreak(state, out, 1 << 30, pierce)
 	if int(out.get("outbreak", 0)) > 0:
 		Events.alert.emit(tr("ALERT_SICK_TITLE"), tr("ALERT_SICK_BODY") % _breed_name(state.outbreak_breed))
 	Events.resources_changed.emit()

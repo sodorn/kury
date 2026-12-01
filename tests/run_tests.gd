@@ -86,6 +86,7 @@ func _ready() -> void:
 	_test_construction()
 	_test_real_time_texts()
 	_test_fox_fence_odds()
+	_test_corpse_plague()
 	SaveGame.clear()
 	print("TESTY: %d OK, %d BLEDOW" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
@@ -1794,7 +1795,8 @@ func _test_v138_rules() -> void:
 	var cz: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/czas.json"))
 	_check(is_equal_approx(Czas.parse(cz["psucie"]["zwloki_leza_na_zegarku"]), 86400.0), "A6: zwloki leza dobe")
 	var trup := _fresh_state([], 10.0)
-	trup.corpses.append(Corpse.create("leghorn", Vector2(300, 1200), "disease"))
+	# 14.2.0 (ZW1): same znikaja tylko zwloki z glodu.
+	trup.corpses.append(Corpse.create("leghorn", Vector2(300, 1200), "hunger"))
 	var limit := float(GameData.balance()["hunger"]["corpse_seconds"])
 	Simulation.advance(trup, limit - 2.0)
 	var still := trup.corpses.size() == 1
@@ -2989,8 +2991,29 @@ func _test_names_gifts_repair() -> void:
 	for hen: Chicken in Game.state.chickens:
 		hen.sick = false
 		hen.vaccinated = true
+	# 14.2.0 (KL1): domyslnie klatwa PRZEBIJA szczepienie; po przelaczeniu
+	# admina - zaszczepione stado ja odbija; klatwy wylaczone - nic.
+	var sw_backup := Czas.switches.duplicate()
+	Czas.set_switches({"klatwa_przebija": false}, false)
 	Game._on_order("zaraza", now - 20.0, {"curse": true, "from_name": "Wredna"})
-	_check(not Game.state.outbreak_on, "szczepione stado odbija klatwe")
+	_check(not Game.state.outbreak_on, "KL1: przy 'nie przebija' szczepione stado odbija klatwe")
+	Czas.set_switches({}, false)
+	Game._on_order("zaraza", now - 15.0, {"curse": true, "from_name": "Wredna"})
+	_check(Game.state.outbreak_on and Game.state.outbreak_pierce and Game.state.sick_count() > 0,
+			"KL1: domyslnie klatwa przebija szczepienie")
+	Game.state.outbreak_on = false
+	Game.state.outbreak_pierce = false
+	for hen: Chicken in Game.state.chickens:
+		hen.sick = false
+	Czas.set_switches({"klatwy": false}, false)
+	Game._on_order("zaraza", now - 10.0, {"curse": true, "from_name": "Wredna"})
+	_check(not Game.state.outbreak_on and not Game.curse_block_reason().is_empty(),
+			"KL1: klatwy wylaczone - klatwa nie dziala i nie da sie jej rzucic")
+	Game._on_order("zaraza", now - 5.0, {"curse": true, "admin": true, "from_name": "admin"})
+	_check(Game.state.outbreak_on, "KL1: urok admina dziala zawsze")
+	Game.state.outbreak_on = false
+	Game.state.outbreak_pierce = false
+	Czas.set_switches(sw_backup, false)
 	# Naprawa: poziomy tylko w gore, kury dokladane.
 	Game.state.coop_level = 1
 	Game.state.incubator_level = 1
@@ -4506,3 +4529,40 @@ func _test_fox_fence_odds() -> void:
 				"kurnik w nocy" if night == 1 else "plot w dzien", ratio * 100.0, want * 100.0])
 		_check((at_night == blocked) if night == 1 else (at_night == 0), "LS1: komunikat noc / dzien")
 	Daylight.force = 0
+
+
+## 14.2.0 (ZW1, wlasciciel 1.12): zwloki od lisa / zarazy lezace doba zegara
+## (domyslne tempo) wywoluja zaraze - TAKZE przy zaszczepionym stadzie.
+## Zwloki z glodu nie. Pochowane - nic.
+func _test_corpse_plague() -> void:
+	var hist := Czas.history()
+	Czas.set_history([Czas.file_settings()], false)
+	var hens: Array[String] = []
+	for i in 12:
+		hens.append("leghorn")
+	var farm := _fresh_state(hens, 100.0)
+	for hen: Chicken in farm.chickens:
+		hen.vaccinated = true
+	farm.corpses.append(Corpse.create("leghorn", Vector2(100, 100), "fox"))
+	var hour := 3600.0 * Czas.factor("zwloki")
+	var out := _empty_out()
+	Simulation._corpses_spread(farm, 20.0 * hour, out, 1 << 30)
+	_check(int(out.get("corpse_warning", 0)) == 0 and not farm.outbreak_on, "ZW1: po 20 h nic")
+	Simulation._corpses_spread(farm, 2.0 * hour, out, 1 << 30)
+	_check(int(out.get("corpse_warning", 0)) == 1 and not farm.outbreak_on, "ZW1: po 22 h ostrzezenie, jeszcze bez zarazy")
+	Simulation._corpses_spread(farm, 2.5 * hour, out, 1 << 30)
+	_check(farm.outbreak_on and int(out.get("corpse_plague", 0)) == 1 and farm.sick_count() > 0,
+			"ZW1: po dobie zaraza mimo szczepienia (chore: %d)" % farm.sick_count())
+	_check(farm.outbreak_pierce, "ZW1: ognisko przebija szczepienie")
+	var saved: FarmState = SaveGame.from_dict(SaveGame.to_dict(farm))["state"]
+	_check(saved.outbreak_pierce and saved.corpses[0].plague_done and saved.corpses[0].cause == "fox",
+			"ZW1: stan zwlok i ogniska w zapisie")
+	# Zwloki z glodu - nie roznosza; pochowane od lisa - nic.
+	var glod := _fresh_state(hens, 100.0)
+	glod.corpses.append(Corpse.create("leghorn", Vector2(100, 100), "hunger"))
+	var out2 := _empty_out()
+	Simulation._corpses_spread(glod, 30.0 * hour, out2, 1 << 30)
+	_check(not glod.outbreak_on, "ZW1: zwloki z glodu nie roznosza zarazy")
+	var lis := Corpse.create("leghorn", Vector2.ZERO, "fox")
+	_check(is_inf(lis.total_seconds()) and lis.progress() == 0.0, "ZW1: zwloki od lisa nie znikaja same")
+	Czas.set_history(hist, false)

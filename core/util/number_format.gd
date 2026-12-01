@@ -59,7 +59,9 @@ static func eggs(count: int) -> String:
 ## "2 dni 4 godz.". Wlasciciel (25.11): czas w grze podajemy wszedzie
 ## w czasie zegarowym, nigdy w "dniach gospodarstwa".
 static func duration(real_seconds: float) -> String:
-	var s := maxf(0.0, real_seconds)
+	# 14.2.0: obciecie bledu liczb zmiennoprzecinkowych (600,0000001 s to
+	# 10 min, nie 11) - setne sekundy.
+	var s := maxf(0.0, round(real_seconds * 100.0) / 100.0)
 	if s < 90.0:
 		return "%d s" % maxi(1, int(ceil(s)))
 	if s < 3600.0:
