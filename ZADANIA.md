@@ -41,6 +41,35 @@ GS1. [P1] (właściciel 1.12, 15:42) Panel admina -> „Godziny dnia i nocy”:
     Aktywne tylko w trybie „stałe godziny”. Zrzut: tryb według słońca,
     a godziny 7:00 / 21:00 dalej dają się zmieniać.
 
+TX1. (właściciel 1.12, 16:53) Okienko „Tempo gry”: opis odsyła do
+    „Wyślij na wszystkie fermy” „w Opcjach” - ten przycisk jest od 14.1.2
+    w Panelu admina (heksagram). Poprawić napis (i podobne w godzinach dnia).
+
+SZ1. (właściciel 1.12, 16:53) Spokój po zarazie - zamiast stałych 3-6 dni
+    zegara (14.1.1, za długo, „głupie”): 1 DZIEŃ wytchnienia przy
+    domyślnym tempie, POWIĄZANY z regulatorem zarazy (grupa „choroba”):
+    szybsza zaraza = krótszy spokój, wolniejsza = dłuższy. Nadal dłuższy
+    niż zwykła przerwa między losowaniami. Migracja zapisu: trwający
+    spokój przyciąć do nowej długości.
+
+TM1. (właściciel 1.12, 16:53) NOWA SKALA mnożników grup tempa (okienko
+    „Tempo gry” w Panelu admina):
+    - Tempo całej gry ZOSTAJE jak jest (mnożnik względem prawdziwego
+      czasu, obecna wartość = domyślna).
+    - Przy wdrożeniu odczytać AKTUALNE ustawienia admina z serwera
+      (wiersz ustawienia_gry - właściciel je zmieniał: np. jaja 24,
+      pasza 12, inkubacja 24, dorastanie 24, psucie 12 w skali x10; resztę
+      odczytać) i przyjąć je jako NOWE DOMYŚLNE wartości w czas.json.
+      Prawdziwe czasy w grze NIE MOGĄ się zmienić.
+    - Wszystkie grupy wyświetlają wtedy 1 (= wartość domyślna, punkt
+      odniesienia). Usunąć skalę x10 (TempoSheet.GROUP_SCALE).
+    - Poniżej 1 dzielenie przez 2: 2 -> „−” -> 1 -> 0,5 -> 0,25 -> ...
+      Powyżej 1 jak dziś (+1 / −1, x2 / ÷2). Wyświetlać ułamki czytelnie
+      (0,5; 0,25; 0,125).
+    - Zgodność: historia ustawień i zapisy graczy liczą się dalej
+      poprawnie (stare wpisy w starej skali przeliczyć), nadrabianie
+      offline bez skoków.
+
 PT1. [P2] (właściciel 1.12, 15:41) Przelew z panelu admina („Wyślij
     przelew”, okienko „Ile złotych dla fermy ...?”) - brak pola TYTUŁEM.
     Dodać wpisanie tytułu przelewu (jak u graczy w magazynie, do 40 znaków),
