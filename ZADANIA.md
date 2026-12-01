@@ -21,6 +21,7 @@ Trzy wydania, każde osobno testowane (logika z serwerem i bez + test
 dymny ze zrzutami), wdrożone i sprawdzone na gh-pages, gałąź vX.Y.Z.
 
 1. 14.1.3 - P1 (szybkie poprawki):
+   - PL1b płot 10 poziomów: sprawdzić na żywo, dorobić czego brakuje;
    - WK1 po wczytaniu fermy z kodu zamknąć wszystkie okienka;
    - GS1 tryb „według słońca” = godziny wyszarzone;
    - TX1 napisy „w Opcjach” -> „w Panelu admina”.
@@ -59,6 +60,16 @@ Kolejność (ustalona 20:59, uzupełniona 22:43):
 
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
+
+PL1b. [P1] (właściciel 1.12, 18:07) PŁOT 10 POZIOMÓW - właściciel nie
+    widzi tej zmiany. Wg kodu weszła w 14.0.0 (rozbudowy.json plot 0-9,
+    fence_front_0..9 / fence_side_0..9, budowa = połowa kurnika, migracja
+    zapisu 8 -> 9). Sprawdzić na żywo na fermie 666478 (bez zmian w niej):
+    czy panel płotu pokazuje 10 poziomów z nazwami i cenami, czy każdy
+    poziom WYGLĄDA INACZEJ na fermie, czy budowa trwa i jest widoczna.
+    Uwaga: budowa liczy się czasem natury - przy tempie x384 „2 h” to ok.
+    20 s zegara, więc może być niezauważalna. Wszystko, czego brakuje
+    albo nie widać - naprawić w 14.1.3.
 
 WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
