@@ -6,6 +6,7 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.2.4** (1.12.2026): pomoc interwencyjna ARiMR jednorazowa.
 - Wersja **14.2.3** (1.12.2026): PIN wymagany też dla fermy admina; ekran
   startowy czeka na PIN.
 - Wersja **14.2.2** (1.12.2026): klawiatura PIN-u 4 pola (wcześniej nie dało

@@ -5,7 +5,7 @@
     "cost": 200
   },
   "subsidy": {
-    "_opis": "DOPLATY Z ARiMR (14.2.0, GO1, wlasciciel 1.12). Przelacznik admina (Panel admina, GLOBALNIE) - domyslnie WLACZONE. Wlaczone: raz na dobe kalendarzowa per_hen zl za kazda dorosla kure (bez kogutow i pisklat); ferma z 0 kur (bez pisklat i jaj w inkubatorze) raz na dobe dostaje POMOC INTERWENCYJNA: rescue_per_coop_level zl x poziom kurnika (1-10) - game over nie ma. Wylaczone: zadnych doplat, game over gdy ferma nie moze grac dalej.",
+    "_opis": "DOPLATY Z ARiMR (14.2.0, GO1, wlasciciel 1.12). Przelacznik admina (Panel admina, GLOBALNIE) - domyslnie WLACZONE. Wlaczone: raz na dobe kalendarzowa per_hen zl za kazda dorosla kure (bez kogutow i pisklat); ferma z 0 kur (bez pisklat i jaj w inkubatorze) JEDNORAZOWO (14.2.4; znowu dopiero po odzyskaniu kury) dostaje POMOC INTERWENCYJNA: rescue_per_coop_level zl x poziom kurnika (1-10) - game over nie ma. Wylaczone: zadnych doplat, game over gdy ferma nie moze grac dalej.",
     "per_hen": 10,
     "rescue_per_coop_level": 100
   },

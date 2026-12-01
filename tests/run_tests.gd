@@ -1854,12 +1854,15 @@ func _test_v138_rules() -> void:
 	_check(Game.check_subsidy(now) and is_equal_approx(bieda.money, 300.0),
 			"GO1: 0 kur - pomoc interwencyjna 100 zl x poziom kurnika (3) = 300 zl")
 	_check(not Game.check_subsidy(now + 60.0) and is_equal_approx(bieda.money, 300.0), "GO1: raz na dobe")
+	_check(not Game.check_subsidy(now + 5 * 86400.0) and is_equal_approx(bieda.money, 300.0),
+			"14.2.4: pomoc jednorazowa - czekanie bez kur nic nie daje")
 	bieda.chickens.append(Chicken.create("leghorn"))
 	bieda.chickens.append(Chicken.create("leghorn"))
 	bieda.chickens.append(Chicken.create_rooster("leghorn"))
-	_check(Game.check_subsidy(now + 86400.0) and is_equal_approx(bieda.money, 320.0),
+	_check(Game.check_subsidy(now + 6 * 86400.0) and is_equal_approx(bieda.money, 320.0),
 			"GO1: dzienna doplata 10 zl za kure (2 kury, kogut sie nie liczy)")
-	_check(not Game.check_subsidy(now + 86400.0 + 60.0), "GO1: dzienna doplata raz na dobe")
+	_check(not Game.check_subsidy(now + 6 * 86400.0 + 60.0), "GO1: dzienna doplata raz na dobe")
+	_check(not bieda.rescue_used, "14.2.4: ferma z kurami moze znow kiedys dostac pomoc")
 	Czas.set_switches({"doplaty": false}, false)
 	_check(not Game.check_subsidy(now + 3 * 86400.0), "GO1: doplaty wylaczone - nic")
 	bieda.chickens.clear()

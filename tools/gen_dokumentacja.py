@@ -232,7 +232,7 @@ OPISY = {
     "curse.cost": ("zł", "14.1.0: klatwa gracza (zaraza na inna ferme) - koszt; raz na dobe "
                    "kalendarzowa (FarmState.curse_day).", "Game.cast_curse"),
     "subsidy.per_hen": ("zl", "14.2.0 (GO1): dzienna doplata ARiMR za kazda dorosla kure.", "Game.check_subsidy"),
-    "subsidy.rescue_per_coop_level": ("zl", "Pomoc interwencyjna dla fermy z 0 kur: tyle x poziom kurnika.",
+    "subsidy.rescue_per_coop_level": ("zl", "Pomoc interwencyjna dla fermy z 0 kur: tyle x poziom kurnika, jednorazowo (14.2.4).",
             "Game.check_subsidy"),
     "paruvex.arrive_min": ("s ZEGARA", "14.2.0 (A13): Janusz przyjezdza najwczesniej po tylu sekundach.",
             "Game.call_paruvex"),
