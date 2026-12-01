@@ -5,6 +5,12 @@ extends Control
 ## gry dla admina (13.7.0).
 
 var _gear: Button
+## 14.1.2 (A12, wlasciciel 30.11 / 1.12): zloty heksagram obok zebatki -
+## panel admina (tylko ferma 000000). Wszystkie przyciski admina tutaj,
+## na fermie nic nie zaslania okienek.
+var _hex: Button
+var _admin_sheet: PanelContainer
+var _admin_box: VBoxContainer
 var _dim: ColorRect
 var _sheet: PanelContainer
 var _version: Label
@@ -32,7 +38,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_gear()
+	_build_hex()
 	_build_sheet()
+	_build_admin_sheet()
 	close()
 
 
@@ -65,6 +73,166 @@ func _build_gear() -> void:
 	icon.offset_bottom = -16
 	_gear.add_child(icon)
 	add_child(_gear)
+
+
+func _build_hex() -> void:
+	_hex = Button.new()
+	_hex.name = "AdminHex"
+	_hex.text = ""
+	_hex.tooltip_text = tr("ADMIN_PANEL_TITLE")
+	_hex.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_hex.offset_left = -264
+	_hex.offset_right = -152
+	_hex.offset_top = 118
+	_hex.offset_bottom = 230
+	var round_box := StyleBoxFlat.new()
+	round_box.bg_color = Color("#FFF3C4")
+	round_box.set_corner_radius_all(56)
+	round_box.set_border_width_all(6)
+	round_box.border_color = Color("#C9971E")
+	round_box.shadow_color = Color(0.3, 0.2, 0.1, 0.35)
+	round_box.shadow_size = 6
+	for state_name: String in ["normal", "hover", "pressed", "focus"]:
+		_hex.add_theme_stylebox_override(state_name, round_box)
+	_hex.mouse_filter = Control.MOUSE_FILTER_STOP
+	_hex.pressed.connect(open_admin)
+	var icon := HexagramIcon.new()
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hex.add_child(icon)
+	add_child(_hex)
+	_hex.visible = false
+
+
+## Panel admina: LOKALNIE (zielone - ta ferma albo jedna wskazana) i GLOBALNIE
+## (pomaranczowe - wszystkie fermy, cala gra).
+func _build_admin_sheet() -> void:
+	_admin_sheet = PanelContainer.new()
+	_admin_sheet.name = "AdminSheet"
+	_admin_sheet.theme_type_variation = &"SheetPanel"
+	_admin_sheet.set_anchors_preset(Control.PRESET_CENTER)
+	_admin_sheet.offset_left = -470
+	_admin_sheet.offset_right = 470
+	_admin_sheet.offset_top = -760
+	_admin_sheet.offset_bottom = 760
+	add_child(_admin_sheet)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 14)
+	_admin_sheet.add_child(outer)
+	var title := Label.new()
+	title.theme_type_variation = &"TitleLabel"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = tr("ADMIN_PANEL_TITLE")
+	outer.add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	_admin_box = VBoxContainer.new()
+	_admin_box.name = "AdminBox"
+	_admin_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_admin_box.add_theme_constant_override("separation", 12)
+	scroll.add_child(_admin_box)
+
+	_admin_header("ADMIN_LOCAL_HEADER", "ADMIN_LOCAL_NOTE")
+	var local_grid := GridContainer.new()
+	local_grid.name = "Local"
+	local_grid.columns = 2
+	local_grid.add_theme_constant_override("h_separation", 10)
+	local_grid.add_theme_constant_override("v_separation", 10)
+	_admin_box.add_child(local_grid)
+	var local := [
+		["Money", "ADMIN_BTN_MONEY", func() -> void: Game.admin_add_money(1000.0)],
+		["Fox", "ADMIN_BTN_FOX", func() -> void: _admin_then(func() -> void: Game.admin_call_fox())],
+		["Plague", "ADMIN_BTN_PLAGUE", func() -> void: _admin_then(func() -> void: Game.admin_outbreak())],
+		["KillDog", "ADMIN_BTN_KILL_DOG", func() -> void: Game.admin_kill_dog()],
+		["Day", "ADMIN_BTN_DAY", func() -> void: Daylight.force = 0],
+		["Night", "ADMIN_BTN_NIGHT", func() -> void: Daylight.force = 1],
+		["Auto", "ADMIN_BTN_AUTO", func() -> void: Daylight.force = -1],
+		["FoxElsewhere", "ADMIN_BTN_FOX_ELSEWHERE", func() -> void:
+			_hud_dialog("_ask_farm", ["ADMIN_FOX_ELSEWHERE_TITLE", Game.admin_fox_elsewhere])],
+		["PlagueElsewhere", "ADMIN_BTN_PLAGUE_ELSEWHERE", func() -> void:
+			_hud_dialog("_ask_farm", ["ADMIN_PLAGUE_ELSEWHERE_TITLE", Game.admin_plague_elsewhere])],
+		["Curse", "ADMIN_BTN_CURSE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_CURSE_TITLE", "_ask_curse"])],
+		["Gift", "ADMIN_BTN_GIFT", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_GIFT_TITLE", "_ask_gift_amount"])],
+	]
+	for spec: Array in local:
+		var button := Button.new()
+		button.name = "Admin_" + String(spec[0])
+		button.text = tr(spec[1])
+		button.theme_type_variation = &"BuyButton"
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.custom_minimum_size = Vector2(0, 92)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(spec[2])
+		local_grid.add_child(button)
+
+	_admin_header("ADMIN_GLOBAL_HEADER", "ADMIN_GLOBAL_NOTE")
+	var close_button := Button.new()
+	close_button.name = "AdminClose"
+	close_button.text = tr("OPTIONS_CLOSE")
+	close_button.pressed.connect(close)
+	outer.add_child(close_button)
+	# Przyciski calej gry przenosimy z Opcji tutaj (Opcje zostaja dla graczy).
+	for node: Control in [_tempo_button, _hours_button, _publish_button,
+			_global_buttons["pauza"], _global_buttons["blokada"], _global_buttons["wylaczenie"]]:
+		node.get_parent().remove_child(node)
+		node.theme_type_variation = &"SellButton"
+		node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		node.custom_minimum_size = Vector2(0, 92)
+		_admin_box.add_child(node)
+	_admin_sheet.hide()
+
+
+func _admin_header(title_key: String, note_key: String) -> void:
+	var head := Label.new()
+	head.theme_type_variation = &"TitleLabel"
+	head.text = tr(title_key)
+	_admin_box.add_child(head)
+	var note := Label.new()
+	note.theme_type_variation = &"NoteLabel"
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.text = tr(note_key)
+	_admin_box.add_child(note)
+
+
+## Akcja na fermie admina - zamykamy panel, zeby bylo widac skutek.
+func _admin_then(action: Callable) -> void:
+	close()
+	action.call()
+
+
+## Okienka wyboru fermy siedza w HUD (Root -> Hud). Panel zamykamy, zeby
+## ich nie zaslanial. Callback podany nazwa metody HUD.
+func _hud_dialog(method: String, args: Array) -> void:
+	close()
+	var hud := get_parent().get_parent()
+	if hud == null or not hud.has_method(method):
+		return
+	var call_args := args.duplicate()
+	if call_args.size() == 2 and typeof(call_args[1]) == TYPE_STRING:
+		call_args[1] = Callable(hud, call_args[1])
+	hud.callv(method, call_args)
+
+
+## Heksagram tylko na fermie admina (zmiana fermy kodem tez sie liczy).
+func _process(_delta: float) -> void:
+	if _hex != null:
+		var admin := Game.is_admin()
+		if _hex.visible != admin:
+			_hex.visible = admin
+		if not admin and _admin_sheet.visible:
+			close()
+
+
+func open_admin() -> void:
+	if not Game.is_admin():
+		return
+	_refresh_values()
+	_dim.show()
+	_sheet.hide()
+	_admin_sheet.show()
+	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
 func _build_sheet() -> void:
@@ -589,6 +757,7 @@ func is_renaming() -> bool:
 
 
 func _refresh_values() -> void:
+	_hex.visible = Game.is_admin()
 	_tempo_button.visible = Game.is_admin()
 	_hours_button.visible = Game.is_admin()
 	_publish_button.visible = Game.is_admin()
@@ -635,6 +804,8 @@ func open() -> void:
 func close() -> void:
 	_dim.hide()
 	_sheet.hide()
+	if _admin_sheet != null:
+		_admin_sheet.hide()
 	if _rename != null:
 		_rename.hide()
 	if _buttons_sheet != null:
@@ -651,7 +822,32 @@ func close() -> void:
 
 
 func is_open() -> bool:
-	return _sheet.visible
+	return _sheet.visible or (_admin_sheet != null and _admin_sheet.visible)
+
+
+func is_admin_open() -> bool:
+	return _admin_sheet != null and _admin_sheet.visible
+
+
+## 14.1.2: zloty heksagram (dwa trojkaty) - znak panelu admina.
+class HexagramIcon extends Control:
+	func _draw() -> void:
+		var c := size / 2.0
+		var r := minf(size.x, size.y) * 0.34
+		var gold := Color("#E0A82E")
+		var line := Color("#7A5410")
+		for flip: float in [1.0, -1.0]:
+			var pts := PackedVector2Array()
+			for i in 3:
+				var a := -PI / 2.0 + i * TAU / 3.0
+				pts.append(c + Vector2(cos(a), sin(a) * flip) * r)
+			draw_colored_polygon(pts, gold)
+		for flip: float in [1.0, -1.0]:
+			var pts := PackedVector2Array()
+			for i in 4:
+				var a := -PI / 2.0 + i * TAU / 3.0
+				pts.append(c + Vector2(cos(a), sin(a) * flip) * r)
+			draw_polyline(pts, line, maxf(2.0, r * 0.08), true)
 
 
 ## Zebatka rysowana wielokatem (w czcionce gry nie ma znaku zebatki).

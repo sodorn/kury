@@ -6,6 +6,9 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.1.2** (1.12.2026): A12 panel admina — złoty heksagram obok
+  zębatki, LOKALNIE (zielone) / GLOBALNIE (złote); pasek na dole usunięty,
+  przyciski całej gry przeniesione z Opcji do panelu.
 - Wersja **14.1.1** (1.12.2026): spokój po zarazie 3–6 dni ZEGARA; admin:
   zatrzymaj grę / zablokuj logowanie / wyłącz grę (Czas.pauses, FrozenOverlay,
   RPC snapshot_ferm). Zapis v10.

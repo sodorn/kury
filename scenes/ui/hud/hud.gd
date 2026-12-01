@@ -17,7 +17,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 	_feed.is_feed = true
-	_make_admin_bar()
+	# 14.1.2 (A12): pasek przyciskow admina na dole usuniety - wszystko
+	# w panelu admina (zloty heksagram obok zebatki).
 	_make_night_label()
 	_make_options()
 	# 13.8.0 (A6): lopata do zakopania zwlok, pod panelami.
@@ -67,8 +68,6 @@ func _refresh() -> void:
 	var state := Game.state
 	if state == null:
 		return
-	if _admin_bar != null:
-		_admin_bar.visible = Game.is_admin()
 	_money.set_value(state.money)
 	_eggs.set_value(state.egg_count())
 	_feed.set_value(floor(state.feed))
@@ -190,39 +189,3 @@ func _apply_safe_area() -> void:
 	_top_bar.add_theme_constant_override("margin_top", BAR_MARGIN + SafeArea.top_inset(get_viewport()))
 
 
-## 13.0: pasek przyciskow fermy admina (kod 000000) pod licznikami.
-var _admin_bar: GridContainer
-
-
-func _make_admin_bar() -> void:
-	_admin_bar = GridContainer.new()
-	_admin_bar.name = "AdminBar"
-	_admin_bar.columns = 4
-	_admin_bar.add_theme_constant_override("h_separation", 8)
-	_admin_bar.add_theme_constant_override("v_separation", 8)
-	# 13.1.1: na dole ekranu - u gory zaslanial komunikaty.
-	_admin_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_admin_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_admin_bar.offset_top = -330
-	_admin_bar.offset_bottom = -40
-	var actions := {
-		"+1000 zł": func() -> void: Game.admin_add_money(1000.0),
-		"Przywołaj lisa": func() -> void: Game.admin_call_fox(),
-		"Lis na innej fermie": func() -> void: _ask_farm("ADMIN_FOX_ELSEWHERE_TITLE", Game.admin_fox_elsewhere),
-		"Zaraza na innej fermie": func() -> void: _ask_farm("ADMIN_PLAGUE_ELSEWHERE_TITLE", Game.admin_plague_elsewhere),
-		"Wyślij przelew": func() -> void: _pick_farm("ADMIN_PICK_GIFT_TITLE", _ask_gift_amount),
-		"Rzuć urok": func() -> void: _pick_farm("ADMIN_PICK_CURSE_TITLE", _ask_curse),
-		"Zabij psa": func() -> void: Game.admin_kill_dog(),
-		"Wywołaj zarazę": func() -> void: Game.admin_outbreak(),
-		"Dzień": func() -> void: Daylight.force = 0,
-		"Noc": func() -> void: Daylight.force = 1,
-		"Auto": func() -> void: Daylight.force = -1,
-	}
-	for label: String in actions:
-		var b := Button.new()
-		b.text = label
-		b.add_theme_font_size_override("font_size", 24)
-		b.pressed.connect(actions[label])
-		_admin_bar.add_child(b)
-	_root.add_child(_admin_bar)
-	_admin_bar.visible = false

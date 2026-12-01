@@ -21,7 +21,8 @@ Kolejność (ustalona 20:59, uzupełniona 22:43):
 - ZROBIONE w 14.0.0: GR1, PL1, NF1, T2, I1.
 - Z4 - odpuszczone decyzją właściciela (21:41), monitorujemy.
 - Pakiet 2 (14.1): K1 krzaki; GO1 game over + przełącznik dopłaty ARiMR;
-  A12 panel admina (heksagram, lokalnie / globalnie); C3 dziennik fermy
+  A12 panel admina - ZROBIONE w 14.1.2 (bez dzień/noc/lis/zaraza na
+  WSZYSTKICH fermach - patrz A12b); C3 dziennik fermy
   - NA KONIEC (przynajmniej ograniczony).
 
 ## NASTĘPNE (zatwierdzone)
@@ -82,7 +83,10 @@ C3. DZIENNIK FERMY (właściciel 30.11, 13:01 - rozszerza dawne C3).
     - Rotacja: trzymamy 7 dni - wpisy starsze niż tydzień znikają.
     - Zapis w stanie fermy (z limitem wielkości, żeby nie puchł zapis na
       serwerze) - widoczny na każdym urządzeniu.
-A12. (właściciel 30.11, 13:07) PANEL ADMINA zamiast przycisków na dole
+A12b. (z A12, zostało po 14.1.2) W części GLOBALNIE panelu admina dodać:
+    dzień / noc / auto, lis i zaraza na WSZYSTKICH fermach naraz oraz
+    dopłatę ARiMR wł./wył. (razem z GO1).
+A12. ZROBIONE w 14.1.2 (1.12). (właściciel 30.11, 13:07) PANEL ADMINA zamiast przycisków na dole
     ekranu (dziś jest ich za dużo, zasłaniają wyskakujące okienka i nie da
     się nic kliknąć, wygląda średnio).
     - Obok zębatki Opcji nowy okrągły przycisk: ZŁOTY HEKSAGRAM w kółku

@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.1.1 * format zapisu w wersji 10 * Godot 4.7.2
+gra w wersji 14.1.2 * format zapisu w wersji 10 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -510,7 +510,11 @@ wizyte fox.unguarded_visit_factor (2.0) razy dluzsza.
   14.1.1 spokoj po zarazie liczony ZEGAREM (czas.json spokoj_po_ognisku_*,
       3-6 d), niezaleznie od tempa; migracja zapisu 9 -> 10 podnosi
       trwajacy spokoj do 3 dni.
-  14.1.1 globalna pauza (admin, Opcje): "Zatrzymaj gre globalnie",
+  14.1.2 panel admina (A12): zloty heksagram obok zebatki (OptionsPanel
+      _hex, tylko Game.is_admin()), AdminSheet: LOKALNIE (BuyButton) i
+      GLOBALNIE (SellButton: Tempo, DayHours, PublishAll, Global_*).
+      Pasek przyciskow admina w HUD usuniety.
+  14.1.1 globalna pauza (admin, panel admina): "Zatrzymaj gre globalnie",
       "Zablokuj logowanie", "Wylacz gre". Wiersz "ustawienia_gry": pauzy
       [[od, do]] (do = 0 -> trwa), pauza, blokada, wylaczona. Gra na zywo
       stoi (Game._process), nadrabianie odejmuje odcinki pauz
@@ -2089,4 +2093,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.1.1.
+Koniec dokumentu - wygenerowano z wersji 14.1.2.
