@@ -16,11 +16,11 @@ extends RefCounted
 ## jest czasem biologicznym i idzie zawsze w zwyklym tempie.
 
 const GROUPS: Array[String] = ["jaja", "pasza", "inkubacja", "dorastanie", "psucie", "lis",
-		"choroba", "budowy", "pies"]
+		"choroba", "budowy", "pies", "zwloki"]
 const CACHE_PATH := "user://ustawienia_gry.json"
 ## Najwiecej wpisow historii trzymanych w bazie i w pamieci.
 const HISTORY_MAX := 50
-const TEMPO_MIN := 0.01
+const TEMPO_MIN := 0.0001
 const TEMPO_MAX := 100000.0
 
 ## Historia ustawien admina, od najstarszego. Pusta = tempo z pliku.
@@ -144,6 +144,24 @@ static func parse(value: Variant) -> float:
 			return 0.0
 		total += amount * seconds
 	return total
+
+
+## 14.2.0: "X zegara" w plikach danych = czas ZEGARA przy DOMYSLNYM tempie
+## (tempo_gry i grupa z data/czas.json) -> czas natury. Zwykly zapis bez
+## slowa "zegara" to czas natury jak dotad.
+static func parse_for(group: String, value: Variant) -> float:
+	var text := str(value).to_lower()
+	if not text.contains("zegar"):
+		return parse(value)
+	for word: String in ["zegara", "zegar"]:
+		text = text.replace(word, "")
+	return parse(text) * default_factor(group)
+
+
+## Mnoznik grupy przy tempie z pliku (bez ustawien admina).
+static func default_factor(group: String) -> float:
+	var base := file_settings()
+	return float(base["tempo_gry"]) * float((base["tempo"] as Dictionary).get(group, 1.0))
 
 
 static func _unit_seconds(unit: String) -> float:

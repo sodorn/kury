@@ -109,12 +109,21 @@ func _check(condition: bool, label: String) -> void:
 const LEGACY_SCALE := 1.0 / 3.0
 
 
+## 14.2.0: czas.json ma teraz domyslne grupy rozne od 1 (2,4; 0,6 ...).
+## Testy liczone na grupach 1.0 podaja je wprost.
+func _ones() -> Dictionary:
+	var out := {}
+	for group: String in Czas.GROUPS:
+		out[group] = 1.0
+	return out
+
+
 func _scale() -> float:
 	return LEGACY_SCALE
 
 
 func _legacy_time() -> void:
-	Czas.set_history([{"od": 0.0, "tempo_gry": LEGACY_SCALE, "tempo": {}}], false)
+	Czas.set_history([{"od": 0.0, "tempo_gry": LEGACY_SCALE, "tempo": _ones()}], false)
 	for breed: Dictionary in GameData.breeds():
 		var id := String(breed.get("id", ""))
 		breed["egg_seconds"] = float(SaveGame.OLD_EGG_SECONDS.get(id, 4.0))
@@ -148,9 +157,9 @@ func _legacy_time() -> void:
 	d["rate_per_day"] = [[10, 0.0], [20, 0.05 * 72.0], [50, 0.5 * 72.0], [100, 1.5 * 72.0]]
 	for id: String in ["coop", "storage"]:
 		for up: Dictionary in bal.get("buildings", {}).get(id, {}).get("upgrades", []):
-			up["build_seconds"] = float(up.get("build_seconds", 0.0)) / 48.0 * s
+			up["build_seconds"] = float(up.get("build_seconds", 0.0)) / Czas.default_factor("budowy") * s
 	for up: Dictionary in bal.get("incubator", {}).get("upgrades", []):
-		up["build_seconds"] = float(up.get("build_seconds", 0.0)) / 48.0 * s
+		up["build_seconds"] = float(up.get("build_seconds", 0.0)) / Czas.default_factor("budowy") * s
 	for up: Dictionary in bal.get("buildings", {}).get("dog", {}).get("upgrades", []):
 		up["life_seconds_min"] = float(up.get("life_seconds_min", 0.0)) / 48.0 * s
 		up["life_seconds_max"] = float(up.get("life_seconds_max", 0.0)) / 48.0 * s
@@ -905,7 +914,7 @@ func _test_disease() -> void:
 	# Koniec spokoju: przy szansie 100000/h kolejne ognisko wybucha od razu.
 	for i in 10:
 		farm.chickens.append(Chicken.create("marans"))
-	_advance(farm, farm.disease_calm + 120.0 * scale)
+	_advance(farm, farm.disease_calm / Czas.factor("choroba") + 120.0 * scale)
 	_check(farm.outbreak_on or farm.sick_count() > 0 or farm.hen_count() < 70,
 			"po spokoju choroba wraca")
 
@@ -1883,7 +1892,7 @@ func _test_v138_rules() -> void:
 			"B3: stare fermy nie dostaja samouczka")
 	# --- 13.8.2 (L2): lis przy tempie 384 ---
 	var hist_save := Czas.history()
-	Czas.set_history([{"od": 0.0, "tempo_gry": 384.0, "tempo": {}}], false)
+	Czas.set_history([{"od": 0.0, "tempo_gry": 384.0, "tempo": _ones()}], false)
 	var lis_fast := _fresh_state(["leghorn"], 10.0)
 	_check(FarmState.fox_roll_floor(172800.0) / Czas.factor("lis") >= 1199.0,
 			"L2: przy tempie 384 kostka lisa nie czesciej niz co 20 min zegara")
@@ -1891,7 +1900,7 @@ func _test_v138_rules() -> void:
 	for i in 200:
 		cb_min = minf(cb_min, lis_fast.roll_fox_comeback() / Czas.factor("lis"))
 	_check(cb_min >= 119.0, "L2: wygoniony lis wraca najwczesniej po 2 min zegara (%.0f s)" % cb_min)
-	Czas.set_history([{"od": 0.0, "tempo_gry": 48.0, "tempo": {}}], false)
+	Czas.set_history([{"od": 0.0, "tempo_gry": 48.0, "tempo": _ones()}], false)
 	_check(is_equal_approx(FarmState.fox_roll_floor(172800.0), 172800.0),
 			"L2: przy tempie 48 kostka lisa bez zmian (co 1 h zegara)")
 	Czas.set_history(hist_save, false)
@@ -1961,21 +1970,35 @@ func _test_v138_rules() -> void:
 		z8["guard_level"] = pair[0]
 		var po: FarmState = SaveGame.from_dict(z8)["state"]
 		_check(po.guard_level == pair[1], "14.0: stary plot %d -> nowy poziom %d (jest %d)" % [pair[0], pair[1], po.guard_level])
-	# --- 14.1.1: spokoj po zarazie - co najmniej 3 PRAWDZIWE dni ---
-	var cz2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/czas.json"))
-	_check(Czas.parse(cz2["choroba"]["spokoj_po_ognisku_min"]) >= 3.0 * 86400.0, "spokoj po zarazie min. 3 dni")
+	# --- 14.2.0 (SZ1): spokoj po zarazie = 1 doba zegara przy domyslnym tempie ---
 	var hist_c := Czas.history()
-	Czas.set_history([{"od": 0.0, "tempo_gry": 384.0, "tempo": {}}], false)
+	Czas.set_history([Czas.file_settings()], false)
 	var spok := _fresh_state(["leghorn"], 100.0)
-	spok.disease_calm = 3.0 * 86400.0
-	Simulation._advance_disease(spok, 2.0 * 86400.0 * Czas.factor("choroba"), _empty_out(), 1 << 30, false)
-	_check(spok.disease_calm > 86000.0, "spokoj liczy sie zegarem, nie tempem (zostalo %.0f s)" % spok.disease_calm)
+	spok.outbreak_on = false
+	var cz_file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/czas.json"))
+	var calm_file := Czas.parse_for("choroba", cz_file["choroba"]["spokoj_po_ognisku_min"])
+	_check(absf(calm_file / Czas.default_factor("choroba") - 86400.0) < 1.0,
+			"14.2.0 (SZ1): spokoj = 1 doba zegara przy domyslnym tempie")
+	spok.disease_calm = calm_file
+	# 23 h zegara przy domyslnym tempie - jeszcze spokoj, po 25 h - koniec.
+	Simulation._advance_disease(spok, 23.0 * 3600.0 * Czas.factor("choroba"), _empty_out(), 1 << 30, false)
+	_check(spok.disease_calm > 0.0, "SZ1: po 23 h zegara dalej spokoj")
+	Simulation._advance_disease(spok, 2.0 * 3600.0 * Czas.factor("choroba"), _empty_out(), 1 << 30, false)
+	_check(spok.disease_calm <= 0.0, "SZ1: po 25 h zegara spokoj sie skonczyl")
+	# Dwa razy szybsze tempo calej gry = spokoj o polowe krotszy.
+	var szybciej := Czas.file_settings()
+	szybciej["tempo_gry"] = float(szybciej["tempo_gry"]) * 2.0
+	Czas.set_history([szybciej], false)
+	spok.disease_calm = calm_file
+	Simulation._advance_disease(spok, 12.5 * 3600.0 * Czas.factor("choroba"), _empty_out(), 1 << 30, false)
+	_check(spok.disease_calm <= 0.0, "SZ1: przy 2x szybszej grze spokoj trwa pol doby")
 	Czas.set_history(hist_c, false)
-	var z9 := SaveGame.to_dict(_fresh_state(["leghorn"], 1.0))
-	z9["version"] = 9
-	z9["disease_calm"] = 48.0 * 3600.0
-	_check(is_equal_approx((SaveGame.from_dict(z9)["state"] as FarmState).disease_calm, 3.0 * 86400.0),
-			"migracja 10: trwajacy spokoj podniesiony do 3 dni")
+	var z10 := SaveGame.to_dict(_fresh_state(["leghorn"], 1.0))
+	z10["version"] = 10
+	z10["disease_calm"] = 3.0 * 86400.0
+	_check(absf((SaveGame.from_dict(z10)["state"] as FarmState).disease_calm
+			- 86400.0 * Czas.default_factor("choroba")) < 1.0,
+			"migracja 11: trwajacy spokoj (3 dni zegara) przyciety do 1 doby")
 	# --- 14.1.1: globalna pauza ---
 	var t0 := Time.get_unix_time_from_system()
 	Czas.set_pause_state([[t0 - 3600.0, t0 - 1800.0], [t0 - 600.0, 0.0]], true, false, false, false)
@@ -2550,11 +2573,13 @@ func _test_upgrades_file() -> void:
 		stan.guard_level = i
 		var gu: Dictionary = GameData.balance()["buildings"]["guard"]["upgrades"][i - 1]
 		_check(is_equal_approx(stan.fox_block_chance(), float(ploty[i]["lis_zawraca_proc"]) / 100.0)
-				and is_equal_approx(float(gu["build_seconds"]), Czas.parse(ploty[i]["budowa"])),
+				and is_equal_approx(float(gu["build_seconds"]), Czas.parse_for("budowy", ploty[i]["budowa"])),
 				"plot %d: lis zawraca w %s%%, budowa %s" % [i + 1, ploty[i]["lis_zawraca_proc"], ploty[i]["budowa"]])
 	# 14.0: budowa plotu = polowa budowy kurnika na tym samym poziomie.
 	for i in range(1, ploty.size()):
-		_check(is_equal_approx(Czas.parse(ploty[i]["budowa"]) * 2.0, Czas.parse(plik["kurnik"][i]["budowa"])),
+		_check(Czas.parse_for("budowy", ploty[i]["budowa"]) > 0.0
+				and is_equal_approx(Czas.parse_for("budowy", ploty[i]["budowa"]) * 2.0,
+				Czas.parse_for("budowy", plik["kurnik"][i]["budowa"])),
 				"14.0: plot %d buduje sie polowe czasu kurnika" % (i + 1))
 	var psy: Array = plik["pies"]
 	for i in psy.size():
@@ -2991,6 +3016,16 @@ func _test_time_system() -> void:
 			and is_equal_approx(Czas.parse("18 tyg"), 18.0 * 7.0 * 86400.0) and is_equal_approx(Czas.parse("1,5 h"), 5400.0),
 			"czas po ludzku: s, min, h, d, tyg, przecinek")
 	_check(Czas.parse("abc") == 0.0 and Czas.parse("5 lat swietlnych") == 0.0, "bledny czas = 0")
+	# 14.2.0: domyslne tempo z pliku = ustawienia admina z 1.12 (x384, grupy
+	# 2,4 / 1,2 / 0,6). "X zegara" = czas zegara przy tym tempie.
+	_check(is_equal_approx(Czas.parse_for("budowy", "10 min zegara"), 600.0 * Czas.default_factor("budowy")),
+			"14.2.0: '10 min zegara' = 10 min przy domyslnym tempie")
+	var first_up: Dictionary = GameData.balance()["buildings"]["coop"]["upgrades"][0]
+	_check(absf(Czas.to_real("budowy", float(first_up.get("build_seconds", 0.0))) - 600.0) < 1.0,
+			"14.2.0 (BB1): kurnik poz. 2 buduje sie 10 min przy domyslnym tempie")
+	# Dalej mechanika na dawnym tempie 48 i grupach 1 (podmiana pliku w pamieci).
+	GameData._czas["tempo_gry"] = 48.0
+	GameData._czas["tempo"] = _ones()
 	var tempo := float(GameData.czas().get("tempo_gry", 0.0))
 	_check(is_equal_approx(tempo, 48.0), "domyslne tempo gry 48 (jest %.1f)" % tempo)
 	for group: String in Czas.GROUPS:
@@ -3004,9 +3039,6 @@ func _test_time_system() -> void:
 			"wyleg 21 dni = 10,5 h przy tempie 48")
 	_check(is_equal_approx(Czas.to_real("lis", float(GameData.balance()["fox"]["roll_seconds"])), 3600.0),
 			"lis: kostka co godzine zegara przy tempie 48 (jak dotad)")
-	var first_coop: Dictionary = GameData.balance()["buildings"]["coop"]["upgrades"][0]
-	_check(is_equal_approx(Czas.to_real("budowy", float(first_coop.get("build_seconds", 0.0))), 300.0),
-			"pierwsza rozbudowa kurnika 5 min przy tempie 48 (jak dotad)")
 	# Admin zmienia tempo: historia, mnozniki, grupy osobno.
 	var t0 := Time.get_unix_time_from_system()
 	Czas.set_history([{"od": t0 - 100.0, "tempo_gry": 96.0, "tempo": {"lis": 0.5}}], false)
@@ -3015,7 +3047,7 @@ func _test_time_system() -> void:
 	_check(is_equal_approx(Czas.factor("jaja", t0 - 200.0), 48.0), "przed zmiana obowiazywal plik (48)")
 	_check(is_equal_approx(Czas.to_real("jaja", egg) * 2.0, Czas.to_real("jaja", egg) * 2.0)
 			and is_equal_approx(Czas.to_real("jaja", egg), 365.25 * 86400.0 / 280.0 / 96.0), "czas na zegarku dzieli sie przez tempo")
-	var hist := Czas.history_with({"tempo_gry": 24.0, "tempo": {}}, t0 + 10.0)
+	var hist := Czas.history_with({"tempo_gry": 24.0, "tempo": _ones()}, t0 + 10.0)
 	_check(hist.size() == 2 and is_equal_approx(float(hist[1]["tempo_gry"]), 24.0), "nowy wpis historii na koncu")
 	# Symulacja: to samo zegarowe okno przy 2x wiekszym tempie = 2x wiecej jaj.
 	Daylight.force = 0
@@ -3030,14 +3062,14 @@ func _test_time_system() -> void:
 	Czas.set_history([], false)
 	var okno := Czas.to_real("jaja", egg) * 3.0 + 5.0
 	var jaja_wolno := int(Simulation.advance(wolno, okno, true)["eggs_laid"])
-	Czas.set_history([{"od": 0.0, "tempo_gry": 96.0, "tempo": {}}], false)
+	Czas.set_history([{"od": 0.0, "tempo_gry": 96.0, "tempo": _ones()}], false)
 	var jaja_szybko := int(Simulation.advance(szybko, okno, true)["eggs_laid"])
 	_check(jaja_wolno == 6 and jaja_szybko == 12,
 			"2x tempo = 2x jaj w tym samym czasie (%d / %d)" % [jaja_wolno, jaja_szybko])
 	# Zmiana tempa nie przeskakuje postepu (licznik w czasie natury).
 	var hen0: Chicken = wolno.chickens[0]
 	var postep := hen0.progress()
-	Czas.set_history([{"od": 0.0, "tempo_gry": 5.0, "tempo": {}}], false)
+	Czas.set_history([{"od": 0.0, "tempo_gry": 5.0, "tempo": _ones()}], false)
 	_check(is_equal_approx(hen0.progress(), postep), "zmiana tempa nie rusza postepu jajka")
 	# Pasza: 120 g na kure dziennie (natura).
 	Czas.set_history([], false)
@@ -3079,7 +3111,7 @@ func _test_time_system() -> void:
 	_check(not Game.state.button_modes.has("kupno_ptakow"), "powrot do domyslnego nie zasmieca zapisu")
 	# Tempo admina: zwykly gracz nic nie zmienia, admin dopisuje historie.
 	Czas.set_history([], false)
-	Game.admin_set_tempo({"tempo_gry": 10.0, "tempo": {}})
+	Game.admin_set_tempo({"tempo_gry": 10.0, "tempo": _ones()})
 	_check(Czas.history().is_empty(), "zwykla ferma nie zmienia tempa gry")
 	var moj := Cloud.player_id
 	Cloud.player_id = Game.ADMIN_CODE
@@ -3096,7 +3128,7 @@ func _test_time_system() -> void:
 	Game._settings_sent_at = 0.0
 	Game.admin_draft.clear()
 	Game._save_admin_draft()
-	Game._on_settings_fetched({"historia": [{"od": 0.0, "tempo_gry": 3.0, "tempo": {}}]}, true)
+	Game._on_settings_fetched({"historia": [{"od": 0.0, "tempo_gry": 3.0, "tempo": _ones()}]}, true)
 	_check(is_equal_approx(Czas.factor("jaja"), 3.0), "ferma bierze tempo z serwera")
 	Game._on_settings_fetched({}, false)
 	_check(is_equal_approx(Czas.factor("jaja"), 3.0), "blad serwera nie zmienia tempa")
@@ -3104,6 +3136,7 @@ func _test_time_system() -> void:
 	_check(is_equal_approx(Czas.factor("jaja"), 48.0), "brak wiersza ustawien -> tempo z pliku")
 	Cloud.player_id = moj
 	Daylight.force = 0
+	GameData.reload()
 	_legacy_time()
 
 
@@ -4376,11 +4409,11 @@ func _test_construction() -> void:
 			_check(not names.has(nazwa), "%s: nazwa '%s' sie nie powtarza" % [id, nazwa])
 			names[nazwa] = true
 			var m := float(u.get("build_seconds", 0)) / _scale() / 60.0
-			_check(m >= 5.0 and m <= 60.0, "%s poziom %d buduje sie 5-60 min (%.1f)" % [id, i + 2, m])
+			var want: float = [10.0, 20.0, 45.0, 90.0, 180.0, 300.0, 480.0, 840.0, 1440.0][i]
+			_check(is_equal_approx(m, want), "14.2.0 (BB1): %s poziom %d buduje sie %.0f min (%.1f)" % [id, i + 2, want, m])
 			_check(m > last, "%s poziom %d buduje sie dluzej niz poprzedni" % [id, i + 2])
 			last = m
-		_check(is_equal_approx(float(ups[0].get("build_seconds", 0)) / _scale() / 60.0, 5.0), "%s: pierwsza rozbudowa 5 min" % id)
-		_check(is_equal_approx(float(ups[-1].get("build_seconds", 0)) / _scale() / 60.0, 60.0), "%s: ostatnia rozbudowa godzina" % id)
+		_check(is_equal_approx(float(ups[-1].get("build_seconds", 0)) / _scale() / 3600.0, 24.0), "%s: ostatnia rozbudowa doba" % id)
 
 	Game.new_game()
 	var state := Game.state

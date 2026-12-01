@@ -7,17 +7,18 @@
 		"Czasy budowy i zycia psa sa w rozbudowy.json (budowa, zyje) - tez czas w naturze, grupy 'budowy' i 'pies'.",
 		"Akcja na zywo (lis biegnacy po wybiegu, pies, czajenie w krzakach) idzie zawsze w zwyklym tempie - to nie jest czas biologiczny."
 	],
-	"tempo_gry": 48,
+	"tempo_gry": 384,
 	"tempo": {
-		"jaja": 1.0,
-		"pasza": 1.0,
-		"inkubacja": 1.0,
-		"dorastanie": 1.0,
-		"psucie": 1.0,
-		"lis": 1.0,
-		"choroba": 1.0,
-		"budowy": 1.0,
-		"pies": 1.0
+		"jaja": 2.4,
+		"pasza": 1.2,
+		"inkubacja": 2.4,
+		"dorastanie": 2.4,
+		"psucie": 1.2,
+		"lis": 0.6,
+		"choroba": 0.6,
+		"budowy": 1.2,
+		"pies": 1.2,
+		"zwloki": 1.0
 	},
 	"_grupy": {
 		"jaja": "znoszenie jaj",
@@ -127,7 +128,8 @@
 	},
 	"psucie": {
 		"jaja_psuja_sie_po": "8 d",
-		"zwloki_leza_na_zegarku": "24 h"
+		"zwloki_leza_na_zegarku": "24 h",
+		"_opis_zwloki": "14.2.0 (ZW1): zwloki kur padlych z glodu znikaja same po zwloki_leza_na_zegarku. Zwloki od lisa i zarazy leza, az ktos je pochowa (lopata, Paruvex)."
 	},
 	"lis": {
 		"losowanie_co": "48 h",
@@ -135,6 +137,11 @@
 		"powrot_z_krzakow_min": "96 min",
 		"powrot_z_krzakow_max": "288 min",
 		"_opis": "Co losowanie_co lis rzuca kostka (szansa w balance.json fox.chance). Wygoniony z krzakow wraca po powrot_z_krzakow. W nocy lis przychodzi najwyzej raz - noc to prawdziwy wschod i zachod slonca."
+	},
+	"zwloki": {
+		"zaraza_po": "1 d zegara",
+		"ostrzezenie_przed": "3 h zegara",
+		"_opis": "14.2.0 (ZW1, wlasciciel 1.12): zwloki od lisa albo zarazy lezace niepochowane zaraza_po wywoluja zaraze - TAKZE przy zaszczepionym stadzie. Grupa tempa zwloki. ostrzezenie_przed: tyle przed wybuchem gracz dostaje ostrzezenie."
 	},
 	"choroba": {
 		"losowanie_co": "48 min",
@@ -160,8 +167,8 @@
 		"smierc_chorej_po": "4 h",
 		"zarazanie_co": "48 min",
 		"zarazanie_najszybciej_co": "48 s",
-		"spokoj_po_ognisku_min": "3 d",
-		"spokoj_po_ognisku_max": "6 d",
-		"_opis": "spokoj_po_ognisku_*: CZAS ZEGARA (prawdziwe dni, bez tempa) - od 14.1.1 (wlasciciel 1.12: co najmniej 3 realne dni). szansa_na_dobe: pary [liczba ptakow, szansa wybuchu na dobe w naturze], miedzy punktami liniowo; powyzej 50 ptakow rosnie wykladniczo (balance.json disease.exp_*)."
+		"spokoj_po_ognisku_min": "1 d zegara",
+		"spokoj_po_ognisku_max": "1 d zegara",
+		"_opis": "spokoj_po_ognisku_*: 14.2.0 (SZ1, wlasciciel 1.12) - 1 dzien zegara przy DOMYSLNYM tempie (tempo_gry i grupa choroba z tego pliku); zmiana tempa calej gry albo grupy choroba skraca / wydluza spokoj. Zapis \"X zegara\" = czas zegara przy domyslnym tempie, przeliczany na czas natury. szansa_na_dobe: pary [liczba ptakow, szansa wybuchu na dobe w naturze], miedzy punktami liniowo; powyzej 50 ptakow rosnie wykladniczo (balance.json disease.exp_*)."
 	}
 }

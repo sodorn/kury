@@ -403,19 +403,31 @@ func _test_options() -> void:
 	await _frames(2)
 	_check(is_equal_approx(float(tsheet.pending_settings()["tempo_gry"]), maxf(1.0, half - 1.0)),
 			"T1: przycisk - odejmuje dokladnie 1")
-	_check((tsheet.find_child("Example", true, false) as Label).text.contains("leghorna"), "tempo admina: przyklad czasow")
-	# 13.8.2 (T3): grupy x10 - dawne x1 to 10, "-" zwalnia o 0,1.
-	var lis_value := tsheet.find_child("Row_lis", true, false).find_child("Value", true, false) as Label
-	_check(lis_value.text == "10", "T3: tempo grupy x1 pokazane jako 10 (jest '%s')" % lis_value.text)
-	(tsheet.find_child("Row_lis", true, false).get_child(1) as Button).pressed.emit()
+	# 14.2.0 (TG1): grupy w CZASIE ZEGARA - "+" wydluza czas, "×2" podwaja,
+	# "Domyslne" wraca do pliku; tempo calej gry dziala na wszystko.
+	tsheet.default_value("tempo_gry")
+	tsheet.default_value("budowy")
 	await _frames(2)
-	_check(is_equal_approx(float(tsheet.pending_settings()["tempo"]["lis"]), 0.9),
-			"T3: '-' przy lisie daje 9 = 0,9 dawnej skali")
-	tsheet.scale_value("lis", 0.5)
+	_check(absf(tsheet.clock_seconds("budowy") - 600.0) < 1.0, "TG1: domyslnie kurnik poz. 2 buduje sie 10 min")
+	var bud_value := tsheet.find_child("Row_budowy", true, false).find_child("Value", true, false) as Label
+	_check(bud_value.text.contains("10 min"), "TG1: okienko pokazuje czas na zegarku (%s)" % bud_value.text)
+	(tsheet.find_child("Row_budowy", true, false).get_child(3) as Button).pressed.emit()
 	await _frames(2)
-	_check(is_equal_approx(float(tsheet.pending_settings()["tempo"]["lis"]), 0.5)
-			or is_equal_approx(float(tsheet.pending_settings()["tempo"]["lis"]), 0.4),
-			"T3: lisa da sie zwolnic ponizej dawnego x1")
+	_check(absf(tsheet.clock_seconds("budowy") - 900.0) < 1.0, "TG1: '+' dodaje 5 min (%.0f s)" % tsheet.clock_seconds("budowy"))
+	tsheet.scale_value("budowy", 2.0)
+	await _frames(2)
+	_check(absf(tsheet.clock_seconds("budowy") - 1800.0) < 1.0, "TG1: 'x2' podwaja czas")
+	var stary_f := float(tsheet.pending_settings()["tempo"]["budowy"])
+	tsheet.scale_value("tempo_gry", 2.0)
+	await _frames(2)
+	_check(absf(tsheet.clock_seconds("budowy") - 900.0) < 1.0
+			and is_equal_approx(float(tsheet.pending_settings()["tempo"]["budowy"]), stary_f),
+			"TG1: 2x szybsza cala gra = czasy grup o polowe krotsze")
+	tsheet.default_value("tempo_gry")
+	(tsheet.find_child("Row_budowy", true, false).find_child("Default", true, false) as Button).pressed.emit()
+	await _frames(2)
+	_check(absf(tsheet.clock_seconds("budowy") - 600.0) < 1.0, "TG1: Domyslne wraca do 10 min")
+	_check(tsheet.find_child("Row_zwloki", true, false) != null, "ZW1: suwak 'Zwloki roznosza zaraze'")
 	_shot("opcje_tempo_admin.png")
 	tsheet.queue_free()
 	# 13.8.0 (B2a): wczytanie fermy z kodu w Opcjach, nie w kurniku.
@@ -660,7 +672,12 @@ func _test_shop() -> void:
 	await _tap(_canvas_point(shop, Vector2(0, -150)))
 	await _frames(30)
 	var actions: VBoxContainer = _main.get_node("Hud/Root/BuildingPanel/Sheet/Content/Scroll/Gutter/Scrollable/Actions")
-	var rows := actions.get_children()
+	var all_rows := actions.get_children()
+	# 14.2.0 (PS1): pod kartami ras naglowek "Psy" i karty psow.
+	var dogs_at := actions.get_node("DogsHeader").get_index()
+	_check(all_rows.size() == dogs_at + 1 + Game.dog_entries().size(),
+			"14.2.0: na dole sklepu naglowek Psy i %d kart psow" % Game.dog_entries().size())
+	var rows := all_rows.slice(0, dogs_at)
 	# 13.1.0 (wlasciciel 29.11): dwie kolumny (kup pasze | sprzedaj jaja),
 	# pod nimi "sprzedaj 80% kur", szczepienie, notka i karty ras.
 	_check(rows.size() == 4 + GameData.breeds().size(),

@@ -359,10 +359,11 @@ static func _advance_disease(state: FarmState, step: float, out: Dictionary, bud
 			_end_outbreak(state, out)
 		return
 
-	# 3. Spokoj po ognisku. 14.1.1 (wlasciciel 1.12): liczony ZEGAREM -
-	#    co najmniej 3 prawdziwe dni (czas.json), bez wzgledu na tempo gry.
+	# 3. Spokoj po ognisku. 14.2.0 (SZ1, wlasciciel 1.12): czas NATURY
+	#    (1 doba zegara przy domyslnym tempie) - glowne tempo i grupa choroba
+	#    skracaja go / wydluzaja. `real` to tu krok w czasie natury.
 	if state.disease_calm > 0.0:
-		state.disease_calm = maxf(0.0, state.disease_calm - real / maxf(0.0001, Czas.factor("choroba")))
+		state.disease_calm = maxf(0.0, state.disease_calm - real)
 		return
 
 	# 4. Karencja na starcie gry (wiek farmy przeliczony na czas natury).
