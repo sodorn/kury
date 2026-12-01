@@ -538,6 +538,69 @@ func _test_options() -> void:
 		if ask != null:
 			ask.queue_free()
 	await _frames(3)
+	await _test_send_sheet()
+
+
+## 14.1.0: magazyn - Wyslij przelew / pasze / Rzuc klatwe (zwykly gracz).
+func _test_send_sheet() -> void:
+	var panel: Control = _main.get_node("Hud/Root/BuildingPanel")
+	if panel.visible:
+		panel.close()
+		await _frames(30)
+	Game.state.money = 5000.0
+	Game.state.feed = 300.0
+	Game.state.curse_day = -1
+	panel.open("storage")
+	await _frames(10)
+	await _frames(20)
+	var actions: Node = _main.get_node("Hud/Root/BuildingPanel/Sheet/Content/Scroll/Gutter/Scrollable/Actions")
+	var send := actions.find_child("SendMoney", true, false) as Button
+	var feed := actions.find_child("SendFeed", true, false) as Button
+	var curse := actions.find_child("Curse", true, false) as Button
+	_check(send != null and feed != null and curse != null, "magazyn: przelew, pasza i klatwa")
+	if send == null:
+		return
+	_check(curse.text.contains("200"), "klatwa pokazuje koszt 200 zl")
+	_shot("magazyn_przesylki.png")
+	send.pressed.emit()
+	await _frames(5)
+	var sheet := panel.get_parent().get_node_or_null("SendSheet") as SendSheet
+	_check(sheet != null, "Wyslij przelew otwiera liste ferm")
+	if sheet == null:
+		return
+	var list := sheet.find_child("Farms", true, false) as VBoxContainer
+	sheet.show_rows(list, [
+		{"player_id": "130090", "name": "Kolega"},
+		{"player_id": "555123", "name": ""},
+	], true)
+	await _frames(3)
+	var pick := list.find_child("Farm_555123", true, false) as Button
+	_check(pick != null and not pick.text.contains("555123"), "gracz widzi nazwe fermy bez kodu")
+	_shot("przelew_lista.png")
+	pick.pressed.emit()
+	await _frames(5)
+	_check(sheet.find_child("TitleEdit", true, false) != null and sheet.find_child("Amount", true, false) != null,
+			"po wyborze: kwota i pole Tytulem")
+	_check(not (sheet.find_child("Title", true, false) as Label).text.contains("555123"),
+			"okno kwoty nie zdradza kodu cudzej fermy")
+	(sheet.find_child("TitleEdit", true, false) as LineEdit).text = "zapomoga"
+	_shot("przelew_kwota.png")
+	sheet.queue_free()
+	await _frames(3)
+	curse.pressed.emit()
+	await _frames(5)
+	var csheet := panel.get_parent().get_node_or_null("SendSheet") as SendSheet
+	if csheet != null:
+		var clist := csheet.find_child("Farms", true, false) as VBoxContainer
+		csheet.show_rows(clist, [{"player_id": "555123", "name": "Wredna"}], true)
+		await _frames(3)
+		(clist.find_child("Farm_555123", true, false) as Button).pressed.emit()
+		await _frames(5)
+		_check(csheet.find_child("Yes", true, false) != null, "klatwa: potwierdzenie Tak / Anuluj")
+		_shot("klatwa_pytanie.png")
+		csheet.queue_free()
+	panel.close()
+	await _frames(20)
 
 
 func _test_shop() -> void:

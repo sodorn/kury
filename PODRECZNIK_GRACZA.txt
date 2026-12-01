@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 14.0.0
+  PODRECZNIK GRACZA *** gra w wersji 14.1.0
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -96,6 +96,17 @@
   przysyla za darmo zestaw: 2 kury leghorn, koguta i worek paszy. Raz na dobe
   kalendarzowa. Dopiero gdy doplata z dzisiaj juz byla, a ferma znow jest
   bankrutem, gra konczy sie plansza GAME OVER.
+
+  PRZELEW, PASZA I KLATWA DLA INNYCH FERM
+  --------------------------------------------------------------------------
+
+  W MAGAZYNIE sa trzy przyciski. WYSLIJ PRZELEW i WYSLIJ PASZE: wybierasz
+  ferme z listy (albo wpisujesz jej kod), kwote albo kilogramy i "Tytulem" -
+  dowolny tekst, np. prezent, zapomoga, pomoc socjalna. Pieniadze i pasza
+  znikaja od razu u Ciebie; jesli wysylka sie nie uda, wracaja. Odbiorca
+  dostaje przesylke w ciagu minuty, gdy gra (inaczej przy wejsciu, do 7 dni).
+  RZUC KLATWE: zaraza na wybranej fermie za 200 zl, raz na dobe. Szczepione
+  kury sie nie zaraza - w pelni zaszczepiona ferma klatwe odbija.
 
   ZAPIS NA SERWERZE (od 13.6.0)
   --------------------------------------------------------------------------

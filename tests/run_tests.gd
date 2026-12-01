@@ -2848,6 +2848,74 @@ func _test_names_gifts_repair() -> void:
 	_check(is_equal_approx(Game.state.money, 600.0), "prezent starszy niz 7 dni przepada")
 	var back2: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
 	_check(float(back2.orders_done.get("prezent", 0.0)) > 0.0, "wykonane rozkazy w zapisie")
+	# --- 14.1.0: przelew / pasza od graczy ---
+	Game.state.money = 1000.0
+	Game.state.feed = 50.0
+	_check(Game.transfer_block_reason("przelew", "12", 10.0) == tr("HINT_SEND_BAD_CODE"), "przelew: zly kod")
+	_check(Game.transfer_block_reason("przelew", Cloud.player_id, 10.0) == tr("HINT_SEND_SELF"), "przelew: nie na siebie")
+	_check(Game.transfer_block_reason("przelew", "555123", 0.0) == tr("HINT_GIFT_BAD_AMOUNT"), "przelew: kwota > 0")
+	_check(Game.transfer_block_reason("przelew", "555123", 5000.0) == tr("HINT_SEND_NO_MONEY"), "przelew: nie wiecej niz masz")
+	_check(Game.transfer_block_reason("pasza", "555123", 60.0) == tr("HINT_SEND_NO_FEED"), "pasza: nie wiecej niz masz")
+	if not Cloud.is_enabled():
+		_check(not Game.send_transfer("przelew", "555123", 100.0, "x") and is_equal_approx(Game.state.money, 1000.0),
+				"przelew bez serwera nic nie zabiera")
+	# Nieudana wysylka - zwrot.
+	Game.state.money = 900.0
+	Game._pending_sends.append({"kind": "przelew", "code": "555123", "amount": 100.0})
+	Game._on_transfer_sent("przelew", "555123", false)
+	_check(is_equal_approx(Game.state.money, 1000.0) and Game._pending_sends.is_empty(), "nieudany przelew wraca")
+	Game.state.feed = 40.0
+	Game._pending_sends.append({"kind": "pasza", "code": "555123", "amount": 10.0})
+	Game._on_transfer_sent("pasza", "555123", true)
+	_check(is_equal_approx(Game.state.feed, 40.0), "udana pasza nie wraca")
+	# Odbior: kazda przesylka raz, dwie od roznych nadawcow obie.
+	Game.state.transfers_done.clear()
+	var rows := [
+		{"id": "przelew_%s_111111_1" % Cloud.player_id, "kind": "przelew",
+				"payload": {"amount": 250, "title": "zapomoga", "from_name": "Sasiad"}},
+		{"id": "przelew_%s_222222_2" % Cloud.player_id, "kind": "przelew",
+				"payload": {"amount": 50, "from_name": "Kolega"}},
+		{"id": "pasza_%s_111111_3" % Cloud.player_id, "kind": "pasza",
+				"payload": {"amount": 30, "title": "pomoc socjalna", "from_name": "Sasiad"}},
+	]
+	Game._on_transfers(rows)
+	_check(is_equal_approx(Game.state.money, 1300.0) and is_equal_approx(Game.state.feed, 70.0),
+			"odebrane: 2 przelewy i pasza")
+	Game._on_transfers(rows)
+	_check(is_equal_approx(Game.state.money, 1300.0) and is_equal_approx(Game.state.feed, 70.0),
+			"te same przesylki nie dzialaja drugi raz")
+	var back3: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
+	_check(back3.transfers_done.size() == 3, "przyjete przesylki w zapisie")
+	# --- 14.1.0: klatwa 200 zl, raz na dobe ---
+	Game.state.money = 150.0
+	Game.state.curse_day = -1
+	_check(Game.curse_block_reason("555123") == tr("HINT_CURSE_NO_MONEY") % NumberFormat.money(200.0),
+			"klatwa: kosztuje 200 zl")
+	Game.state.money = 1000.0
+	Game.state.curse_day = FarmState.day_index(Time.get_unix_time_from_system())
+	_check(Game.curse_block_reason("555123") == tr("HINT_CURSE_TODAY"), "klatwa: raz na dobe")
+	# Nieudana wysylka klatwy - zwrot i limit dnia wraca.
+	Game.state.money = 800.0
+	Game._pending_curse = "555123"
+	Game._on_order_sent("zaraza", "555123", false)
+	_check(is_equal_approx(Game.state.money, 1000.0) and Game.state.curse_day == -1, "nieudana klatwa wraca")
+	var back4 := SaveGame.to_dict(Game.state)
+	back4["curse_day"] = 5
+	_check((SaveGame.from_dict(back4)["state"] as FarmState).curse_day == 5, "dzien klatwy w zapisie")
+	# Klatwa trafia - zaraza; szczepione stado ja odbija.
+	Game.state.chickens.clear()
+	for k in 6:
+		Game.state.chickens.append(Chicken.create("leghorn"))
+	Game.state.outbreak_on = false
+	Game.state.plague_order_done = 0.0
+	Game._on_order("zaraza", now - 30.0, {"curse": true, "from_name": "Wredna"})
+	_check(Game.state.outbreak_on, "klatwa wywoluje zaraze")
+	Game.state.outbreak_on = false
+	for hen: Chicken in Game.state.chickens:
+		hen.sick = false
+		hen.vaccinated = true
+	Game._on_order("zaraza", now - 20.0, {"curse": true, "from_name": "Wredna"})
+	_check(not Game.state.outbreak_on, "szczepione stado odbija klatwe")
 	# Naprawa: poziomy tylko w gore, kury dokladane.
 	Game.state.coop_level = 1
 	Game.state.incubator_level = 1

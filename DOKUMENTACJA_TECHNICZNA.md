@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.0.0 * format zapisu w wersji 9 * Godot 4.7.2
+gra w wersji 14.1.0 * format zapisu w wersji 9 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -499,6 +499,18 @@ wizyte fox.unguarded_visit_factor (2.0) razy dluzsza.
       przerwe > 60 s nadrabia dopiero po odpowiedzi (najdluzej 6 s), wiec
       nieaktywni rozliczaja nieobecnosc nowym tempem. Odpowiedz starsza
       niz wlasna wysylka admina jest pomijana.
+  14.1.0 przesylki od graczy (magazyn: Wyslij przelew / Wyslij pasze,
+      SendSheet): kazda przesylka to NOWY wiersz w tabeli saves
+      "<przelew|pasza>_<odbiorca>_<nadawca>_<czas>" (Cloud.send_transfer)
+      - dwie przesylki nic nie nadpisuja. Odbiorca co 60 s pyta
+      (Cloud.check_transfers, ostatnie 7 dni) i pamieta identyfikatory
+      (FarmState.transfers_done, do 300). Nadawcy odejmujemy od razu,
+      nieudana wysylka = zwrot. Pole "Tytulem" (do 40 znakow). Prezent
+      admina idzie ta sama droga. Kod cudzej fermy widzi tylko admin.
+  14.1.0 klatwa gracza: rozkaz "zaraza" z {curse, from_name}, koszt
+      curse.cost, raz na dobe (FarmState.curse_day), nieudana wysylka =
+      zwrot. U celu zwykla mechanika (Z1: szczepione nie choruja) -
+      szczepione stado "odbija" klatwe (okienko).
   13.8.2 L2 lis przy szybkim tempie: kostka nie czesciej niz
       fox.min_roll_real_seconds zegara, powrot z krzakow nie szybciej niz
       fox.min_comeback_real_seconds; wraca "na pewno" najwyzej
@@ -528,6 +540,16 @@ Plik JSON nie znosi literowek: kazdy klucz w cudzyslowie, przecinek miedzy
 elementami, brak przecinka po ostatnim, kropka (nie przecinek) w liczbach
 dziesietnych. Zly plik = gra sie nie uruchomi - dlatego automat na GitHubie
 najpierw uruchamia testy i przy bledzie NIC nie wdraza.
+
+### balance.json -> curse
+
+```
+  curse.cost
+      = 200 [zł]
+      14.1.0: klatwa gracza (zaraza na inna ferme) - koszt; raz na dobe
+      kalendarzowa (FarmState.curse_day).
+      uzycie: Game.cast_curse
+```
 
 ### balance.json -> subsidy
 
@@ -2061,4 +2083,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.0.0.
+Koniec dokumentu - wygenerowano z wersji 14.1.0.

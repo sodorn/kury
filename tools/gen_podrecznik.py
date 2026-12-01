@@ -267,6 +267,16 @@ przysyla za darmo zestaw: %d kury %s, koguta i worek paszy. Raz na dobe
 kalendarzowa. Dopiero gdy doplata z dzisiaj juz byla, a ferma znow jest
 bankrutem, gra konczy sie plansza GAME OVER.
 """ % (BAL.get("subsidy", {}).get("hens", 2), BAL.get("subsidy", {}).get("breed", "leghorn")))
+head("PRZELEW, PASZA I KLATWA DLA INNYCH FERM")
+para("""
+W MAGAZYNIE sa trzy przyciski. WYSLIJ PRZELEW i WYSLIJ PASZE: wybierasz
+ferme z listy (albo wpisujesz jej kod), kwote albo kilogramy i "Tytulem" -
+dowolny tekst, np. prezent, zapomoga, pomoc socjalna. Pieniadze i pasza
+znikaja od razu u Ciebie; jesli wysylka sie nie uda, wracaja. Odbiorca
+dostaje przesylke w ciagu minuty, gdy gra (inaczej przy wejsciu, do 7 dni).
+RZUC KLATWE: zaraza na wybranej fermie za %s zl, raz na dobe. Szczepione
+kury sie nie zaraza - w pelni zaszczepiona ferma klatwe odbija.
+""" % int(BAL.get("curse", {}).get("cost", 200)))
 head("ZAPIS NA SERWERZE (od 13.6.0)")
 para("""
 Gra zapisuje ferme na serwerze co kilka sekund. Jesli grasz na dwoch

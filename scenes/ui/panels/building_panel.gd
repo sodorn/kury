@@ -222,6 +222,7 @@ func _build_coop() -> void:
 				Game.state.vaccinated_count(), Game.state.hen_count()])
 	_add_row("PANEL_FEED_LEFT", func() -> String: return _feed_text())
 	_add_feed_time_rows()
+
 	# Wiek farmy w czasie ZIEMSKIM. Do 12.18 byl tu "dzien gospodarstwa"
 	# (pol godziny zegara) - wlasciciel nie wiedzial, czy to jego doby.
 	_add_row("PANEL_FARM_AGE", func() -> String: return NumberFormat.duration(_farm_age()))
@@ -267,6 +268,26 @@ func _build_storage() -> void:
 	_add_row("PANEL_EGGS_WORTH", func() -> String: return NumberFormat.money(Game.state.eggs_value()))
 	_add_row("PANEL_FEED_LEFT", func() -> String: return _feed_text())
 	_add_feed_time_rows()
+
+	# 14.1.0 (wlasciciel 1.12): przelew, pasza i klatwa dla innych ferm.
+	for spec: Array in [["SendMoney", "PANEL_SEND_MONEY", "przelew", &"BuyButton"],
+			["SendFeed", "PANEL_SEND_FEED", "pasza", &"BuyButton"],
+			["Curse", "PANEL_CURSE", "klatwa", &"SellButton"]]:
+		var button := Button.new()
+		button.name = spec[0]
+		button.theme_type_variation = spec[3]
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.custom_minimum_size = Vector2(0, 96)
+		var what: String = spec[2]
+		button.pressed.connect(func() -> void: SendSheet.open(get_parent(), what))
+		_actions.add_child(button)
+		if what == "klatwa":
+			_refreshers.append(func() -> void:
+				var today := Game.state.curse_day == FarmState.day_index(Time.get_unix_time_from_system())
+				button.disabled = today or Game.state.money < Game.curse_cost()
+				button.text = tr("PANEL_CURSE_DONE") if today else tr("PANEL_CURSE") % NumberFormat.money(Game.curse_cost()))
+		else:
+			button.text = tr(spec[1])
 
 	# Jaja z podzialem na rasy — od rasy zalezy cena, wiec warto to widziec.
 	for breed: Dictionary in GameData.breeds():

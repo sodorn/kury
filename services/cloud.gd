@@ -30,11 +30,17 @@ signal farm_fetched(code: String, payload: Dictionary, updated_at: int, ok: bool
 signal order_sent(kind: String, code: String, ok: bool)
 ## Na serwerze czeka rozkaz dla tej fermy (czas UNIX wyslania).
 signal order_found(kind: String, sent_at: float, payload: Dictionary)
+## 14.1.0: przelew / pasza od innego gracza - kazdy w osobnym wierszu
+## "<rodzaj>_<odbiorca>_<nadawca>_<czas>", zeby dwa przelewy nie nadpisaly sie.
+signal transfer_sent(kind: String, code: String, ok: bool)
+signal transfers_found(rows: Array)
 
 ## Rodzaje rozkazow = przedrostki wierszy w tabeli zapisow ("lis_666478").
 ## 13.6.0: "naprawa" (admin przywraca utracony stan fermy) i "prezent"
 ## (pieniadze od innej fermy). "Rzuc urok" uzywa rozkazu "zaraza".
 const ORDER_KINDS := ["lis", "zaraza", "naprawa", "prezent"]
+## 14.1.0: przesylki od graczy (osobny wiersz na kazda).
+const TRANSFER_KINDS := ["przelew", "pasza"]
 
 const PLAYER_ID_PATH := "user://player_id.txt"
 ## Kody ferm, na ktorych grano na tym urzadzeniu (12.30, wlasciciel 26.11:
@@ -517,6 +523,67 @@ func send_order(kind: String, code: String, extra: Dictionary = {}) -> void:
 		order_sent.emit(kind, code, false)
 
 
+## 14.1.0: przelew pieniedzy albo paszy od gracza do gracza. Kazda
+## przesylka to NOWY wiersz (nic nie nadpisuje), odbiorca zbiera je
+## wszystkie (check_transfers) i pamieta identyfikatory zrobionych.
+func send_transfer(kind: String, code: String, payload: Dictionary) -> void:
+	if not is_enabled():
+		transfer_sent.emit(kind, code, false)
+		return
+	var now := Time.get_unix_time_from_system()
+	var order := {"fox_at": now, "by": player_id}
+	order.merge(payload, true)
+	var row_id := "%s_%s_%s_%d%03d" % [kind, code, player_id, int(now), randi() % 1000]
+	var body := [{"player_id": row_id, "payload": order, "updated_at": int(now)}]
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, _body: PackedByteArray) -> void:
+				http.queue_free()
+				transfer_sent.emit(kind, code, result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300))
+	var url := "%s/rest/v1/%s" % [_base_url(), _table()]
+	if http.request(url, _headers(["Prefer: return=minimal"]),
+			HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
+		http.queue_free()
+		transfer_sent.emit(kind, code, false)
+
+
+## Wszystkie przesylki do tej fermy z ostatnich 7 dni (przelew_<kod>_*,
+## pasza_<kod>_*). Wynik: [{id, kind, payload}].
+func check_transfers() -> void:
+	if not is_enabled() or player_id.is_empty():
+		return
+	var since := int(Time.get_unix_time_from_system()) - 7 * 86400
+	var ors := []
+	for kind: String in TRANSFER_KINDS:
+		ors.append("player_id.like.%s_%s_*" % [kind, player_id])
+	var url := "%s/rest/v1/%s?select=player_id,payload&updated_at=gte.%d&or=(%s)&limit=200" % [
+			_base_url(), _table(), since, ",".join(ors)]
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				http.queue_free()
+				var json := JSON.new()
+				if result != HTTPRequest.RESULT_SUCCESS or status < 200 or status >= 300 \
+						or json.parse(_body_text(body)) != OK or typeof(json.data) != TYPE_ARRAY:
+					return
+				var rows: Array = []
+				for raw: Variant in json.data:
+					if typeof(raw) != TYPE_DICTIONARY or typeof(raw.get("payload")) != TYPE_DICTIONARY:
+						continue
+					var row_id := str(raw.get("player_id", ""))
+					rows.append({"id": row_id, "kind": row_id.get_slice("_", 0), "payload": raw["payload"]})
+				if not rows.is_empty():
+					transfers_found.emit(rows))
+	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
+		http.queue_free()
+
+
 ## Sprawdza, czy ktos (admin) nie wyslal rozkazu `kind` na te ferme.
 func check_order(kind: String) -> void:
 	if not is_enabled() or player_id.is_empty():
@@ -643,7 +710,7 @@ func list_farms() -> void:
 		return
 	# Wiersze rozkazow lisa (lis_...) to nie fermy - nie pokazujemy ich.
 	var skip := "&player_id=neq.%s" % SETTINGS_ID
-	for kind: String in ORDER_KINDS:
+	for kind: String in ORDER_KINDS + TRANSFER_KINDS:
 		skip += "&player_id=not.like.%s_*" % kind
 	var url := "%s/rest/v1/%s?select=player_id,updated_at,name:payload->farm_name,unlocked:payload->unlocked,chickens:payload->chickens%s&order=updated_at.desc&limit=500" % [
 			_base_url(), _table(), skip]
