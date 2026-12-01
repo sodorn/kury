@@ -35,6 +35,12 @@ WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     „Anuluj”. Ma być tak: wpisuję kod, klikam „Wczytaj” / „OK”, ferma się
     wczytuje i WSZYSTKIE okienka same się zamykają.
 
+GS1. [P1] (właściciel 1.12, 15:42) Panel admina -> „Godziny dnia i nocy”:
+    w trybie „według słońca” wiersze „Dzień od” / „Noc od” mają być
+    ZABLOKOWANE i WYSZARZONE (godziny i przyciski - / + nieaktywne).
+    Aktywne tylko w trybie „stałe godziny”. Zrzut: tryb według słońca,
+    a godziny 7:00 / 21:00 dalej dają się zmieniać.
+
 PT1. [P2] (właściciel 1.12, 15:41) Przelew z panelu admina („Wyślij
     przelew”, okienko „Ile złotych dla fermy ...?”) - brak pola TYTUŁEM.
     Dodać wpisanie tytułu przelewu (jak u graczy w magazynie, do 40 znaków),
