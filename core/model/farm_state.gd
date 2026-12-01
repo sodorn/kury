@@ -30,6 +30,9 @@ var day_end_hour: int = 20
 var subsidy_day: int = -1
 ## 14.2.0 (GO1): dzien ostatniej DZIENNEJ doplaty (10 zl za kure).
 var daily_subsidy_day: int = -1
+## 14.2.4: pomoc interwencyjna JEDNORAZOWA - wyplacona przy tym braku kur.
+## Wraca do false, gdy ferma znow ma dorosla kure.
+var rescue_used: bool = false
 ## 14.2.0 (A12b): ktore akcje admina "na wszystkie fermy" juz wykonane
 ## ({"lis": unix, "zaraza": unix}).
 var global_done: Dictionary = {}

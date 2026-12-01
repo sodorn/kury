@@ -298,14 +298,21 @@ func check_subsidy(now: float = -1.0) -> bool:
 	var cfg: Dictionary = GameData.balance().get("subsidy", {})
 	var paid := false
 	if subsidy_needed(state):
-		if state.subsidy_day != today:
+		# 14.2.4 (wlasciciel 1.12): pomoc JEDNORAZOWA - drugi raz dopiero,
+		# gdy ferma znow miala kure i znow ja stracila.
+		if not state.rescue_used:
+			state.rescue_used = true
 			state.subsidy_day = today
 			var rescue := float(cfg.get("rescue_per_coop_level", 100)) * (state.coop_level + 1)
 			state.money += rescue
 			Events.alert.emit(tr("ALERT_SUBSIDY_TITLE"), tr("ALERT_SUBSIDY_BODY") % NumberFormat.money(rescue))
 			journal(tr("JOURNAL_RESCUE") % NumberFormat.money(rescue))
 			paid = true
-	elif state.daily_subsidy_day != today:
+	else:
+		if state.laying_hen_count() > 0:
+			state.rescue_used = false
+		if state.daily_subsidy_day == today:
+			return false
 		state.daily_subsidy_day = today
 		var hens := state.laying_hen_count()
 		var amount := float(cfg.get("per_hen", 10)) * hens

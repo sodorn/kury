@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 14.2.3
+  PODRECZNIK GRACZA *** gra w wersji 14.2.4
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 

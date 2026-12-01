@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.2.3 * format zapisu w wersji 11 * Godot 4.7.2
+gra w wersji 14.2.4 * format zapisu w wersji 11 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -591,7 +591,8 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
 
   subsidy.rescue_per_coop_level
       = 100 [zl]
-      Pomoc interwencyjna dla fermy z 0 kur: tyle x poziom kurnika.
+      Pomoc interwencyjna dla fermy z 0 kur: tyle x poziom kurnika,
+      jednorazowo (14.2.4).
       uzycie: Game.check_subsidy
 ```
 
@@ -2129,4 +2130,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.2.3.
+Koniec dokumentu - wygenerowano z wersji 14.2.4.
