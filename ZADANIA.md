@@ -15,44 +15,41 @@ PL1 płot 10 poziomów z budową, NF1 nowa ferma z własnym kodem, T2 tempo
 w Opcjach, I1 jaja każdej rasy, zapis w formacie 9); wcześniej 13.8.2
 (hotfix lisa, tempo grup ×10), 13.8.1, 13.8.0. Szczegóły: release_notes/.
 
-## PLAN NA 1.12 WIECZÓR (OSTATECZNY 19:00, start ok. 20:00)
+## PLAN NA 1.12 WIECZÓR (OSTATECZNY 19:03, start ok. 20:00)
 
-Każde wydanie osobno: testy logiki (z serwerem i bez), test dymny ze
-zrzutami, wdrożenie, sprawdzenie gh-pages, gałąź vX.Y.Z, release notes.
+JEDNO WDROŻENIE: wersja 14.2.0 (decyzja właściciela 19:03 - bez osobnej
+wersji dla każdej rzeczy). Praca na gałęzi roboczej, na main jeden push
+na koniec (push na main = automatyczne wdrożenie). Przed pushem: testy
+logiki (z serwerem i bez), test dymny ze zrzutami. Po: sprawdzenie
+gh-pages, gałąź v14.2.0-..., release notes, PROJECT_STATE.
 
-1. 14.1.3 - P1, interfejs (szybkie):
-   - WK1 po wczytaniu fermy z kodu zamknąć wszystkie okienka;
-   - GS1 tryb „według słońca” = godziny wyszarzone;
-   - TX1 napisy „w Opcjach” -> „w Panelu admina”;
-   - PA1 panel admina: LOKALNIE / INNA FERMA / GLOBALNIE, wybór fermy
-     z listy wszędzie; PT1 tytuł przelewu admina (to samo okienko).
-   - LS1 sprawdzić lisa przy płocie (P1) i naprawić, jeśli źle losuje.
-1b. 14.1.4 - P1:
-   - PS1 psy w sklepie, poziom psa zależy od kurnika, kurnik bez psa,
-     „Oddaj psa do schroniska”;
-   - NZ1 unikalne nazwy ferm.
-2. 14.2.0 - P1/P2, czas gry (zapis v11):
-   - najpierw odczyt AKTUALNYCH ustawień admina z bazy (automat w Actions,
-     tylko odczyt) = nowe wartości domyślne;
-   - TG1 regulatory w czasie zegara (zamiast TM1), przycisk „Domyślne”;
-   - BB1 czasy budowy 10 min ... 6 h (płot połowa) - to załatwia PL1b
-     (budowa przestaje być natychmiastowa);
-   - SZ1 spokój po zarazie 1 dzień (główne tempo + suwak zarazy).
-3. 14.3.0 - P3 (dziś):
-   - A13 Paruvex (furgonetka z parówką, Janusz, +1 zł za kurę);
-   - ZW1 zwłoki niepochowane dobę = zaraza (także przy szczepieniu),
-     nowy suwak w TG1; zwłoki nie znikają same;
-   - KL1 klątwy: włącz / wyłącz w grze + „przebija szczepienie” (domyślnie
-     tak) - GLOBALNIE w panelu admina.
-4. 14.4.0 - PN1 kod PIN fermy (wersja w grze; ochrona serwerowa = D1).
-5. 14.5.0 - zaległe (jeśli starczy czasu; inaczej następny wieczór):
-   - GO1 game over tylko gdy naprawdę koniec + przełącznik dopłaty ARiMR
-     (GLOBALNIE, domyślnie włączona);
-   - A12b GLOBALNIE: dzień / noc / auto, lis, zaraza na WSZYSTKIE fermy
-     (bez wyjątków, pytanie Tak / Anuluj);
-   - K1 krzaki.
+Kolejność pracy (P1 najpierw; jeśli czas się skończy, to co za kreską
+przechodzi na następny wieczór):
+1. WK1 po wczytaniu fermy z kodu zamknąć wszystkie okienka.
+2. GS1 tryb „według słońca” = godziny wyszarzone.
+3. TX1 napisy „w Opcjach” -> „w Panelu admina”.
+4. PA1 panel admina: LOKALNIE / INNA FERMA / GLOBALNIE, wybór fermy
+   z listy wszędzie; PT1 tytuł przelewu admina.
+5. LS1 sprawdzić lisa przy płocie, naprawić, jeśli źle losuje.
+6. PS1 psy w sklepie wg poziomu kurnika (1, 2, 3, 6, 8), „Oddaj psa do
+   schroniska”.
+7. NZ1 unikalne nazwy ferm.
+8. TG1 suwaki tempa w czasie zegara (najpierw odczyt AKTUALNYCH ustawień
+   admina z bazy = domyślne), przycisk „Domyślne”.
+9. BB1 czasy budowy 10 min ... 6 h, płot połowa (załatwia PL1b).
+10. SZ1 spokój po zarazie 1 dzień.
+11. C3 DZIENNIK FERMY w ograniczonym zakresie (właściciel 19:03: DZIŚ,
+    pomoże w weryfikacji) - najważniejsze zdarzenia z godziną, 7 dni.
+12. A13 Paruvex.
+13. ZW1 zwłoki leżące dobę = zaraza, suwak.
+14. KL1 przełączniki klątw.
+15. PN1 PIN fermy (wersja w grze).
+----- jeśli starczy czasu -----
+16. GO1 dopłaty ARiMR 10 zł/kura, pomoc interwencyjna, game over.
+17. A12b dzień / noc / lis / zaraza na WSZYSTKIE fermy.
+18. K1 krzaki.
 
-Następny wieczór: SIM1 symulacje balansu, C3 dziennik fermy, P2/P3 obrazki.
+Następny wieczór: SIM1 symulacje balansu, P2/P3 obrazki, reszta C3.
 
 ## PLAN NA 30.11 WIECZÓR (zaakceptowany przez właściciela 20:26)
 
