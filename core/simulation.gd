@@ -716,10 +716,14 @@ static func _fox_at_fence(state: FarmState, out: Dictionary, budget: int,
 	# 13.8.2: lis doszedl do plotu - seria "powrotow na pewno" sie konczy.
 	state.fox_comeback_streak = 0
 	var block := state.fox_block_chance()
-	if Daylight.is_night(_clock_start + float(out.get("_t", 0.0))):
+	var at_night := Daylight.is_night(_clock_start + float(out.get("_t", 0.0)))
+	if at_night:
 		block = state.night_coop_block()
 	if randf() < block:
 		out["fox_blocked"] = int(out["fox_blocked"]) + 1
+		# 14.2.0 (LS1): w nocy zatrzymuje KURNIK, nie plot - inny komunikat.
+		if at_night:
+			out["fox_blocked_night"] = int(out.get("fox_blocked_night", 0)) + 1
 		_log(out, "fox_blocked")
 		return
 	_fox_arrives(state, out, budget, offline)
