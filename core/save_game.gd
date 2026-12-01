@@ -11,7 +11,7 @@ extends RefCounted
 
 const PATH := "user://save.json"
 ## Numer formatu zapisu. Podnosic przy KAZDEJ zmianie ukladu pol.
-const VERSION := 11
+const VERSION := 12
 
 
 ## Zamienia stan gry na slownik gotowy do zapisu.
@@ -459,6 +459,20 @@ static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 		if float(data.get("disease_calm", 0.0)) > 0.0:
 			data["disease_calm"] = minf(float(data["disease_calm"]), 86400.0) * Czas.default_factor("choroba")
 		data["version"] = 11
+	if from_version < 12:
+		# 14.2.5: zycie psa w sekundach ZEGARA (godziny z pliku). Obecny pies
+		# dostaje nowe zycie z nowego przedzialu, zachowujac przezyty ulamek.
+		var life := float(data.get("dog_life", 0.0))
+		var age := float(data.get("dog_age", 0.0))
+		var level := int(data.get("dog_level", 0))
+		if level > 0 and life > 0.0:
+			var dogs: Array = GameData.balance().get("buildings", {}).get("dog", {}).get("upgrades", [])
+			if not dogs.is_empty():
+				var cfg: Dictionary = dogs[mini(level, dogs.size()) - 1]
+				var new_life := (float(cfg.get("life_seconds_min", 86400.0)) + float(cfg.get("life_seconds_max", 86400.0))) / 2.0
+				data["dog_age"] = clampf(age / life, 0.0, 0.99) * new_life
+				data["dog_life"] = new_life
+		data["version"] = 12
 	return data
 
 

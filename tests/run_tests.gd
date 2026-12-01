@@ -162,9 +162,6 @@ func _legacy_time() -> void:
 			up["build_seconds"] = float(up.get("build_seconds", 0.0)) / Czas.default_factor("budowy") * s
 	for up: Dictionary in bal.get("incubator", {}).get("upgrades", []):
 		up["build_seconds"] = float(up.get("build_seconds", 0.0)) / Czas.default_factor("budowy") * s
-	for up: Dictionary in bal.get("buildings", {}).get("dog", {}).get("upgrades", []):
-		up["life_seconds_min"] = float(up.get("life_seconds_min", 0.0)) / 48.0 * s
-		up["life_seconds_max"] = float(up.get("life_seconds_max", 0.0)) / 48.0 * s
 
 
 ## Dawne wywolanie Simulation.advance(stan, SEKUNDY GRY): od 13.7.0 advance
@@ -2300,27 +2297,38 @@ func _test_v13_basics() -> void:
 
 	# Pies: zycie losowane z przedzialu, po nim pies umiera.
 	var dogs: Array = GameData.balance()["buildings"]["dog"]["upgrades"]
-	var zycie_dni := func(dog: Dictionary, key: String) -> float:
-		return float(dog[key]) / _scale() / 86400.0
-	_check(is_equal_approx(zycie_dni.call(dogs[2], "life_seconds_min"), 12.0) and is_equal_approx(zycie_dni.call(dogs[2], "life_seconds_max"), 22.0)
-			and is_equal_approx(zycie_dni.call(dogs[3], "life_seconds_min"), 4.0) and is_equal_approx(zycie_dni.call(dogs[3], "life_seconds_max"), 12.0),
-			"kundel zyje 12-22 dni, owczarek 4-12")
+	# 14.2.5: zycie psa w GODZINACH ZEGARA, bez tempa.
+	var godz := func(dog: Dictionary, key: String) -> float:
+		return float(dog[key]) / 3600.0
+	_check(is_equal_approx(godz.call(dogs[0], "life_seconds_min"), 24.0) and is_equal_approx(godz.call(dogs[0], "life_seconds_max"), 72.0)
+			and is_equal_approx(godz.call(dogs[2], "life_seconds_min"), 168.0) and is_equal_approx(godz.call(dogs[2], "life_seconds_max"), 384.0)
+			and is_equal_approx(godz.call(dogs[3], "life_seconds_min"), 120.0) and is_equal_approx(godz.call(dogs[3], "life_seconds_max"), 216.0)
+			and is_equal_approx(godz.call(dogs[4], "life_seconds_min"), 144.0) and is_equal_approx(godz.call(dogs[4], "life_seconds_max"), 288.0),
+			"14.2.5: stary kundel 1-3 dni, kundle 7-16, owczarek 5-9, kangal 6-12 (godziny zegara)")
 	var poza := 0
-	var suma := 0.0
 	for i in 400:
 		var d := FarmState.new()
 		d.set_building_level("dog", 3)
-		var dni := d.dog_life / _scale() / 86400.0
-		suma += dni
-		if dni < 12.0 or dni > 22.0:
+		if d.dog_life < 168.0 * 3600.0 or d.dog_life > 384.0 * 3600.0:
 			poza += 1
-	_check(poza == 0 and absf(suma / 400.0 - 17.0) < 0.6, "kundel: zycie w 12-22 dni, srednio ~17 (%.1f)" % (suma / 400.0))
+	_check(poza == 0, "kundel: zycie w przedziale")
 	var pies := _fresh_state(["leghorn"], 100000.0)
 	pies.set_building_level("dog", 4)
-	_check(pies.dog_life / _scale() >= 4.0 * 86400.0 - 1.0 and pies.dog_life / _scale() <= 12.0 * 86400.0 + 1.0, "owczarek: zycie w 4-12 dni")
 	pies.dog_age = pies.dog_life - 5.0
-	var wynik := _advance(pies, 30.0 * scale)
-	_check(pies.dog_level == 0 and int(wynik.get("dog_died", 0)) == 4, "po swoim czasie pies umiera")
+	var wynik := _advance(pies, 30.0)
+	_check(pies.dog_level == 0 and int(wynik.get("dog_died", 0)) == 4, "po swoim czasie (zegar) pies umiera")
+	var szybko := _fresh_state(["leghorn"], 100000.0)
+	szybko.set_building_level("dog", 4)
+	szybko.dog_age = szybko.dog_life - 100.0
+	_advance(szybko, 30.0)
+	_check(szybko.dog_level == 4, "14.2.5: tempo gry nie skraca zycia psa")
+	var z11 := SaveGame.to_dict(_with_dog())
+	z11["version"] = 11
+	z11["dog_life"] = 1000.0
+	z11["dog_age"] = 500.0
+	var po12: FarmState = SaveGame.from_dict(z11)["state"]
+	_check(po12.dog_life > 3600.0 and absf(po12.dog_age / po12.dog_life - 0.5) < 0.01,
+			"migracja 12: pies dostaje zycie w godzinach, zachowuje polowe przezytego")
 	var zapis := SaveGame.from_dict(SaveGame.to_dict(_with_dog()))
 	_check(zapis.has("state") and (zapis["state"] as FarmState).dog_life > 0.0, "zycie psa w zapisie")
 
