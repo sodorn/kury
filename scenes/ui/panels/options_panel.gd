@@ -12,6 +12,7 @@ var _hex: Button
 var _admin_sheet: PanelContainer
 var _admin_box: VBoxContainer
 var _switch_buttons := {}
+var _pin_button: Button
 var _dim: ColorRect
 var _sheet: PanelContainer
 var _version: Label
@@ -146,6 +147,8 @@ func _build_admin_sheet() -> void:
 		["Day", "ADMIN_BTN_DAY", func() -> void: Daylight.force = 0],
 		["Night", "ADMIN_BTN_NIGHT", func() -> void: Daylight.force = 1],
 		["Auto", "ADMIN_BTN_AUTO", func() -> void: Daylight.force = -1],
+		["PinReset", "ADMIN_BTN_PIN_RESET_OWN", func() -> void:
+			_hud_dialog("_confirm", [tr("ADMIN_PIN_RESET_OWN_ASK"), func() -> void: Game.admin_reset_pin(Cloud.player_id)])],
 	])
 	_admin_header("ADMIN_OTHER_HEADER", "ADMIN_OTHER_NOTE")
 	_admin_grid("Other", &"OtherFarmButton", [
@@ -158,6 +161,8 @@ func _build_admin_sheet() -> void:
 		["Gift", "ADMIN_BTN_GIFT", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_GIFT_TITLE", "_ask_gift_amount"])],
 		["Curse", "ADMIN_BTN_CURSE", func() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_PICK_CURSE_TITLE", "ADMIN_CURSE_ASK", Game.admin_curse])],
+		["PinResetOther", "ADMIN_BTN_PIN_RESET", func() -> void:
+			_hud_dialog("_pick_and_confirm", ["ADMIN_PIN_RESET_TITLE", "ADMIN_PIN_RESET_ASK", Game.admin_reset_pin])],
 	])
 
 	_admin_header("ADMIN_GLOBAL_HEADER", "ADMIN_GLOBAL_NOTE")
@@ -319,6 +324,11 @@ func _build_sheet() -> void:
 	rename_button.text = tr("OPTIONS_RENAME")
 	rename_button.pressed.connect(open_rename)
 	box.add_child(rename_button)
+	# 14.2.0 (PN1): PIN fermy.
+	_pin_button = Button.new()
+	_pin_button.name = "Pin"
+	_pin_button.pressed.connect(func() -> void: _hud_dialog("open_pin_settings", []))
+	box.add_child(_pin_button)
 	# 13.8.0 (B2a): wczytanie fermy z kodu - przeniesione z panelu kurnika.
 	var load_button := Button.new()
 	load_button.name = "LoadCode"
@@ -798,6 +808,7 @@ func is_renaming() -> bool:
 
 func _refresh_values() -> void:
 	_hex.visible = Game.is_admin()
+	_pin_button.text = tr("OPTIONS_PIN_CHANGE") if Game.has_pin() else tr("OPTIONS_PIN_SET")
 	_tempo_button.visible = Game.is_admin()
 	_hours_button.visible = Game.is_admin()
 	_publish_button.visible = Game.is_admin()

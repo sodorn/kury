@@ -465,7 +465,7 @@ func _test_options() -> void:
 	_check(publish.is_visible_in_tree() and publish.text == tr("OPTIONS_PUBLISH")
 			and admin_sheet.is_ancestor_of(publish), "admin: Wyslij na wszystkie fermy w panelu admina")
 	var local_grid := admin_sheet.find_child("Local", true, false) as GridContainer
-	_check(local_grid != null and local_grid.get_child_count() == 7 and admin_sheet.find_child("Other", true, false).get_child_count() == 4
+	_check(local_grid != null and local_grid.get_child_count() == 8 and admin_sheet.find_child("Other", true, false).get_child_count() == 5
 			and (local_grid.get_child(0) as Button).theme_type_variation == &"BuyButton"
 			and publish.theme_type_variation != &"" , "A12: LOKALNIE zielone, GLOBALNIE osobno")
 	_shot("admin_panel.png")

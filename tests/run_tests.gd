@@ -87,6 +87,7 @@ func _ready() -> void:
 	_test_real_time_texts()
 	_test_fox_fence_odds()
 	_test_corpse_plague()
+	_test_pin()
 	SaveGame.clear()
 	print("TESTY: %d OK, %d BLEDOW" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
@@ -4603,4 +4604,56 @@ func _test_corpse_plague() -> void:
 	Game.state.money = 1000.0
 	Game.buy_feed(0, 1)
 	_check(str(Game.state.journal[-1][1]).contains("paszę"), "C3: kupno paszy w dzienniku")
+	Game.state = stary
+
+
+## 14.2.0 (PN1): PIN fermy - ferma z PIN-em czeka na PIN, zly PIN nie
+## wczytuje, 5 zlych = blokada, dobry wczytuje i urzadzenie go pamieta.
+func _test_pin() -> void:
+	var stary := Game.state
+	var kod_przed := Cloud.player_id
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.PIN_PATH))
+	var zdalna := _fresh_state(["leghorn", "leghorn", "leghorn"], 100.0)
+	zdalna.money = 1234.0
+	var payload := SaveGame.to_dict(zdalna)
+	Game.pin_check_in_tests = true
+	Game._force_pull = true
+	Game._restore_code = "424242"
+	var wymagany := []
+	var cb := func(code: String) -> void: wymagany.append(code)
+	Events.pin_required.connect(cb)
+	Game._on_cloud_pulled(payload, true, "424242")
+	_check(Cloud.player_id == kod_przed and not Game._pin_wait.is_empty(), "PN1: ferma czeka na sprawdzenie PIN-u")
+	var sol := "abcd1234"
+	Game._on_pin_fetched("424242", {"hash": Game.pin_hash(sol, "1357"), "salt": sol}, true)
+	_check(wymagany == ["424242"], "PN1: gra pyta o PIN")
+	_check(not Game.submit_pin("424242", "0000") and Cloud.player_id == kod_przed, "PN1: zly PIN nie wczytuje")
+	for i in 3:
+		Game.submit_pin("424242", "0000")
+	Game.submit_pin("424242", "0000")
+	_check(Game.pin_lock_left("424242") > 800.0, "PN1: 5 zlych prob = blokada")
+	_check(not Game.submit_pin("424242", "1357"), "PN1: w czasie blokady nawet dobry PIN nie wchodzi")
+	var store := Game._pin_store()
+	store["fails"] = {}
+	Game._pin_save(store)
+	_check(Game.submit_pin("424242", "1357") and Cloud.player_id == "424242"
+			and is_equal_approx(Game.state.money, 1234.0), "PN1: dobry PIN wczytuje ferme")
+	_check(String((Game._pin_store()["known"] as Dictionary).get("424242", "")) != "", "PN1: urzadzenie pamieta PIN")
+	# Drugi raz na tym urzadzeniu - bez pytania.
+	wymagany.clear()
+	Game._force_pull = true
+	Game._restore_code = "424242"
+	Game._on_cloud_pulled(payload, true, "424242")
+	Game._on_pin_fetched("424242", {"hash": Game.pin_hash(sol, "1357"), "salt": sol}, true)
+	_check(wymagany.is_empty() and Game._pin_wait.is_empty(), "PN1: znany PIN - bez pytania")
+	# Ferma bez PIN-u - bez pytania.
+	Game._force_pull = true
+	Game._restore_code = "434343"
+	Game._on_cloud_pulled(payload, true, "434343")
+	Game._on_pin_fetched("434343", {}, true)
+	_check(Cloud.player_id == "434343" and wymagany.is_empty(), "PN1: ferma bez PIN-u wczytuje sie od razu")
+	Events.pin_required.disconnect(cb)
+	Game.pin_check_in_tests = false
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.PIN_PATH))
+	Cloud.use_new_player_id(kod_przed)
 	Game.state = stary

@@ -20,6 +20,7 @@ func _ready() -> void:
 	# 14.2.0 (XZ1): czerwony X w kazdym wyskakujacym okienku.
 	CloseX.watch(get_tree())
 	Events.farm_loaded.connect(_close_all_popups)
+	Events.pin_required.connect(_ask_pin_for_load)
 	# 14.1.2 (A12): pasek przyciskow admina na dole usuniety - wszystko
 	# w panelu admina (zloty heksagram obok zebatki).
 	_make_night_label()
@@ -215,3 +216,85 @@ func _close_all_popups() -> void:
 			node.call("close")
 		elif node.name == "AchievementsPanel" and node.has_method("is_open") and node.call("is_open"):
 			node.call("close_panel")
+
+
+## 14.2.0 (PN1): wczytywana ferma ma PIN - 4 cyfry, Anuluj = nie wczytujemy.
+func _ask_pin_for_load(code: String) -> void:
+	var parts := _dialog(tr("PIN_ASK_LOAD") % code)
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	panel.name = "PinAsk"
+	var keypad := CodeKeypad.new()
+	keypad.name = "PinKeypad"
+	keypad.code_length = Game.PIN_LENGTH
+	box.add_child(keypad)
+	keypad.submitted.connect(func(pin: String) -> void:
+		if Game.submit_pin(code, pin):
+			panel.queue_free()
+		else:
+			keypad.clear())
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.pressed.connect(func() -> void:
+		Game.cancel_pin()
+		panel.queue_free())
+	box.add_child(cancel)
+
+
+## 14.2.0 (PN1): Opcje -> PIN fermy. Bez PIN-u: nowy (dwa razy). Z PIN-em:
+## Zmien (nowy dwa razy) albo Usun.
+func open_pin_settings() -> void:
+	if not Game.has_pin():
+		_ask_new_pin("")
+		return
+	var parts := _dialog(tr("PIN_HAVE"))
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	var change := Button.new()
+	change.name = "PinChange"
+	change.text = tr("PIN_CHANGE")
+	change.custom_minimum_size = Vector2(0, 90)
+	change.pressed.connect(func() -> void:
+		panel.queue_free()
+		_ask_new_pin(""))
+	box.add_child(change)
+	var remove := Button.new()
+	remove.name = "PinRemove"
+	remove.theme_type_variation = &"CullButton"
+	remove.text = tr("PIN_REMOVE")
+	remove.custom_minimum_size = Vector2(0, 90)
+	remove.pressed.connect(func() -> void:
+		panel.queue_free()
+		_confirm(tr("PIN_REMOVE_ASK"), Game.remove_pin))
+	box.add_child(remove)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
+
+
+## Nowy PIN: `first` pusty = pierwsze wpisanie, inaczej powtorzenie.
+func _ask_new_pin(first: String) -> void:
+	var parts := _dialog(tr("PIN_NEW") if first.is_empty() else tr("PIN_REPEAT"))
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	panel.name = "PinNew"
+	var keypad := CodeKeypad.new()
+	keypad.name = "PinKeypad"
+	keypad.code_length = Game.PIN_LENGTH
+	box.add_child(keypad)
+	keypad.submitted.connect(func(pin: String) -> void:
+		panel.queue_free()
+		if first.is_empty():
+			_ask_new_pin(pin)
+		elif pin == first:
+			Game.set_pin(pin)
+		else:
+			Events.notice.emit(tr("HINT_PIN_MISMATCH")))
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
