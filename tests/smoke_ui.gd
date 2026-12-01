@@ -1803,13 +1803,14 @@ func _test_fox_lurk_and_fence() -> void:
 	_check(not lis.input_pickable, "schowany lis nie jest klikalny")
 	var najblizszy := INF
 	var jego_krzak: Node2D = null
-	for bush_name: String in ["BushLeftTop", "BushRightTop", "BushLeftBottom", "BushRightBottom"]:
+	for bush_name: String in farm.BUSHES:
 		var bush := farm.get_node("Objects/" + bush_name) as Node2D
 		var d := bush.position.distance_to(lis.position)
 		if d < najblizszy:
 			najblizszy = d
 			jego_krzak = bush
-	_check(najblizszy < 80.0, "lis stoi przy krzaku (%.0f px)" % najblizszy)
+	_check(najblizszy < 80.0, "lis stoi przy krzaku (%.0f px, lis %s, krzak %s)" % [najblizszy, str(lis.position),
+			jego_krzak.name if jego_krzak != null else "-"])
 	_check(not run.has_point(lis.position), "w krzakach lis jest poza wybiegiem")
 	_shot("lis_w_krzakach.png")
 	await _tap(_canvas_point(jego_krzak, Vector2(0, -55)))
