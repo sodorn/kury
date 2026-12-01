@@ -97,6 +97,9 @@ signal alert(title: String, message: String)
 ## wszystkie wyskakujace okienka maja sie zamknac.
 signal farm_loaded()
 
+## 14.2.0 (A13): furgonetka Paruvex wjezdza po zwloki (animacja na fermie).
+signal paruvex_arrived()
+
 
 ## Gry nie da sie kontynuowac: brak pary do rozrodu i brak pieniedzy na nia.
 ## Pokazuje pelnoekranowe GAME OVER.
