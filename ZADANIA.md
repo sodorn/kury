@@ -28,6 +28,11 @@ Kolejność (ustalona 20:59, uzupełniona 22:43):
 ## NASTĘPNE (zatwierdzone)
 
 !!! PRIORYTET
+WK1. (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
+    otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
+    „Anuluj”. Ma być tak: wpisuję kod, klikam „Wczytaj” / „OK”, ferma się
+    wczytuje i WSZYSTKIE okienka same się zamykają.
+
 Z4. (właściciel 30.11, 20:11) Upewnić się, że zaraza NIE MA PRAWA wybuchnąć,
     gdy wszystkie dorosłe kury i koguty są zaszczepione.
     - Ognisko może powstać tylko, gdy jest choć jeden NIEZASZCZEPIONY
