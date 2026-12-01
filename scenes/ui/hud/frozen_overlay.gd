@@ -5,6 +5,10 @@ extends Control
 ## zaslony nie widzi (musi moc gre wznowic).
 
 var _label: Label
+## 14.2.1 (wlasciciel 1.12): w czasie przerwy da sie wejsc TYLKO na ferme
+## admina (kod 000000) - inaczej admin nie odblokowalby gry.
+var _admin_box: VBoxContainer
+var _admin_note: Label
 
 
 func _ready() -> void:
@@ -23,11 +27,41 @@ func _ready() -> void:
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	panel.custom_minimum_size = Vector2(820, 0)
 	add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 16)
+	panel.add_child(box)
 	_label = Label.new()
 	_label.name = "Text"
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	panel.add_child(_label)
+	box.add_child(_label)
+	var admin_button := Button.new()
+	admin_button.name = "AdminLogin"
+	admin_button.text = tr("FROZEN_ADMIN_LOGIN")
+	admin_button.custom_minimum_size = Vector2(0, 80)
+	box.add_child(admin_button)
+	_admin_box = VBoxContainer.new()
+	_admin_box.name = "AdminBox"
+	_admin_box.add_theme_constant_override("separation", 10)
+	_admin_box.hide()
+	box.add_child(_admin_box)
+	_admin_note = Label.new()
+	_admin_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_admin_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_admin_note.text = tr("FROZEN_ADMIN_HINT")
+	_admin_box.add_child(_admin_note)
+	var keypad := CodeKeypad.new()
+	keypad.name = "AdminKeypad"
+	_admin_box.add_child(keypad)
+	keypad.submitted.connect(func(code: String) -> void:
+		if code != Game.ADMIN_CODE:
+			_admin_note.text = tr("FROZEN_ADMIN_ONLY")
+			keypad.clear()
+			return
+		_admin_note.text = tr("FROZEN_ADMIN_LOADING")
+		Game.restore_from_code(code))
+	admin_button.pressed.connect(func() -> void:
+		_admin_box.visible = not _admin_box.visible)
 	refresh()
 
 
