@@ -65,6 +65,8 @@ func _ready() -> void:
 	_load_admin_draft()
 	Cloud.order_found.connect(_on_order)
 	Cloud.order_sent.connect(_on_order_sent)
+	Cloud.transfer_sent.connect(_on_transfer_sent)
+	Cloud.transfers_found.connect(_on_transfers)
 	load_or_start()
 
 
@@ -526,6 +528,14 @@ func _admin_order(kind: String, code: String) -> void:
 
 
 func _on_order_sent(kind: String, code: String, ok: bool) -> void:
+	# 14.1.0: nieudana klatwa gracza - zwrot pieniedzy i limitu dnia.
+	if kind == "zaraza" and code == _pending_curse:
+		_pending_curse = ""
+		if not ok and state != null:
+			state.money += curse_cost()
+			state.curse_day = -1
+			Events.resources_changed.emit()
+			save()
 	if not ok:
 		Events.notice.emit(tr("HINT_ADMIN_FOX_SEND_FAIL") % code)
 		return
@@ -743,7 +753,153 @@ func admin_gift(code: String, amount: int) -> void:
 	if code.length() != Cloud.CODE_LENGTH or not code.is_valid_int() or code == Cloud.player_id:
 		Events.notice.emit(tr("HINT_ADMIN_FOX_BAD_CODE"))
 		return
-	Cloud.send_order("prezent", code, {"amount": amount, "from_name": state.farm_name})
+	# 14.1.0: przelew jak u graczy (osobny wiersz - nic nie ginie).
+	send_transfer("przelew", code, float(amount), tr("TRANSFER_ADMIN_TITLE"))
+
+
+## 14.1.0 (wlasciciel 1.12): "Wyslij przelew" / "Wyslij pasze" dla KAZDEGO
+## gracza. Odejmujemy od razu; gdy wysylka sie nie uda - zwracamy.
+const TITLE_MAX := 40
+var _pending_sends: Array = []
+
+
+func transfer_block_reason(kind: String, code: String, amount: float) -> String:
+	code = code.strip_edges()
+	if code.length() != Cloud.CODE_LENGTH or not code.is_valid_int():
+		return tr("HINT_SEND_BAD_CODE")
+	if code == Cloud.player_id:
+		return tr("HINT_SEND_SELF")
+	if amount <= 0.0:
+		return tr("HINT_GIFT_BAD_AMOUNT")
+	if kind == "przelew" and amount > state.money and not is_admin():
+		return tr("HINT_SEND_NO_MONEY")
+	if kind == "pasza" and amount > state.feed:
+		return tr("HINT_SEND_NO_FEED")
+	if not Cloud.is_enabled():
+		return tr("HINT_SEND_OFFLINE")
+	return ""
+
+
+func send_transfer(kind: String, code: String, amount: float, title: String) -> bool:
+	code = code.strip_edges()
+	amount = floorf(amount)
+	var reason := transfer_block_reason(kind, code, amount)
+	if not reason.is_empty():
+		Events.notice.emit(reason)
+		return false
+	if kind == "przelew":
+		if not is_admin():
+			state.money -= amount
+	else:
+		state.feed -= amount
+	_pending_sends.append({"kind": kind, "code": code, "amount": amount})
+	Events.resources_changed.emit()
+	save()
+	Cloud.send_transfer(kind, code, {"amount": amount, "title": title.strip_edges().left(TITLE_MAX),
+			"from_name": state.farm_name})
+	return true
+
+
+func _on_transfer_sent(kind: String, code: String, ok: bool) -> void:
+	var sent: Dictionary = {}
+	for i in _pending_sends.size():
+		var item: Dictionary = _pending_sends[i]
+		if item["kind"] == kind and item["code"] == code:
+			sent = item
+			_pending_sends.remove_at(i)
+			break
+	if ok:
+		Events.notice.emit(tr("HINT_SENT_MONEY" if kind == "przelew" else "HINT_SENT_FEED") % code)
+		return
+	# Nie poszlo - oddajemy.
+	if not sent.is_empty() and state != null:
+		if kind == "przelew":
+			if not is_admin():
+				state.money += float(sent["amount"])
+		else:
+			state.feed += float(sent["amount"])
+		Events.resources_changed.emit()
+		save()
+	Events.notice.emit(tr("HINT_SEND_FAILED") % code)
+
+
+## Przesylki od graczy: kazda tylko raz (identyfikator wiersza).
+func _on_transfers(rows: Array) -> void:
+	if state == null:
+		return
+	var money := 0.0
+	var feed := 0.0
+	var lines: Array[String] = []
+	for row: Dictionary in rows:
+		var id := str(row.get("id", ""))
+		if id.is_empty() or state.transfers_done.has(id):
+			continue
+		state.transfers_done.append(id)
+		var payload: Dictionary = row.get("payload", {})
+		var amount := maxf(0.0, floorf(float(payload.get("amount", 0))))
+		if amount <= 0.0:
+			continue
+		var who := farm_label(str(payload.get("from_name", "")))
+		var title := str(payload.get("title", "")).strip_edges().left(TITLE_MAX)
+		var what := ""
+		if str(row.get("kind", "")) == "pasza":
+			feed += amount
+			what = tr("TRANSFER_FEED_LINE") % NumberFormat.grouped(int(amount))
+		else:
+			money += amount
+			what = NumberFormat.money(amount)
+		lines.append(tr("TRANSFER_LINE") % [what, who] + ("" if title.is_empty() else "\n" + tr("TRANSFER_TITLE_LINE") % title))
+	while state.transfers_done.size() > 300:
+		state.transfers_done.remove_at(0)
+	if lines.is_empty():
+		return
+	state.money += money
+	state.feed += feed
+	Events.alert.emit(tr("ALERT_TRANSFER_TITLE"), "\n\n".join(lines))
+	Events.resources_changed.emit()
+	save()
+
+
+## 14.1.0 (wlasciciel 1.12): klatwa (zaraza) na inna ferme - kosztuje
+## curse.cost zl, raz na dobe kalendarzowa. Zwykla mechanika choroby
+## (szczepione nie choruja).
+func curse_cost() -> float:
+	return float(GameData.balance().get("curse", {}).get("cost", 200))
+
+
+func curse_block_reason(code: String = "") -> String:
+	if state.curse_day == FarmState.day_index(Time.get_unix_time_from_system()):
+		return tr("HINT_CURSE_TODAY")
+	if state.money < curse_cost():
+		return tr("HINT_CURSE_NO_MONEY") % NumberFormat.money(curse_cost())
+	if not Cloud.is_enabled():
+		return tr("HINT_SEND_OFFLINE")
+	if not code.is_empty():
+		code = code.strip_edges()
+		if code.length() != Cloud.CODE_LENGTH or not code.is_valid_int():
+			return tr("HINT_SEND_BAD_CODE")
+		if code == Cloud.player_id:
+			return tr("HINT_SEND_SELF")
+	return ""
+
+
+var _pending_curse := ""
+
+
+func cast_curse(code: String) -> bool:
+	code = code.strip_edges()
+	var reason := curse_block_reason(code)
+	if not reason.is_empty():
+		Events.notice.emit(reason)
+		return false
+	state.money -= curse_cost()
+	state.curse_day = FarmState.day_index(Time.get_unix_time_from_system())
+	_pending_curse = code
+	_curse_codes.append(code)
+	Events.resources_changed.emit()
+	save()
+	Cloud.send_order("zaraza", code, {"curse": true, "from_name": state.farm_name})
+	return true
 
 
 ## Co minute (i po starcie) gra pyta serwer, czy admin nie wyslal lisa.
@@ -772,12 +928,14 @@ func _check_fox_order(elapsed: float) -> void:
 	if not is_admin():
 		for kind: String in Cloud.ORDER_KINDS:
 			Cloud.check_order(kind)
+	# 14.1.0: przelewy i pasza od innych graczy - takze dla admina.
+	Cloud.check_transfers()
 
 
 func _on_order(kind: String, sent_at: float, payload: Dictionary = {}) -> void:
 	match kind:
 		"zaraza":
-			_on_plague_order(sent_at)
+			_on_plague_order(sent_at, payload)
 		"lis":
 			_on_fox_order(sent_at)
 		"prezent":
@@ -865,15 +1023,23 @@ func _on_fox_order(sent_at: float) -> void:
 	_summon_fox()
 
 
-func _on_plague_order(sent_at: float) -> void:
+func _on_plague_order(sent_at: float, payload: Dictionary = {}) -> void:
 	if state == null or not order_is_new(sent_at, state.plague_order_done):
 		return
 	state.plague_order_done = sent_at
 	if Time.get_unix_time_from_system() - sent_at > 6.0 * 3600.0:
 		return
+	var from_name := str(payload.get("from_name", ""))
+	var cursed := bool(payload.get("curse", false))
 	if state.outbreak_on or state.chickens.is_empty():
 		return
 	_summon_outbreak()
+	# 14.1.0: klatwa od innego gracza - mowimy od kogo.
+	if cursed:
+		if state.outbreak_on:
+			Events.notice.emit(tr("HINT_CURSED_BY") % farm_label(from_name))
+		else:
+			Events.alert.emit(tr("ALERT_CURSE_FAILED_TITLE"), tr("ALERT_CURSE_FAILED_BODY") % farm_label(from_name))
 
 
 ## Lis od razu siada w krzakach (dalej wszystko jak przy zwyklej wizycie).

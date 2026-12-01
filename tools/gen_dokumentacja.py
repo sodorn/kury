@@ -229,6 +229,8 @@ OPISY = {
     "buildings.storage.spoil_slowdown_max": ("x", "13.8.0 (A8): na najwyzszym poziomie magazynu jaja "
                                              "psuja sie tyle razy wolniej (liniowo od poziomu 0 = x1).",
                                              "FarmState.egg_spoil_slowdown"),
+    "curse.cost": ("zł", "14.1.0: klatwa gracza (zaraza na inna ferme) - koszt; raz na dobe "
+                   "kalendarzowa (FarmState.curse_day).", "Game.cast_curse"),
     "subsidy.breed": ("id rasy", "13.8.0 (A2): rasa w darmowym zestawie z ARiMR.", "Game.check_subsidy"),
     "subsidy.hens": ("szt.", "Ile kur w zestawie z ARiMR.", "Game.check_subsidy"),
     "subsidy.roosters": ("szt.", "Ile kogutow w zestawie z ARiMR (plus worek paszy).", "Game.check_subsidy"),
@@ -985,6 +987,18 @@ def build():
       przerwe > 60 s nadrabia dopiero po odpowiedzi (najdluzej 6 s), wiec
       nieaktywni rozliczaja nieobecnosc nowym tempem. Odpowiedz starsza
       niz wlasna wysylka admina jest pomijana.
+  14.1.0 przesylki od graczy (magazyn: Wyslij przelew / Wyslij pasze,
+      SendSheet): kazda przesylka to NOWY wiersz w tabeli saves
+      "<przelew|pasza>_<odbiorca>_<nadawca>_<czas>" (Cloud.send_transfer)
+      - dwie przesylki nic nie nadpisuja. Odbiorca co 60 s pyta
+      (Cloud.check_transfers, ostatnie 7 dni) i pamieta identyfikatory
+      (FarmState.transfers_done, do 300). Nadawcy odejmujemy od razu,
+      nieudana wysylka = zwrot. Pole "Tytulem" (do 40 znakow). Prezent
+      admina idzie ta sama droga. Kod cudzej fermy widzi tylko admin.
+  14.1.0 klatwa gracza: rozkaz "zaraza" z {curse, from_name}, koszt
+      curse.cost, raz na dobe (FarmState.curse_day), nieudana wysylka =
+      zwrot. U celu zwykla mechanika (Z1: szczepione nie choruja) -
+      szczepione stado "odbija" klatwe (okienko).
   13.8.2 L2 lis przy szybkim tempie: kostka nie czesciej niz
       fox.min_roll_real_seconds zegara, powrot z krzakow nie szybciej niz
       fox.min_comeback_real_seconds; wraca "na pewno" najwyzej

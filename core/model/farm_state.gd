@@ -96,6 +96,10 @@ var plague_order_done: float = 0.0
 ## 13.6.0: czas UNIX ostatniego wykonanego rozkazu kazdego innego rodzaju
 ## ("naprawa", "prezent"), zeby kazdy zadzialal tylko raz (zapis).
 var orders_done: Dictionary = {}
+## 14.1.0: identyfikatory przyjetych przesylek od graczy (przelew, pasza).
+var transfers_done: Array = []
+## 14.1.0: dzien (day_index) ostatniej rzuconej klatwy - raz na dobe.
+var curse_day: int = -1
 ## 13.6.0 (wlasciciel 29.11): nazwa fermy nadana w Opcjach. Inni gracze
 ## widza w panelu osiagniec tylko nazwe (pusta = "Ferma Bez Nazwy").
 var farm_name: String = ""

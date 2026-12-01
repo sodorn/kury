@@ -6,6 +6,9 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.1.0** (1.12.2026): przelew / pasza / klątwa dla graczy
+  (magazyn, SendSheet, osobny wiersz na przesyłkę), nowe portrety brahmy,
+  kogutów czubatki, deathlayera i cemani.
 - Wersja **14.0.0** (30.11.2026): GR1 nowe miniaturki (PNG 280x260, skala
   w farm_chicken.gd) i portrety kur + kogutów (WebP 720), konwencja nazw
   `<id>_<kura|kogut>_<miniaturka|portret>.<roz>`, pole rooster_portrait

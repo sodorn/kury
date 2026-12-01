@@ -208,7 +208,7 @@ func _make_admin_bar() -> void:
 		"Przywołaj lisa": func() -> void: Game.admin_call_fox(),
 		"Lis na innej fermie": func() -> void: _ask_farm("ADMIN_FOX_ELSEWHERE_TITLE", Game.admin_fox_elsewhere),
 		"Zaraza na innej fermie": func() -> void: _ask_farm("ADMIN_PLAGUE_ELSEWHERE_TITLE", Game.admin_plague_elsewhere),
-		"Prezent": func() -> void: _pick_farm("ADMIN_PICK_GIFT_TITLE", _ask_gift_amount),
+		"Wyślij przelew": func() -> void: _pick_farm("ADMIN_PICK_GIFT_TITLE", _ask_gift_amount),
 		"Rzuć urok": func() -> void: _pick_farm("ADMIN_PICK_CURSE_TITLE", _ask_curse),
 		"Zabij psa": func() -> void: Game.admin_kill_dog(),
 		"Wywołaj zarazę": func() -> void: Game.admin_outbreak(),

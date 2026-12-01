@@ -50,6 +50,8 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"founded_day": state.founded_day,
 		"subsidy_day": state.subsidy_day,
 		"fixed_hours": state.fixed_hours,
+		"transfers_done": state.transfers_done,
+		"curse_day": state.curse_day,
 		"tutorial_seen": state.tutorial_seen,
 		"day_start_hour": state.day_start_hour,
 		"day_end_hour": state.day_end_hour,
@@ -120,6 +122,12 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.founded_day = int(data.get("founded_day", -1))
 	state.subsidy_day = int(data.get("subsidy_day", -1))
 	state.fixed_hours = bool(data.get("fixed_hours", false))
+	var got: Variant = data.get("transfers_done", [])
+	state.transfers_done = []
+	if typeof(got) == TYPE_ARRAY:
+		for id: Variant in got:
+			state.transfers_done.append(str(id))
+	state.curse_day = int(data.get("curse_day", -1))
 	state.tutorial_seen = bool(data.get("tutorial_seen", true))
 	state.day_start_hour = clampi(int(data.get("day_start_hour", 7)), 0, 12)
 	state.day_end_hour = clampi(int(data.get("day_end_hour", 20)), 13, 24)

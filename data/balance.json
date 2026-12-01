@@ -1,5 +1,9 @@
 {
   "_opis": "Liczby balansu gry: ceny, szanse, ilosci. WSZYSTKIE CZASY (znoszenie, pasza, inkubacja, lis, choroba, psucie jaj) sa od 13.7.0 w data/czas.json.",
+  "curse": {
+    "_opis": "KLATWA (14.1.0): gracz rzuca zaraze na inna ferme - kosztuje cost zl, raz na dobe kalendarzowa. Dziala zwykla mechanika choroby (szczepione nie choruja).",
+    "cost": 200
+  },
   "subsidy": {
     "_opis": "DOPLATA Z ARiMR (13.8.0): ferma bez kur (i bez pisklat i jaj w inkubatorze), ktorej nie stac na 2 kury i koguta najtanszej rasy, raz na dobe kalendarzowa dostaje za darmo: hens kur + roosters kogutow rasy breed i jeden worek paszy (najmniejsze opakowanie).",
     "breed": "leghorn",
