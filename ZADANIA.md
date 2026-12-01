@@ -26,6 +26,7 @@ zrzutami, wdrożenie, sprawdzenie gh-pages, gałąź vX.Y.Z, release notes.
    - TX1 napisy „w Opcjach” -> „w Panelu admina”;
    - PA1 panel admina: LOKALNIE / INNA FERMA / GLOBALNIE, wybór fermy
      z listy wszędzie; PT1 tytuł przelewu admina (to samo okienko).
+   - LS1 sprawdzić lisa przy płocie (P1) i naprawić, jeśli źle losuje.
 2. 14.2.0 - P1/P2, czas gry (zapis v11):
    - najpierw odczyt AKTUALNYCH ustawień admina z bazy (automat w Actions,
      tylko odczyt) = nowe wartości domyślne;
