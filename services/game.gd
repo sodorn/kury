@@ -67,6 +67,7 @@ func _ready() -> void:
 	Cloud.order_sent.connect(_on_order_sent)
 	Cloud.transfer_sent.connect(_on_transfer_sent)
 	Cloud.transfers_found.connect(_on_transfers)
+	Cloud.snapshot_done.connect(_on_snapshot_done)
 	load_or_start()
 
 
@@ -102,6 +103,16 @@ func _process(delta: float) -> void:
 		_pending_gap_wait -= elapsed
 		if _pending_gap_wait <= 0.0:
 			_flush_pending_gap()
+	# 14.1.1: admin zatrzymal gre - czas stoi, nic sie nie dzieje (tylko
+	# pytamy serwer, kiedy wznowienie, i zapisujemy).
+	if Czas.frozen_now():
+		_away_seconds = 0.0
+		_check_settings(elapsed)
+		_autosave_left -= elapsed
+		if _autosave_left <= 0.0:
+			_autosave_left = AUTOSAVE_SECONDS
+			save()
+		return
 	apply_gap(elapsed)
 	_check_settings(elapsed)
 	_check_fox_order(elapsed)
@@ -574,6 +585,19 @@ func _on_settings_fetched(payload: Dictionary, ok: bool) -> void:
 		if hours != Czas.hours:
 			Czas.set_hours(hours)
 			changed = true
+		# 14.1.1: globalna pauza / blokada logowania / wylaczenie gry.
+		var was_frozen := Czas.frozen_now()
+		var pauses := Czas.normalize_pauses(payload.get("pauzy", []))
+		var paused := bool(payload.get("pauza", false))
+		var blocked := bool(payload.get("blokada", false))
+		var off := bool(payload.get("wylaczona", false))
+		if JSON.stringify(pauses) != JSON.stringify(Czas.pauses) or blocked != Czas.blocked \
+				or off != Czas.shut_down or paused != Czas.paused_flag:
+			Czas.set_pause_state(pauses, paused, blocked, off)
+			changed = true
+			# Gra staje (albo jest wylaczana) - zapis od razu, zeby byl swiezy.
+			if Czas.frozen_now() and not was_frozen and state != null:
+				save()
 		if changed:
 			apply_day_hours()
 			Events.resources_changed.emit()
@@ -644,7 +668,52 @@ func admin_publish() -> void:
 	apply_day_hours()
 	_settings_sent_at = now
 	Events.resources_changed.emit()
-	Cloud.save_settings({"historia": hist, "godziny": hours, "wyslano": now})
+	Cloud.save_settings(_settings_payload(now))
+
+
+## 14.1.1: caly wiersz "ustawienia_gry" - tempo, godziny i stan pauzy.
+func _settings_payload(now: float) -> Dictionary:
+	return {"historia": Czas.history(), "godziny": Czas.hours, "wyslano": now,
+			"pauzy": Czas.pauses, "pauza": Czas.paused_flag, "blokada": Czas.blocked,
+			"wylaczona": Czas.shut_down}
+
+
+## 14.1.1 (wlasciciel 1.12): przyciski admina dzialajace OD RAZU na wszystkie
+## fermy. "pauza" - czas stoi; "blokada" - logowanie zablokowane i czas
+## stoi; "wylaczenie" - kopia zapasowa, potem gra wylaczona i czas stoi.
+## Czas stoi, dopoki choc jedno z trzech jest wlaczone.
+func admin_global_state() -> Dictionary:
+	return {"pauza": Czas.paused_flag, "blokada": Czas.blocked, "wylaczenie": Czas.shut_down}
+
+
+func admin_set_global(what: String, on: bool) -> void:
+	if not is_admin():
+		return
+	var now := Time.get_unix_time_from_system()
+	var st := admin_global_state()
+	st[what] = on
+	var freeze := bool(st["pauza"]) or bool(st["blokada"]) or bool(st["wylaczenie"])
+	var pauses := Czas.pauses.duplicate(true)
+	var open := not pauses.is_empty() and float((pauses[-1] as Array)[1]) == 0.0
+	if freeze and not open:
+		pauses.append([now, 0.0])
+	elif not freeze and open:
+		(pauses[-1] as Array)[1] = now
+	Czas.set_pause_state(pauses, bool(st["pauza"]), bool(st["blokada"]), bool(st["wylaczenie"]))
+	_settings_sent_at = now
+	save()
+	Cloud.save_settings(_settings_payload(now))
+	Events.resources_changed.emit()
+	# Wylaczenie: kopia wszystkich ferm po 20 s - zeby gry, ktore wlasnie
+	# zobaczyly pauze, zdazyly wyslac swiezy zapis.
+	if what == "wylaczenie" and on:
+		Events.notice.emit(tr("HINT_SHUTDOWN_BACKUP_SOON"))
+		get_tree().create_timer(20.0).timeout.connect(func() -> void: Cloud.run_snapshot())
+
+
+func _on_snapshot_done(ok: bool, info: String) -> void:
+	Events.alert.emit(tr("ALERT_BACKUP_TITLE"),
+			tr("ALERT_BACKUP_OK") % info if ok else tr("ALERT_BACKUP_FAIL") % info)
 
 
 func _on_settings_saved(ok: bool) -> void:
@@ -1208,13 +1277,14 @@ func _apply_loaded(loaded: Dictionary) -> void:
 	apply_day_hours()
 	# 13.8.1: przerwe nadrabiamy tempem i godzinami z SERWERA - najpierw
 	# pytamy o ustawienia (najdluzej SETTINGS_WAIT_SECONDS), potem liczymy.
+	_gap_start = Time.get_unix_time_from_system() - _last_gap
 	if Cloud.is_enabled() and not _settings_fetched_once and _last_gap > SETTINGS_WAIT_MIN_GAP:
 		_pending_gap = _last_gap
 		_pending_gap_wait = SETTINGS_WAIT_SECONDS
 		Cloud.fetch_settings()
 	else:
 		_pending_gap = 0.0
-		_apply_elapsed(_last_gap)
+		_apply_elapsed(_unpaused(_last_gap))
 	Events.resources_changed.emit()
 
 
@@ -1224,13 +1294,22 @@ var _pending_gap := 0.0
 var _pending_gap_wait := 0.0
 
 
+## Poczatek przerwy (unix), zeby odjac od niej globalne pauzy admina.
+var _gap_start := 0.0
+
+
+## 14.1.1: przerwa bez czasu, w ktorym admin zatrzymal gre.
+func _unpaused(gap: float) -> float:
+	return maxf(0.0, gap - Czas.pause_overlap(_gap_start, _gap_start + gap))
+
+
 ## Nadrabia odlozona przerwe (po przyjsciu ustawien albo po czasie).
 func _flush_pending_gap() -> void:
 	if _pending_gap <= 0.0 or state == null:
 		return
 	var gap := _pending_gap
 	_pending_gap = 0.0
-	_apply_elapsed(gap)
+	_apply_elapsed(_unpaused(gap))
 	Events.resources_changed.emit()
 
 

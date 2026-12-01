@@ -98,8 +98,8 @@ def legacy_time_keys(bal: dict) -> dict:
     dis["death_minutes"] = real("choroba", ch["smierc_chorej_po"]) / 60.0
     dis["spread_seconds"] = real("choroba", ch["zarazanie_co"])
     dis["spread_min_seconds"] = real("choroba", ch["zarazanie_najszybciej_co"])
-    dis["calm_hours_min"] = real("choroba", ch["spokoj_po_ognisku_min"]) / 3600.0
-    dis["calm_hours_max"] = real("choroba", ch["spokoj_po_ognisku_max"]) / 3600.0
+    dis["calm_hours_min"] = parse(ch["spokoj_po_ognisku_min"]) / 3600.0
+    dis["calm_hours_max"] = parse(ch["spokoj_po_ognisku_max"]) / 3600.0
     return bal
 
 

@@ -995,6 +995,16 @@ def build():
       (FarmState.transfers_done, do 300). Nadawcy odejmujemy od razu,
       nieudana wysylka = zwrot. Pole "Tytulem" (do 40 znakow). Prezent
       admina idzie ta sama droga. Kod cudzej fermy widzi tylko admin.
+  14.1.1 spokoj po zarazie liczony ZEGAREM (czas.json spokoj_po_ognisku_*,
+      3-6 d), niezaleznie od tempa; migracja zapisu 9 -> 10 podnosi
+      trwajacy spokoj do 3 dni.
+  14.1.1 globalna pauza (admin, Opcje): "Zatrzymaj gre globalnie",
+      "Zablokuj logowanie", "Wylacz gre". Wiersz "ustawienia_gry": pauzy
+      [[od, do]] (do = 0 -> trwa), pauza, blokada, wylaczona. Gra na zywo
+      stoi (Game._process), nadrabianie odejmuje odcinki pauz
+      (Czas.pause_overlap, Game._unpaused). Gracz widzi FrozenOverlay.
+      Wylaczenie: wszystkie gry zapisuja sie, po 20 s admin wola RPC
+      public.snapshot_ferm (Cloud.run_snapshot).
   14.1.0 klatwa gracza: rozkaz "zaraza" z {curse, from_name}, koszt
       curse.cost, raz na dobe (FarmState.curse_day), nieudana wysylka =
       zwrot. U celu zwykla mechanika (Z1: szczepione nie choruja) -
@@ -1433,7 +1443,7 @@ def build():
     i tanszy kilogram; teksty bez slow "rabat" i "hurt"
   - rozbudowy.json: kolejne numery poziomow, kazdy z nazwa,
     10 poziomow kurnika/magazynu/inkubatora i plotu, psy
-  - choroba: zaraza co minute, 30-100% stada co 10%, 3-12 h spokoju
+  - choroba: zaraza co minute, 30-100% stada co 10%, 3-6 dni zegara spokoju
   - skup, szczepienie: cena > 0; leku nie ma
   - KAZDY klucz balance.json, rozbudowy.json i breeds.json ma opis
     w tym dokumencie""")

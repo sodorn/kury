@@ -29,6 +29,67 @@ static var _history: Array = []
 ## admin i wysyla na wszystkie fermy razem z tempem (wiersz "ustawienia_gry",
 ## klucz "godziny"). stale = false: dzien wedlug slonca.
 static var hours := {"stale": false, "od": 7, "do": 20}
+## 14.1.1 (wlasciciel 1.12): globalne zatrzymanie gry przez admina.
+## `pauses` - odcinki [od, do] (unix), do = 0 -> trwa. W tych odcinkach czas
+## NIE plynie na zadnej fermie (gra na zywo stoi, nadrabianie je pomija).
+## `blocked` - logowanie zablokowane, `shut_down` - gra wylaczona; oba tez
+## zatrzymuja czas (admin otwiera wtedy odcinek pauzy).
+static var pauses: Array = []
+static var paused_flag := false
+static var blocked := false
+static var shut_down := false
+
+
+static func normalize_pauses(raw: Variant) -> Array:
+	var out: Array = []
+	if typeof(raw) != TYPE_ARRAY:
+		return out
+	for item: Variant in raw:
+		if typeof(item) == TYPE_ARRAY and (item as Array).size() == 2:
+			var a := float(item[0])
+			var b := float(item[1])
+			if a > 0.0 and (b == 0.0 or b > a):
+				out.append([a, b])
+	# Najwyzej 50 ostatnich odcinkow - starsze i tak sa daleko w przeszlosci.
+	while out.size() > 50:
+		out.pop_front()
+	return out
+
+
+static func set_pause_state(raw_pauses: Variant, is_paused: bool, is_blocked: bool, is_off: bool,
+		persist: bool = true) -> void:
+	pauses = normalize_pauses(raw_pauses)
+	paused_flag = is_paused
+	blocked = is_blocked
+	shut_down = is_off
+	if persist:
+		_save_cache()
+
+
+## Czy w chwili `unix` czas stoi.
+static func paused_at(unix: float) -> bool:
+	for item: Array in pauses:
+		if unix >= float(item[0]) and (float(item[1]) == 0.0 or unix < float(item[1])):
+			return true
+	return false
+
+
+static func frozen_now() -> bool:
+	return paused_at(Time.get_unix_time_from_system())
+
+
+## Ile sekund z odcinka [a, b] przypada na pauzy (nadrabianie je pomija).
+static func pause_overlap(a: float, b: float) -> float:
+	if b <= a:
+		return 0.0
+	var now := Time.get_unix_time_from_system()
+	var total := 0.0
+	for item: Array in pauses:
+		var start := maxf(a, float(item[0]))
+		var end := minf(b, now if float(item[1]) == 0.0 else float(item[1]))
+		if end > start:
+			total += end - start
+	return minf(total, b - a)
 
 
 ## Poprawne godziny: dzien obejmuje poludnie (od <= 12, do >= 13), bo noc
@@ -227,13 +288,18 @@ static func load_cache() -> void:
 		if typeof(hist) == TYPE_ARRAY:
 			set_history(hist, false)
 		set_hours((json.data as Dictionary).get("godziny", {}), false)
+		set_pause_state((json.data as Dictionary).get("pauzy", []),
+				bool((json.data as Dictionary).get("pauza", false)),
+				bool((json.data as Dictionary).get("blokada", false)),
+				bool((json.data as Dictionary).get("wylaczona", false)), false)
 
 
 static func _save_cache() -> void:
 	var file := FileAccess.open(CACHE_PATH, FileAccess.WRITE)
 	if file == null:
 		return
-	file.store_string(JSON.stringify({"historia": _history, "godziny": hours}))
+	file.store_string(JSON.stringify({"historia": _history, "godziny": hours, "pauzy": pauses, "pauza": paused_flag,
+			"blokada": blocked, "wylaczona": shut_down}))
 	file.close()
 
 

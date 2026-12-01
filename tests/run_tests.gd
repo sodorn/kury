@@ -1939,6 +1939,34 @@ func _test_v138_rules() -> void:
 		z8["guard_level"] = pair[0]
 		var po: FarmState = SaveGame.from_dict(z8)["state"]
 		_check(po.guard_level == pair[1], "14.0: stary plot %d -> nowy poziom %d (jest %d)" % [pair[0], pair[1], po.guard_level])
+	# --- 14.1.1: spokoj po zarazie - co najmniej 3 PRAWDZIWE dni ---
+	var cz2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/czas.json"))
+	_check(Czas.parse(cz2["choroba"]["spokoj_po_ognisku_min"]) >= 3.0 * 86400.0, "spokoj po zarazie min. 3 dni")
+	var hist_c := Czas.history()
+	Czas.set_history([{"od": 0.0, "tempo_gry": 384.0, "tempo": {}}], false)
+	var spok := _fresh_state(["leghorn"], 100.0)
+	spok.disease_calm = 3.0 * 86400.0
+	Simulation._advance_disease(spok, 2.0 * 86400.0 * Czas.factor("choroba"), _empty_out(), 1 << 30, false)
+	_check(spok.disease_calm > 86000.0, "spokoj liczy sie zegarem, nie tempem (zostalo %.0f s)" % spok.disease_calm)
+	Czas.set_history(hist_c, false)
+	var z9 := SaveGame.to_dict(_fresh_state(["leghorn"], 1.0))
+	z9["version"] = 9
+	z9["disease_calm"] = 48.0 * 3600.0
+	_check(is_equal_approx((SaveGame.from_dict(z9)["state"] as FarmState).disease_calm, 3.0 * 86400.0),
+			"migracja 10: trwajacy spokoj podniesiony do 3 dni")
+	# --- 14.1.1: globalna pauza ---
+	var t0 := Time.get_unix_time_from_system()
+	Czas.set_pause_state([[t0 - 3600.0, t0 - 1800.0], [t0 - 600.0, 0.0]], true, false, false, false)
+	_check(Czas.frozen_now() and Czas.paused_at(t0 - 2000.0) and not Czas.paused_at(t0 - 1000.0), "pauza: odcinki")
+	_check(absf(Czas.pause_overlap(t0 - 7200.0, t0) - 2400.0) < 2.0, "pauza: nadrabianie pomija 40 min pauz")
+	var lodz := _fresh_state(["leghorn"], 100.0)
+	Game.state = lodz
+	var feed_before := lodz.feed
+	Game._unpaused(0.0)
+	Game._process(0.5)
+	_check(is_equal_approx(lodz.feed, feed_before), "pauza: gra na zywo stoi")
+	Czas.set_pause_state([], false, false, false, false)
+	Game.state = stary
 	# --- 13.8.1: rozkaz dziala dokladnie raz mimo zaokraglenia w zapisie ---
 	var sent := 1796034023.987654
 	var zapis: float = JSON.parse_string(JSON.stringify({"t": sent}))["t"]
