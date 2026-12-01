@@ -85,6 +85,7 @@ func _ready() -> void:
 	_test_fox_left_and_victims()
 	_test_construction()
 	_test_real_time_texts()
+	_test_fox_fence_odds()
 	SaveGame.clear()
 	print("TESTY: %d OK, %d BLEDOW" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
@@ -4420,3 +4421,34 @@ func _test_real_time_texts() -> void:
 	var csv := FileAccess.get_file_as_string("res://data/strings.csv")
 	_check(not csv.contains("na dzień\""), "zadnego 'na dzien' gospodarstwa w napisach")
 	_check(not csv.contains("PANEL_DAYS"), "licznik dni gospodarstwa usuniety")
+
+
+## 14.2.0 (LS1, wlasciciel 1.12): lis przywolany kilka razy z rzedu nie
+## przeszedl przez plot 50%. Sprawdzamy na 2000 podejsciach: w dzien
+## zatrzymuje plot (~50%), w nocy kurnik (szansa wg poziomu kurnika) -
+## i wtedy komunikat musi mowic o kurniku, nie o plocie.
+func _test_fox_fence_odds() -> void:
+	var state := FarmState.from_start_config(GameData.balance().get("start", {}))
+	state.guard_level = 4
+	_check(absf(state.fox_block_chance() - 0.5) < 0.001, "LS1: plot poziom 5 = 50%")
+	var trials := 2000
+	for night: int in [0, 1]:
+		Daylight.force = night
+		var blocked := 0
+		var at_night := 0
+		for i in trials:
+			var out := Simulation.advance(FarmState.new(), 0.0)
+			for key: String in out.keys():
+				if typeof(out[key]) == TYPE_INT:
+					out[key] = 0
+			Simulation._fox_at_fence(state, out, 100, true)
+			blocked += int(out["fox_blocked"])
+			at_night += int(out.get("fox_blocked_night", 0))
+			state.fox_visit_left = 0.0
+			state.fox_kill_left = 0
+		var want := state.night_coop_block() if night == 1 else state.fox_block_chance()
+		var ratio := float(blocked) / trials
+		_check(absf(ratio - want) < 0.05, "LS1: %s zatrzymuje %.0f%% (oczekiwane %.0f%%)" % [
+				"kurnik w nocy" if night == 1 else "plot w dzien", ratio * 100.0, want * 100.0])
+		_check((at_night == blocked) if night == 1 else (at_night == 0), "LS1: komunikat noc / dzien")
+	Daylight.force = 0

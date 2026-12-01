@@ -231,7 +231,12 @@ func _report(result: Dictionary) -> void:
 	# Zawrocony lis tez zasluguje na slowo — inaczej gracz nie widzi,
 	# za co zaplacil za plot.
 	if int(result["fox_blocked"]) > 0:
-		Events.notice.emit(tr("HINT_FOX_BLOCKED"))
+		# 14.2.0 (LS1): w nocy kury sa w kurniku - to kurnik zatrzymal lisa
+		# (szansa wg poziomu kurnika), w dzien plot. Podajemy szanse.
+		if int(result.get("fox_blocked_night", 0)) > 0:
+			Events.notice.emit(tr("HINT_FOX_BLOCKED_NIGHT") % roundi(state.night_coop_block() * 100.0))
+		else:
+			Events.notice.emit(tr("HINT_FOX_BLOCKED") % roundi(state.fox_block_chance() * 100.0))
 		Events.fox_repelled.emit()
 	var arrived := int(result["fox_arrived"])
 	if arrived > 0:
