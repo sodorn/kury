@@ -25,6 +25,7 @@ gh-pages, gałąź v14.2.0-..., release notes, PROJECT_STATE.
 
 Kolejność pracy (P1 najpierw; jeśli czas się skończy, to co za kreską
 przechodzi na następny wieczór):
+0. PK1 (P1, błąd) „Wyślij paszę” w kg, nie w zł.
 1. WK1 po wczytaniu fermy z kodu zamknąć wszystkie okienka.
 2. GS1 tryb „według słońca” = godziny wyszarzone.
 3. TX1 napisy „w Opcjach” -> „w Panelu admina”.
@@ -210,6 +211,12 @@ OS1. [P1] (właściciel 1.12, 19:15, DZIŚ) STATYSTYKI W PANELU OSIĄGNIĘĆ.
       oznaczeniem „Twój pies” przy obecnym. Jak zdobyty (kupiony kiedy).
     - Obrazki psów na razie obecne ikonki (później do wymiany - P2/P3).
     - Te same statystyki psa w sklepie (PS1) przy każdym psie.
+
+PK1. [P1] (właściciel 1.12, 19:50, DZIŚ) BŁĄD: „Wyślij paszę” (magazyn,
+    SendSheet) pokazuje ilość w ZŁOTÓWKACH („200 zł”), a ma być w KG
+    („200 kg”). Sprawdzić też komunikaty po wysłaniu / odebraniu paszy
+    i potwierdzenie - wszędzie kg. Przy okazji: w tytule okienka znak
+    „?” spada sam do nowej linii po nazwie fermy - poprawić zawijanie.
 
 WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
