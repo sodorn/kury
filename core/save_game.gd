@@ -50,6 +50,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"founded_day": state.founded_day,
 		"subsidy_day": state.subsidy_day,
 		"daily_subsidy_day": state.daily_subsidy_day,
+		"global_done": state.global_done,
 		"fixed_hours": state.fixed_hours,
 		"transfers_done": state.transfers_done,
 		"curse_day": state.curse_day,
@@ -129,6 +130,8 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.founded_day = int(data.get("founded_day", -1))
 	state.subsidy_day = int(data.get("subsidy_day", -1))
 	state.daily_subsidy_day = int(data.get("daily_subsidy_day", -1))
+	var gd: Variant = data.get("global_done", {})
+	state.global_done = (gd as Dictionary).duplicate() if gd is Dictionary else {}
 	state.fixed_hours = bool(data.get("fixed_hours", false))
 	var got: Variant = data.get("transfers_done", [])
 	state.transfers_done = []
