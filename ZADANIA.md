@@ -28,10 +28,18 @@ Kolejność (ustalona 20:59, uzupełniona 22:43):
 ## NASTĘPNE (zatwierdzone)
 
 !!! PRIORYTET
-WK1. (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
+Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
+
+WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
     „Anuluj”. Ma być tak: wpisuję kod, klikam „Wczytaj” / „OK”, ferma się
     wczytuje i WSZYSTKIE okienka same się zamykają.
+
+PT1. [P2] (właściciel 1.12, 15:41) Przelew z panelu admina („Wyślij
+    przelew”, okienko „Ile złotych dla fermy ...?”) - brak pola TYTUŁEM.
+    Dodać wpisanie tytułu przelewu (jak u graczy w magazynie, do 40 znaków),
+    tytuł ma dojść do odbiorcy. Zrzut: okienko z klawiaturą kwoty dla
+    784697 - tylko kwota, OK, Anuluj.
 
 Z4. (właściciel 30.11, 20:11) Upewnić się, że zaraza NIE MA PRAWA wybuchnąć,
     gdy wszystkie dorosłe kury i koguty są zaszczepione.
