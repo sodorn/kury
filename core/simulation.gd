@@ -120,6 +120,7 @@ static func _step(state: FarmState, step: float, out: Dictionary, loss_budget: i
 		out["hatched"] = int(out["hatched"]) + _advance_incubator(state, step * float(f["inkubacja"]))
 		out["grown_up"] = int(out["grown_up"]) + _advance_chicks(state, step * float(f["dorastanie"]))
 	out["rotted"] = int(out["rotted"]) + _advance_corpses(state, step)
+	_corpses_spread(state, step * float(f.get("zwloki", 1.0)), out, loss_budget)
 	_advance_construction(state, step * float(f["budowy"]), out)
 	_advance_dog(state, step * float(f["pies"]), out)
 	# Jaja starzeja sie niezaleznie od tego, czy stado jeszcze zyje — stad
@@ -241,6 +242,39 @@ static func _advance_chicks(state: FarmState, step: float) -> int:
 
 
 ## Zwloki na wybiegu rozkladaja sie i znikaja.
+## 14.2.0 (ZW1, wlasciciel 1.12): zwloki od lisa i zarazy lezace niepochowane
+## disease.corpse_plague_seconds (natura, grupa "zwloki"; domyslnie doba
+## zegara) wywoluja zaraze - TAKZE przy zaszczepionym stadzie. Wczesniej
+## ostrzezenie (corpse_warn_seconds przed).
+static func _corpses_spread(state: FarmState, nature: float, out: Dictionary, budget: int) -> void:
+	if state.corpses.is_empty():
+		return
+	var disease: Dictionary = GameData.balance().get("disease", {})
+	var limit := float(disease.get("corpse_plague_seconds", 0.0))
+	if limit <= 0.0:
+		return
+	var warn_at := maxf(0.0, limit - float(disease.get("corpse_warn_seconds", 0.0)))
+	var trigger := false
+	for corpse: Corpse in state.corpses:
+		if not corpse.spreads_plague() or corpse.plague_done:
+			continue
+		corpse.plague_age += nature
+		if not corpse.warned and corpse.plague_age >= warn_at and corpse.plague_age < limit:
+			corpse.warned = true
+			out["corpse_warning"] = int(out.get("corpse_warning", 0)) + 1
+		if corpse.plague_age >= limit:
+			trigger = true
+	if not trigger or state.outbreak_on:
+		return
+	for corpse: Corpse in state.corpses:
+		if corpse.spreads_plague() and corpse.plague_age >= limit:
+			corpse.plague_done = true
+	_start_outbreak(state, out, budget, true)
+	if state.outbreak_on:
+		out["corpse_plague"] = int(out.get("corpse_plague", 0)) + 1
+		_log(out, "corpse_plague")
+
+
 static func _advance_corpses(state: FarmState, step: float) -> int:
 	if state.corpses.is_empty():
 		return 0
@@ -359,10 +393,11 @@ static func _advance_disease(state: FarmState, step: float, out: Dictionary, bud
 			_end_outbreak(state, out)
 		return
 
-	# 3. Spokoj po ognisku. 14.1.1 (wlasciciel 1.12): liczony ZEGAREM -
-	#    co najmniej 3 prawdziwe dni (czas.json), bez wzgledu na tempo gry.
+	# 3. Spokoj po ognisku. 14.2.0 (SZ1, wlasciciel 1.12): czas NATURY
+	#    (1 doba zegara przy domyslnym tempie) - glowne tempo i grupa choroba
+	#    skracaja go / wydluzaja. `real` to tu krok w czasie natury.
 	if state.disease_calm > 0.0:
-		state.disease_calm = maxf(0.0, state.disease_calm - real / maxf(0.0001, Czas.factor("choroba")))
+		state.disease_calm = maxf(0.0, state.disease_calm - real)
 		return
 
 	# 4. Karencja na starcie gry (wiek farmy przeliczony na czas natury).
@@ -388,9 +423,13 @@ static func _advance_disease(state: FarmState, step: float, out: Dictionary, bud
 ## sa odporne (premia za zroznicowane stado). Losuje tez, jaka czesc chorych
 ## przezyje: survive_share_min..max co survive_share_step (0%, 10%, 20%, 30%).
 ## Pierwszy ptak choruje od razu.
-static func _start_outbreak(state: FarmState, out: Dictionary, budget: int) -> void:
+## `pierce` (14.2.0, ZW1 / KL1): zaraza przebija szczepienie - choruja tez
+## zaszczepione ptaki (zwloki, klatwa).
+static func _start_outbreak(state: FarmState, out: Dictionary, budget: int, pierce: bool = false) -> void:
+	state.outbreak_pierce = pierce
 	var first := _pick_for_infection(state, "")
 	if first == null:
+		state.outbreak_pierce = false
 		return
 	var disease: Dictionary = GameData.balance().get("disease", {})
 	var low := clampf(float(disease.get("survive_share_min", 0.0)), 0.0, 1.0)
@@ -465,7 +504,8 @@ static func _spread_outbreak(state: FarmState, out: Dictionary, budget: int, rea
 				chick = null
 		if hen != null:
 			# Z1: szczepiona kura NIGDY nie choruje (straznik na wszelki wypadek).
-			assert(not hen.vaccinated)
+			# 14.2.0: chyba ze zaraza przebija szczepienie (zwloki, klatwa).
+			assert(not hen.vaccinated or state.outbreak_pierce)
 			hen.sick = true
 			hen.sick_seconds = 0.0
 		elif chick != null:
@@ -484,7 +524,7 @@ static func _spread_outbreak(state: FarmState, out: Dictionary, budget: int, rea
 static func _healthy_unvaccinated(state: FarmState, breed_id: String) -> int:
 	var count := 0
 	for hen: Chicken in state.chickens:
-		if hen.breed_id == breed_id and not hen.sick and not hen.vaccinated:
+		if hen.breed_id == breed_id and not hen.sick and (not hen.vaccinated or state.outbreak_pierce):
 			count += 1
 	return count
 
@@ -517,6 +557,7 @@ static func _end_outbreak(state: FarmState, out: Dictionary) -> void:
 	var low := maxf(0.0, float(disease.get("calm_seconds_min", 518400.0)))
 	var high := maxf(low, float(disease.get("calm_seconds_max", 2073600.0)))
 	state.disease_calm = randf_range(low, high)
+	state.outbreak_pierce = false
 	out["outbreak_over"] = int(out.get("outbreak_over", 0)) + 1
 	out["outbreak_dead"] = state.outbreak_dead
 	out["outbreak_saved"] = state.outbreak_saved
@@ -552,7 +593,7 @@ static func _pick_for_infection(state: FarmState, breed_id: String) -> Chicken:
 	# sqrt(ceny) sprawiala, ze zaraza prawie zawsze brala najdrozsza rase.
 	var by_breed := {}
 	for hen: Chicken in state.chickens:
-		if hen.sick or hen.vaccinated:
+		if hen.sick or (hen.vaccinated and not state.outbreak_pierce):
 			continue
 		if not breed_id.is_empty() and hen.breed_id != breed_id:
 			continue
@@ -716,10 +757,14 @@ static func _fox_at_fence(state: FarmState, out: Dictionary, budget: int,
 	# 13.8.2: lis doszedl do plotu - seria "powrotow na pewno" sie konczy.
 	state.fox_comeback_streak = 0
 	var block := state.fox_block_chance()
-	if Daylight.is_night(_clock_start + float(out.get("_t", 0.0))):
+	var at_night := Daylight.is_night(_clock_start + float(out.get("_t", 0.0)))
+	if at_night:
 		block = state.night_coop_block()
 	if randf() < block:
 		out["fox_blocked"] = int(out["fox_blocked"]) + 1
+		# 14.2.0 (LS1): w nocy zatrzymuje KURNIK, nie plot - inny komunikat.
+		if at_night:
+			out["fox_blocked_night"] = int(out.get("fox_blocked_night", 0)) + 1
 		_log(out, "fox_blocked")
 		return
 	_fox_arrives(state, out, budget, offline)

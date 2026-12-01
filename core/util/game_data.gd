@@ -11,7 +11,7 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "14.1.2"
+const VERSION := "14.2.0"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
@@ -70,12 +70,14 @@ static func _ensure_loaded() -> void:
 	if _loaded:
 		return
 	_loaded = true
+	# 14.2.0: czas.json najpierw - "X zegara" w rozbudowy.json przelicza sie
+	# przez domyslne tempo z czas.json (Czas.parse_for).
+	_czas = _load_json("czas.json", {})
 	_balance = _load_json("balance.json", {})
 	for problem in apply_upgrades(_balance, _load_json("rozbudowy.json", {})):
 		push_error("GameData: rozbudowy.json: %s" % problem)
 	_buildings = _load_json("buildings.json", [])
 	_breeds = _load_json("breeds.json", [])
-	_czas = _load_json("czas.json", {})
 	for problem in apply_czas(_balance, _breeds, _czas):
 		push_error("GameData: czas.json: %s" % problem)
 
@@ -123,18 +125,24 @@ static func apply_czas(bal: Dictionary, breeds_list: Array, cfg: Dictionary) -> 
 	disease["death_seconds"] = _need(choroba, "smierc_chorej_po", "choroba", problems)
 	disease["spread_seconds"] = _need(choroba, "zarazanie_co", "choroba", problems)
 	disease["spread_min_seconds"] = _need(choroba, "zarazanie_najszybciej_co", "choroba", problems)
-	# 14.1.1: spokoj po ognisku liczy sie ZEGAREM (prawdziwe dni), bez tempa.
-	disease["calm_seconds_min"] = _need(choroba, "spokoj_po_ognisku_min", "choroba", problems)
+	# 14.2.0 (SZ1): spokoj po ognisku w CZASIE NATURY (grupa choroba);
+	# w pliku "1 d zegara" = doba zegara przy domyslnym tempie.
+	disease["calm_seconds_min"] = _need(choroba, "spokoj_po_ognisku_min", "choroba", problems, "choroba")
 	disease["calm_seconds_max"] = maxf(float(disease["calm_seconds_min"]),
-			_need(choroba, "spokoj_po_ognisku_max", "choroba", problems))
+			_need(choroba, "spokoj_po_ognisku_max", "choroba", problems, "choroba"))
+	# 14.2.0 (ZW1): niepochowane zwloki (lis, zaraza) -> zaraza (grupa zwloki).
+	var zwloki: Dictionary = cfg.get("zwloki", {})
+	disease["corpse_plague_seconds"] = _need(zwloki, "zaraza_po", "zwloki", problems, "zwloki")
+	disease["corpse_warn_seconds"] = _need(zwloki, "ostrzezenie_przed", "zwloki", problems, "zwloki")
 	return problems
 
 
-static func _need(section: Dictionary, key: String, where: String, problems: Array[String]) -> float:
+static func _need(section: Dictionary, key: String, where: String, problems: Array[String],
+		group: String = "") -> float:
 	if not section.has(key):
 		problems.append("brak %s.%s" % [where, key])
 		return 0.0
-	var seconds := Czas.parse(section[key])
+	var seconds := Czas.parse_for(group, section[key]) if not group.is_empty() else Czas.parse(section[key])
 	if seconds <= 0.0 and str(section[key]).strip_edges() not in ["0", "0 s"]:
 		problems.append("%s.%s: nie rozumiem czasu '%s'" % [where, key, str(section[key])])
 	return seconds
@@ -227,6 +235,8 @@ static func apply_upgrades(bal: Dictionary, file: Dictionary) -> Array[String]:
 				"damage_max": maxi(1, int(lv.get("obrazenia_max", 5))),
 				"life_seconds_min": maxf(1.0, Czas.parse(lv.get("zyje_min", "10 d"))),
 				"life_seconds_max": maxf(1.0, Czas.parse(lv.get("zyje_max", "10 d"))),
+				# 14.2.0 (PS1): od ktorego poziomu kurnika (1-10) pies jest w sklepie.
+				"coop_from": maxi(1, int(lv.get("kurnik_od", 1))),
 			})
 	return problems
 
@@ -261,7 +271,7 @@ static func _common(lv: Dictionary) -> Dictionary:
 	return {
 		"name": String(lv.get("nazwa", "")),
 		"price": float(lv.get("cena", 0)),
-		"build_seconds": Czas.parse(lv.get("budowa", 0)),
+		"build_seconds": Czas.parse_for("budowy", lv.get("budowa", 0)),
 	}
 
 

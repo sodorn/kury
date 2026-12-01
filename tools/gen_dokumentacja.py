@@ -231,9 +231,13 @@ OPISY = {
                                              "FarmState.egg_spoil_slowdown"),
     "curse.cost": ("zł", "14.1.0: klatwa gracza (zaraza na inna ferme) - koszt; raz na dobe "
                    "kalendarzowa (FarmState.curse_day).", "Game.cast_curse"),
-    "subsidy.breed": ("id rasy", "13.8.0 (A2): rasa w darmowym zestawie z ARiMR.", "Game.check_subsidy"),
-    "subsidy.hens": ("szt.", "Ile kur w zestawie z ARiMR.", "Game.check_subsidy"),
-    "subsidy.roosters": ("szt.", "Ile kogutow w zestawie z ARiMR (plus worek paszy).", "Game.check_subsidy"),
+    "subsidy.per_hen": ("zl", "14.2.0 (GO1): dzienna doplata ARiMR za kazda dorosla kure.", "Game.check_subsidy"),
+    "subsidy.rescue_per_coop_level": ("zl", "Pomoc interwencyjna dla fermy z 0 kur: tyle x poziom kurnika.",
+            "Game.check_subsidy"),
+    "paruvex.arrive_min": ("s ZEGARA", "14.2.0 (A13): Janusz przyjezdza najwczesniej po tylu sekundach.",
+            "Game.call_paruvex"),
+    "paruvex.arrive_max": ("s ZEGARA", "Najpozniej po tylu sekundach.", "Game.call_paruvex"),
+    "paruvex.price_per_corpse": ("zl", "Ile Paruvex placi za jedna padla kure.", "Game.paruvex_collect"),
     "fox.visit_max_minutes": ("min ZEGARA", "Bezpiecznik: lis nie zostaje dluzej, nawet gdy nie zebral "
                               "lupu (np. przez limit strat przy nadrabianiu).",
                               "FarmState.fox_visit_seconds"),
@@ -350,7 +354,9 @@ OPISY_ROZ = {
     "pies[].poziom": ("nr", "Numer psa, od 1. Musza byc 2: kundel i owczarek (od numeru zalezy "
                       "grafika).", "GameData.apply_upgrades"),
     "pies[].nazwa": ("tekst", "Nazwa psa w panelu kurnika.", "panel kurnika"),
-    "pies[].cena": ("zl", "Cena psa.", "Game.upgrade_building"),
+    "pies[].cena": ("zl", "Cena psa.", "Game.buy_dog"),
+    "pies[].kurnik_od": ("poziom", "14.2.0 (PS1): od tego poziomu kurnika (1-10) pies jest w sklepie.",
+            "Game.dog_allowed"),
     "pies[].probuje_co_s": ("s ZEGARA", "Co tyle sekund wizyty lisa pies rzuca kostka.",
                             "FarmState.dog_interval"),
     "pies[].przegania_proc": ("%", "Szansa, ze rzut sie uda i lis wyleci z wybiegu.",
@@ -998,6 +1004,22 @@ def build():
   14.1.1 spokoj po zarazie liczony ZEGAREM (czas.json spokoj_po_ognisku_*,
       3-6 d), niezaleznie od tempa; migracja zapisu 9 -> 10 podnosi
       trwajacy spokoj do 3 dni.
+  14.2.0 (zapis v11): domyslne tempo w czas.json = x384 i grupy admina
+      z 1.12; nowa grupa "zwloki"; "X zegara" w plikach (Czas.parse_for)
+      = czas zegara przy domyslnym tempie. TempoSheet: grupy w czasie
+      zegara (reference_nature). Budowy 10 min..24 h zegara, plot polowa.
+      Spokoj po zarazie: 1 doba zegara (natura, grupa choroba).
+      ZW1: zwloki lis/zaraza nie znikaja, po dobie zaraza z
+      outbreak_pierce (przebija szczepienie). KL1/GO1: Czas.switches
+      (klatwy, klatwa_przebija, doplaty) w wierszu ustawien
+      "przelaczniki"; A12b: "akcje" {lis, zaraza} i "dzien_noc"
+      (Daylight.global_force). Doplaty: 10 zl/kure dziennie, ferma
+      z 0 kur - 100 zl x poziom kurnika raz na dobe; game over tylko
+      przy wylaczonych doplatach. PS1: psy w sklepie (pies.kurnik_od),
+      Game.buy_dog / give_dog_to_shelter, dogs_owned. PN1: wiersz
+      "pin_<kod>" {hash, salt}, Game.submit_pin, user://piny.json.
+      C3: FarmState.journal (7 dni, 400 wpisow). A13: paruvex_eta,
+      balance.paruvex. XZ1: CloseX. NZ1: Cloud.check_name.
   14.1.2 panel admina (A12): zloty heksagram obok zebatki (OptionsPanel
       _hex, tylko Game.is_admin()), AdminSheet: LOKALNIE (BuyButton) i
       GLOBALNIE (SellButton: Tempo, DayHours, PublishAll, Global_*).

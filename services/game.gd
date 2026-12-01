@@ -58,6 +58,7 @@ func _ready() -> void:
 	Cloud.pulled.connect(_on_cloud_pulled)
 	Cloud.push_conflict.connect(_on_push_conflict)
 	Cloud.settings_fetched.connect(_on_settings_fetched)
+	Cloud.pin_fetched.connect(_on_pin_fetched)
 	Cloud.settings_saved.connect(_on_settings_saved)
 	# 13.7.0: tempo gry z ostatniego pobrania - zanim nadrobimy nieobecnosc.
 	Czas.load_cache()
@@ -115,6 +116,7 @@ func _process(delta: float) -> void:
 		return
 	apply_gap(elapsed)
 	_check_settings(elapsed)
+	_check_paruvex(true)
 	_check_fox_order(elapsed)
 
 	var feed_now := int(floor(state.feed))
@@ -175,6 +177,7 @@ func apply_gap(elapsed: float, focused: bool = DisplayServer.window_is_focused()
 
 ## Zglasza do UI, co przyniosl ostatni krok symulacji.
 func _report(result: Dictionary) -> void:
+	_journal_result(result, Time.get_unix_time_from_system())
 	# Ostrzezenie o braku paszy pokazujemy raz, przy przejsciu w glod,
 	# a nie co klatke.
 	var hungry := bool(result["out_of_feed"]) and not state.chickens.is_empty()
@@ -195,7 +198,14 @@ func _report(result: Dictionary) -> void:
 	# Choroba (12.20): okienko tylko przy WYBUCHU ogniska. Kolejne zarazenia
 	# co minute widac na wybiegu (zielona poswiata), wiec okienko co minute
 	# byloby tylko zawalidroga.
-	if int(result.get("outbreak", 0)) > 0:
+	# 14.2.0 (ZW1): ostrzezenie przed zaraza od zwlok i sama zaraza od zwlok.
+	if int(result.get("corpse_warning", 0)) > 0:
+		Events.notice.emit(tr("HINT_CORPSE_WARNING") % NumberFormat.duration(Czas.to_real("zwloki",
+				float(GameData.balance().get("disease", {}).get("corpse_warn_seconds", 0.0)))))
+	if int(result.get("corpse_plague", 0)) > 0:
+		Events.alert.emit(tr("ALERT_CORPSE_PLAGUE_TITLE"), tr("ALERT_CORPSE_PLAGUE_BODY") % _breed_name(
+				String(result.get("outbreak_breed", state.outbreak_breed))))
+	elif int(result.get("outbreak", 0)) > 0:
 		Events.alert.emit(tr("ALERT_SICK_TITLE"), tr("ALERT_SICK_BODY") % _breed_name(
 				String(result.get("outbreak_breed", state.outbreak_breed))))
 		Events.resources_changed.emit()
@@ -231,7 +241,12 @@ func _report(result: Dictionary) -> void:
 	# Zawrocony lis tez zasluguje na slowo — inaczej gracz nie widzi,
 	# za co zaplacil za plot.
 	if int(result["fox_blocked"]) > 0:
-		Events.notice.emit(tr("HINT_FOX_BLOCKED"))
+		# 14.2.0 (LS1): w nocy kury sa w kurniku - to kurnik zatrzymal lisa
+		# (szansa wg poziomu kurnika), w dzien plot. Podajemy szanse.
+		if int(result.get("fox_blocked_night", 0)) > 0:
+			Events.notice.emit(tr("HINT_FOX_BLOCKED_NIGHT") % roundi(state.night_coop_block() * 100.0))
+		else:
+			Events.notice.emit(tr("HINT_FOX_BLOCKED") % roundi(state.fox_block_chance() * 100.0))
 		Events.fox_repelled.emit()
 	var arrived := int(result["fox_arrived"])
 	if arrived > 0:
@@ -270,52 +285,56 @@ func apply_day_hours() -> void:
 	Daylight.configure(bool(h["stale"]), int(h["od"]), int(h["do"]))
 
 
-## 13.8.0 (A2, wlasciciel 29.11): "Doplata z ARiMR". Ferma bez kur (i bez
-## pisklat i jaj w inkubatorze), ktorej nie stac na 2 kury i koguta
-## najtanszej rasy, dostaje raz na dobe darmowy zestaw: 2 leghorny, kogut
-## leghorn i worek paszy. Zwraca true, gdy wyplacono.
+## 14.2.0 (GO1, wlasciciel 1.12): doplaty z ARiMR (przelacznik admina,
+## domyslnie wlaczone). Raz na dobe kalendarzowa 10 zl za kazda dorosla kure;
+## ferma z 0 kur (bez pisklat i jaj w inkubatorze) - raz na dobe POMOC
+## INTERWENCYJNA 100 zl x poziom kurnika. Zwraca true, gdy cos wyplacono.
 func check_subsidy(now: float = -1.0) -> bool:
-	if state == null or not _started:
+	if state == null or not _started or not Czas.switch_on("doplaty"):
 		return false
 	if now < 0.0:
 		now = Time.get_unix_time_from_system()
-	if not subsidy_needed(state):
-		return false
 	var today := FarmState.day_index(now)
-	if state.subsidy_day == today:
-		return false
-	state.subsidy_day = today
 	var cfg: Dictionary = GameData.balance().get("subsidy", {})
-	var breed := String(cfg.get("breed", "leghorn"))
-	for i in int(cfg.get("hens", 2)):
-		state.chickens.append(Chicken.create(breed))
-	for i in int(cfg.get("roosters", 1)):
-		state.chickens.append(Chicken.create_rooster(breed))
-	state.feed += float(state.feed_pack(0).get("size", 20.0))
-	Events.alert.emit(tr("ALERT_SUBSIDY_TITLE"), tr("ALERT_SUBSIDY_BODY"))
-	Events.resources_changed.emit()
-	save()
-	return true
+	var paid := false
+	if subsidy_needed(state):
+		if state.subsidy_day != today:
+			state.subsidy_day = today
+			var rescue := float(cfg.get("rescue_per_coop_level", 100)) * (state.coop_level + 1)
+			state.money += rescue
+			Events.alert.emit(tr("ALERT_SUBSIDY_TITLE"), tr("ALERT_SUBSIDY_BODY") % NumberFormat.money(rescue))
+			journal(tr("JOURNAL_RESCUE") % NumberFormat.money(rescue))
+			paid = true
+	elif state.daily_subsidy_day != today:
+		state.daily_subsidy_day = today
+		var hens := state.laying_hen_count()
+		var amount := float(cfg.get("per_hen", 10)) * hens
+		if amount > 0.0:
+			state.money += amount
+			Events.notice.emit(tr("HINT_DAILY_SUBSIDY") % [NumberFormat.money(amount), hens])
+			journal(tr("HINT_DAILY_SUBSIDY") % [NumberFormat.money(amount), hens])
+			paid = true
+	if paid:
+		Events.resources_changed.emit()
+		save()
+	return paid
 
 
-## Czy ferma kwalifikuje sie do doplaty (bez patrzenia na dzien).
+## Ferma z 0 kur - bez pisklat i jaj w inkubatorze (z nich jeszcze cos bedzie).
 static func subsidy_needed(farm: FarmState) -> bool:
 	if not farm.chicks.is_empty() or not farm.incubating.is_empty():
 		return false
 	for bird: Chicken in farm.chickens:
 		if not bird.is_rooster and not bird.sick:
 			return false
-	var cheapest := INF
-	for breed: Dictionary in GameData.breeds():
-		cheapest = minf(cheapest, float(breed.get("price", INF)))
-	if cheapest == INF:
-		return false
-	var cheapest_rooster := cheapest * FarmState.rooster_multiplier()
-	return farm.money < cheapest * 2.0 + cheapest_rooster
+	return true
 
 
 func _check_game_over() -> void:
 	if _game_over_sent or not game_over_enabled or not _started or state == null:
+		return
+	# 14.2.0 (GO1): przy wlaczonych doplatach ARiMR przegrac sie nie da.
+	if Czas.switch_on("doplaty"):
 		return
 	if not Simulation.check_bankrupt(state):
 		return
@@ -401,6 +420,7 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 		state.intro_seen = true
 		save()
 		Events.resources_changed.emit()
+		Events.farm_loaded.emit()
 		Events.notice.emit(tr("HINT_ADMIN_FARM"))
 		return
 	var conflict := _conflict_pull
@@ -421,6 +441,14 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 		if forced:
 			Events.notice.emit(tr("HINT_SAVE_BROKEN"))
 		return
+	# 14.2.0 (PN1): ferma z PIN-em - najpierw PIN (chyba ze to urzadzenie
+	# go juz zna albo admin). Ferma czeka w `_pin_wait`.
+	if forced and not _pin_passed.has(for_player) and not is_admin_code(for_player) \
+			and Cloud.is_enabled() and (not Cloud.is_test_server() or pin_check_in_tests):
+		_pin_wait = {"code": for_player, "payload": payload, "stamp": Cloud.pulled_updated_at}
+		Cloud.fetch_pin(for_player)
+		return
+	_pin_passed.erase(for_player)
 	# Serwer oddal farme — dopiero teraz urzadzenie przyjmuje jej kod.
 	if forced:
 		Cloud.set_player_id(for_player)
@@ -444,6 +472,8 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 	_apply_loaded(remote)
 	save()
 	if forced:
+		journal(tr("JOURNAL_LOADED"))
+		Events.farm_loaded.emit()
 		Events.notice.emit(tr("HINT_CODE_RESTORED"))
 	elif conflict:
 		Events.notice.emit(tr("HINT_CLOUD_CONFLICT"))
@@ -598,6 +628,22 @@ func _on_settings_fetched(payload: Dictionary, ok: bool) -> void:
 			# Gra staje (albo jest wylaczana) - zapis od razu, zeby byl swiezy.
 			if Czas.frozen_now() and not was_frozen and state != null:
 				save()
+		# 14.2.0 (KL1, GO1): przelaczniki calej gry.
+		var sw := Czas.normalize_switches(payload.get("przelaczniki", {}))
+		if sw != Czas.switches:
+			Czas.set_switches(sw)
+			changed = true
+		# 14.2.0 (A12b): dzien / noc i akcje admina na wszystkich fermach.
+		var dn := clampi(int(payload.get("dzien_noc", -1)), -1, 1)
+		var acts: Variant = payload.get("akcje", {})
+		var acts_d: Dictionary = (acts as Dictionary).duplicate() if acts is Dictionary else {}
+		if dn != Czas.global_day_night or acts_d != Czas.global_actions:
+			Czas.global_day_night = dn
+			Daylight.global_force = dn
+			Czas.global_actions = acts_d
+			Czas.set_switches(Czas.switches)
+			changed = true
+		_run_global_actions()
 		if changed:
 			apply_day_hours()
 			Events.resources_changed.emit()
@@ -667,6 +713,7 @@ func admin_publish() -> void:
 	Czas.set_hours(hours)
 	apply_day_hours()
 	_settings_sent_at = now
+	_publishing_draft = true
 	Events.resources_changed.emit()
 	Cloud.save_settings(_settings_payload(now))
 
@@ -675,13 +722,75 @@ func admin_publish() -> void:
 func _settings_payload(now: float) -> Dictionary:
 	return {"historia": Czas.history(), "godziny": Czas.hours, "wyslano": now,
 			"pauzy": Czas.pauses, "pauza": Czas.paused_flag, "blokada": Czas.blocked,
-			"wylaczona": Czas.shut_down}
+			"wylaczona": Czas.shut_down, "przelaczniki": Czas.switches,
+			"akcje": Czas.global_actions, "dzien_noc": Czas.global_day_night}
 
 
 ## 14.1.1 (wlasciciel 1.12): przyciski admina dzialajace OD RAZU na wszystkie
 ## fermy. "pauza" - czas stoi; "blokada" - logowanie zablokowane i czas
 ## stoi; "wylaczenie" - kopia zapasowa, potem gra wylaczona i czas stoi.
 ## Czas stoi, dopoki choc jedno z trzech jest wlaczone.
+## 14.2.0 (A12b): akcje admina na WSZYSTKICH fermach - lis / zaraza (kazda
+## ferma raz; po 6 h przepada) i dzien / noc / auto dla wszystkich.
+func admin_global_action(kind: String) -> void:
+	if not is_admin():
+		return
+	var now := Time.get_unix_time_from_system()
+	Czas.global_actions[kind] = now
+	Czas.set_switches(Czas.switches)
+	_publish_quick(now)
+
+
+func admin_global_day_night(mode: int) -> void:
+	if not is_admin():
+		return
+	Czas.global_day_night = clampi(mode, -1, 1)
+	Daylight.global_force = Czas.global_day_night
+	Czas.set_switches(Czas.switches)
+	_publish_quick(Time.get_unix_time_from_system())
+	Events.resources_changed.emit()
+
+
+func _publish_quick(now: float) -> void:
+	_settings_sent_at = now
+	_publishing_draft = false
+	Cloud.save_settings(_settings_payload(now))
+
+
+## Ferma wykonuje swieze akcje admina "na wszystkie fermy" (raz kazda).
+func _run_global_actions() -> void:
+	if state == null or is_admin():
+		return
+	var now := Time.get_unix_time_from_system()
+	for kind: String in ["lis", "zaraza"]:
+		var at := float(Czas.global_actions.get(kind, 0.0))
+		var done := float(state.global_done.get(kind, 0.0))
+		if at <= done + 1.0:
+			continue
+		state.global_done[kind] = at
+		if now - at > 6.0 * 3600.0:
+			continue
+		if kind == "lis" and state.fox_visit_left <= 0.0 and state.fox_lurk_left <= 0.0:
+			_summon_fox()
+		elif kind == "zaraza" and not state.outbreak_on and not state.chickens.is_empty():
+			_summon_outbreak()
+
+
+## 14.2.0 (KL1, GO1): przelacznik calej gry - OD RAZU na wszystkie fermy
+## (jak pauza). `key`: "klatwy", "klatwa_przebija", "doplaty".
+func admin_set_switch(key: String, on: bool) -> void:
+	if not is_admin() or not Czas.SWITCH_DEFAULTS.has(key):
+		return
+	var sw := Czas.switches.duplicate()
+	sw[key] = on
+	Czas.set_switches(sw)
+	var now := Time.get_unix_time_from_system()
+	_settings_sent_at = now
+	_publishing_draft = false
+	Cloud.save_settings(_settings_payload(now))
+	Events.resources_changed.emit()
+
+
 func admin_global_state() -> Dictionary:
 	return {"pauza": Czas.paused_flag, "blokada": Czas.blocked, "wylaczenie": Czas.shut_down}
 
@@ -701,6 +810,7 @@ func admin_set_global(what: String, on: bool) -> void:
 		(pauses[-1] as Array)[1] = now
 	Czas.set_pause_state(pauses, bool(st["pauza"]), bool(st["blokada"]), bool(st["wylaczenie"]))
 	_settings_sent_at = now
+	_publishing_draft = false
 	save()
 	Cloud.save_settings(_settings_payload(now))
 	Events.resources_changed.emit()
@@ -716,11 +826,21 @@ func _on_snapshot_done(ok: bool, info: String) -> void:
 			tr("ALERT_BACKUP_OK") % info if ok else tr("ALERT_BACKUP_FAIL") % info)
 
 
+## 14.2.0: szkic (tempo, godziny) czyscimy tylko po "Wyslij na wszystkie
+## fermy" - przelacznik albo pauza wysylaja wiersz bez szkicu.
+var _publishing_draft := false
+
+
 func _on_settings_saved(ok: bool) -> void:
-	if ok:
+	if ok and _publishing_draft:
 		admin_draft.clear()
 		_save_admin_draft()
-	Events.notice.emit(tr("HINT_TEMPO_SAVED") if ok else tr("HINT_TEMPO_SAVE_FAIL") % Cloud.last_settings_error)
+	var was_publish := _publishing_draft
+	_publishing_draft = false
+	if was_publish or not ok:
+		Events.notice.emit(tr("HINT_TEMPO_SAVED") if ok else tr("HINT_TEMPO_SAVE_FAIL") % Cloud.last_settings_error)
+	else:
+		Events.notice.emit(tr("HINT_SWITCH_SAVED"))
 
 
 func _save_admin_draft() -> void:
@@ -783,6 +903,32 @@ func set_farm_name(raw: String) -> void:
 	save()
 
 
+## 14.2.0 (NZ1, wlasciciel 1.12): nazwa fermy musi byc unikalna. Serwer
+## sprawdza, czy inna ferma juz jej nie ma; dopiero wtedy ja nadajemy.
+## `done` dostaje true, gdy nazwa nadana. Bez serwera (gra lokalna) - od razu.
+func request_farm_name(raw: String, done: Callable) -> void:
+	var clean := FarmState.clean_farm_name(raw)
+	# Serwer testowy (testy) nie odpowiada - tam nadajemy od razu.
+	if clean.is_empty() or not Cloud.is_enabled() or Cloud.is_test_server() \
+			or clean.to_lower() == state.farm_name.to_lower():
+		set_farm_name(clean)
+		done.call(true)
+		return
+	Cloud.name_checked.connect(func(name: String, taken: bool, ok: bool) -> void:
+		if name != clean:
+			return
+		if not ok:
+			Events.notice.emit(tr("HINT_NAME_CHECK_FAILED"))
+			done.call(false)
+		elif taken:
+			Events.notice.emit(tr("HINT_NAME_TAKEN") % clean)
+			done.call(false)
+		else:
+			set_farm_name(clean)
+			done.call(true), CONNECT_ONE_SHOT)
+	Cloud.check_name(clean)
+
+
 ## Nazwa do pokazania innym graczom: pusta -> "Ferma Bez Nazwy".
 func farm_label(name: String) -> String:
 	var clean := FarmState.clean_farm_name(name)
@@ -808,11 +954,18 @@ func admin_curse(code: String) -> void:
 		return
 	if code != Cloud.player_id:
 		_curse_codes.append(code)
-	_admin_order("zaraza", code)
+	# 14.2.0 (KL1): urok admina = klatwa, ktora dziala zawsze i przebija
+	# szczepienie (niezaleznie od przelacznikow graczy).
+	if code == Cloud.player_id or code.strip_edges().length() != Cloud.CODE_LENGTH:
+		_admin_order("zaraza", code)
+		return
+	Cloud.send_order("zaraza", code.strip_edges(), {"curse": true, "admin": true,
+			"from_name": tr("TRANSFER_ADMIN_TITLE")})
 
 
 ## 13.6.0: prezent pieniezny od fermy admina dla innej fermy.
-func admin_gift(code: String, amount: int) -> void:
+## 14.2.0 (PT1): admin moze wpisac tytul przelewu (pusty = "od admina gry").
+func admin_gift(code: String, amount: int, title: String = "") -> void:
 	if not is_admin():
 		return
 	if amount <= 0:
@@ -823,7 +976,8 @@ func admin_gift(code: String, amount: int) -> void:
 		Events.notice.emit(tr("HINT_ADMIN_FOX_BAD_CODE"))
 		return
 	# 14.1.0: przelew jak u graczy (osobny wiersz - nic nie ginie).
-	send_transfer("przelew", code, float(amount), tr("TRANSFER_ADMIN_TITLE"))
+	title = title.strip_edges()
+	send_transfer("przelew", code, float(amount), title if not title.is_empty() else tr("TRANSFER_ADMIN_TITLE"))
 
 
 ## 14.1.0 (wlasciciel 1.12): "Wyslij przelew" / "Wyslij pasze" dla KAZDEGO
@@ -866,6 +1020,8 @@ func send_transfer(kind: String, code: String, amount: float, title: String) -> 
 	save()
 	Cloud.send_transfer(kind, code, {"amount": amount, "title": title.strip_edges().left(TITLE_MAX),
 			"from_name": state.farm_name})
+	journal(tr("JOURNAL_TRANSFER_OUT") % [NumberFormat.money(amount) if kind == "przelew"
+			else NumberFormat.weight(amount), code if is_admin() else "?"])
 	return true
 
 
@@ -918,6 +1074,7 @@ func _on_transfers(rows: Array) -> void:
 			money += amount
 			what = NumberFormat.money(amount)
 		lines.append(tr("TRANSFER_LINE") % [what, who] + ("" if title.is_empty() else "\n" + tr("TRANSFER_TITLE_LINE") % title))
+		journal(tr("JOURNAL_TRANSFER_IN") % [what, who] + ("" if title.is_empty() else " – " + title))
 	while state.transfers_done.size() > 300:
 		state.transfers_done.remove_at(0)
 	if lines.is_empty():
@@ -937,6 +1094,9 @@ func curse_cost() -> float:
 
 
 func curse_block_reason(code: String = "") -> String:
+	# 14.2.0 (KL1): admin moze wylaczyc klatwy w calej grze.
+	if not Czas.switch_on("klatwy"):
+		return tr("HINT_CURSES_OFF")
 	if state.curse_day == FarmState.day_index(Time.get_unix_time_from_system()):
 		return tr("HINT_CURSE_TODAY")
 	if state.money < curse_cost():
@@ -968,6 +1128,7 @@ func cast_curse(code: String) -> bool:
 	Events.resources_changed.emit()
 	save()
 	Cloud.send_order("zaraza", code, {"curse": true, "from_name": state.farm_name})
+	journal(tr("JOURNAL_CURSE_SENT"))
 	return true
 
 
@@ -1100,13 +1261,21 @@ func _on_plague_order(sent_at: float, payload: Dictionary = {}) -> void:
 		return
 	var from_name := str(payload.get("from_name", ""))
 	var cursed := bool(payload.get("curse", false))
+	var by_admin := bool(payload.get("admin", false))
+	# 14.2.0 (KL1): klatwy wylaczone przez admina - klatwa gracza nie dziala
+	# (urok admina dziala zawsze).
+	if cursed and not by_admin and not Czas.switch_on("klatwy"):
+		return
 	if state.outbreak_on or state.chickens.is_empty():
 		return
-	_summon_outbreak()
+	# Klatwa to magia - przebija szczepienie, gdy admin tak ustawil
+	# (domyslnie tak); urok admina przebija zawsze.
+	_summon_outbreak(cursed and (by_admin or Czas.switch_on("klatwa_przebija")))
 	# 14.1.0: klatwa od innego gracza - mowimy od kogo.
 	if cursed:
 		if state.outbreak_on:
 			Events.notice.emit(tr("HINT_CURSED_BY") % farm_label(from_name))
+			journal(tr("HINT_CURSED_BY") % farm_label(from_name))
 		else:
 			Events.alert.emit(tr("ALERT_CURSE_FAILED_TITLE"), tr("ALERT_CURSE_FAILED_BODY") % farm_label(from_name))
 
@@ -1140,11 +1309,11 @@ func admin_outbreak() -> void:
 	_summon_outbreak()
 
 
-func _summon_outbreak() -> void:
+func _summon_outbreak(pierce: bool = false) -> void:
 	# Pelny zestaw licznikow jak w Simulation.advance - zaraza od razu kogos
 	# zaraza i liczy straty.
 	var out := {"died_disease": 0, "died_hunger": 0, "fox_took": 0, "got_sick": 0, "log": []}
-	Simulation._start_outbreak(state, out, 1 << 30)
+	Simulation._start_outbreak(state, out, 1 << 30, pierce)
 	if int(out.get("outbreak", 0)) > 0:
 		Events.alert.emit(tr("ALERT_SICK_TITLE"), tr("ALERT_SICK_BODY") % _breed_name(state.outbreak_breed))
 	Events.resources_changed.emit()
@@ -1443,6 +1612,9 @@ func _apply_elapsed(elapsed: float) -> void:
 		return
 	var flock_before := state.hen_count()
 	var result := Simulation.advance(state, seconds, true)
+	_journal_result(result, Time.get_unix_time_from_system() - seconds)
+	# 14.2.0 (A13): Janusz przyjechal, gdy gracza nie bylo - zwloki zabrane.
+	_check_paruvex(false)
 	_check_unlocks()
 	_check_win()
 	_check_game_over()
@@ -1546,6 +1718,8 @@ func _log_text(entry: Dictionary) -> String:
 			return tr("LOG_BUILT") % building_title(String(entry.get("id", "")))
 		"dog_died":
 			return tr("LOG_DOG_DIED") % _dog_name(int(entry.get("level", 1)))
+		"corpse_plague":
+			return tr("LOG_CORPSE_PLAGUE")
 	return String(entry["kind"])
 
 
@@ -1618,6 +1792,7 @@ func sell_eggs(count: int = 0) -> float:
 		if earned_all <= 0.0:
 			return 0.0
 		state.money += earned_all
+		journal(tr("JOURNAL_SOLD_EGGS") % [state.egg_count(), NumberFormat.money(earned_all)])
 		state.eggs.clear()
 		state.egg_ages.clear()
 		Events.resources_changed.emit()
@@ -1630,6 +1805,7 @@ func sell_eggs(count: int = 0) -> float:
 	if earned <= 0.0:
 		return 0.0
 	state.money += earned
+	journal(tr("JOURNAL_SOLD_EGGS") % [count, NumberFormat.money(earned)])
 	Events.resources_changed.emit()
 	return earned
 
@@ -1656,6 +1832,7 @@ func buy_feed(option: int = 0, packs: int = 1) -> bool:
 		return false
 	state.money -= price
 	state.feed += float(pack["size"]) * packs
+	journal(tr("JOURNAL_FEED") % [NumberFormat.weight(float(pack["size"]) * packs), NumberFormat.money(price)])
 	_reported_no_feed = false
 	Events.resources_changed.emit()
 	return true
@@ -1697,6 +1874,8 @@ func buy_hen(breed_id: String, rooster: bool = false) -> bool:
 	state.money -= price
 	var hen := Chicken.create_rooster(breed_id) if rooster else Chicken.create(breed_id)
 	state.chickens.append(hen)
+	journal(tr("JOURNAL_BOUGHT_ROOSTER" if rooster else "JOURNAL_BOUGHT_HEN") % [
+			tr(String(def.get("name", ""))), NumberFormat.money(price)])
 	Events.hen_added.emit(hen)
 	# Kura bez koguta swojej rasy nie zniesie ani jednego jajka. Lepiej
 	# powiedziec to od razu, niz pozwolic graczowi myslec, ze gra jest zepsuta.
@@ -1773,6 +1952,8 @@ func sell_hen(breed_id: String, rooster: bool = false) -> float:
 	var price := FarmState.hen_sell_price(breed_id, false, rooster)
 	state.chickens.remove_at(index)
 	state.money += price
+	journal(tr("JOURNAL_SOLD_ROOSTER" if rooster else "JOURNAL_SOLD_HEN") % [
+			tr(String(GameData.breed(breed_id).get("name", ""))), NumberFormat.money(price)])
 	Events.hen_removed.emit(breed_id)
 	Events.resources_changed.emit()
 	# Sprzedany kogut moze byc ostatnim kogutem swojej rasy — wtedy cala
@@ -1856,6 +2037,7 @@ func buy_vaccine() -> bool:
 		count += 1
 	Events.resources_changed.emit()
 	Events.notice.emit(tr("HINT_VACCINATED") % count)
+	journal(tr("HINT_VACCINATED") % count)
 	return true
 
 
@@ -1952,6 +2134,7 @@ func upgrade_building(building_id: String) -> bool:
 		Events.resources_changed.emit()
 		Events.notice.emit(tr("HINT_BUILD_STARTED") % [tr(String(upgrade.get("name", ""))),
 				NumberFormat.duration(seconds)])
+		journal(tr("JOURNAL_BUILD_STARTED") % [tr(String(upgrade.get("name", ""))), NumberFormat.money(price)])
 		save()
 		return true
 	state.set_building_level(building_id, state.building_level(building_id) + 1)
@@ -2081,6 +2264,404 @@ func incubate_each_breed() -> int:
 ## Rozbudowuje inkubator o kolejny poziom z balance.json (z czasem budowy).
 func upgrade_incubator() -> bool:
 	return upgrade_building("incubator")
+
+
+# --- dziennik fermy (14.2.0, C3) ------------------------------------------
+
+## Dopisuje wpis do dziennika (domyslnie z obecna chwila). Wpisy starsze niz
+## tydzien i ponad limit znikaja.
+func journal(text: String, when: float = -1.0) -> void:
+	if state == null or text.is_empty():
+		return
+	if when < 0.0:
+		when = Time.get_unix_time_from_system()
+	state.journal.append([when, text])
+	var cutoff := Time.get_unix_time_from_system() - FarmState.JOURNAL_DAYS * 86400.0
+	while not state.journal.is_empty() and (float((state.journal[0] as Array)[0]) < cutoff
+			or state.journal.size() > FarmState.JOURNAL_MAX):
+		state.journal.remove_at(0)
+
+
+## Zdarzenia z symulacji do dziennika. `start` - chwila (unix) poczatku
+## przeliczonego odcinka; wpis "t" w logu to sekundy od tego poczatku.
+func _journal_result(result: Dictionary, start: float) -> void:
+	if state == null:
+		return
+	for entry: Dictionary in result.get("log", []):
+		journal(_log_text(entry), start + float(entry.get("t", 0.0)))
+	var end := Time.get_unix_time_from_system()
+	if int(result.get("died_hunger", 0)) > 0:
+		journal(tr("JOURNAL_HUNGER") % int(result["died_hunger"]), end)
+	# Jaja, wylegi i dorastanie - zbiorczo, jeden wpis na godzine zegara.
+	for key: String in ["eggs_laid", "hatched", "grown_up"]:
+		var n := int(result.get(key, 0))
+		if n > 0:
+			state.journal_counts[key] = int(state.journal_counts.get(key, 0)) + n
+	var hour := int(end / 3600.0)
+	if state.journal_hour < 0:
+		state.journal_hour = hour
+	if hour != state.journal_hour:
+		_journal_flush_counts(float(hour) * 3600.0 - 1.0)
+		state.journal_hour = hour
+
+
+func _journal_flush_counts(when: float) -> void:
+	var parts: Array[String] = []
+	for key: String in ["eggs_laid", "hatched", "grown_up"]:
+		var n := int(state.journal_counts.get(key, 0))
+		if n > 0:
+			parts.append(tr("JOURNAL_COUNT_" + key.to_upper()) % n)
+	state.journal_counts = {}
+	if not parts.is_empty():
+		journal(tr("JOURNAL_HOUR") % ", ".join(parts), when)
+
+
+# --- PIN fermy (14.2.0, PN1) ---------------------------------------------
+## Wersja w grze: zatrzymuje zwyklych graczy (kod fermy + PIN). PIN lezy
+## w osobnym wierszu "pin_<kod>" jako skrot sha256(sol + PIN). Urzadzenie,
+## na ktorym PIN podano dobrze (albo ustawiono), pamieta go w PIN_PATH.
+
+const PIN_PATH := "user://piny.json"
+const PIN_LENGTH := 4
+const PIN_MAX_FAILS := 5
+const PIN_LOCK_SECONDS := 900.0
+var _pin_wait := {}
+## Testy: serwer testowy nie odpowiada - PIN sprawdzamy tylko, gdy test chce.
+var pin_check_in_tests := false
+var _pin_row := {}
+var _pin_passed := {}
+
+
+func is_admin_code(code: String) -> bool:
+	return code == ADMIN_CODE
+
+
+func _pin_store() -> Dictionary:
+	if not FileAccess.file_exists(PIN_PATH):
+		return {}
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(PIN_PATH))
+	return data if data is Dictionary else {}
+
+
+func _pin_save(data: Dictionary) -> void:
+	var file := FileAccess.open(PIN_PATH, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(data))
+		file.close()
+
+
+static func pin_hash(salt: String, pin: String) -> String:
+	return (salt + ":" + pin).sha256_text()
+
+
+## Czy ta ferma (wg tego urzadzenia) ma PIN.
+func has_pin() -> bool:
+	return String((_pin_store().get("known", {}) as Dictionary).get(Cloud.player_id, "")) != ""
+
+
+## Ustawia (albo zmienia) PIN wlasnej fermy.
+func set_pin(pin: String) -> bool:
+	if pin.length() != PIN_LENGTH or not pin.is_valid_int():
+		Events.notice.emit(tr("HINT_PIN_BAD"))
+		return false
+	if not Cloud.is_enabled():
+		Events.notice.emit(tr("HINT_SEND_OFFLINE"))
+		return false
+	var salt := "%08x%08x" % [randi(), randi()]
+	var hash := pin_hash(salt, pin)
+	Cloud.send_order("pin", Cloud.player_id, {"hash": hash, "salt": salt})
+	_pin_remember(Cloud.player_id, hash)
+	journal(tr("JOURNAL_PIN_SET"))
+	Events.notice.emit(tr("HINT_PIN_SET"))
+	Events.resources_changed.emit()
+	return true
+
+
+## Usuwa PIN wlasnej fermy.
+func remove_pin() -> void:
+	if not Cloud.is_enabled():
+		Events.notice.emit(tr("HINT_SEND_OFFLINE"))
+		return
+	Cloud.send_order("pin", Cloud.player_id, {"hash": "", "salt": ""})
+	_pin_remember(Cloud.player_id, "")
+	journal(tr("JOURNAL_PIN_REMOVED"))
+	Events.notice.emit(tr("HINT_PIN_REMOVED"))
+	Events.resources_changed.emit()
+
+
+## Admin: zeruje PIN wskazanej fermy (albo wlasnej).
+func admin_reset_pin(code: String) -> void:
+	if not is_admin():
+		return
+	Cloud.send_order("pin", code.strip_edges(), {"hash": "", "salt": "", "reset_by_admin": true})
+	Events.notice.emit(tr("HINT_PIN_RESET") % code)
+
+
+func _pin_remember(code: String, hash: String) -> void:
+	var store := _pin_store()
+	var known: Dictionary = store.get("known", {})
+	if hash.is_empty():
+		known.erase(code)
+	else:
+		known[code] = hash
+	store["known"] = known
+	_pin_save(store)
+
+
+## Ile sekund blokady PIN-u zostalo dla kodu (po PIN_MAX_FAILS zlych probach).
+func pin_lock_left(code: String) -> float:
+	var fails: Dictionary = _pin_store().get("fails", {})
+	var entry: Array = fails.get(code, [0, 0.0])
+	return maxf(0.0, float(entry[1]) - Time.get_unix_time_from_system())
+
+
+func _on_pin_fetched(code: String, pin: Dictionary, ok: bool) -> void:
+	if _pin_wait.is_empty() or String(_pin_wait.get("code", "")) != code:
+		return
+	if not ok:
+		_pin_wait = {}
+		Events.notice.emit(tr("HINT_PIN_CHECK_FAILED"))
+		return
+	var hash := String(pin.get("hash", ""))
+	var known := String((_pin_store().get("known", {}) as Dictionary).get(code, ""))
+	if hash.is_empty() or hash == known:
+		_pin_finish(code)
+		return
+	_pin_row = pin
+	Events.pin_required.emit(code)
+
+
+## Gracz podal PIN przy wczytywaniu fermy `code`.
+func submit_pin(code: String, pin: String) -> bool:
+	if _pin_wait.is_empty() or String(_pin_wait.get("code", "")) != code:
+		return false
+	if pin_lock_left(code) > 0.0:
+		Events.notice.emit(tr("HINT_PIN_LOCKED") % NumberFormat.duration(pin_lock_left(code)))
+		return false
+	var hash := pin_hash(String(_pin_row.get("salt", "")), pin)
+	var store := _pin_store()
+	var fails: Dictionary = store.get("fails", {})
+	if hash != String(_pin_row.get("hash", "")):
+		var entry: Array = fails.get(code, [0, 0.0])
+		var count := int(entry[0]) + 1
+		var until := 0.0
+		if count >= PIN_MAX_FAILS:
+			until = Time.get_unix_time_from_system() + PIN_LOCK_SECONDS
+			count = 0
+		fails[code] = [count, until]
+		store["fails"] = fails
+		_pin_save(store)
+		Events.notice.emit(tr("HINT_PIN_WRONG") if until <= 0.0
+				else tr("HINT_PIN_LOCKED") % NumberFormat.duration(PIN_LOCK_SECONDS))
+		return false
+	fails.erase(code)
+	store["fails"] = fails
+	_pin_save(store)
+	_pin_remember(code, hash)
+	_pin_finish(code)
+	return true
+
+
+## Anulowanie PIN-u - ferma sie nie wczytuje.
+func cancel_pin() -> void:
+	_pin_wait = {}
+	_pin_row = {}
+
+
+func _pin_finish(code: String) -> void:
+	var wait := _pin_wait
+	_pin_wait = {}
+	_pin_row = {}
+	_pin_passed[code] = true
+	_force_pull = true
+	_restore_code = code
+	Cloud.pulled_updated_at = int(wait.get("stamp", Cloud.pulled_updated_at))
+	_on_cloud_pulled(wait.get("payload", {}), true, code)
+
+
+# --- Paruvex (14.2.0, A13) ------------------------------------------------
+
+const PARUVEX_DRIVE_SECONDS := 2.5
+
+
+## Telefon do Janusza z Paruvex Sp. z o.o.: przyjazd za 10-30 min zegara.
+func call_paruvex() -> bool:
+	if state == null:
+		return false
+	if state.paruvex_eta > 0.0:
+		Events.notice.emit(tr("HINT_PARUVEX_ON_WAY") % NumberFormat.duration(paruvex_left()))
+		return false
+	if state.corpses.is_empty():
+		Events.notice.emit(tr("HINT_PARUVEX_NOTHING"))
+		return false
+	var cfg: Dictionary = GameData.balance().get("paruvex", {})
+	var wait := randf_range(float(cfg.get("arrive_min", 600.0)), float(cfg.get("arrive_max", 1800.0)))
+	state.paruvex_eta = Time.get_unix_time_from_system() + wait
+	Events.notice.emit(tr("HINT_PARUVEX_CALLED") % NumberFormat.duration(wait))
+	journal(tr("JOURNAL_PARUVEX_CALLED"))
+	Events.resources_changed.emit()
+	save()
+	return true
+
+
+## Sekundy zegara do przyjazdu (0 = nikt nie jedzie albo juz jest).
+func paruvex_left() -> float:
+	if state == null or state.paruvex_eta <= 0.0:
+		return 0.0
+	return maxf(0.0, state.paruvex_eta - Time.get_unix_time_from_system())
+
+
+## Gra na zywo: czas minal - furgonetka wjezdza (animacja), po chwili zabiera
+## wszystko, co lezy na wybiegu. Po powrocie do gry - od razu, bez animacji.
+func _check_paruvex(live: bool) -> void:
+	if state == null or state.paruvex_eta <= 0.0 or Time.get_unix_time_from_system() < state.paruvex_eta:
+		return
+	state.paruvex_eta = 0.0
+	if not live or not is_inside_tree():
+		paruvex_collect()
+		return
+	Events.paruvex_arrived.emit()
+	get_tree().create_timer(PARUVEX_DRIVE_SECONDS).timeout.connect(paruvex_collect)
+
+
+## Janusz zabiera wszystkie zwloki z wybiegu: za kazda kure price_per_corpse zl.
+func paruvex_collect() -> int:
+	if state == null:
+		return 0
+	var count := state.corpses.size()
+	var pay := float(GameData.balance().get("paruvex", {}).get("price_per_corpse", 1.0)) * count
+	state.corpses.clear()
+	state.money += pay
+	var paruvex_text := tr("HINT_PARUVEX_DONE") % [count, NumberFormat.money(pay)] if count > 0 \
+			else tr("HINT_PARUVEX_EMPTY")
+	Events.notice.emit(paruvex_text)
+	journal(paruvex_text)
+	Events.resources_changed.emit()
+	save()
+	return count
+
+
+# --- psy w sklepie (14.2.0, PS1) -------------------------------------------
+
+## Wszystkie psy z data/rozbudowy.json (poziom = indeks + 1).
+func dog_entries() -> Array:
+	return GameData.balance().get("buildings", {}).get("dog", {}).get("upgrades", [])
+
+
+func dog_entry(level: int) -> Dictionary:
+	var ups := dog_entries()
+	if level <= 0 or level > ups.size():
+		return {}
+	return ups[level - 1]
+
+
+## Od ktorego poziomu kurnika (1-10) pies jest w sklepie.
+func dog_coop_from(level: int) -> int:
+	return int(dog_entry(level).get("coop_from", 1))
+
+
+func dog_allowed(level: int) -> bool:
+	return state.coop_level + 1 >= dog_coop_from(level)
+
+
+## Dlaczego nie mozna kupic psa (pusty tekst = mozna).
+func dog_block_reason(level: int) -> String:
+	if dog_entry(level).is_empty():
+		return "?"
+	if not dog_allowed(level):
+		return tr("PANEL_DOG_LOCKED") % dog_coop_from(level)
+	if state.dog_level > 0:
+		return tr("PANEL_DOG_HAVE_ONE")
+	if state.money < float(dog_entry(level).get("price", 0)):
+		return tr("PANEL_DOG_POOR")
+	return ""
+
+
+## Kupno psa wybranego poziomu - bez kupowania slabszych. Tylko gdy nie
+## ma sie psa (lepszego bierze sie po oddaniu obecnego do schroniska).
+func buy_dog(level: int) -> bool:
+	var reason := dog_block_reason(level)
+	if not reason.is_empty():
+		Events.notice.emit(reason)
+		return false
+	state.money -= float(dog_entry(level).get("price", 0))
+	state.set_building_level("dog", level)
+	if not state.dogs_owned.has(level):
+		state.dogs_owned.append(level)
+	Events.notice.emit(tr("HINT_DOG_BOUGHT") % _dog_name(level))
+	journal(tr("HINT_DOG_BOUGHT") % _dog_name(level))
+	Events.resources_changed.emit()
+	save()
+	return true
+
+
+## 14.2.0 (OS1): statystyki rasy w CZASIE ZEGARA przy obecnym tempie gry
+## (panel osiagniec, karta rasy). `short` - jedna linijka na mala karte.
+func breed_stats_lines(breed_id: String, short: bool = false) -> PackedStringArray:
+	var breed := GameData.breed(breed_id)
+	var out: PackedStringArray = []
+	if breed.is_empty():
+		return out
+	var egg := NumberFormat.duration(Czas.to_real("jaja", float(breed.get("egg_seconds", 0))))
+	var hatch := NumberFormat.duration(Czas.to_real("inkubacja", float(breed.get("incubate_seconds", 0))))
+	var grow := NumberFormat.duration(Czas.to_real("dorastanie", float(breed.get("grow_seconds", 0))))
+	if short:
+		out.append(tr("BREED_STAT_SHORT") % [egg, hatch, grow])
+		return out
+	out.append(tr("BREED_STAT_EGG") % [egg, NumberFormat.small_money(FarmState.egg_value(breed_id))])
+	out.append(tr("BREED_STAT_HATCH") % hatch)
+	out.append(tr("BREED_STAT_GROW") % grow)
+	out.append(tr("BREED_STAT_PRICE") % [NumberFormat.money(float(breed.get("price", 0))),
+			NumberFormat.money(FarmState.hen_buy_price(breed_id, true))])
+	out.append(tr("BREED_STAT_COOP") % breed_required_level(breed_id))
+	return out
+
+
+## Portret psa (14.2.0) - assets/portraits/pies_<poziom>_portret.webp.
+func dog_portrait(level: int) -> Texture2D:
+	var path := "res://assets/portraits/pies_%d_portret.webp" % level
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+## Pelny opis psa (sklep, panel osiagniec): co robi, jak dlugo zyje (czas
+## ZEGARA przy obecnym tempie), ograniczenia.
+func dog_stats_text(level: int) -> String:
+	var dog := dog_entry(level)
+	if dog.is_empty():
+		return ""
+	var lines: Array[String] = []
+	lines.append(tr("DOG_STAT_ATTACK") % [NumberFormat.amount_only(float(dog.get("interval", 0))),
+			roundi(float(dog.get("chance", 0.0)) * 100.0)])
+	lines.append(tr("DOG_STAT_DAMAGE") % [int(dog.get("damage_min", 0)), int(dog.get("damage_max", 0))])
+	var kill := roundi(float(dog.get("kill_chance", 0.0)) * 100.0)
+	lines.append(tr("DOG_STAT_KILL") % kill if kill > 0 else tr("DOG_STAT_NO_KILL"))
+	var deaf := roundi(float(dog.get("deaf_chance", 0.0)) * 100.0)
+	if deaf > 0:
+		lines.append(tr("DOG_STAT_DEAF") % deaf)
+	var quit := roundi(float(dog.get("quit_chance", 0.0)) * 100.0)
+	if quit > 0:
+		lines.append(tr("DOG_STAT_QUIT") % [quit, NumberFormat.amount_only(float(dog.get("quit_after", 0)))])
+	lines.append(tr("DOG_STAT_LIFE") % [
+		NumberFormat.duration(Czas.to_real("pies", float(dog.get("life_seconds_min", 0)))),
+		NumberFormat.duration(Czas.to_real("pies", float(dog.get("life_seconds_max", 0))))])
+	lines.append(tr("DOG_STAT_NIGHT"))
+	lines.append(tr("DOG_STAT_FROM") % [dog_coop_from(level), NumberFormat.money(float(dog.get("price", 0)))])
+	return "\n".join(lines)
+
+
+## Oddaje psa do schroniska - za darmo, bez zwrotu pieniedzy.
+func give_dog_to_shelter() -> bool:
+	if state.dog_level <= 0:
+		return false
+	var name := _dog_name(state.dog_level)
+	state.dog_level = 0
+	state.dog_age = 0.0
+	state.dog_life = 0.0
+	Events.notice.emit(tr("HINT_DOG_SHELTER") % name)
+	journal(tr("HINT_DOG_SHELTER") % name)
+	Events.resources_changed.emit()
+	save()
+	return true
 
 
 ## Nazwa psa danego poziomu z data/rozbudowy.json.

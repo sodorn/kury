@@ -93,6 +93,7 @@ func _ready() -> void:
 	Events.fox_arrived.connect(_on_fox_arrived)
 	Events.fox_repelled.connect(_on_fox_repelled)
 	Events.fox_dog_rush.connect(_on_fox_dog_rush)
+	Events.paruvex_arrived.connect(_on_paruvex_arrived)
 	_center_world()
 	_sync_night()
 	_sync_livestock()
@@ -523,7 +524,14 @@ func _sync_corpses() -> void:
 ## polnoc od wybiegu (miedzy budynkami) i dwa na poludnie (przy magazynie
 ## i sklepie). Polnocny plot jest narysowany na trawie, poludniowy to sprajt
 ## FenceFront - stad rozne wysokosci.
-const BUSHES := ["BushLeftTop", "BushRightTop", "BushLeftBottom", "BushRightBottom"]
+## 14.2.0 (K1, wlasciciel 30.11): nowe krzaki u gory miedzy budynkami
+## i na dole przy sciezce - lis chowa sie tez w nich (tworzone w kodzie).
+const BUSHES := ["BushLeftTop", "BushRightTop", "BushLeftBottom", "BushRightBottom",
+		"BushTopMidLeft", "BushTopMidRight", "BushPathLeft", "BushPathRight"]
+const NEW_FOX_BUSHES := {
+	"BushTopMidLeft": Vector2(440, 590), "BushTopMidRight": Vector2(565, 565),
+	"BushPathLeft": Vector2(400, 1700), "BushPathRight": Vector2(690, 1665),
+}
 
 
 ## Dla kazdego krzaka: gdzie lis sie chowa, pod ktorym miejscem plotu staje
@@ -782,6 +790,17 @@ func _ensure_fence_parts() -> void:
 		side.position = Vector2(float(FENCE_SIDE_XS[i]) - 24.0, FENCE_SIDE_TOP)
 		$Objects.add_child(side)
 	var bush_tex: Texture2D = ($Objects/BushLeftTop as Sprite2D).texture
+	for bush_name: String in NEW_FOX_BUSHES:
+		if $Objects.has_node(bush_name):
+			continue
+		var fox_bush := Sprite2D.new()
+		fox_bush.name = bush_name
+		fox_bush.texture = bush_tex
+		fox_bush.centered = false
+		fox_bush.offset = Vector2(-85, -104)
+		fox_bush.position = NEW_FOX_BUSHES[bush_name]
+		fox_bush.scale = Vector2.ONE * 0.85
+		$Objects.add_child(fox_bush)
 	for i in EXTRA_BUSHES.size():
 		var bush := Sprite2D.new()
 		bush.name = "Shrub%d" % i
@@ -896,3 +915,29 @@ func _make_build_sign() -> Node2D:
 	bob.tween_property(board, "rotation", 0.03, 0.9).set_trans(Tween.TRANS_SINE)
 	bob.tween_property(board, "rotation", -0.03, 0.9).set_trans(Tween.TRANS_SINE)
 	return board
+
+
+## 14.2.0 (A13): furgonetka Paruvex wjezdza na wybieg, staje, "wciaga"
+## zwloki (Game.paruvex_collect po Game.PARUVEX_DRIVE_SECONDS) i odjezdza.
+func _on_paruvex_arrived() -> void:
+	var van := ParuvexVan.new()
+	van.name = "ParuvexVan"
+	van.z_index = 70
+	var y := _run.position.y + _run.size.y * 0.55
+	van.position = Vector2(_run.position.x - 360.0, y)
+	add_child(van)
+	var stop := Vector2(_run.position.x + _run.size.x * 0.5, y)
+	var tween := create_tween()
+	tween.tween_property(van, "position", stop, Game.PARUVEX_DRIVE_SECONDS * 0.8) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(Game.PARUVEX_DRIVE_SECONDS * 0.2 + 0.8)
+	tween.tween_property(van, "position", Vector2(_run.end.x + 400.0, y), 1.6) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(van.queue_free)
+
+
+class ParuvexVan extends Node2D:
+	func _draw() -> void:
+		ParuvexButton.draw_van(self, Vector2.ZERO, 3.2)
+		draw_string(ThemeDB.fallback_font, Vector2(-130, -110), "PARUVEX SP. Z O.O.",
+				HORIZONTAL_ALIGNMENT_CENTER, 260, 26, Color("#8A3B2A"))

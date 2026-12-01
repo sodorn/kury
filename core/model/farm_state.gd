@@ -28,6 +28,11 @@ var day_start_hour: int = 7
 var day_end_hour: int = 20
 ## 13.8.0 (A2): dzien (day_index) ostatniej doplaty z ARiMR - raz na dobe.
 var subsidy_day: int = -1
+## 14.2.0 (GO1): dzien ostatniej DZIENNEJ doplaty (10 zl za kure).
+var daily_subsidy_day: int = -1
+## 14.2.0 (A12b): ktore akcje admina "na wszystkie fermy" juz wykonane
+## ({"lis": unix, "zaraza": unix}).
+var global_done: Dictionary = {}
 
 
 ## Numer dnia kalendarzowego czasu polskiego (zimowego, jak Daylight).
@@ -271,6 +276,19 @@ var outbreak_breed: String = ""
 var outbreak_survive: float = 0.0
 var outbreak_saved: int = 0
 var disease_calm: float = 0.0
+## 14.2.0 (C3): dziennik fermy - [unix, tekst], najstarsze pierwsze. 7 dni,
+## najwyzej JOURNAL_MAX wpisow (zeby zapis na serwerze nie puchl).
+var journal: Array = []
+const JOURNAL_MAX := 400
+const JOURNAL_DAYS := 7
+## Zbiorcze wpisy na godzine: jaja, wylegi, dorosle piskleta.
+var journal_hour: int = -1
+var journal_counts: Dictionary = {}
+## 14.2.0 (A13): Paruvex - kiedy (unix, zegar) Janusz przyjedzie po zwloki
+## (0 = nikt nie jedzie).
+var paruvex_eta: float = 0.0
+## 14.2.0 (ZW1 / KL1): trwajace ognisko przebija szczepienie (zwloki, klatwa).
+var outbreak_pierce: bool = false
 ## Rzez: lis, ktory wszedl na wybieg bez psa, zabija cale stado (12.20).
 var fox_massacre: bool = false
 ## Ile kur lis zabierze, jesli nikt go nie przegoni.
@@ -292,6 +310,9 @@ var dog_level: int = 0
 ## zyje_dni_min..max z data/rozbudowy.json).
 var dog_age: float = 0.0
 var dog_life: float = 0.0
+## 14.2.0 (OS1): psy, ktore gracz kiedykolwiek mial (poziomy 1-5) - do
+## statystyk w panelu osiagniec.
+var dogs_owned: Array[int] = []
 ## Czy gracz widzial juz ekran powitalny. Dzieki temu pokazuje sie raz,
 ## takze komus, kto zalozyl farme przed jego dodaniem.
 var intro_seen: bool = false

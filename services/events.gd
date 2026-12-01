@@ -93,6 +93,16 @@ signal game_won(reason: String)
 @warning_ignore("unused_signal")
 signal alert(title: String, message: String)
 
+## 14.2.0 (WK1): wczytano ferme z kodu (albo zalozono ferme admina) -
+## wszystkie wyskakujace okienka maja sie zamknac.
+signal farm_loaded()
+
+## 14.2.0 (A13): furgonetka Paruvex wjezdza po zwloki (animacja na fermie).
+signal paruvex_arrived()
+
+## 14.2.0 (PN1): wczytywana ferma ma PIN - HUD pyta o niego.
+signal pin_required(code: String)
+
 
 ## Gry nie da sie kontynuowac: brak pary do rozrodu i brak pieniedzy na nia.
 ## Pokazuje pelnoekranowe GAME OVER.

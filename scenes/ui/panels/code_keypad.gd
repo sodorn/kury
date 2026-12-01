@@ -23,7 +23,11 @@ signal submitted(code: String)
 ## `amount_digits`, bez zera na poczatku, z dopiskiem "zł". Ustawic przed
 ## dodaniem do drzewa.
 var amount_mode := false
+## 14.2.0 (PK1): jednostka kwoty - "zł" albo "kg" (wysylka paszy).
+var amount_unit := "zł"
 var amount_digits := 7
+## 14.2.0 (PN1): ile cyfr ma kod (PIN fermy = 4). Ustawic przed dodaniem.
+var code_length := LENGTH
 
 var _code := ""
 var _display: Label
@@ -79,13 +83,13 @@ func _make_key(label: String) -> Button:
 
 
 func _max_len() -> int:
-	return amount_digits if amount_mode else LENGTH
+	return amount_digits if amount_mode else code_length
 
 
 func _complete() -> bool:
 	if amount_mode:
 		return not _code.is_empty() and int(_code) > 0
-	return _code.length() == LENGTH
+	return _code.length() == code_length
 
 
 func _type(digit: String) -> void:
@@ -119,7 +123,7 @@ func clear() -> void:
 ## Puste miejsca pokazujemy kreskami, zeby bylo widac, ilu cyfr brakuje.
 func _refresh() -> void:
 	if amount_mode:
-		_display.text = "%s zł" % (_code if not _code.is_empty() else "0")
+		_display.text = "%s %s" % [(_code if not _code.is_empty() else "0"), amount_unit]
 		_accept.disabled = not _complete()
 		for key in _keys:
 			key.disabled = _code.length() >= _max_len()

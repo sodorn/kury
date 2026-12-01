@@ -6,6 +6,14 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.2.0** (1.12.2026, zapis v11): pasza w kg, X w okienkach,
+  panel admina LOKALNIE / INNA FERMA / GLOBALNIE (lista ferm, akcje na
+  wszystkie fermy, przełączniki klątw i dopłat), psy w sklepie (kurnik
+  1/3/5/7/9, schronisko, portrety), unikalne nazwy, statystyki w osiągnięciach,
+  tempo w czasie zegara (domyślne = ×384 i grupy admina z 1.12), budowy
+  10 min…24 h, spokój po zarazie 1 doba, dziennik fermy (C3), Paruvex,
+  zwłoki → zaraza, PIN fermy, dopłaty ARiMR 10 zł/kura + pomoc
+  interwencyjna, krzaki. Szczegóły: release_notes/14.2.0_*.
 - Wersja **14.1.2** (1.12.2026): A12 panel admina — złoty heksagram obok
   zębatki, LOKALNIE (zielone) / GLOBALNIE (złote); pasek na dole usunięty,
   przyciski całej gry przeniesione z Opcji do panelu.

@@ -11,7 +11,7 @@ extends RefCounted
 
 const PATH := "user://save.json"
 ## Numer formatu zapisu. Podnosic przy KAZDEJ zmianie ukladu pol.
-const VERSION := 10
+const VERSION := 11
 
 
 ## Zamienia stan gry na slownik gotowy do zapisu.
@@ -49,6 +49,8 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"days": state.days,
 		"founded_day": state.founded_day,
 		"subsidy_day": state.subsidy_day,
+		"daily_subsidy_day": state.daily_subsidy_day,
+		"global_done": state.global_done,
 		"fixed_hours": state.fixed_hours,
 		"transfers_done": state.transfers_done,
 		"curse_day": state.curse_day,
@@ -69,6 +71,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"dog_level": state.dog_level,
 		"dog_age": state.dog_age,
 		"dog_life": state.dog_life,
+		"dogs_owned": state.dogs_owned,
 		"construction": state.construction,
 		"egg_ages": state.egg_ages,
 		"rooster_hints": state.rooster_hints,
@@ -92,6 +95,11 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"fox_night_at": state.fox_night_at,
 		"outbreak_saved": state.outbreak_saved,
 		"disease_calm": state.disease_calm,
+		"outbreak_pierce": state.outbreak_pierce,
+		"paruvex_eta": state.paruvex_eta,
+		"journal": state.journal,
+		"journal_hour": state.journal_hour,
+		"journal_counts": state.journal_counts,
 		"fox_visit_left": state.fox_visit_left,
 		"fox_pending": state.fox_pending,
 		"event_dry": state.event_dry,
@@ -121,6 +129,9 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	# tego, co gracz mial, a od dzis rosnie o polnocy.
 	state.founded_day = int(data.get("founded_day", -1))
 	state.subsidy_day = int(data.get("subsidy_day", -1))
+	state.daily_subsidy_day = int(data.get("daily_subsidy_day", -1))
+	var gd: Variant = data.get("global_done", {})
+	state.global_done = (gd as Dictionary).duplicate() if gd is Dictionary else {}
 	state.fixed_hours = bool(data.get("fixed_hours", false))
 	var got: Variant = data.get("transfers_done", [])
 	state.transfers_done = []
@@ -149,6 +160,15 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.dog_life = maxf(0.0, float(data.get("dog_life", 0.0)))
 	if state.dog_level > 0 and state.dog_life <= 0.0:
 		state.roll_dog_life()
+	# 14.2.0: stare zapisy nie znaja historii psow - liczy sie obecny pies.
+	state.dogs_owned.clear()
+	var owned_dogs: Variant = data.get("dogs_owned", [])
+	if owned_dogs is Array:
+		for level: Variant in owned_dogs:
+			if int(level) > 0 and not state.dogs_owned.has(int(level)):
+				state.dogs_owned.append(int(level))
+	if state.dog_level > 0 and not state.dogs_owned.has(state.dog_level):
+		state.dogs_owned.append(state.dog_level)
 	# Wizyty lisa nie przenosimy przez zapis: gracz, ktory wylaczyl gre
 	# w trakcie, nie ma czego przeganiac po powrocie.
 	state.fox_visit_left = 0.0
@@ -189,6 +209,17 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.fox_night_at = maxf(0.0, float(data.get("fox_night_at", 0.0)))
 	state.outbreak_saved = maxi(0, int(data.get("outbreak_saved", 0)))
 	state.disease_calm = maxf(0.0, float(data.get("disease_calm", 0.0)))
+	state.outbreak_pierce = bool(data.get("outbreak_pierce", false)) and state.outbreak_on
+	state.paruvex_eta = maxf(0.0, float(data.get("paruvex_eta", 0.0)))
+	state.journal.clear()
+	var raw_journal: Variant = data.get("journal", [])
+	if raw_journal is Array:
+		for item: Variant in raw_journal:
+			if item is Array and (item as Array).size() >= 2:
+				state.journal.append([float(item[0]), str(item[1])])
+	state.journal_hour = int(data.get("journal_hour", -1))
+	var raw_counts: Variant = data.get("journal_counts", {})
+	state.journal_counts = (raw_counts as Dictionary).duplicate() if raw_counts is Dictionary else {}
 	state.fox_massacre = false
 	state.rooster_hints = Dictionary(data.get("rooster_hints", {}))
 	# Licznik suchych minut przenosi sie przez zapis — na tym polega narastanie
@@ -419,6 +450,13 @@ static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 		if float(data.get("disease_calm", 0.0)) > 0.0:
 			data["disease_calm"] = maxf(float(data["disease_calm"]) / OLD_REAL_TO_NATURE, 3.0 * 86400.0)
 		data["version"] = 10
+	if from_version < 11:
+		# 14.2.0 (SZ1, wlasciciel 1.12): spokoj po zarazie w czasie NATURY,
+		# 1 doba zegara przy domyslnym tempie. Trwajacy spokoj (dotad sekundy
+		# zegara) najwyzej 1 doba, przeliczony na czas natury.
+		if float(data.get("disease_calm", 0.0)) > 0.0:
+			data["disease_calm"] = minf(float(data["disease_calm"]), 86400.0) * Czas.default_factor("choroba")
+		data["version"] = 11
 	return data
 
 

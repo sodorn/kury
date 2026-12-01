@@ -13,6 +13,8 @@ extends Control
 const COLUMNS := 3
 
 var _grid: GridContainer
+## 14.2.0 (OS1): psy gracza pod kartami ras.
+var _dogs: VBoxContainer
 var _count: Label
 var _farm_label: Label
 var _farms_button: Button
@@ -180,6 +182,11 @@ func _build_sheet() -> void:
 	_grid.add_theme_constant_override("h_separation", 14)
 	_grid.add_theme_constant_override("v_separation", 14)
 	inner.add_child(_grid)
+	_dogs = VBoxContainer.new()
+	_dogs.name = "Dogs"
+	_dogs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_dogs.add_theme_constant_override("separation", 12)
+	inner.add_child(_dogs)
 
 	var close := Button.new()
 	close.name = "Close"
@@ -237,6 +244,7 @@ func _fill() -> void:
 		if owned:
 			have += 1
 		_grid.add_child(_card(breed, owned))
+	_fill_dogs()
 	if _viewing.is_empty():
 		_count.text = tr("ACH_COUNT") % [have, all.size()]
 		_farm_label.text = tr("ACH_MY_FARM_LABEL") % Game.farm_title(Cloud.player_id, Game.state.farm_name, true)
@@ -515,9 +523,66 @@ func _card(breed: Dictionary, owned: bool) -> Control:
 	rarity.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rarity.text = tr(breed.get("rarity", "")).to_upper()
 	inner.add_child(rarity)
+	# 14.2.0 (OS1): jajo / wylęg / dorastanie w czasie zegara przy obecnym tempie.
+	if owned and _viewing.is_empty():
+		var stats := Label.new()
+		stats.name = "Stats"
+		stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		stats.add_theme_font_size_override("font_size", 18)
+		stats.add_theme_color_override("font_color", Color("#6E5A4A"))
+		stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stats.text = "\n".join(Game.breed_stats_lines(breed_id, true))
+		inner.add_child(stats)
 
 	card.pressed.connect(func() -> void: _open_card(breed_id))
 	return card
+
+
+## 14.2.0 (OS1): psy, ktore gracz mial / ma - portret, opis, "Twoj pies".
+## Tylko wlasna ferma.
+func _fill_dogs() -> void:
+	for child in _dogs.get_children():
+		_dogs.remove_child(child)
+		child.queue_free()
+	_dogs.visible = _viewing.is_empty()
+	if not _dogs.visible:
+		return
+	var head := Label.new()
+	head.theme_type_variation = &"TitleLabel"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.text = tr("ACH_DOGS_TITLE")
+	_dogs.add_child(head)
+	var levels := Game.state.dogs_owned.duplicate()
+	levels.sort()
+	if levels.is_empty():
+		_dogs.add_child(_note(tr("ACH_DOGS_NONE")))
+		return
+	for level: int in levels:
+		var row := HBoxContainer.new()
+		row.name = "Dog_%d" % level
+		row.add_theme_constant_override("separation", 16)
+		var pic := TextureRect.new()
+		pic.custom_minimum_size = Vector2(180, 180)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.texture = Game.dog_portrait(level)
+		row.add_child(pic)
+		var texts := VBoxContainer.new()
+		texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var title := Label.new()
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		title.text = String(Game.dog_entry(level).get("name", ""))
+		if Game.state.dog_level == level:
+			title.text += " – " + tr("PANEL_DOG_YOURS")
+		texts.add_child(title)
+		var stats := Label.new()
+		stats.theme_type_variation = &"NoteLabel"
+		stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		stats.text = Game.dog_stats_text(level)
+		texts.add_child(stats)
+		row.add_child(texts)
+		_dogs.add_child(row)
 
 
 func _open_card(breed_id: String) -> void:

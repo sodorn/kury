@@ -441,6 +441,73 @@ func check_code(code: String) -> void:
 		code_checked.emit(code, false, false)
 
 
+## 14.2.0 (NZ1): czy INNA ferma ma juz te nazwe (bez wzgledu na wielkosc
+## liter). `taken` = zajeta, `ok` = serwer odpowiedzial.
+signal name_checked(name: String, taken: bool, ok: bool)
+
+
+func check_name(name: String) -> void:
+	if not is_enabled():
+		name_checked.emit(name, false, false)
+		return
+	# ilike bez symboli wieloznacznych: * % _ \ poprzedzamy ukosnikiem.
+	var pattern := name
+	for ch: String in ["\\", "*", "%", "_"]:
+		pattern = pattern.replace(ch, "\\" + ch)
+	var url := "%s/rest/v1/%s?select=player_id&payload->>farm_name=ilike.%s&player_id=neq.%s&limit=5" % [
+			_base_url(), _table(), pattern.uri_encode(), player_id.uri_encode()]
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				http.queue_free()
+				var ok := result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300
+				var rows: Variant = JSON.parse_string(_body_text(body)) if ok else null
+				if ok and rows is Array:
+					name_checked.emit(name, not (rows as Array).is_empty(), true)
+				else:
+					name_checked.emit(name, false, false))
+	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
+		http.queue_free()
+		name_checked.emit(name, false, false)
+
+
+## 14.2.0 (PN1): PIN fermy w osobnym wierszu "pin_<kod>" {hash, salt}.
+## `exists` = jest wiersz z niepustym skrotem; `ok` = serwer odpowiedzial.
+signal pin_fetched(code: String, pin: Dictionary, ok: bool)
+
+
+func fetch_pin(code: String) -> void:
+	if not is_enabled():
+		pin_fetched.emit(code, {}, false)
+		return
+	var url := "%s/rest/v1/%s?player_id=eq.%s&select=payload" % [_base_url(), _table(),
+			("pin_" + code).uri_encode()]
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				http.queue_free()
+				var ok := result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300
+				var rows: Variant = JSON.parse_string(_body_text(body)) if ok else null
+				if not ok or not rows is Array:
+					pin_fetched.emit(code, {}, false)
+					return
+				var pin := {}
+				if not (rows as Array).is_empty() and (rows as Array)[0] is Dictionary:
+					var payload: Variant = ((rows as Array)[0] as Dictionary).get("payload", {})
+					if payload is Dictionary:
+						pin = payload
+				pin_fetched.emit(code, pin, true))
+	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
+		http.queue_free()
+		pin_fetched.emit(code, {}, false)
+
+
 ## 14.0 (NF1): nowa ferma pod wybranym (wolnym) kodem.
 func use_new_player_id(code: String) -> void:
 	player_id = code
@@ -734,7 +801,7 @@ func list_farms() -> void:
 		return
 	# Wiersze rozkazow lisa (lis_...) to nie fermy - nie pokazujemy ich.
 	var skip := "&player_id=neq.%s" % SETTINGS_ID
-	for kind: String in ORDER_KINDS + TRANSFER_KINDS:
+	for kind: String in ORDER_KINDS + TRANSFER_KINDS + ["pin"]:
 		skip += "&player_id=not.like.%s_*" % kind
 	var url := "%s/rest/v1/%s?select=player_id,updated_at,name:payload->farm_name,unlocked:payload->unlocked,chickens:payload->chickens%s&order=updated_at.desc&limit=500" % [
 			_base_url(), _table(), skip]
