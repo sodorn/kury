@@ -15,41 +15,38 @@ PL1 płot 10 poziomów z budową, NF1 nowa ferma z własnym kodem, T2 tempo
 w Opcjach, I1 jaja każdej rasy, zapis w formacie 9); wcześniej 13.8.2
 (hotfix lisa, tempo grup ×10), 13.8.1, 13.8.0. Szczegóły: release_notes/.
 
-## PLAN NA 1.12 WIECZÓR (propozycja 17:59, czeka na akceptację)
+## PLAN NA 1.12 WIECZÓR (wersja 18:23, czeka na akceptację - NIC NIE WDRAŻAĆ)
 
-Trzy wydania, każde osobno testowane (logika z serwerem i bez + test
-dymny ze zrzutami), wdrożone i sprawdzone na gh-pages, gałąź vX.Y.Z.
+Każde wydanie osobno: testy logiki (z serwerem i bez), test dymny ze
+zrzutami, wdrożenie, sprawdzenie gh-pages, gałąź vX.Y.Z, release notes.
 
-1. 14.1.3 - P1 (szybkie poprawki):
-   - PL1b płot 10 poziomów: sprawdzić na żywo, dorobić czego brakuje;
+1. 14.1.3 - P1, interfejs (szybkie):
    - WK1 po wczytaniu fermy z kodu zamknąć wszystkie okienka;
    - GS1 tryb „według słońca” = godziny wyszarzone;
-   - TX1 napisy „w Opcjach” -> „w Panelu admina”.
-2. 14.2.0 - P2 (tempo i zaraza, zapis v11):
-   - TG1 (P1, zastępuje TM1) regulatory w czasie zegara - dawny opis TM1: najpierw odczyt AKTUALNYCH ustawień admina
-     z bazy (automat w Actions, tylko odczyt), te wartości = nowe domyślne
-     w czas.json, w okienku wszędzie 1, poniżej 1 dzielenie przez 2;
-     przeliczenie historii ustawień, czasy w grze bez zmian (test);
-   - SZ1 spokój po zarazie 1 dzień przy domyślnym tempie, skalowany
-     regulatorem zarazy; migracja trwającego spokoju;
-   - PT1 pole „Tytułem” w przelewie admina;
-   - Z4 przy okazji: testy wszystkich dróg wybuchu zarazy przy pełnym
-     szczepieniu (bez ruszania ferm na serwerze).
-3. 14.3.0 - zaległe:
+   - TX1 napisy „w Opcjach” -> „w Panelu admina”;
+   - PA1 panel admina: LOKALNIE / INNA FERMA / GLOBALNIE, wybór fermy
+     z listy wszędzie; PT1 tytuł przelewu admina (to samo okienko).
+2. 14.2.0 - P1/P2, czas gry (zapis v11):
+   - najpierw odczyt AKTUALNYCH ustawień admina z bazy (automat w Actions,
+     tylko odczyt) = nowe wartości domyślne;
+   - TG1 regulatory w czasie zegara (zamiast TM1), przycisk „Domyślne”;
+   - BB1 czasy budowy 10 min ... 6 h (płot połowa) - to załatwia PL1b
+     (budowa przestaje być natychmiastowa);
+   - SZ1 spokój po zarazie 1 dzień (główne tempo + suwak zarazy).
+3. 14.3.0 - P3 (dziś):
+   - A13 Paruvex (furgonetka z parówką, Janusz, +1 zł za kurę);
+   - ZW1 zwłoki niepochowane dobę = zaraza (także przy szczepieniu),
+     nowy suwak w TG1; zwłoki nie znikają same.
+4. 14.4.0 - zaległe (jeśli starczy czasu; inaczej następny wieczór):
    - GO1 game over tylko gdy naprawdę koniec + przełącznik dopłaty ARiMR
      (GLOBALNIE, domyślnie włączona);
-   - A12b GLOBALNIE: dzień / noc / auto, lis i zaraza na wszystkie fermy
-     (z pytaniem Tak / Anuluj);
-   - K1 krzaki (górne do środka, nowe u góry i na dole, lis się w nich
-     chowa).
-   BB1 (czas budowy, P2) idzie do 14.2.0 razem z TM1 (ta sama skala).
-4. 14.4.0 - P3 (1.12, 18:14 - też dziś):
-   - A13 Paruvex (furgonetka z parówką, Janusz, +1 zł za kurę);
-   - ZW1 zwłoki niepochowane 6 h = zaraza.
+   - A12b GLOBALNIE: dzień / noc / auto, lis, zaraza na WSZYSTKIE fermy
+     (bez wyjątków, pytanie Tak / Anuluj);
+   - K1 krzaki.
 
-Na następny wieczór (za dużo na raz): C3 dziennik fermy, P2/P3 obrazki.
+Następny wieczór: C3 dziennik fermy, P2/P3 obrazki.
 
- (zaakceptowany przez właściciela 20:26)
+## PLAN NA 30.11 WIECZÓR (zaakceptowany przez właściciela 20:26)
 
 Kolejność (ustalona 20:59, uzupełniona 22:43):
 - ZROBIONE w 14.0.0: GR1, PL1, NF1, T2, I1.
