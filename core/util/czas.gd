@@ -61,6 +61,10 @@ static func normalize_pauses(raw: Variant) -> Array:
 ## szczepienie, doplaty ARiMR. Brak klucza = wartosc domyslna.
 const SWITCH_DEFAULTS := {"klatwy": true, "klatwa_przebija": true, "doplaty": true}
 static var switches: Dictionary = SWITCH_DEFAULTS.duplicate()
+## 14.2.0 (A12b): akcje admina na WSZYSTKICH fermach - {"lis": unix, "zaraza": unix}
+## (kazda ferma wykonuje raz, jesli swieze) i dzien / noc dla wszystkich.
+static var global_actions: Dictionary = {}
+static var global_day_night := -1
 
 
 static func normalize_switches(raw: Variant) -> Dictionary:
@@ -337,6 +341,10 @@ static func load_cache() -> void:
 				bool((json.data as Dictionary).get("blokada", false)),
 				bool((json.data as Dictionary).get("wylaczona", false)), false)
 		set_switches((json.data as Dictionary).get("przelaczniki", {}), false)
+		var acts: Variant = (json.data as Dictionary).get("akcje", {})
+		global_actions = (acts as Dictionary).duplicate() if acts is Dictionary else {}
+		global_day_night = clampi(int((json.data as Dictionary).get("dzien_noc", -1)), -1, 1)
+		Daylight.global_force = global_day_night
 
 
 static func _save_cache() -> void:
@@ -344,7 +352,8 @@ static func _save_cache() -> void:
 	if file == null:
 		return
 	file.store_string(JSON.stringify({"historia": _history, "godziny": hours, "pauzy": pauses, "pauza": paused_flag,
-			"blokada": blocked, "wylaczona": shut_down, "przelaczniki": switches}))
+			"blokada": blocked, "wylaczona": shut_down, "przelaczniki": switches,
+			"akcje": global_actions, "dzien_noc": global_day_night}))
 	file.close()
 
 

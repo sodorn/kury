@@ -633,6 +633,17 @@ func _on_settings_fetched(payload: Dictionary, ok: bool) -> void:
 		if sw != Czas.switches:
 			Czas.set_switches(sw)
 			changed = true
+		# 14.2.0 (A12b): dzien / noc i akcje admina na wszystkich fermach.
+		var dn := clampi(int(payload.get("dzien_noc", -1)), -1, 1)
+		var acts: Variant = payload.get("akcje", {})
+		var acts_d: Dictionary = (acts as Dictionary).duplicate() if acts is Dictionary else {}
+		if dn != Czas.global_day_night or acts_d != Czas.global_actions:
+			Czas.global_day_night = dn
+			Daylight.global_force = dn
+			Czas.global_actions = acts_d
+			Czas.set_switches(Czas.switches)
+			changed = true
+		_run_global_actions()
 		if changed:
 			apply_day_hours()
 			Events.resources_changed.emit()
@@ -711,13 +722,60 @@ func admin_publish() -> void:
 func _settings_payload(now: float) -> Dictionary:
 	return {"historia": Czas.history(), "godziny": Czas.hours, "wyslano": now,
 			"pauzy": Czas.pauses, "pauza": Czas.paused_flag, "blokada": Czas.blocked,
-			"wylaczona": Czas.shut_down, "przelaczniki": Czas.switches}
+			"wylaczona": Czas.shut_down, "przelaczniki": Czas.switches,
+			"akcje": Czas.global_actions, "dzien_noc": Czas.global_day_night}
 
 
 ## 14.1.1 (wlasciciel 1.12): przyciski admina dzialajace OD RAZU na wszystkie
 ## fermy. "pauza" - czas stoi; "blokada" - logowanie zablokowane i czas
 ## stoi; "wylaczenie" - kopia zapasowa, potem gra wylaczona i czas stoi.
 ## Czas stoi, dopoki choc jedno z trzech jest wlaczone.
+## 14.2.0 (A12b): akcje admina na WSZYSTKICH fermach - lis / zaraza (kazda
+## ferma raz; po 6 h przepada) i dzien / noc / auto dla wszystkich.
+func admin_global_action(kind: String) -> void:
+	if not is_admin():
+		return
+	var now := Time.get_unix_time_from_system()
+	Czas.global_actions[kind] = now
+	Czas.set_switches(Czas.switches)
+	_publish_quick(now)
+
+
+func admin_global_day_night(mode: int) -> void:
+	if not is_admin():
+		return
+	Czas.global_day_night = clampi(mode, -1, 1)
+	Daylight.global_force = Czas.global_day_night
+	Czas.set_switches(Czas.switches)
+	_publish_quick(Time.get_unix_time_from_system())
+	Events.resources_changed.emit()
+
+
+func _publish_quick(now: float) -> void:
+	_settings_sent_at = now
+	_publishing_draft = false
+	Cloud.save_settings(_settings_payload(now))
+
+
+## Ferma wykonuje swieze akcje admina "na wszystkie fermy" (raz kazda).
+func _run_global_actions() -> void:
+	if state == null or is_admin():
+		return
+	var now := Time.get_unix_time_from_system()
+	for kind: String in ["lis", "zaraza"]:
+		var at := float(Czas.global_actions.get(kind, 0.0))
+		var done := float(state.global_done.get(kind, 0.0))
+		if at <= done + 1.0:
+			continue
+		state.global_done[kind] = at
+		if now - at > 6.0 * 3600.0:
+			continue
+		if kind == "lis" and state.fox_visit_left <= 0.0 and state.fox_lurk_left <= 0.0:
+			_summon_fox()
+		elif kind == "zaraza" and not state.outbreak_on and not state.chickens.is_empty():
+			_summon_outbreak()
+
+
 ## 14.2.0 (KL1, GO1): przelacznik calej gry - OD RAZU na wszystkie fermy
 ## (jak pauza). `key`: "klatwy", "klatwa_przebija", "doplaty".
 func admin_set_switch(key: String, on: bool) -> void:

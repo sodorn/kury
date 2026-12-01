@@ -4609,6 +4609,25 @@ func _test_corpse_plague() -> void:
 	Game.state.money = 1000.0
 	Game.buy_feed(0, 1)
 	_check(str(Game.state.journal[-1][1]).contains("paszę"), "C3: kupno paszy w dzienniku")
+	# --- A12b: lis / zaraza na wszystkie fermy - kazda ferma raz ---
+	Game.state.fox_visit_left = 0.0
+	Game.state.fox_lurk_left = 0.0
+	Czas.global_actions = {"lis": Time.get_unix_time_from_system() - 10.0}
+	Game._run_global_actions()
+	_check(Game.state.fox_lurk_left > 0.0, "A12b: lis na wszystkie fermy przychodzi")
+	Game.state.fox_lurk_left = 0.0
+	Game._run_global_actions()
+	_check(Game.state.fox_lurk_left <= 0.0, "A12b: ta sama akcja tylko raz")
+	Czas.global_actions = {"zaraza": Time.get_unix_time_from_system() - 7.0 * 3600.0}
+	Game._run_global_actions()
+	_check(not Game.state.outbreak_on, "A12b: akcja starsza niz 6 h przepada")
+	Czas.global_actions = {}
+	Daylight.global_force = 1
+	var lokalny := Daylight.force
+	Daylight.force = -1
+	_check(Daylight.is_night(Time.get_unix_time_from_system()), "A12b: noc na wszystkich fermach")
+	Daylight.global_force = -1
+	Daylight.force = lokalny
 	Game.state = stary
 
 

@@ -179,6 +179,14 @@ func _build_admin_sheet() -> void:
 		node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		node.custom_minimum_size = Vector2(0, 92)
 		_admin_box.add_child(node)
+	# 14.2.0 (A12b): dzien / noc / auto, lis i zaraza na WSZYSTKIE fermy.
+	_admin_grid("GlobalActions", &"SellButton", [
+		["AllDay", "ADMIN_ALL_DAY", func() -> void: _ask_global_action("ADMIN_ALL_DAY", func() -> void: Game.admin_global_day_night(0))],
+		["AllNight", "ADMIN_ALL_NIGHT", func() -> void: _ask_global_action("ADMIN_ALL_NIGHT", func() -> void: Game.admin_global_day_night(1))],
+		["AllAuto", "ADMIN_ALL_AUTO", func() -> void: _ask_global_action("ADMIN_ALL_AUTO", func() -> void: Game.admin_global_day_night(-1))],
+		["AllFox", "ADMIN_ALL_FOX", func() -> void: _ask_global_action("ADMIN_ALL_FOX", func() -> void: Game.admin_global_action("lis"))],
+		["AllPlague", "ADMIN_ALL_PLAGUE", func() -> void: _ask_global_action("ADMIN_ALL_PLAGUE", func() -> void: Game.admin_global_action("zaraza"))],
+	])
 	# 14.2.0 (KL1, GO1): przelaczniki calej gry - dzialaja OD RAZU (Tak / Anuluj).
 	for key: String in Czas.SWITCH_DEFAULTS:
 		var sw := Button.new()
@@ -209,6 +217,10 @@ func _admin_grid(grid_name: String, style: StringName, specs: Array) -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(spec[2])
 		grid.add_child(button)
+
+
+func _ask_global_action(key: String, action: Callable) -> void:
+	_hud_dialog("_confirm", [tr("GLOBAL_ACTION_ASK") % tr(key), action])
 
 
 ## 14.2.0 (KL1, GO1): Tak / Anuluj, potem przelacznik na wszystkie fermy.
