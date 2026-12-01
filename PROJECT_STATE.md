@@ -6,6 +6,9 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.2.6** (2.12.2026, zapis v13): wszystkie czasy gry z tempem
+  („X zegara” = zegar przy domyślnym tempie), nowe psy (kundle słabe),
+  ceny i czasy budynków rosnące ok. 2,5× na poziom.
 - Wersja **14.2.5** (1.12.2026, zapis v12): życie psa w godzinach zegara
   (rozbudowy.json pies.zyje_min_h / zyje_max_h).
 - Wersja **14.2.4** (1.12.2026): pomoc interwencyjna ARiMR jednorazowa.

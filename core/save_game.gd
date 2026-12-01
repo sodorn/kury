@@ -11,7 +11,7 @@ extends RefCounted
 
 const PATH := "user://save.json"
 ## Numer formatu zapisu. Podnosic przy KAZDEJ zmianie ukladu pol.
-const VERSION := 12
+const VERSION := 13
 
 
 ## Zamienia stan gry na slownik gotowy do zapisu.
@@ -469,10 +469,25 @@ static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 			var dogs: Array = GameData.balance().get("buildings", {}).get("dog", {}).get("upgrades", [])
 			if not dogs.is_empty():
 				var cfg: Dictionary = dogs[mini(level, dogs.size()) - 1]
-				var new_life := (float(cfg.get("life_seconds_min", 86400.0)) + float(cfg.get("life_seconds_max", 86400.0))) / 2.0
+				# Wersja 12 trzymala sekundy ZEGARA - plik ma juz czas natury.
+				var new_life := (float(cfg.get("life_seconds_min", 86400.0)) + float(cfg.get("life_seconds_max", 86400.0))) \
+						/ 2.0 / Czas.default_factor("pies")
 				data["dog_age"] = clampf(age / life, 0.0, 0.99) * new_life
 				data["dog_life"] = new_life
 		data["version"] = 12
+	if from_version < 13:
+		# 14.2.6: zycie psa i wiek zwlok z glodu znow w czasie NATURY (z tempem).
+		# Sekundy zegara x domyslny mnoznik grupy (dzis tempo = domyslne).
+		for key: String in ["dog_age", "dog_life"]:
+			if data.has(key):
+				data[key] = float(data[key]) * Czas.default_factor("pies")
+		var corpses: Variant = data.get("corpses", [])
+		if corpses is Array:
+			for item: Variant in corpses:
+				if item is Dictionary and String((item as Dictionary).get("cause", "hunger")) == "hunger":
+					(item as Dictionary)["elapsed"] = float((item as Dictionary).get("elapsed", 0.0)) \
+							* Czas.default_factor("zwloki")
+		data["version"] = 13
 	return data
 
 

@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.2.5 * format zapisu w wersji 12 * Godot 4.7.2
+gra w wersji 14.2.6 * format zapisu w wersji 13 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -415,11 +415,11 @@ stary plot.
   +======+============+=========+========+=========+
   | poz. |       cena | rzut co | szansa | zagryza |
   +======+============+=========+========+=========+
-  |    1 |   100.0 zl |   4.0 s |    50% |      0% |
-  |    2 |   200.0 zl |   3.0 s |    60% |      0% |
-  |    3 |   300.0 zl |   3.0 s |    60% |      0% |
-  |    4 |  5000.0 zl |   1.8 s |    75% |    100% |
-  |    5 | 11000.0 zl |   0.2 s |   100% |    100% |
+  |    1 |   100.0 zl |   6.0 s |    30% |      0% |
+  |    2 |   250.0 zl |   4.5 s |    40% |      0% |
+  |    3 |   600.0 zl |   3.0 s |    55% |      0% |
+  |    4 |  5000.0 zl |   2.0 s |    75% |    100% |
+  |    5 | 11000.0 zl |   1.0 s |   100% |    100% |
   +------+------------+---------+--------+---------+
 ```
 
@@ -1314,14 +1314,14 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
       Najmocniejsze ugryzienie (losowo rowno z przedzialu).
       uzycie: FarmState.dog_damage
 
-  pies[].zyje_min_h   [h ZEGARA]
-      14.2.5: najkrotsze zycie psa w prawdziwych godzinach (bez tempa).
-      Losowane przy zakupie rozkladem Gaussa (srodek przedzialu).
+  pies[].zyje_min   [czas]
+      14.2.6: najkrotsze zycie psa, np. "7 d zegara" = 7 dni zegara przy
+      DOMYSLNYM tempie (tempo gry i grupa pies skracaja / wydluzaja). Losowane
+      przy zakupie rozkladem Gaussa (srodek przedzialu).
       uzycie: FarmState.roll_dog_life
 
-  pies[].zyje_max_h   [h ZEGARA]
-      Najdluzsze zycie psa w godzinach. Po nim pies umiera
-      (Simulation._advance_dog).
+  pies[].zyje_max   [czas]
+      Najdluzsze zycie psa. Po nim pies umiera (Simulation._advance_dog).
       uzycie: FarmState.roll_dog_life
 ```
 
@@ -1330,79 +1330,81 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
 ```
   KURNIK:
     0. budka z palet po dziadku - 20 miejsc, 0 zl, 0.0 min
-    1. szopa kryta papą z dobudówką z desek - 35 miejsc, 800 zl, 0.0 min
-    2. stary kamper bez kół przerobiony na kurnik - 55 miejsc, 4800 zl, 0.0
+    1. szopa kryta papą z dobudówką z desek - 35 miejsc, 300 zl, 5.0 min
+    2. stary kamper bez kół przerobiony na kurnik - 55 miejsc, 900 zl, 15.0
     min
-    3. ocieplony garaż blaszany 4×6 m - 80 miejsc, 12000 zl, 0.1 min
-    4. kurnik z płyty warstwowej 5×6 m - 110 miejsc, 24500 zl, 0.2 min
-    5. murowany kurnik 5×7 m stawiany ze szwagrem - 150 miejsc, 45000 zl, 0.4
-    min
-    6. murowany kurnik 8×8 m z wybiegiem - 200 miejsc, 90000 zl, 0.7 min
-    7. kurnik 10×10 m z automatycznym karmieniem - 270 miejsc, 150000 zl, 1.0
-    min
-    8. nowoczesny kurnik 12×12 m z wolierą i wentylacją - 360 miejsc, 300000
-    zl, 1.8 min
+    3. ocieplony garaż blaszany 4×6 m - 80 miejsc, 2500 zl, 30.0 min
+    4. kurnik z płyty warstwowej 5×6 m - 110 miejsc, 7000 zl, 60.0 min
+    5. murowany kurnik 5×7 m stawiany ze szwagrem - 150 miejsc, 20000 zl,
+    180.0 min
+    6. murowany kurnik 8×8 m z wybiegiem - 200 miejsc, 55000 zl, 360.0 min
+    7. kurnik 10×10 m z automatycznym karmieniem - 270 miejsc, 150000 zl,
+    720.0 min
+    8. nowoczesny kurnik 12×12 m z wolierą i wentylacją - 360 miejsc, 420000
+    zl, 1440.0 min
     9. kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska - 500 miejsc,
-    500000 zl, 3.1 min
+    1200000 zl, 2880.0 min
 
   MAGAZYN:
     0. lodówka w piwnicy - 200 jaj, 0 zl, 0.0 min
-    1. zardzewiały Żuk bez kół - 1000 jaj, 600 zl, 0.0 min
-    2. garaż blaszany 3×5 m - 3000 jaj, 3000 zl, 0.0 min
-    3. kontener z regałami - 10000 jaj, 10500 zl, 0.1 min
-    4. kontener-chłodnia i silos na paszę - 25000 jaj, 30000 zl, 0.2 min
-    5. magazyn z płyty warstwowej 8×10 m i silos 10 t - 60000 jaj, 80000 zl,
-    0.4 min
-    6. hala stalowa 12×15 m z chłodnią - 150000 jaj, 200000 zl, 0.7 min
-    7. hala 20×20 m z chłodnią i silosami 2×30 t - 350000 jaj, 540000 zl, 1.0
-    min
-    8. centrum logistyczne 800 m² z sortownią jaj - 800000 jaj, 1000000 zl,
-    1.8 min
+    1. zardzewiały Żuk bez kół - 1000 jaj, 200 zl, 5.0 min
+    2. garaż blaszany 3×5 m - 3000 jaj, 700 zl, 15.0 min
+    3. kontener z regałami - 10000 jaj, 2000 zl, 30.0 min
+    4. kontener-chłodnia i silos na paszę - 25000 jaj, 6000 zl, 60.0 min
+    5. magazyn z płyty warstwowej 8×10 m i silos 10 t - 60000 jaj, 18000 zl,
+    180.0 min
+    6. hala stalowa 12×15 m z chłodnią - 150000 jaj, 55000 zl, 360.0 min
+    7. hala 20×20 m z chłodnią i silosami 2×30 t - 350000 jaj, 160000 zl,
+    720.0 min
+    8. centrum logistyczne 800 m² z sortownią jaj - 800000 jaj, 480000 zl,
+    1440.0 min
     9. jajeczny pałac: hala 1500 m², silosy 2×150 t i waga - 2000000 jaj,
-    1800000 zl, 3.1 min
+    1400000 zl, 2880.0 min
 
   INKUBATOR:
     0. pudło ze styropianu z żarówką po babci - 9 jaj, 0 zl, 0.0 min
-    1. inkubator na 18 jaj z obracaniem - 18 jaj, 250 zl, 0.0 min
-    2. inkubator na 30 jaj z wyświetlaczem - 30 jaj, 300 zl, 0.0 min
-    3. inkubator na 48 jaj z automatycznym nawilżaniem - 48 jaj, 450 zl, 0.1
+    1. inkubator na 18 jaj z obracaniem - 18 jaj, 150 zl, 3.0 min
+    2. inkubator na 30 jaj z wyświetlaczem - 30 jaj, 350 zl, 6.0 min
+    3. inkubator na 48 jaj z automatycznym nawilżaniem - 48 jaj, 800 zl, 12.0
     min
-    4. inkubator na 72 jaja z alarmem i zasilaniem 12 V - 72 jaj, 700 zl, 0.2
-    min
-    5. szafka lęgowa na 100 jaj z klujnikiem - 100 jaj, 1800 zl, 0.4 min
-    6. szafa lęgowa na 150 jaj z klujnikiem - 150 jaj, 2400 zl, 0.7 min
-    7. szafa lęgowa na 200 jaj z alarmem GSM - 200 jaj, 3200 zl, 1.0 min
-    8. wylęgarnia na 270 jaj z agregatem prądotwórczym - 270 jaj, 6500 zl, 1.8
-    min
+    4. inkubator na 72 jaja z alarmem i zasilaniem 12 V - 72 jaj, 1800 zl,
+    25.0 min
+    5. szafka lęgowa na 100 jaj z klujnikiem - 100 jaj, 4500 zl, 45.0 min
+    6. szafa lęgowa na 150 jaj z klujnikiem - 150 jaj, 10000 zl, 90.0 min
+    7. szafa lęgowa na 200 jaj z alarmem GSM - 200 jaj, 22000 zl, 180.0 min
+    8. wylęgarnia na 270 jaj z agregatem prądotwórczym - 270 jaj, 50000 zl,
+    360.0 min
     9. profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat - 360
-    jaj, 9000 zl, 3.1 min
+    jaj, 110000 zl, 720.0 min
 
   PLOT:
     0. płotek z palet od szwagra - 0 zl, lis zawraca w 10%, 0.0 min
-    1. płot z trzech desek i dobrych chęci - 200 zl, lis zawraca w 20%, 0.0
+    1. płot z trzech desek i dobrych chęci - 100 zl, lis zawraca w 20%, 2.5
     min
-    2. siatka na kury rozpięta na kijach od szczotki - 400 zl, lis zawraca w
-    30%, 0.0 min
-    3. sztachety z rozbiórki stodoły wujka - 700 zl, lis zawraca w 40%, 0.0
+    2. siatka na kury rozpięta na kijach od szczotki - 250 zl, lis zawraca w
+    30%, 7.5 min
+    3. sztachety z rozbiórki stodoły wujka - 600 zl, lis zawraca w 40%, 15.0
     min
-    4. sztachety pomalowane na zielono jak u sołtysa - 1200 zl, lis zawraca w
-    50%, 0.1 min
-    5. siatka leśna na dębowych słupkach - 1800 zl, lis zawraca w 60%, 0.2 min
-    6. siatka z pastuchem na akumulator od Malucha - 2500 zl, lis zawraca w
-    70%, 0.3 min
-    7. panele ogrodzeniowe na podmurówce, prosto z marketu - 4500 zl, lis
-    zawraca w 80%, 0.5 min
-    8. mur z siatką i drutem kolczastym - 7500 zl, lis zawraca w 90%, 0.9 min
-    9. Fort Kurczakowo: mur, drut kolczasty i reflektory - 11000 zl, lis
-    zawraca w 95%, 1.6 min
+    4. sztachety pomalowane na zielono jak u sołtysa - 1400 zl, lis zawraca w
+    50%, 30.0 min
+    5. siatka leśna na dębowych słupkach - 3200 zl, lis zawraca w 60%, 90.0
+    min
+    6. siatka z pastuchem na akumulator od Malucha - 7500 zl, lis zawraca w
+    70%, 180.0 min
+    7. panele ogrodzeniowe na podmurówce, prosto z marketu - 18000 zl, lis
+    zawraca w 80%, 360.0 min
+    8. mur z siatką i drutem kolczastym - 45000 zl, lis zawraca w 90%, 720.0
+    min
+    9. Fort Kurczakowo: mur, drut kolczasty i reflektory - 110000 zl, lis
+    zawraca w 95%, 1440.0 min
 
   PIES:
-    1. stary głuchy kundel - 100 zl, co 4 s, przegania 50%, zagryza 0%
-    2. mały tchórzliwy kundel - 200 zl, co 3 s, przegania 60%, zagryza 0%
-    3. duży agresywny kundel - 300 zl, co 3 s, przegania 60%, zagryza 0%
-    4. owczarek niemiecki z rodowodem - 5000 zl, co 1.8 s, przegania 75%,
+    1. stary głuchy kundel - 100 zl, co 6 s, przegania 30%, zagryza 0%
+    2. mały tchórzliwy kundel - 250 zl, co 4.5 s, przegania 40%, zagryza 0%
+    3. duży agresywny kundel - 600 zl, co 3 s, przegania 55%, zagryza 0%
+    4. owczarek niemiecki z rodowodem - 5000 zl, co 2 s, przegania 75%,
     zagryza 100%
-    5. kangal — turecki pogromca wilków - 11000 zl, co 0.2 s, przegania 100%,
+    5. kangal — turecki pogromca wilków - 11000 zl, co 1 s, przegania 100%,
     zagryza 100%
 ```
 
@@ -1614,11 +1616,11 @@ tego gra pokazuje stare teksty.
 Zapis to jeden dokument JSON (SaveGame.to_dict). Lokalnie lezy w
 user://save.json - w przegladarce Godot mapuje user:// na IndexedDB strony.
 Ten sam dokument jedzie na serwer jako pole payload. Aktualna wersja
-formatu: 12 (SaveGame.VERSION).
+formatu: 13 (SaveGame.VERSION).
 
 ```
   {
-    "version": 12,                 wersja FORMATU (nie gry)
+    "version": 13,                 wersja FORMATU (nie gry)
     "saved_at": 1795508306.0,     ostatnia POLICZONA chwila (unix, ZEGAR)
     "money": 1431.0, "feed": 1040.0, "days": 12, "day_fraction": 0.4,
     "eggs": {"leghorn": 40}, "egg_ages": {"leghorn": [...]},
@@ -2129,4 +2131,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.2.5.
+Koniec dokumentu - wygenerowano z wersji 14.2.6.

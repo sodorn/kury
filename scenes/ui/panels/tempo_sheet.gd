@@ -41,9 +41,6 @@ func _ready() -> void:
 	box.add_child(hint)
 	_add_row(box, "tempo_gry", tr("TEMPO_GLOBAL"))
 	for group: String in Czas.GROUPS:
-		# 14.2.5: zycie psa w godzinach zegara - tempo na nie nie dziala.
-		if group == "pies":
-			continue
 		_add_row(box, group, tr("TEMPO_GROUP_" + group.to_upper()) + " – " + tr("TEMPO_REF_" + group.to_upper()))
 	_example = Label.new()
 	_example.name = "Example"
@@ -123,6 +120,12 @@ static func reference_nature(group: String) -> float:
 		"budowy":
 			var ups: Array = bal.get("buildings", {}).get("coop", {}).get("upgrades", [])
 			return float((ups[0] as Dictionary).get("build_seconds", 0.0)) if not ups.is_empty() else 0.0
+		"pies":
+			var dogs: Array = bal.get("buildings", {}).get("dog", {}).get("upgrades", [])
+			if dogs.is_empty():
+				return 0.0
+			var dog: Dictionary = dogs[mini(2, dogs.size() - 1)]
+			return (float(dog.get("life_seconds_min", 0.0)) + float(dog.get("life_seconds_max", 0.0))) / 2.0
 		"zwloki":
 			return float(bal.get("disease", {}).get("corpse_plague_seconds", 0.0))
 	return 0.0

@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 14.2.5
+  PODRECZNIK GRACZA *** gra w wersji 14.2.6
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -276,32 +276,32 @@
    1. budka z palet po dziadku
       20 miejsc - na start
    2. szopa kryta papą z dobudówką z desek
-      35 miejsc - 800 zl, budowa 0 min
+      35 miejsc - 300 zl, budowa 5 min
    3. stary kamper bez kół przerobiony na kurnik
-      55 miejsc - 4 800 zl, budowa 0 min
+      55 miejsc - 900 zl, budowa 15 min
    4. ocieplony garaż blaszany 4×6 m
-      80 miejsc - 12 000 zl, budowa 0 min
+      80 miejsc - 2 500 zl, budowa 30 min
    5. kurnik z płyty warstwowej 5×6 m
-      110 miejsc - 24 500 zl, budowa 0 min
+      110 miejsc - 7 000 zl, budowa 1 h
    6. murowany kurnik 5×7 m stawiany ze szwagrem
-      150 miejsc - 45 000 zl, budowa 0 min
+      150 miejsc - 20 000 zl, budowa 3 h
    7. murowany kurnik 8×8 m z wybiegiem
-      200 miejsc - 90 000 zl, budowa 0 min
+      200 miejsc - 55 000 zl, budowa 6 h
    8. kurnik 10×10 m z automatycznym karmieniem
-      270 miejsc - 150 000 zl, budowa 1 min
+      270 miejsc - 150 000 zl, budowa 12 h
    9. nowoczesny kurnik 12×12 m z wolierą i wentylacją
-      360 miejsc - 300 000 zl, budowa 1 min
+      360 miejsc - 420 000 zl, budowa 24 h
   10. kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska
-      500 miejsc - 500 000 zl, budowa 3 min
+      500 miejsc - 1 200 000 zl, budowa 48 h
 
   Limit liczy WSZYSTKIE dorosle ptaki razem z kogutami. Ponad limit nie kupisz
   ptaka, a podrosniete pisklę czeka przy inkubatorze, az zwolni sie miejsce.
   Kurnik zmienia wyglad na poziomie 4 i 7.
 
-  ROZBUDOWA TRWA. Kurnik, magazyn i inkubator buduja sie od 0 minut do 3 minut
-  (czas przy zegarku, leci tez, gdy nie grasz). Placisz od razu, a do konca
-  budowy budynek dziala na starym poziomie. Nad budynkiem wisi tabliczka z
-  czasem. Plot tez sie buduje (polowe czasu kurnika na tym samym poziomie),
+  ROZBUDOWA TRWA. Kurnik, magazyn i inkubator buduja sie od 5 minut do 2880
+  minut (czas przy zegarku, leci tez, gdy nie grasz). Placisz od razu, a do
+  konca budowy budynek dziala na starym poziomie. Nad budynkiem wisi tabliczka
+  z czasem. Plot tez sie buduje (polowe czasu kurnika na tym samym poziomie),
   tylko pies jest od razu.
 
 ==============================================================================
@@ -310,23 +310,23 @@
    1. lodówka w piwnicy
       limit 200 jaj - na start
    2. zardzewiały Żuk bez kół
-      limit 1 000 jaj - 600 zl, budowa 0 min
+      limit 1 000 jaj - 200 zl, budowa 5 min
    3. garaż blaszany 3×5 m
-      limit 3 000 jaj - 3 000 zl, budowa 0 min
+      limit 3 000 jaj - 700 zl, budowa 15 min
    4. kontener z regałami
-      limit 10 000 jaj - 10 500 zl, budowa 0 min
+      limit 10 000 jaj - 2 000 zl, budowa 30 min
    5. kontener-chłodnia i silos na paszę
-      limit 25 000 jaj - 30 000 zl, budowa 0 min
+      limit 25 000 jaj - 6 000 zl, budowa 1 h
    6. magazyn z płyty warstwowej 8×10 m i silos 10 t
-      limit 60 000 jaj - 80 000 zl, budowa 0 min
+      limit 60 000 jaj - 18 000 zl, budowa 3 h
    7. hala stalowa 12×15 m z chłodnią
-      limit 150 000 jaj - 200 000 zl, budowa 0 min
+      limit 150 000 jaj - 55 000 zl, budowa 6 h
    8. hala 20×20 m z chłodnią i silosami 2×30 t
-      limit 350 000 jaj - 540 000 zl, budowa 1 min
+      limit 350 000 jaj - 160 000 zl, budowa 12 h
    9. centrum logistyczne 800 m² z sortownią jaj
-      limit 800 000 jaj - 1 000 000 zl, budowa 1 min
+      limit 800 000 jaj - 480 000 zl, budowa 24 h
   10. jajeczny pałac: hala 1500 m², silosy 2×150 t i waga
-      limit 2 000 000 jaj - 1 800 000 zl, budowa 3 min
+      limit 2 000 000 jaj - 1 400 000 zl, budowa 48 h
 
   Rozbudowa magazynu podnosi limit jaj i wydluza przechowywanie jaj (na
   najwyzszym poziomie 3 razy dluzej). Magazynu NIE trzeba oprozniac przed
@@ -339,23 +339,23 @@
    1. pudło ze styropianu z żarówką po babci
       9 jaj naraz (3 pisklat) - na start
    2. inkubator na 18 jaj z obracaniem
-      18 jaj naraz (6 pisklat) - 250 zl, budowa 0 min
+      18 jaj naraz (6 pisklat) - 150 zl, budowa 3 min
    3. inkubator na 30 jaj z wyświetlaczem
-      30 jaj naraz (10 pisklat) - 300 zl, budowa 0 min
+      30 jaj naraz (10 pisklat) - 350 zl, budowa 6 min
    4. inkubator na 48 jaj z automatycznym nawilżaniem
-      48 jaj naraz (16 pisklat) - 450 zl, budowa 0 min
+      48 jaj naraz (16 pisklat) - 800 zl, budowa 12 min
    5. inkubator na 72 jaja z alarmem i zasilaniem 12 V
-      72 jaj naraz (24 pisklat) - 700 zl, budowa 0 min
+      72 jaj naraz (24 pisklat) - 1 800 zl, budowa 25 min
    6. szafka lęgowa na 100 jaj z klujnikiem
-      100 jaj naraz (33 pisklat) - 1 800 zl, budowa 0 min
+      100 jaj naraz (33 pisklat) - 4 500 zl, budowa 45 min
    7. szafa lęgowa na 150 jaj z klujnikiem
-      150 jaj naraz (50 pisklat) - 2 400 zl, budowa 0 min
+      150 jaj naraz (50 pisklat) - 10 000 zl, budowa 1.5 h
    8. szafa lęgowa na 200 jaj z alarmem GSM
-      200 jaj naraz (66 pisklat) - 3 200 zl, budowa 1 min
+      200 jaj naraz (66 pisklat) - 22 000 zl, budowa 3 h
    9. wylęgarnia na 270 jaj z agregatem prądotwórczym
-      270 jaj naraz (90 pisklat) - 6 500 zl, budowa 1 min
+      270 jaj naraz (90 pisklat) - 50 000 zl, budowa 6 h
   10. profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat
-      360 jaj naraz (120 pisklat) - 9 000 zl, budowa 3 min
+      360 jaj naraz (120 pisklat) - 110 000 zl, budowa 12 h
 
   Z 3 jaj wykluwa sie jedno pisklę, wiec inkubator na 48 jaj grzeje naraz 16
   pisklat. Inkubatory sa tanie jak w sklepie rolniczym - drogie sa kurniki.
@@ -426,15 +426,15 @@
 ==============================================================================
   PSY:
    1. stary głuchy kundel
-      100 zl - co 4 s rzuca sie na lisa, gryzie w 50% prob za 8-14 pkt zycia, przy zerze lis ucieka, w 25% wizyt nie slyszy lisa
+      100 zl - co 6 s rzuca sie na lisa, gryzie w 30% prob za 3-6 pkt zycia, przy zerze lis ucieka, w 50% wizyt nie slyszy lisa
    2. mały tchórzliwy kundel
-      200 zl - co 3 s rzuca sie na lisa, gryzie w 60% prob za 8-16 pkt zycia, przy zerze lis ucieka, w 20% wizyt po 3 s ucieka do budy
+      250 zl - co 4.5 s rzuca sie na lisa, gryzie w 40% prob za 4-8 pkt zycia, przy zerze lis ucieka, w 35% wizyt po 3 s ucieka do budy
    3. duży agresywny kundel
-      300 zl - co 3 s rzuca sie na lisa, gryzie w 60% prob za 10-17 pkt zycia, przy zerze lis ucieka
+      600 zl - co 3 s rzuca sie na lisa, gryzie w 55% prob za 8-14 pkt zycia, przy zerze lis ucieka
    4. owczarek niemiecki z rodowodem
-      5 000 zl - co 1.8 s rzuca sie na lisa, gryzie w 75% prob za 12-22 pkt zycia, przy zerze zagryza
+      5 000 zl - co 2 s rzuca sie na lisa, gryzie w 75% prob za 12-22 pkt zycia, przy zerze zagryza
    5. kangal — turecki pogromca wilków
-      11 000 zl - co 0.2 s rzuca sie na lisa, gryzie w 100% prob za 50-50 pkt zycia, przy zerze zagryza
+      11 000 zl - co 1 s rzuca sie na lisa, gryzie w 100% prob za 50-50 pkt zycia, przy zerze zagryza
 
   Pies pracuje sam, bez twojego udzialu, takze gdy nie patrzysz. Lis ma 5-50
   punktow zycia (zwykle ok. 20) - pasek nad nim. Twoj palec zabiera 1 punkt,
@@ -447,23 +447,23 @@
    1. płotek z palet od szwagra
       od startu - lis zawraca w 10% podejsc
    2. płot z trzech desek i dobrych chęci
-      200 zl, budowa 1 s - lis zawraca w 20% podejsc
+      100 zl, budowa 2 min 30 s - lis zawraca w 20% podejsc
    3. siatka na kury rozpięta na kijach od szczotki
-      400 zl, budowa 1 s - lis zawraca w 30% podejsc
+      250 zl, budowa 7 min 30 s - lis zawraca w 30% podejsc
    4. sztachety z rozbiórki stodoły wujka
-      700 zl, budowa 3 s - lis zawraca w 40% podejsc
+      600 zl, budowa 15 min 00 s - lis zawraca w 40% podejsc
    5. sztachety pomalowane na zielono jak u sołtysa
-      1 200 zl, budowa 6 s - lis zawraca w 50% podejsc
+      1 400 zl, budowa 30 min 00 s - lis zawraca w 50% podejsc
    6. siatka leśna na dębowych słupkach
-      1 800 zl, budowa 12 s - lis zawraca w 60% podejsc
+      3 200 zl, budowa 1 h 30 min - lis zawraca w 60% podejsc
    7. siatka z pastuchem na akumulator od Malucha
-      2 500 zl, budowa 20 s - lis zawraca w 70% podejsc
+      7 500 zl, budowa 3 h 00 min - lis zawraca w 70% podejsc
    8. panele ogrodzeniowe na podmurówce, prosto z marketu
-      4 500 zl, budowa 31 s - lis zawraca w 80% podejsc
+      18 000 zl, budowa 6 h 00 min - lis zawraca w 80% podejsc
    9. mur z siatką i drutem kolczastym
-      7 500 zl, budowa 55 s - lis zawraca w 90% podejsc
+      45 000 zl, budowa 12 h 00 min - lis zawraca w 90% podejsc
   10. Fort Kurczakowo: mur, drut kolczasty i reflektory
-      11 000 zl, budowa 1 min 34 s - lis zawraca w 95% podejsc
+      110 000 zl, budowa 24 h 00 min - lis zawraca w 95% podejsc
 
   Plot dziala INACZEJ niz pies: nie wygania lisa z wybiegu, tylko z takim
   prawdopodobienstwem w ogole go nie wpuszcza. Plot i pies licza sie osobno,
