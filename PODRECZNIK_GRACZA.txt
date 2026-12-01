@@ -426,15 +426,15 @@
 ==============================================================================
   PSY:
    1. stary głuchy kundel
-      100 zl - co 6 s rzuca sie na lisa, gryzie w 30% prob za 3-6 pkt zycia, przy zerze lis ucieka, w 50% wizyt nie slyszy lisa
+      80 zl - co 9 s rzuca sie na lisa, gryzie w 30% prob za 3-6 pkt zycia, przy zerze lis ucieka, w 50% wizyt nie slyszy lisa
    2. mały tchórzliwy kundel
-      250 zl - co 4.5 s rzuca sie na lisa, gryzie w 40% prob za 4-8 pkt zycia, przy zerze lis ucieka, w 35% wizyt po 3 s ucieka do budy
+      300 zl - co 6 s rzuca sie na lisa, gryzie w 40% prob za 4-8 pkt zycia, przy zerze lis ucieka, w 35% wizyt po 3 s ucieka do budy
    3. duży agresywny kundel
-      600 zl - co 3 s rzuca sie na lisa, gryzie w 55% prob za 8-14 pkt zycia, przy zerze lis ucieka
+      800 zl - co 4 s rzuca sie na lisa, gryzie w 55% prob za 8-14 pkt zycia, przy zerze lis ucieka
    4. owczarek niemiecki z rodowodem
-      5 000 zl - co 2 s rzuca sie na lisa, gryzie w 75% prob za 12-22 pkt zycia, przy zerze zagryza
+      7 000 zl - co 2 s rzuca sie na lisa, gryzie w 75% prob za 12-22 pkt zycia, przy zerze zagryza
    5. kangal — turecki pogromca wilków
-      11 000 zl - co 1 s rzuca sie na lisa, gryzie w 100% prob za 50-50 pkt zycia, przy zerze zagryza
+      22 000 zl - co 1 s rzuca sie na lisa, gryzie w 100% prob za 40-50 pkt zycia, przy zerze zagryza
 
   Pies pracuje sam, bez twojego udzialu, takze gdy nie patrzysz. Lis ma 5-50
   punktow zycia (zwykle ok. 20) - pasek nad nim. Twoj palec zabiera 1 punkt,
