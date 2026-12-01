@@ -58,6 +58,7 @@ func _ready() -> void:
 	Cloud.pulled.connect(_on_cloud_pulled)
 	Cloud.push_conflict.connect(_on_push_conflict)
 	Cloud.settings_fetched.connect(_on_settings_fetched)
+	Cloud.pin_fetched.connect(_on_pin_fetched)
 	Cloud.settings_saved.connect(_on_settings_saved)
 	# 13.7.0: tempo gry z ostatniego pobrania - zanim nadrobimy nieobecnosc.
 	Czas.load_cache()
@@ -436,6 +437,14 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 		if forced:
 			Events.notice.emit(tr("HINT_SAVE_BROKEN"))
 		return
+	# 14.2.0 (PN1): ferma z PIN-em - najpierw PIN (chyba ze to urzadzenie
+	# go juz zna albo admin). Ferma czeka w `_pin_wait`.
+	if forced and not _pin_passed.has(for_player) and not is_admin_code(for_player) \
+			and Cloud.is_enabled() and (not Cloud.is_test_server() or pin_check_in_tests):
+		_pin_wait = {"code": for_player, "payload": payload, "stamp": Cloud.pulled_updated_at}
+		Cloud.fetch_pin(for_player)
+		return
+	_pin_passed.erase(for_player)
 	# Serwer oddal farme — dopiero teraz urzadzenie przyjmuje jej kod.
 	if forced:
 		Cloud.set_player_id(for_player)
@@ -2243,6 +2252,169 @@ func _journal_flush_counts(when: float) -> void:
 	state.journal_counts = {}
 	if not parts.is_empty():
 		journal(tr("JOURNAL_HOUR") % ", ".join(parts), when)
+
+
+# --- PIN fermy (14.2.0, PN1) ---------------------------------------------
+## Wersja w grze: zatrzymuje zwyklych graczy (kod fermy + PIN). PIN lezy
+## w osobnym wierszu "pin_<kod>" jako skrot sha256(sol + PIN). Urzadzenie,
+## na ktorym PIN podano dobrze (albo ustawiono), pamieta go w PIN_PATH.
+
+const PIN_PATH := "user://piny.json"
+const PIN_LENGTH := 4
+const PIN_MAX_FAILS := 5
+const PIN_LOCK_SECONDS := 900.0
+var _pin_wait := {}
+## Testy: serwer testowy nie odpowiada - PIN sprawdzamy tylko, gdy test chce.
+var pin_check_in_tests := false
+var _pin_row := {}
+var _pin_passed := {}
+
+
+func is_admin_code(code: String) -> bool:
+	return code == ADMIN_CODE
+
+
+func _pin_store() -> Dictionary:
+	if not FileAccess.file_exists(PIN_PATH):
+		return {}
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(PIN_PATH))
+	return data if data is Dictionary else {}
+
+
+func _pin_save(data: Dictionary) -> void:
+	var file := FileAccess.open(PIN_PATH, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(data))
+		file.close()
+
+
+static func pin_hash(salt: String, pin: String) -> String:
+	return (salt + ":" + pin).sha256_text()
+
+
+## Czy ta ferma (wg tego urzadzenia) ma PIN.
+func has_pin() -> bool:
+	return String((_pin_store().get("known", {}) as Dictionary).get(Cloud.player_id, "")) != ""
+
+
+## Ustawia (albo zmienia) PIN wlasnej fermy.
+func set_pin(pin: String) -> bool:
+	if pin.length() != PIN_LENGTH or not pin.is_valid_int():
+		Events.notice.emit(tr("HINT_PIN_BAD"))
+		return false
+	if not Cloud.is_enabled():
+		Events.notice.emit(tr("HINT_SEND_OFFLINE"))
+		return false
+	var salt := "%08x%08x" % [randi(), randi()]
+	var hash := pin_hash(salt, pin)
+	Cloud.send_order("pin", Cloud.player_id, {"hash": hash, "salt": salt})
+	_pin_remember(Cloud.player_id, hash)
+	journal(tr("JOURNAL_PIN_SET"))
+	Events.notice.emit(tr("HINT_PIN_SET"))
+	Events.resources_changed.emit()
+	return true
+
+
+## Usuwa PIN wlasnej fermy.
+func remove_pin() -> void:
+	if not Cloud.is_enabled():
+		Events.notice.emit(tr("HINT_SEND_OFFLINE"))
+		return
+	Cloud.send_order("pin", Cloud.player_id, {"hash": "", "salt": ""})
+	_pin_remember(Cloud.player_id, "")
+	journal(tr("JOURNAL_PIN_REMOVED"))
+	Events.notice.emit(tr("HINT_PIN_REMOVED"))
+	Events.resources_changed.emit()
+
+
+## Admin: zeruje PIN wskazanej fermy (albo wlasnej).
+func admin_reset_pin(code: String) -> void:
+	if not is_admin():
+		return
+	Cloud.send_order("pin", code.strip_edges(), {"hash": "", "salt": "", "reset_by_admin": true})
+	Events.notice.emit(tr("HINT_PIN_RESET") % code)
+
+
+func _pin_remember(code: String, hash: String) -> void:
+	var store := _pin_store()
+	var known: Dictionary = store.get("known", {})
+	if hash.is_empty():
+		known.erase(code)
+	else:
+		known[code] = hash
+	store["known"] = known
+	_pin_save(store)
+
+
+## Ile sekund blokady PIN-u zostalo dla kodu (po PIN_MAX_FAILS zlych probach).
+func pin_lock_left(code: String) -> float:
+	var fails: Dictionary = _pin_store().get("fails", {})
+	var entry: Array = fails.get(code, [0, 0.0])
+	return maxf(0.0, float(entry[1]) - Time.get_unix_time_from_system())
+
+
+func _on_pin_fetched(code: String, pin: Dictionary, ok: bool) -> void:
+	if _pin_wait.is_empty() or String(_pin_wait.get("code", "")) != code:
+		return
+	if not ok:
+		_pin_wait = {}
+		Events.notice.emit(tr("HINT_PIN_CHECK_FAILED"))
+		return
+	var hash := String(pin.get("hash", ""))
+	var known := String((_pin_store().get("known", {}) as Dictionary).get(code, ""))
+	if hash.is_empty() or hash == known:
+		_pin_finish(code)
+		return
+	_pin_row = pin
+	Events.pin_required.emit(code)
+
+
+## Gracz podal PIN przy wczytywaniu fermy `code`.
+func submit_pin(code: String, pin: String) -> bool:
+	if _pin_wait.is_empty() or String(_pin_wait.get("code", "")) != code:
+		return false
+	if pin_lock_left(code) > 0.0:
+		Events.notice.emit(tr("HINT_PIN_LOCKED") % NumberFormat.duration(pin_lock_left(code)))
+		return false
+	var hash := pin_hash(String(_pin_row.get("salt", "")), pin)
+	var store := _pin_store()
+	var fails: Dictionary = store.get("fails", {})
+	if hash != String(_pin_row.get("hash", "")):
+		var entry: Array = fails.get(code, [0, 0.0])
+		var count := int(entry[0]) + 1
+		var until := 0.0
+		if count >= PIN_MAX_FAILS:
+			until = Time.get_unix_time_from_system() + PIN_LOCK_SECONDS
+			count = 0
+		fails[code] = [count, until]
+		store["fails"] = fails
+		_pin_save(store)
+		Events.notice.emit(tr("HINT_PIN_WRONG") if until <= 0.0
+				else tr("HINT_PIN_LOCKED") % NumberFormat.duration(PIN_LOCK_SECONDS))
+		return false
+	fails.erase(code)
+	store["fails"] = fails
+	_pin_save(store)
+	_pin_remember(code, hash)
+	_pin_finish(code)
+	return true
+
+
+## Anulowanie PIN-u - ferma sie nie wczytuje.
+func cancel_pin() -> void:
+	_pin_wait = {}
+	_pin_row = {}
+
+
+func _pin_finish(code: String) -> void:
+	var wait := _pin_wait
+	_pin_wait = {}
+	_pin_row = {}
+	_pin_passed[code] = true
+	_force_pull = true
+	_restore_code = code
+	Cloud.pulled_updated_at = int(wait.get("stamp", Cloud.pulled_updated_at))
+	_on_cloud_pulled(wait.get("payload", {}), true, code)
 
 
 # --- Paruvex (14.2.0, A13) ------------------------------------------------

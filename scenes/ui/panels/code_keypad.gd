@@ -26,6 +26,8 @@ var amount_mode := false
 ## 14.2.0 (PK1): jednostka kwoty - "zł" albo "kg" (wysylka paszy).
 var amount_unit := "zł"
 var amount_digits := 7
+## 14.2.0 (PN1): ile cyfr ma kod (PIN fermy = 4). Ustawic przed dodaniem.
+var code_length := LENGTH
 
 var _code := ""
 var _display: Label
@@ -81,13 +83,13 @@ func _make_key(label: String) -> Button:
 
 
 func _max_len() -> int:
-	return amount_digits if amount_mode else LENGTH
+	return amount_digits if amount_mode else code_length
 
 
 func _complete() -> bool:
 	if amount_mode:
 		return not _code.is_empty() and int(_code) > 0
-	return _code.length() == LENGTH
+	return _code.length() == code_length
 
 
 func _type(digit: String) -> void:
