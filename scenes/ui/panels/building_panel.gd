@@ -276,6 +276,13 @@ func _build_storage() -> void:
 				button.text = tr("PANEL_CURSE_DONE") if today else tr("PANEL_CURSE") % NumberFormat.money(Game.curse_cost()))
 		else:
 			button.text = tr(spec[1])
+	# 14.2.0 (C3): dziennik fermy - kazdy gracz.
+	var journal := Button.new()
+	journal.name = "Journal"
+	journal.text = tr("JOURNAL_OPEN")
+	journal.custom_minimum_size = Vector2(0, 96)
+	journal.pressed.connect(func() -> void: JournalSheet.open(get_parent()))
+	_actions.add_child(journal)
 
 	# Jaja z podzialem na rasy — od rasy zalezy cena, wiec warto to widziec.
 	for breed: Dictionary in GameData.breeds():

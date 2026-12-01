@@ -271,6 +271,14 @@ var outbreak_breed: String = ""
 var outbreak_survive: float = 0.0
 var outbreak_saved: int = 0
 var disease_calm: float = 0.0
+## 14.2.0 (C3): dziennik fermy - [unix, tekst], najstarsze pierwsze. 7 dni,
+## najwyzej JOURNAL_MAX wpisow (zeby zapis na serwerze nie puchl).
+var journal: Array = []
+const JOURNAL_MAX := 400
+const JOURNAL_DAYS := 7
+## Zbiorcze wpisy na godzine: jaja, wylegi, dorosle piskleta.
+var journal_hour: int = -1
+var journal_counts: Dictionary = {}
 ## 14.2.0 (A13): Paruvex - kiedy (unix, zegar) Janusz przyjedzie po zwloki
 ## (0 = nikt nie jedzie).
 var paruvex_eta: float = 0.0

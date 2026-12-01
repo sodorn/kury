@@ -4584,4 +4584,23 @@ func _test_corpse_plague() -> void:
 	Game._check_paruvex(false)
 	_check(Game.state.corpses.is_empty() and is_equal_approx(Game.state.money - kasa, 3.0)
 			and Game.state.paruvex_eta == 0.0, "A13: Janusz zabral 3 kury, +3 zl")
+	_check(not Game.state.journal.is_empty() and str(Game.state.journal[-1][1]).contains("Paruvex"),
+			"C3: odbior Paruvex w dzienniku")
+	# --- C3: dziennik - 7 dni, limit, zapis ---
+	var teraz := Time.get_unix_time_from_system()
+	Game.state.journal.clear()
+	Game.journal("stary wpis", teraz - 8.0 * 86400.0)
+	Game.journal("nowy wpis")
+	_check(Game.state.journal.size() == 1 and str(Game.state.journal[0][1]) == "nowy wpis",
+			"C3: wpisy starsze niz 7 dni znikaja")
+	for i in FarmState.JOURNAL_MAX + 20:
+		Game.journal("wpis %d" % i)
+	_check(Game.state.journal.size() == FarmState.JOURNAL_MAX, "C3: limit wpisow")
+	var dz: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
+	_check(dz.journal.size() == FarmState.JOURNAL_MAX and str(dz.journal[-1][1]) == Game.state.journal[-1][1],
+			"C3: dziennik w zapisie")
+	Game.state.journal.clear()
+	Game.state.money = 1000.0
+	Game.buy_feed(0, 1)
+	_check(str(Game.state.journal[-1][1]).contains("paszę"), "C3: kupno paszy w dzienniku")
 	Game.state = stary
