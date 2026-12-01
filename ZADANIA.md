@@ -306,6 +306,19 @@ GO1. (właściciel 30.11, 13:11) GAME OVER tylko wtedy, gdy realnie nie da
       na kurę + koguta.
     - Liczyć też pisklęta i jaja w inkubatorze (wyrosną z nich kury
       i koguty) oraz jaja w magazynie (można je sprzedać).
+    - ZMIANA (właściciel 1.12, 18:30) - NOWA DOPŁATA ARiMR:
+      * przychodzi RAZ DZIENNIE w normalnej grze, zależna od liczby kur:
+        10 zł za kurę na dzień (np. 30 kur = 300 zł). Kwota w balance.json
+        (do regulacji);
+      * Panel admina -> GLOBALNIE: „Dopłaty ARiMR: włączone / wyłączone”
+        (ustawienia_gry, na wszystkie fermy);
+      * WŁĄCZONE = całkiem przegrać się nie da (bez game over);
+        WYŁĄCZONE = dopłat nie ma, game over możliwy (warunki wyżej);
+      * do ustalenia przy wdrożeniu: liczą się dorosłe kury (bez kogutów
+        i piskląt?); „dziennie” = doba zegara; co z fermą, która ma 0 kur
+        przy włączonych dopłatach (dziś dopłata ratunkowa).
+      Poniżej stary opis (30.11) - zastąpiony tym, co wyżej, tam gdzie się
+      różni.
     - DOPŁATA ARiMR jako przełącznik admina (właściciel 30.11, 13:13):
       * w panelu ustawień całej gry (tam gdzie tempo i godziny dnia) pole
         „Dopłata z ARiMR: włączona / wyłączona”; idzie na wszystkie fermy
