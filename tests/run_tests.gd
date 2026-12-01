@@ -4566,3 +4566,22 @@ func _test_corpse_plague() -> void:
 	var lis := Corpse.create("leghorn", Vector2.ZERO, "fox")
 	_check(is_inf(lis.total_seconds()) and lis.progress() == 0.0, "ZW1: zwloki od lisa nie znikaja same")
 	Czas.set_history(hist, false)
+	# --- A13: Paruvex - telefon, przyjazd 10-30 min, 1 zl za kure ---
+	var stary := Game.state
+	Game.new_game()
+	Game.state.corpses.append(Corpse.create("leghorn", Vector2.ZERO, "fox"))
+	Game.state.corpses.append(Corpse.create("leghorn", Vector2.ZERO, "disease"))
+	Game.state.corpses.append(Corpse.create("leghorn", Vector2.ZERO, "hunger"))
+	var t0 := Time.get_unix_time_from_system()
+	_check(Game.call_paruvex(), "A13: telefon do Janusza")
+	var eta := Game.state.paruvex_eta - t0
+	_check(eta >= 599.0 and eta <= 1801.0, "A13: przyjazd za 10-30 min (%.0f s)" % eta)
+	_check(not Game.call_paruvex(), "A13: drugi telefon nic nie zamawia")
+	var zapis: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
+	_check(is_equal_approx(zapis.paruvex_eta, Game.state.paruvex_eta), "A13: zamowienie w zapisie")
+	var kasa := Game.state.money
+	Game.state.paruvex_eta = t0 - 1.0
+	Game._check_paruvex(false)
+	_check(Game.state.corpses.is_empty() and is_equal_approx(Game.state.money - kasa, 3.0)
+			and Game.state.paruvex_eta == 0.0, "A13: Janusz zabral 3 kury, +3 zl")
+	Game.state = stary

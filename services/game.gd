@@ -115,6 +115,7 @@ func _process(delta: float) -> void:
 		return
 	apply_gap(elapsed)
 	_check_settings(elapsed)
+	_check_paruvex(true)
 	_check_fox_order(elapsed)
 
 	var feed_now := int(floor(state.feed))
@@ -1533,6 +1534,8 @@ func _apply_elapsed(elapsed: float) -> void:
 		return
 	var flock_before := state.hen_count()
 	var result := Simulation.advance(state, seconds, true)
+	# 14.2.0 (A13): Janusz przyjechal, gdy gracza nie bylo - zwloki zabrane.
+	_check_paruvex(false)
 	_check_unlocks()
 	_check_win()
 	_check_game_over()
@@ -2171,6 +2174,65 @@ func incubate_each_breed() -> int:
 ## Rozbudowuje inkubator o kolejny poziom z balance.json (z czasem budowy).
 func upgrade_incubator() -> bool:
 	return upgrade_building("incubator")
+
+
+# --- Paruvex (14.2.0, A13) ------------------------------------------------
+
+const PARUVEX_DRIVE_SECONDS := 2.5
+
+
+## Telefon do Janusza z Paruvex Sp. z o.o.: przyjazd za 10-30 min zegara.
+func call_paruvex() -> bool:
+	if state == null:
+		return false
+	if state.paruvex_eta > 0.0:
+		Events.notice.emit(tr("HINT_PARUVEX_ON_WAY") % NumberFormat.duration(paruvex_left()))
+		return false
+	if state.corpses.is_empty():
+		Events.notice.emit(tr("HINT_PARUVEX_NOTHING"))
+		return false
+	var cfg: Dictionary = GameData.balance().get("paruvex", {})
+	var wait := randf_range(float(cfg.get("arrive_min", 600.0)), float(cfg.get("arrive_max", 1800.0)))
+	state.paruvex_eta = Time.get_unix_time_from_system() + wait
+	Events.notice.emit(tr("HINT_PARUVEX_CALLED") % NumberFormat.duration(wait))
+	Events.resources_changed.emit()
+	save()
+	return true
+
+
+## Sekundy zegara do przyjazdu (0 = nikt nie jedzie albo juz jest).
+func paruvex_left() -> float:
+	if state == null or state.paruvex_eta <= 0.0:
+		return 0.0
+	return maxf(0.0, state.paruvex_eta - Time.get_unix_time_from_system())
+
+
+## Gra na zywo: czas minal - furgonetka wjezdza (animacja), po chwili zabiera
+## wszystko, co lezy na wybiegu. Po powrocie do gry - od razu, bez animacji.
+func _check_paruvex(live: bool) -> void:
+	if state == null or state.paruvex_eta <= 0.0 or Time.get_unix_time_from_system() < state.paruvex_eta:
+		return
+	state.paruvex_eta = 0.0
+	if not live or not is_inside_tree():
+		paruvex_collect()
+		return
+	Events.paruvex_arrived.emit()
+	get_tree().create_timer(PARUVEX_DRIVE_SECONDS).timeout.connect(paruvex_collect)
+
+
+## Janusz zabiera wszystkie zwloki z wybiegu: za kazda kure price_per_corpse zl.
+func paruvex_collect() -> int:
+	if state == null:
+		return 0
+	var count := state.corpses.size()
+	var pay := float(GameData.balance().get("paruvex", {}).get("price_per_corpse", 1.0)) * count
+	state.corpses.clear()
+	state.money += pay
+	Events.notice.emit(tr("HINT_PARUVEX_DONE") % [count, NumberFormat.money(pay)] if count > 0 \
+			else tr("HINT_PARUVEX_EMPTY"))
+	Events.resources_changed.emit()
+	save()
+	return count
 
 
 # --- psy w sklepie (14.2.0, PS1) -------------------------------------------

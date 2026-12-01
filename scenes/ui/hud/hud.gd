@@ -27,6 +27,8 @@ func _ready() -> void:
 	# 13.8.0 (A6): lopata do zakopania zwlok, pod panelami.
 	var shovel := ShovelButton.new()
 	_root.add_child(shovel)
+	# 14.2.0 (A13): Paruvex obok lopaty.
+	_root.add_child(ParuvexButton.new())
 	_root.move_child(shovel, _root.get_node("AchievementsPanel").get_index())
 	# 13.8.0 (B3): samouczek nad wszystkim.
 	_root.add_child(Tutorial.new())

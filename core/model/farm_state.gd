@@ -271,6 +271,9 @@ var outbreak_breed: String = ""
 var outbreak_survive: float = 0.0
 var outbreak_saved: int = 0
 var disease_calm: float = 0.0
+## 14.2.0 (A13): Paruvex - kiedy (unix, zegar) Janusz przyjedzie po zwloki
+## (0 = nikt nie jedzie).
+var paruvex_eta: float = 0.0
 ## 14.2.0 (ZW1 / KL1): trwajace ognisko przebija szczepienie (zwloki, klatwa).
 var outbreak_pierce: bool = false
 ## Rzez: lis, ktory wszedl na wybieg bez psa, zabija cale stado (12.20).

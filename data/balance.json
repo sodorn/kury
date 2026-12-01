@@ -68,6 +68,12 @@
     "exp_double_hens": 15,
     "mutation_speedup": 2.0
   },
+  "paruvex": {
+    "_opis": "14.2.0 (A13): PARUVEX SP. Z O.O. - Janusz odbiera padle kury. Przyjazd po arrive_min..max s ZEGARA od telefonu, za kazda zabrana kure price_per_corpse zl.",
+    "arrive_min": 600,
+    "arrive_max": 1800,
+    "price_per_corpse": 1
+  },
   "fox": {
     "_opis": "LIS. Co czas.json lis.losowanie_co (czas natury, tempo grupy 'lis') kostka z szansa chance - tak samo w grze i w tle. Akcja na zywo w zwyklym tempie: lis czai sie lurk_min..lurk_max s w krzakach, podchodzi pod plot (block_chance plotu), zabija kill_share_min..max procent stada co kill_interval_min..max s; massacre_chance - rzez calego stada (tylko bez psa). Wygoniony z krzakow wraca po czas.json lis.powrot_z_krzakow. NOC (13.8.0): najwyzej raz na noc, kostka k6 (night_chance 1/6). Pies spi, plot nie dziala - chroni kurnik: night_coop_block_per_level na poziom (1..9 = 10..90%), najwyzej night_coop_block_max (98% na 10. poziomie). Lis w kurniku zabija 30-100% kur: z szansa night_kill_edge_chance rowno 30%, z taka sama 100%, inaczej Gauss night_kill_mean / night_kill_sd. unguarded_visit_factor (13.8.0): ferma bez psa i bez plotu - wizyta lisa tyle razy dluzsza. min_roll_real_seconds / min_comeback_real_seconds (13.8.2): czasy lisa ida z tempem gry, ale kostka nie czesciej niz co tyle sekund ZEGARA, a wyploszony lis nie wraca szybciej niz po tyle (do 3 x tyle) - przy tempie 48 prawie nic nie zmieniaja, przy 384 tak. max_comebacks (13.8.2): wygoniony z krzakow lis wraca na pewno najwyzej tyle razy z rzedu; przegnany przez owczarka nie wraca na pewno (czeka na kostke).",
     "min_hens": 5,
