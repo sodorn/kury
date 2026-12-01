@@ -15,7 +15,37 @@ PL1 płot 10 poziomów z budową, NF1 nowa ferma z własnym kodem, T2 tempo
 w Opcjach, I1 jaja każdej rasy, zapis w formacie 9); wcześniej 13.8.2
 (hotfix lisa, tempo grup ×10), 13.8.1, 13.8.0. Szczegóły: release_notes/.
 
-## PLAN NA 30.11 WIECZÓR (zaakceptowany przez właściciela 20:26)
+## PLAN NA 1.12 WIECZÓR (propozycja 17:59, czeka na akceptację)
+
+Trzy wydania, każde osobno testowane (logika z serwerem i bez + test
+dymny ze zrzutami), wdrożone i sprawdzone na gh-pages, gałąź vX.Y.Z.
+
+1. 14.1.3 - P1 (szybkie poprawki):
+   - WK1 po wczytaniu fermy z kodu zamknąć wszystkie okienka;
+   - GS1 tryb „według słońca” = godziny wyszarzone;
+   - TX1 napisy „w Opcjach” -> „w Panelu admina”.
+2. 14.2.0 - P2 (tempo i zaraza, zapis v11):
+   - TM1 nowa skala grup: najpierw odczyt AKTUALNYCH ustawień admina
+     z bazy (automat w Actions, tylko odczyt), te wartości = nowe domyślne
+     w czas.json, w okienku wszędzie 1, poniżej 1 dzielenie przez 2;
+     przeliczenie historii ustawień, czasy w grze bez zmian (test);
+   - SZ1 spokój po zarazie 1 dzień przy domyślnym tempie, skalowany
+     regulatorem zarazy; migracja trwającego spokoju;
+   - PT1 pole „Tytułem” w przelewie admina;
+   - Z4 przy okazji: testy wszystkich dróg wybuchu zarazy przy pełnym
+     szczepieniu (bez ruszania ferm na serwerze).
+3. 14.3.0 - zaległe:
+   - GO1 game over tylko gdy naprawdę koniec + przełącznik dopłaty ARiMR
+     (GLOBALNIE, domyślnie włączona);
+   - A12b GLOBALNIE: dzień / noc / auto, lis i zaraza na wszystkie fermy
+     (z pytaniem Tak / Anuluj);
+   - K1 krzaki (górne do środka, nowe u góry i na dole, lis się w nich
+     chowa).
+
+Na następny wieczór (za dużo na raz): A13 Paruvex (grafika furgonetki
+i animacja), C3 dziennik fermy, P2/P3 obrazki.
+
+ (zaakceptowany przez właściciela 20:26)
 
 Kolejność (ustalona 20:59, uzupełniona 22:43):
 - ZROBIONE w 14.0.0: GR1, PL1, NF1, T2, I1.
@@ -41,18 +71,18 @@ GS1. [P1] (właściciel 1.12, 15:42) Panel admina -> „Godziny dnia i nocy”:
     Aktywne tylko w trybie „stałe godziny”. Zrzut: tryb według słońca,
     a godziny 7:00 / 21:00 dalej dają się zmieniać.
 
-TX1. (właściciel 1.12, 16:53) Okienko „Tempo gry”: opis odsyła do
+TX1. [P2] (właściciel 1.12, 16:53) Okienko „Tempo gry”: opis odsyła do
     „Wyślij na wszystkie fermy” „w Opcjach” - ten przycisk jest od 14.1.2
     w Panelu admina (heksagram). Poprawić napis (i podobne w godzinach dnia).
 
-SZ1. (właściciel 1.12, 16:53) Spokój po zarazie - zamiast stałych 3-6 dni
+SZ1. [P2] (właściciel 1.12, 16:53) Spokój po zarazie - zamiast stałych 3-6 dni
     zegara (14.1.1, za długo, „głupie”): 1 DZIEŃ wytchnienia przy
     domyślnym tempie, POWIĄZANY z regulatorem zarazy (grupa „choroba”):
     szybsza zaraza = krótszy spokój, wolniejsza = dłuższy. Nadal dłuższy
     niż zwykła przerwa między losowaniami. Migracja zapisu: trwający
     spokój przyciąć do nowej długości.
 
-TM1. (właściciel 1.12, 16:53) NOWA SKALA mnożników grup tempa (okienko
+TM1. [P2] (właściciel 1.12, 16:53) NOWA SKALA mnożników grup tempa (okienko
     „Tempo gry” w Panelu admina):
     - Tempo całej gry ZOSTAJE jak jest (mnożnik względem prawdziwego
       czasu, obecna wartość = domyślna).
