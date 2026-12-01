@@ -1845,6 +1845,10 @@ zawsze je zauwaza, takze gdy zmieniles sama cene bez podbijania numeru.
       Sprawdz zapis warunkowy
       uruchamia sie: recznie
 
+  sprawdz-zapytanie-przesylek.yml
+      Sprawdz zapytanie przesylek
+      uruchamia sie: recznie
+
   supabase-keepalive.yml
       Utrzymaj baze Supabase przy zyciu
       uruchamia sie: cron 17 4 * * * (UTC), recznie
