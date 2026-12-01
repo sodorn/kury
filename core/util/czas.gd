@@ -56,6 +56,32 @@ static func normalize_pauses(raw: Variant) -> Array:
 	return out
 
 
+## 14.2.0 (KL1, GO1): przelaczniki calej gry od admina (wiersz
+## "ustawienia_gry", klucz "przelaczniki"): klatwy wlaczone, klatwa przebija
+## szczepienie, doplaty ARiMR. Brak klucza = wartosc domyslna.
+const SWITCH_DEFAULTS := {"klatwy": true, "klatwa_przebija": true, "doplaty": true}
+static var switches: Dictionary = SWITCH_DEFAULTS.duplicate()
+
+
+static func normalize_switches(raw: Variant) -> Dictionary:
+	var out := SWITCH_DEFAULTS.duplicate()
+	if typeof(raw) == TYPE_DICTIONARY:
+		for key: String in SWITCH_DEFAULTS:
+			if (raw as Dictionary).has(key):
+				out[key] = bool((raw as Dictionary)[key])
+	return out
+
+
+static func set_switches(raw: Variant, persist: bool = true) -> void:
+	switches = normalize_switches(raw)
+	if persist:
+		_save_cache()
+
+
+static func switch_on(key: String) -> bool:
+	return bool(switches.get(key, SWITCH_DEFAULTS.get(key, true)))
+
+
 static func set_pause_state(raw_pauses: Variant, is_paused: bool, is_blocked: bool, is_off: bool,
 		persist: bool = true) -> void:
 	pauses = normalize_pauses(raw_pauses)
@@ -310,6 +336,7 @@ static func load_cache() -> void:
 				bool((json.data as Dictionary).get("pauza", false)),
 				bool((json.data as Dictionary).get("blokada", false)),
 				bool((json.data as Dictionary).get("wylaczona", false)), false)
+		set_switches((json.data as Dictionary).get("przelaczniki", {}), false)
 
 
 static func _save_cache() -> void:
@@ -317,7 +344,7 @@ static func _save_cache() -> void:
 	if file == null:
 		return
 	file.store_string(JSON.stringify({"historia": _history, "godziny": hours, "pauzy": pauses, "pauza": paused_flag,
-			"blokada": blocked, "wylaczona": shut_down}))
+			"blokada": blocked, "wylaczona": shut_down, "przelaczniki": switches}))
 	file.close()
 
 

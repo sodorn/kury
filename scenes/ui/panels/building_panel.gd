@@ -269,6 +269,8 @@ func _build_storage() -> void:
 		_actions.add_child(button)
 		if what == "klatwa":
 			_refreshers.append(func() -> void:
+				# 14.2.0 (KL1): klatwy wylaczone przez admina - przycisku nie ma.
+				button.visible = Czas.switch_on("klatwy")
 				var today := Game.state.curse_day == FarmState.day_index(Time.get_unix_time_from_system())
 				button.disabled = today or Game.state.money < Game.curse_cost()
 				button.text = tr("PANEL_CURSE_DONE") if today else tr("PANEL_CURSE") % NumberFormat.money(Game.curse_cost()))
