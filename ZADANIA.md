@@ -152,6 +152,15 @@ KL1. (właściciel 1.12, 18:29, wdrażamy DZIŚ) KLĄTWY - DWA PRZEŁĄCZNIKI
       (ALERT_CURSE_FAILED).
     - Admina „Urok na fermę…” działa zawsze, niezależnie od przełączników.
 
+LS1. [P1] (właściciel 1.12, 18:37) SPRAWDZIĆ LISA PRZY PŁOCIE. Na fermie
+    admina lis przywołany kilka razy z rzędu - za każdym razem płot
+    wytrzymał i lis odszedł z niczym, a płot ma 50% (powinien przejść
+    mniej więcej co drugi raz). Sprawdzić: czy „Przywołaj lisa” losuje
+    płot tak samo jak zwykły lis, czy liczy się właściwy poziom płotu,
+    dzień / noc (według zegara mogła być noc, a gra liczyła dzień - noc
+    to kurnik, nie płot), pies, czy to zwykły pech (test statystyczny
+    na wielu wizytach).
+
 WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
     „Anuluj”. Ma być tak: wpisuję kod, klikam „Wczytaj” / „OK”, ferma się
@@ -314,9 +323,11 @@ GO1. (właściciel 30.11, 13:11) GAME OVER tylko wtedy, gdy realnie nie da
         (ustawienia_gry, na wszystkie fermy);
       * WŁĄCZONE = całkiem przegrać się nie da (bez game over);
         WYŁĄCZONE = dopłat nie ma, game over możliwy (warunki wyżej);
-      * do ustalenia przy wdrożeniu: liczą się dorosłe kury (bez kogutów
-        i piskląt?); „dziennie” = doba zegara; co z fermą, która ma 0 kur
-        przy włączonych dopłatach (dziś dopłata ratunkowa).
+      * (18:37) FERMA Z 0 KUR przy włączonych dopłatach: jednorazowa
+        „Pomoc interwencyjna ARiMR” zależna od poziomu kurnika: poziom 1 =
+        100 zł, 2 = 200 zł ... 10 = 1000 zł. Hodowca może zacząć od nowa,
+        więc przy włączonych dopłatach game over nigdy (easy mode).
+      * „dziennie” = doba zegara.
       Poniżej stary opis (30.11) - zastąpiony tym, co wyżej, tam gdzie się
       różni.
     - DOPŁATA ARiMR jako przełącznik admina (właściciel 30.11, 13:13):
