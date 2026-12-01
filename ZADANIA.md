@@ -26,7 +26,7 @@ dymny ze zrzutami), wdrożone i sprawdzone na gh-pages, gałąź vX.Y.Z.
    - GS1 tryb „według słońca” = godziny wyszarzone;
    - TX1 napisy „w Opcjach” -> „w Panelu admina”.
 2. 14.2.0 - P2 (tempo i zaraza, zapis v11):
-   - TM1 nowa skala grup: najpierw odczyt AKTUALNYCH ustawień admina
+   - TG1 (P1, zastępuje TM1) regulatory w czasie zegara - dawny opis TM1: najpierw odczyt AKTUALNYCH ustawień admina
      z bazy (automat w Actions, tylko odczyt), te wartości = nowe domyślne
      w czas.json, w okienku wszędzie 1, poniżej 1 dzielenie przez 2;
      przeliczenie historii ustawień, czasy w grze bez zmian (test);
@@ -80,6 +80,33 @@ PL1b. [P1] (właściciel 1.12, 18:07) PŁOT 10 POZIOMÓW - właściciel nie
       wszystko buduje się prawie od razu. Do decyzji właściciela: czasy
       budowy w ZEGARZE (np. minimum zegarowe jak u lisa) - jakie.
 
+TG1. [P1] (właściciel 1.12, 18:19) REGULATORY TEMPA W PRAWDZIWYM CZASIE
+    zamiast mnożników (ZASTĘPUJE TM1 - skala x1 / 0,5 / 0,25 odpada).
+    - Tempo całej gry zostaje mnożnikiem (x384 = czas leci 384 razy
+      szybciej niż w naturze).
+    - Każda grupa pokazuje i ustawia się w CZASIE ZEGARA (min / h / dni),
+      np. „Lis losuje co: 20 min”, „Znoszenie jaj (leghorn): co 11 min”,
+      „Wysiadywanie: 1 h 40 min”, „Dorastanie pisklęcia: ...”, „Pasza -
+      głód po: ...”, „Psucie jaj w magazynie: ...”, „Zaraza losuje co:
+      ...”, „Budowa kurnika poz. 1: 10 min” (BB1), „Życie psa: ...”,
+      „Zwłoki -> zaraza po: 1 doba” (ZW1).
+    - Grupa ma wiele wartości (rasy, poziomy budynków)? Pokazujemy JEDNĄ
+      wartość wzorcową (podpisaną, np. leghorn, kurnik poz. 1); zmiana jej
+      przelicza proporcjonalnie całą grupę.
+    - DOMYŚLNE = to, co jest TERAZ (odczyt aktualnych ustawień admina z
+      bazy przy wdrożeniu, przeliczone na czas zegara). Czasy w grze w dniu
+      wdrożenia się nie zmieniają.
+    - Zmiana tempa całej gry dalej działa na wszystko: okienko od razu
+      pokazuje nowe czasy zegara w grupach (główne tempo wpływa na
+      wszystko, grupy niezależnie na swój element).
+    - Przyciski: krok dopasowany do skali (np. +/- 1 min do 1 h, +/- 10 min
+      do 1 dnia, +/- 1 h wyżej) albo x2 / ÷2; obok przycisk „Domyślne”.
+      Wyświetlać czytelnie: „12 min”, „2 h 30 min”, „1 d 4 h”.
+    - W środku dalej mnożnik (Czas.factor) - zmienia się tylko okienko,
+      zapis i historia ustawień zgodne. Twarde minimum lisa (20 min)
+      i spokój po zarazie (SZ1) pokazać tak, jak naprawdę działają.
+    - Wykonalne: tak (opinia Claude 18:19).
+
 WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
     „Anuluj”. Ma być tak: wpisuję kod, klikam „Wczytaj” / „OK”, ferma się
@@ -120,7 +147,7 @@ SZ1. [P2] (właściciel 1.12, 16:53) Spokój po zarazie - zamiast stałych 3-6 d
     - (18:10) Właściciel: główne tempo gry wpływa na wszystko, grupa
       „choroba” dodatkowo na zarazę - spokój skaluje się OBOMA.
 
-TM1. [P2] (właściciel 1.12, 16:53) NOWA SKALA mnożników grup tempa (okienko
+TM1. ZASTĄPIONE PRZEZ TG1 (18:19). (właściciel 1.12, 16:53) NOWA SKALA mnożników grup tempa (okienko
     „Tempo gry” w Panelu admina):
     - Tempo całej gry ZOSTAJE jak jest (mnożnik względem prawdziwego
       czasu, obecna wartość = domyślna).
