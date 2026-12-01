@@ -72,6 +72,10 @@ jobs:
           print("FARMA %s JEST W BAZIE." % kod)
           print("  ostatni zapis: %s (%s)" % (ts, kiedy))
           print("  rozmiar zapisu: %d znakow" % rozmiar)
+          # 14.2.0: kod "ustawienia_gry" = wiersz ustawien calej gry (tempo,
+          # godziny). Nie ma w nim danych graczy - pokazujemy calosc.
+          if kod == "ustawienia_gry":
+              print(json.dumps(r.get("payload"), ensure_ascii=False, indent=1)[:6000])
           PY
 
       - name: Raport zarazy i szczepien (13.8.2, tylko odczyt)
