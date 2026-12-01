@@ -26,6 +26,7 @@ gh-pages, gałąź v14.2.0-..., release notes, PROJECT_STATE.
 Kolejność pracy (P1 najpierw; jeśli czas się skończy, to co za kreską
 przechodzi na następny wieczór):
 0. PK1 (P1, błąd) „Wyślij paszę” w kg, nie w zł.
+0b. XZ1 (P1) czerwony „X” w prawym górnym rogu KAŻDEGO okienka.
 1. WK1 po wczytaniu fermy z kodu zamknąć wszystkie okienka.
 2. GS1 tryb „według słońca” = godziny wyszarzone.
 3. TX1 napisy „w Opcjach” -> „w Panelu admina”.
@@ -217,6 +218,16 @@ PK1. [P1] (właściciel 1.12, 19:50, DZIŚ) BŁĄD: „Wyślij paszę” (magazy
     („200 kg”). Sprawdzić też komunikaty po wysłaniu / odebraniu paszy
     i potwierdzenie - wszędzie kg. Przy okazji: w tytule okienka znak
     „?” spada sam do nowej linii po nazwie fermy - poprawić zawijanie.
+
+XZ1. [P1] (właściciel 1.12, 19:53, DZIŚ) PRZYCISK „X” W KAŻDYM OKIENKU.
+    Dziś np. Opcje nie mają sensownego zamykania - trzeba kliknąć obok.
+    - KAŻDE wyskakujące okienko (Opcje, Panel admina, tempo, godziny,
+      klawiatury kwoty / kodu, wysyłka, pytania Tak / Anuluj, nowa ferma,
+      PIN, sklep itd.) dostaje „X” w prawym górnym rogu, jak w Windowsie.
+    - Wygląd: czerwone wypełnione kółko, krzyżyk w kolorze tła okienka
+      (kremowy / żółtawy) - jak „X” w panelach Kurnik / Magazyn.
+    - X = to samo co Anuluj / Zamknij (nic się nie zapisuje ani nie wysyła).
+    - Test dymny: w każdym okienku jest X i zamyka je.
 
 WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
