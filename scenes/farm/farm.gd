@@ -524,7 +524,14 @@ func _sync_corpses() -> void:
 ## polnoc od wybiegu (miedzy budynkami) i dwa na poludnie (przy magazynie
 ## i sklepie). Polnocny plot jest narysowany na trawie, poludniowy to sprajt
 ## FenceFront - stad rozne wysokosci.
-const BUSHES := ["BushLeftTop", "BushRightTop", "BushLeftBottom", "BushRightBottom"]
+## 14.2.0 (K1, wlasciciel 30.11): nowe krzaki u gory miedzy budynkami
+## i na dole przy sciezce - lis chowa sie tez w nich (tworzone w kodzie).
+const BUSHES := ["BushLeftTop", "BushRightTop", "BushLeftBottom", "BushRightBottom",
+		"BushTopMidLeft", "BushTopMidRight", "BushPathLeft", "BushPathRight"]
+const NEW_FOX_BUSHES := {
+	"BushTopMidLeft": Vector2(440, 590), "BushTopMidRight": Vector2(565, 565),
+	"BushPathLeft": Vector2(400, 1700), "BushPathRight": Vector2(690, 1665),
+}
 
 
 ## Dla kazdego krzaka: gdzie lis sie chowa, pod ktorym miejscem plotu staje
@@ -783,6 +790,17 @@ func _ensure_fence_parts() -> void:
 		side.position = Vector2(float(FENCE_SIDE_XS[i]) - 24.0, FENCE_SIDE_TOP)
 		$Objects.add_child(side)
 	var bush_tex: Texture2D = ($Objects/BushLeftTop as Sprite2D).texture
+	for bush_name: String in NEW_FOX_BUSHES:
+		if $Objects.has_node(bush_name):
+			continue
+		var fox_bush := Sprite2D.new()
+		fox_bush.name = bush_name
+		fox_bush.texture = bush_tex
+		fox_bush.centered = false
+		fox_bush.offset = Vector2(-85, -104)
+		fox_bush.position = NEW_FOX_BUSHES[bush_name]
+		fox_bush.scale = Vector2.ONE * 0.85
+		$Objects.add_child(fox_bush)
 	for i in EXTRA_BUSHES.size():
 		var bush := Sprite2D.new()
 		bush.name = "Shrub%d" % i
