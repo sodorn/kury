@@ -998,7 +998,11 @@ def build():
   14.1.1 spokoj po zarazie liczony ZEGAREM (czas.json spokoj_po_ognisku_*,
       3-6 d), niezaleznie od tempa; migracja zapisu 9 -> 10 podnosi
       trwajacy spokoj do 3 dni.
-  14.1.1 globalna pauza (admin, Opcje): "Zatrzymaj gre globalnie",
+  14.1.2 panel admina (A12): zloty heksagram obok zebatki (OptionsPanel
+      _hex, tylko Game.is_admin()), AdminSheet: LOKALNIE (BuyButton) i
+      GLOBALNIE (SellButton: Tempo, DayHours, PublishAll, Global_*).
+      Pasek przyciskow admina w HUD usuniety.
+  14.1.1 globalna pauza (admin, panel admina): "Zatrzymaj gre globalnie",
       "Zablokuj logowanie", "Wylacz gre". Wiersz "ustawienia_gry": pauzy
       [[od, do]] (do = 0 -> trwa), pauza, blokada, wylaczona. Gra na zywo
       stoi (Game._process), nadrabianie odejmuje odcinki pauz

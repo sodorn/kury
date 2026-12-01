@@ -434,15 +434,30 @@ func _test_options() -> void:
 	_check(not (panel.find_child("DayHours", true, false) as Button).visible
 			and not (panel.find_child("PublishAll", true, false) as Button).visible,
 			"13.8.1: zwykla ferma nie widzi godzin dnia ani wysylki")
+	_check(not (panel.get_node("AdminHex") as Button).visible, "A12: zwykla ferma nie widzi heksagramu")
 	var real_code := Cloud.player_id
 	Cloud.player_id = Game.ADMIN_CODE
 	Game.admin_draft.clear()
 	panel.close()
 	await _frames(3)
-	gear.emit_signal("pressed")
+	var hex := panel.get_node("AdminHex") as Button
+	_check(hex.visible and _main.find_child("AdminBar", true, false) == null,
+			"14.1.2 (A12): admin ma zloty heksagram, paska przyciskow na dole nie ma")
+	panel.close()
+	await _frames(3)
+	_shot("admin_heksagram.png")
+	hex.emit_signal("pressed")
 	await _frames(5)
+	var admin_sheet := panel.get_node("AdminSheet") as Control
+	_check(admin_sheet.visible and panel.is_admin_open(), "A12: heksagram otwiera panel admina")
 	var publish := panel.find_child("PublishAll", true, false) as Button
-	_check(publish.visible and publish.text == tr("OPTIONS_PUBLISH"), "admin: przycisk Wyslij na wszystkie fermy")
+	_check(publish.is_visible_in_tree() and publish.text == tr("OPTIONS_PUBLISH")
+			and admin_sheet.is_ancestor_of(publish), "admin: Wyslij na wszystkie fermy w panelu admina")
+	var local_grid := admin_sheet.find_child("Local", true, false) as GridContainer
+	_check(local_grid != null and local_grid.get_child_count() == 11
+			and (local_grid.get_child(0) as Button).theme_type_variation == &"BuyButton"
+			and publish.theme_type_variation != &"" , "A12: LOKALNIE zielone, GLOBALNIE osobno")
+	_shot("admin_panel.png")
 	(panel.find_child("DayHours", true, false) as Button).emit_signal("pressed")
 	await _frames(5)
 	var hours := panel.find_child("HoursSheet", true, false) as Control

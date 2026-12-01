@@ -16,11 +16,18 @@ Podręcznik gracza: `PODRECZNIK_GRACZA.txt`. Szczegóły techniczne:
 
 ## 1. Ferma admina (kod 000000) i GitHub Actions — w skrócie
 
-Ferma `000000` ma dodatkowe przyciski na dole ekranu: +1000 zł, przywołaj
-lisa, lis / zaraza na innej fermie, Prezent, Rzuć urok, Zabij psa, Wywołaj
-zarazę, Dzień / Noc / Auto.
+Od 14.1.2 wszystkie przyciski admina są w **Panelu admina** — złoty
+heksagram w kółku obok zębatki (widać go tylko na fermie `000000`).
+Na dole ekranu nie ma już paska przycisków. Panel ma dwie części:
 
-Ustawienia całej gry (od 13.8.1) — w Opcjach (zębatka):
+- **LOKALNIE** (zielone) — ta ferma albo jedna wskazana: +1000 zł,
+  Przywołaj lisa, Wywołaj zarazę, Zabij psa, Dzień / Noc / Dzień-noc auto,
+  Lis na innej fermie, Zaraza na innej fermie, Rzuć urok, Wyślij przelew.
+- **GLOBALNIE** (złote) — wszystkie fermy: tempo gry, godziny dnia i nocy,
+  Wyślij na wszystkie fermy, Zatrzymaj grę globalnie, Zablokuj logowanie,
+  Wyłącz grę.
+
+Ustawienia całej gry (od 13.8.1) — w Panelu admina, część GLOBALNIE:
 1. **Tempo gry** — „+” / „−” o dokładnie 1, „÷2” / „×2” zaokrąglają do
    całości (najmniej 1). „Zapisz” tylko chowa zmianę u Ciebie.
 2. **Godziny dnia i nocy** — według słońca albo stałe godziny (czas
@@ -45,7 +52,7 @@ Automaty w zakładce **Actions** repozytorium (Run workflow):
 
 ## 1a. Zatrzymanie gry, blokada logowania, wyłączenie (od 14.1.1)
 
-W Opcjach fermy admina są trzy przyciski. Działają OD RAZU na wszystkie
+W Panelu admina (heksagram), część GLOBALNIE, są trzy przyciski. Działają OD RAZU na wszystkie
 fermy (gry sprawdzają co 15 s), każdy pyta Tak / Anuluj:
 
 - **Zatrzymaj grę globalnie** — czas na wszystkich fermach staje. Gracze
