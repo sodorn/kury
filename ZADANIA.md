@@ -327,6 +327,10 @@ GO1. (właściciel 30.11, 13:11) GAME OVER tylko wtedy, gdy realnie nie da
         „Pomoc interwencyjna ARiMR” zależna od poziomu kurnika: poziom 1 =
         100 zł, 2 = 200 zł ... 10 = 1000 zł. Hodowca może zacząć od nowa,
         więc przy włączonych dopłatach game over nigdy (easy mode).
+      * (18:43) Pomoc interwencyjna: najwyżej RAZ NA DOBĘ i tylko gdy ferma
+        ma 0 kur. Gracz nic z nią nie robi = pieniądze leżą, ferma czeka.
+      * Dzienna dopłata 10 zł liczona od KUR (założenie: dorosłe kury, bez
+        kogutów i piskląt - właściciel nie zgłosił inaczej).
       * „dziennie” = doba zegara.
       Poniżej stary opis (30.11) - zastąpiony tym, co wyżej, tam gdzie się
       różni.
