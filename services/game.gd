@@ -285,52 +285,56 @@ func apply_day_hours() -> void:
 	Daylight.configure(bool(h["stale"]), int(h["od"]), int(h["do"]))
 
 
-## 13.8.0 (A2, wlasciciel 29.11): "Doplata z ARiMR". Ferma bez kur (i bez
-## pisklat i jaj w inkubatorze), ktorej nie stac na 2 kury i koguta
-## najtanszej rasy, dostaje raz na dobe darmowy zestaw: 2 leghorny, kogut
-## leghorn i worek paszy. Zwraca true, gdy wyplacono.
+## 14.2.0 (GO1, wlasciciel 1.12): doplaty z ARiMR (przelacznik admina,
+## domyslnie wlaczone). Raz na dobe kalendarzowa 10 zl za kazda dorosla kure;
+## ferma z 0 kur (bez pisklat i jaj w inkubatorze) - raz na dobe POMOC
+## INTERWENCYJNA 100 zl x poziom kurnika. Zwraca true, gdy cos wyplacono.
 func check_subsidy(now: float = -1.0) -> bool:
-	if state == null or not _started:
+	if state == null or not _started or not Czas.switch_on("doplaty"):
 		return false
 	if now < 0.0:
 		now = Time.get_unix_time_from_system()
-	if not subsidy_needed(state):
-		return false
 	var today := FarmState.day_index(now)
-	if state.subsidy_day == today:
-		return false
-	state.subsidy_day = today
 	var cfg: Dictionary = GameData.balance().get("subsidy", {})
-	var breed := String(cfg.get("breed", "leghorn"))
-	for i in int(cfg.get("hens", 2)):
-		state.chickens.append(Chicken.create(breed))
-	for i in int(cfg.get("roosters", 1)):
-		state.chickens.append(Chicken.create_rooster(breed))
-	state.feed += float(state.feed_pack(0).get("size", 20.0))
-	Events.alert.emit(tr("ALERT_SUBSIDY_TITLE"), tr("ALERT_SUBSIDY_BODY"))
-	Events.resources_changed.emit()
-	save()
-	return true
+	var paid := false
+	if subsidy_needed(state):
+		if state.subsidy_day != today:
+			state.subsidy_day = today
+			var rescue := float(cfg.get("rescue_per_coop_level", 100)) * (state.coop_level + 1)
+			state.money += rescue
+			Events.alert.emit(tr("ALERT_SUBSIDY_TITLE"), tr("ALERT_SUBSIDY_BODY") % NumberFormat.money(rescue))
+			journal(tr("JOURNAL_RESCUE") % NumberFormat.money(rescue))
+			paid = true
+	elif state.daily_subsidy_day != today:
+		state.daily_subsidy_day = today
+		var hens := state.laying_hen_count()
+		var amount := float(cfg.get("per_hen", 10)) * hens
+		if amount > 0.0:
+			state.money += amount
+			Events.notice.emit(tr("HINT_DAILY_SUBSIDY") % [NumberFormat.money(amount), hens])
+			journal(tr("HINT_DAILY_SUBSIDY") % [NumberFormat.money(amount), hens])
+			paid = true
+	if paid:
+		Events.resources_changed.emit()
+		save()
+	return paid
 
 
-## Czy ferma kwalifikuje sie do doplaty (bez patrzenia na dzien).
+## Ferma z 0 kur - bez pisklat i jaj w inkubatorze (z nich jeszcze cos bedzie).
 static func subsidy_needed(farm: FarmState) -> bool:
 	if not farm.chicks.is_empty() or not farm.incubating.is_empty():
 		return false
 	for bird: Chicken in farm.chickens:
 		if not bird.is_rooster and not bird.sick:
 			return false
-	var cheapest := INF
-	for breed: Dictionary in GameData.breeds():
-		cheapest = minf(cheapest, float(breed.get("price", INF)))
-	if cheapest == INF:
-		return false
-	var cheapest_rooster := cheapest * FarmState.rooster_multiplier()
-	return farm.money < cheapest * 2.0 + cheapest_rooster
+	return true
 
 
 func _check_game_over() -> void:
 	if _game_over_sent or not game_over_enabled or not _started or state == null:
+		return
+	# 14.2.0 (GO1): przy wlaczonych doplatach ARiMR przegrac sie nie da.
+	if Czas.switch_on("doplaty"):
 		return
 	if not Simulation.check_bankrupt(state):
 		return

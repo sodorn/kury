@@ -49,6 +49,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"days": state.days,
 		"founded_day": state.founded_day,
 		"subsidy_day": state.subsidy_day,
+		"daily_subsidy_day": state.daily_subsidy_day,
 		"fixed_hours": state.fixed_hours,
 		"transfers_done": state.transfers_done,
 		"curse_day": state.curse_day,
@@ -127,6 +128,7 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	# tego, co gracz mial, a od dzis rosnie o polnocy.
 	state.founded_day = int(data.get("founded_day", -1))
 	state.subsidy_day = int(data.get("subsidy_day", -1))
+	state.daily_subsidy_day = int(data.get("daily_subsidy_day", -1))
 	state.fixed_hours = bool(data.get("fixed_hours", false))
 	var got: Variant = data.get("transfers_done", [])
 	state.transfers_done = []

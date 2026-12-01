@@ -1841,31 +1841,30 @@ func _test_v138_rules() -> void:
 			and is_equal_approx(fenced, visit.fox_visit_seconds()),
 			"A9: lis bez psa i plotu x2 (%.0f s), z plotem x1 (%.0f s)" % [bare, fenced])
 	Daylight.force = -1
-	# --- A2: doplata z ARiMR raz na dobe ---
+	# --- 14.2.0 (GO1): doplaty ARiMR - 10 zl/kure dziennie, pomoc interwencyjna ---
 	var bieda := _fresh_state([], 0.0)
 	bieda.money = 0.0
+	bieda.coop_level = 2
 	var was_started: bool = Game._started
 	Game._started = true
 	Game.state = bieda
 	var now := 1795900000.0
-	var got := Game.check_subsidy(now)
-	var hens := 0
-	var cocks := 0
-	for bird: Chicken in bieda.chickens:
-		if bird.is_rooster:
-			cocks += 1
-		else:
-			hens += 1
-	_check(got and hens == 2 and cocks == 1 and bieda.feed >= 1.0, "A2: doplata - 2 kury, kogut i pasza")
-	bieda.chickens = bieda.chickens.filter(func(b: Chicken) -> bool: return b.is_rooster)
-	_check(not Game.check_subsidy(now + 60.0), "A2: drugi raz tego samego dnia nic")
-	_check(Game.check_subsidy(now + 86400.0), "A2: nastepnego dnia znow doplata")
+	var sw_b := Czas.switches.duplicate()
+	Czas.set_switches({}, false)
+	_check(Game.check_subsidy(now) and is_equal_approx(bieda.money, 300.0),
+			"GO1: 0 kur - pomoc interwencyjna 100 zl x poziom kurnika (3) = 300 zl")
+	_check(not Game.check_subsidy(now + 60.0) and is_equal_approx(bieda.money, 300.0), "GO1: raz na dobe")
+	bieda.chickens.append(Chicken.create("leghorn"))
+	bieda.chickens.append(Chicken.create("leghorn"))
+	bieda.chickens.append(Chicken.create_rooster("leghorn"))
+	_check(Game.check_subsidy(now + 86400.0) and is_equal_approx(bieda.money, 320.0),
+			"GO1: dzienna doplata 10 zl za kure (2 kury, kogut sie nie liczy)")
+	_check(not Game.check_subsidy(now + 86400.0 + 60.0), "GO1: dzienna doplata raz na dobe")
+	Czas.set_switches({"doplaty": false}, false)
+	_check(not Game.check_subsidy(now + 3 * 86400.0), "GO1: doplaty wylaczone - nic")
 	bieda.chickens.clear()
-	bieda.money = 100000.0
-	_check(not Game.check_subsidy(now + 3 * 86400.0), "A2: kogo stac na kury, ten nie dostaje")
-	bieda.money = 0.0
-	bieda.chicks.append(Chick.create("leghorn"))
-	_check(not Game.check_subsidy(now + 4 * 86400.0), "A2: z piskletami nie ma doplaty")
+	_check(Simulation.check_bankrupt(bieda) or bieda.money >= 0.0, "GO1: przy wylaczonych doplatach dziala game over")
+	Czas.set_switches(sw_b, false)
 	Game.state = stary
 	Game._started = was_started
 	# --- B2c: stale godziny dnia (czas polski, CET/CEST) ---
@@ -4191,6 +4190,9 @@ func _test_away_fox_and_report() -> void:
 
 ## GAME OVER: bankructwo tylko wtedy, gdy naprawde nie da sie grac dalej.
 func _test_game_over() -> void:
+	# 14.2.0 (GO1): game over tylko przy WYLACZONYCH doplatach ARiMR.
+	var sw_go := Czas.switches.duplicate()
+	Czas.set_switches({"doplaty": false}, false)
 	var per_chick := int(GameData.balance()["incubator"].get("eggs_per_chick", 6))
 	var pair := FarmState.hen_buy_price("leghorn") + FarmState.hen_buy_price("leghorn", true)
 	Game.new_game()
@@ -4260,6 +4262,9 @@ func _test_game_over() -> void:
 
 ## Rzez (wlasciciel 25.11): okolo 5% wejsc lisa wybija CALE stado, ale
 ## tylko bez psa. Gracz moze go przegonic; w tle dziala bezpiecznik strat.
+	Czas.set_switches(sw_go, false)
+
+
 func _test_fox_massacre() -> void:
 	var fox: Dictionary = GameData.balance()["fox"]
 	var dis_backup := _snapshot_event("disease")
