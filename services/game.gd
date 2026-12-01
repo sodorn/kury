@@ -401,6 +401,7 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 		state.intro_seen = true
 		save()
 		Events.resources_changed.emit()
+		Events.farm_loaded.emit()
 		Events.notice.emit(tr("HINT_ADMIN_FARM"))
 		return
 	var conflict := _conflict_pull
@@ -444,6 +445,7 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 	_apply_loaded(remote)
 	save()
 	if forced:
+		Events.farm_loaded.emit()
 		Events.notice.emit(tr("HINT_CODE_RESTORED"))
 	elif conflict:
 		Events.notice.emit(tr("HINT_CLOUD_CONFLICT"))
@@ -812,7 +814,8 @@ func admin_curse(code: String) -> void:
 
 
 ## 13.6.0: prezent pieniezny od fermy admina dla innej fermy.
-func admin_gift(code: String, amount: int) -> void:
+## 14.2.0 (PT1): admin moze wpisac tytul przelewu (pusty = "od admina gry").
+func admin_gift(code: String, amount: int, title: String = "") -> void:
 	if not is_admin():
 		return
 	if amount <= 0:
@@ -823,7 +826,8 @@ func admin_gift(code: String, amount: int) -> void:
 		Events.notice.emit(tr("HINT_ADMIN_FOX_BAD_CODE"))
 		return
 	# 14.1.0: przelew jak u graczy (osobny wiersz - nic nie ginie).
-	send_transfer("przelew", code, float(amount), tr("TRANSFER_ADMIN_TITLE"))
+	title = title.strip_edges()
+	send_transfer("przelew", code, float(amount), title if not title.is_empty() else tr("TRANSFER_ADMIN_TITLE"))
 
 
 ## 14.1.0 (wlasciciel 1.12): "Wyslij przelew" / "Wyslij pasze" dla KAZDEGO

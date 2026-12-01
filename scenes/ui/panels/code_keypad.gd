@@ -23,6 +23,8 @@ signal submitted(code: String)
 ## `amount_digits`, bez zera na poczatku, z dopiskiem "zł". Ustawic przed
 ## dodaniem do drzewa.
 var amount_mode := false
+## 14.2.0 (PK1): jednostka kwoty - "zł" albo "kg" (wysylka paszy).
+var amount_unit := "zł"
 var amount_digits := 7
 
 var _code := ""
@@ -119,7 +121,7 @@ func clear() -> void:
 ## Puste miejsca pokazujemy kreskami, zeby bylo widac, ilu cyfr brakuje.
 func _refresh() -> void:
 	if amount_mode:
-		_display.text = "%s zł" % (_code if not _code.is_empty() else "0")
+		_display.text = "%s %s" % [(_code if not _code.is_empty() else "0"), amount_unit]
 		_accept.disabled = not _complete()
 		for key in _keys:
 			key.disabled = _code.length() >= _max_len()
