@@ -6,6 +6,8 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.2.2** (1.12.2026): klawiatura PIN-u 4 pola (wcześniej nie dało
+  się zatwierdzić PIN-u).
 - Wersja **14.2.1** (1.12.2026): zasłona przerwy ma „Wejście admina” (tylko
   kod 000000).
 - Wersja **14.2.0** (1.12.2026, zapis v11): pasza w kg, X w okienkach,

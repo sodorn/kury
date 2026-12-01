@@ -4676,6 +4676,16 @@ func _test_pin() -> void:
 	Game._on_cloud_pulled(payload, true, "434343")
 	Game._on_pin_fetched("434343", {}, true)
 	_check(Cloud.player_id == "434343" and wymagany.is_empty(), "PN1: ferma bez PIN-u wczytuje sie od razu")
+	# 14.2.2: klawiatura PIN-u - 4 pola, OK po 4 cyfrach.
+	var kp := CodeKeypad.new()
+	kp.code_length = Game.PIN_LENGTH
+	add_child(kp)
+	for d: String in ["1", "1", "2", "0", "5"]:
+		kp._type(d)
+	var shown := kp._display.text.replace(" ", "")
+	_check(kp.code() == "1120" and shown == "1120" and not kp._accept.disabled,
+			"14.2.2: PIN - 4 pola, piata cyfra nie wchodzi, OK aktywne (%s)" % kp._display.text)
+	kp.queue_free()
 	Events.pin_required.disconnect(cb)
 	Game.pin_check_in_tests = false
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.PIN_PATH))
