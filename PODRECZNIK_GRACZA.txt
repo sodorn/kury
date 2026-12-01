@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 14.1.2
+  PODRECZNIK GRACZA *** gra w wersji 14.2.0
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -172,7 +172,7 @@
      bo te najszybciej gnija. To biezacy przychod na pasze.
 
   3. KUPUJ PASZE, zanim sie skonczy. Pusty magazyn = stado zaczyna padac
-     po 9 minutach.
+     po 0.9 minutach.
 
   4. WKLADAJ JAJA DO INKUBATORA. 3 jaja jednej rasy = jedno pisklę tej rasy.
      Pisklę rosnie i zmienia sie w dorosla kure.
@@ -200,15 +200,15 @@
   MAGAZYN MA LIMIT. Przy pelnym magazynie kury przestaja odkladac jaja - nowe
   po prostu przepadaja. Limit podnosisz rozbudowa magazynu.
 
-  JAJA GNIJA. Niesprzedane jajko psuje sie po 4 godzinach i znika z magazynu.
-  Lepszy magazyn przechowuje dluzej: kazdy poziom wydluza ten czas, a
-  najwyzszy - 3 razy (12 h). Nie da sie zrobic zapasu na tydzien.
+  JAJA GNIJA. Niesprzedane jajko psuje sie po 0.4 godzinach i znika z
+  magazynu. Lepszy magazyn przechowuje dluzej: kazdy poziom wydluza ten czas,
+  a najwyzszy - 3 razy (1.3 h). Nie da sie zrobic zapasu na tydzien.
 
 ==============================================================================
  6. PASZA I GLOD
 ==============================================================================
 
-  Kazdy dorosly ptak zjada 0.24 kg paszy na godzine, pisklę 0.5 tego. Na
+  Kazdy dorosly ptak zjada 2.3 kg paszy na godzine, pisklę 0.5 tego. Na
   starcie kilogram paszy kosztuje 2.00 zl (cena jak w sklepie rolniczym). W
   sklepie sa dwa przyciski: worek 20 kg za 40 zl i big-bag 500 kg za 800 zl i
   cysterna 10 t za 16 000 zl. Wieksze opakowanie jest tansze za kilogram.
@@ -217,8 +217,8 @@
   nie grasz, a magazyn trzyma tylko tyle jaj, ile sie w nim miesci - reszta
   przepada.
 
-  Gdy pasza sie skonczy: przez 9 minut nic sie nie dzieje, potem kury
-  zaczynaja padac - jedna co 150 sekund przy stadzie 10 sztuk, czesciej przy
+  Gdy pasza sie skonczy: przez 0.9 minut nic sie nie dzieje, potem kury
+  zaczynaja padac - jedna co 16 sekund przy stadzie 10 sztuk, czesciej przy
   wiekszym. Bez paszy STOI TEZ INKUBATOR I ODCHOW piskląt.
 
 ==============================================================================
@@ -247,23 +247,23 @@
   +==================+==========+==========+==========+=======+========+=====+
   | rasa             |    kupno |  sprzed. |    jajko | znosi | odchow | lvl |
   +==================+==========+==========+==========+=======+========+=====+
-  | Leghorn          |    35 zl |    24 zl |  0,70 zl | 39m08 |  73h30 |   0 |
-  | Rhode Island     |    45 zl |    31 zl |  0,80 zl | 44m00 |  80h30 |   0 |
-  | Kura szabo       |    70 zl |    49 zl |  2,60 zl |  2h26 |  94h30 |   0 |
-  | Kura nagoszyja   |    90 zl |    63 zl |  5,80 zl |  1h00 |  87h30 |   1 |
-  | Marans           |   120 zl |    84 zl |  5,80 zl |  1h00 |  94h30 |   1 |
-  | Araukana         |   150 zl |   105 zl |  5,90 zl | 54m47 |  94h30 |   2 |
-  | Kura jedwabista  |   180 zl |   126 zl | 12,00 zl |  1h49 | 136h30 |   2 |
-  | Serama           |   220 zl |   154 zl | 11,00 zl |  1h31 |  80h30 |   3 |
-  | Brahma olbrzymia |   250 zl |   175 zl |  8,50 zl |  1h13 | 108h30 |   3 |
-  | Czubatka polska  |   280 zl |   196 zl | 15,00 zl |  1h49 |  94h30 |   4 |
-  | Kura pawłowska   |   400 zl |   280 zl | 19,00 zl |  2h26 | 101h30 |   4 |
-  | Feniks           |   500 zl |   350 zl | 20,00 zl |  2h26 | 101h30 |   5 |
-  | Totleger         |   600 zl |   420 zl |  6,70 zl | 48m55 |  87h30 |   5 |
-  | Sułtanka         |   800 zl |   560 zl | 19,00 zl |  1h49 | 101h30 |   6 |
-  | Onagadori        | 1 500 zl | 1 050 zl | 39,00 zl |  2h36 | 101h30 |   7 |
-  | Dong Tao         | 2 500 zl | 1 750 zl | 58,00 zl |  3h02 | 115h30 |   8 |
-  | Ayam Cemani      | 4 000 zl | 2 800 zl | 93,00 zl |  2h16 | 101h30 |   9 |
+  | Leghorn          |    35 zl |    24 zl |  0,70 zl |  2m02 |   3h49 |   0 |
+  | Rhode Island     |    45 zl |    31 zl |  0,80 zl |  2m18 |   4h11 |   0 |
+  | Kura szabo       |    70 zl |    49 zl |  2,60 zl |  7m37 |   4h55 |   0 |
+  | Kura nagoszyja   |    90 zl |    63 zl |  5,80 zl |  3m09 |   4h33 |   1 |
+  | Marans           |   120 zl |    84 zl |  5,80 zl |  3m09 |   4h55 |   1 |
+  | Araukana         |   150 zl |   105 zl |  5,90 zl |  2m51 |   4h55 |   2 |
+  | Kura jedwabista  |   180 zl |   126 zl | 12,00 zl |  5m42 |   7h06 |   2 |
+  | Serama           |   220 zl |   154 zl | 11,00 zl |  4m45 |   4h11 |   3 |
+  | Brahma olbrzymia |   250 zl |   175 zl |  8,50 zl |  3m50 |   5h39 |   3 |
+  | Czubatka polska  |   280 zl |   196 zl | 15,00 zl |  5m42 |   4h55 |   4 |
+  | Kura pawłowska   |   400 zl |   280 zl | 19,00 zl |  7m37 |   5h17 |   4 |
+  | Feniks           |   500 zl |   350 zl | 20,00 zl |  7m37 |   5h17 |   5 |
+  | Totleger         |   600 zl |   420 zl |  6,70 zl |  2m33 |   4h33 |   5 |
+  | Sułtanka         |   800 zl |   560 zl | 19,00 zl |  5m42 |   5h17 |   6 |
+  | Onagadori        | 1 500 zl | 1 050 zl | 39,00 zl |  8m09 |   5h17 |   7 |
+  | Dong Tao         | 2 500 zl | 1 750 zl | 58,00 zl |  9m31 |   6h00 |   8 |
+  | Ayam Cemani      | 4 000 zl | 2 800 zl | 93,00 zl |  7m08 |   5h17 |   9 |
   +------------------+----------+----------+----------+-------+--------+-----+
 
   "lvl" to poziom kurnika, od ktorego rasa jest w ogole dostepna w sklepie.
@@ -276,32 +276,32 @@
    1. budka z palet po dziadku
       20 miejsc - na start
    2. szopa kryta papą z dobudówką z desek
-      35 miejsc - 800 zl, budowa 5 min
+      35 miejsc - 800 zl, budowa 0 min
    3. stary kamper bez kół przerobiony na kurnik
-      55 miejsc - 4 800 zl, budowa 8 min
+      55 miejsc - 4 800 zl, budowa 0 min
    4. ocieplony garaż blaszany 4×6 m
-      80 miejsc - 12 000 zl, budowa 12 min
+      80 miejsc - 12 000 zl, budowa 0 min
    5. kurnik z płyty warstwowej 5×6 m
-      110 miejsc - 24 500 zl, budowa 17 min
+      110 miejsc - 24 500 zl, budowa 0 min
    6. murowany kurnik 5×7 m stawiany ze szwagrem
-      150 miejsc - 45 000 zl, budowa 23 min
+      150 miejsc - 45 000 zl, budowa 0 min
    7. murowany kurnik 8×8 m z wybiegiem
-      200 miejsc - 90 000 zl, budowa 30 min
+      200 miejsc - 90 000 zl, budowa 0 min
    8. kurnik 10×10 m z automatycznym karmieniem
-      270 miejsc - 150 000 zl, budowa 38 min
+      270 miejsc - 150 000 zl, budowa 1 min
    9. nowoczesny kurnik 12×12 m z wolierą i wentylacją
-      360 miejsc - 300 000 zl, budowa 48 min
+      360 miejsc - 300 000 zl, budowa 1 min
   10. kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska
-      500 miejsc - 500 000 zl, budowa 1 h
+      500 miejsc - 500 000 zl, budowa 3 min
 
   Limit liczy WSZYSTKIE dorosle ptaki razem z kogutami. Ponad limit nie kupisz
   ptaka, a podrosniete pisklę czeka przy inkubatorze, az zwolni sie miejsce.
   Kurnik zmienia wyglad na poziomie 4 i 7.
 
-  ROZBUDOWA TRWA. Kurnik, magazyn i inkubator buduja sie od 5 minut do 60
-  minut (czas przy zegarku, leci tez, gdy nie grasz). Placisz od razu, a do
-  konca budowy budynek dziala na starym poziomie. Nad budynkiem wisi tabliczka
-  z czasem. Plot tez sie buduje (polowe czasu kurnika na tym samym poziomie),
+  ROZBUDOWA TRWA. Kurnik, magazyn i inkubator buduja sie od 0 minut do 3 minut
+  (czas przy zegarku, leci tez, gdy nie grasz). Placisz od razu, a do konca
+  budowy budynek dziala na starym poziomie. Nad budynkiem wisi tabliczka z
+  czasem. Plot tez sie buduje (polowe czasu kurnika na tym samym poziomie),
   tylko pies jest od razu.
 
 ==============================================================================
@@ -310,23 +310,23 @@
    1. lodówka w piwnicy
       limit 200 jaj - na start
    2. zardzewiały Żuk bez kół
-      limit 1 000 jaj - 600 zl, budowa 5 min
+      limit 1 000 jaj - 600 zl, budowa 0 min
    3. garaż blaszany 3×5 m
-      limit 3 000 jaj - 3 000 zl, budowa 8 min
+      limit 3 000 jaj - 3 000 zl, budowa 0 min
    4. kontener z regałami
-      limit 10 000 jaj - 10 500 zl, budowa 12 min
+      limit 10 000 jaj - 10 500 zl, budowa 0 min
    5. kontener-chłodnia i silos na paszę
-      limit 25 000 jaj - 30 000 zl, budowa 17 min
+      limit 25 000 jaj - 30 000 zl, budowa 0 min
    6. magazyn z płyty warstwowej 8×10 m i silos 10 t
-      limit 60 000 jaj - 80 000 zl, budowa 23 min
+      limit 60 000 jaj - 80 000 zl, budowa 0 min
    7. hala stalowa 12×15 m z chłodnią
-      limit 150 000 jaj - 200 000 zl, budowa 30 min
+      limit 150 000 jaj - 200 000 zl, budowa 0 min
    8. hala 20×20 m z chłodnią i silosami 2×30 t
-      limit 350 000 jaj - 540 000 zl, budowa 38 min
+      limit 350 000 jaj - 540 000 zl, budowa 1 min
    9. centrum logistyczne 800 m² z sortownią jaj
-      limit 800 000 jaj - 1 000 000 zl, budowa 48 min
+      limit 800 000 jaj - 1 000 000 zl, budowa 1 min
   10. jajeczny pałac: hala 1500 m², silosy 2×150 t i waga
-      limit 2 000 000 jaj - 1 800 000 zl, budowa 1 h
+      limit 2 000 000 jaj - 1 800 000 zl, budowa 3 min
 
   Rozbudowa magazynu podnosi limit jaj i wydluza przechowywanie jaj (na
   najwyzszym poziomie 3 razy dluzej). Magazynu NIE trzeba oprozniac przed
@@ -339,23 +339,23 @@
    1. pudło ze styropianu z żarówką po babci
       9 jaj naraz (3 pisklat) - na start
    2. inkubator na 18 jaj z obracaniem
-      18 jaj naraz (6 pisklat) - 250 zl, budowa 5 min
+      18 jaj naraz (6 pisklat) - 250 zl, budowa 0 min
    3. inkubator na 30 jaj z wyświetlaczem
-      30 jaj naraz (10 pisklat) - 300 zl, budowa 8 min
+      30 jaj naraz (10 pisklat) - 300 zl, budowa 0 min
    4. inkubator na 48 jaj z automatycznym nawilżaniem
-      48 jaj naraz (16 pisklat) - 450 zl, budowa 12 min
+      48 jaj naraz (16 pisklat) - 450 zl, budowa 0 min
    5. inkubator na 72 jaja z alarmem i zasilaniem 12 V
-      72 jaj naraz (24 pisklat) - 700 zl, budowa 17 min
+      72 jaj naraz (24 pisklat) - 700 zl, budowa 0 min
    6. szafka lęgowa na 100 jaj z klujnikiem
-      100 jaj naraz (33 pisklat) - 1 800 zl, budowa 23 min
+      100 jaj naraz (33 pisklat) - 1 800 zl, budowa 0 min
    7. szafa lęgowa na 150 jaj z klujnikiem
-      150 jaj naraz (50 pisklat) - 2 400 zl, budowa 30 min
+      150 jaj naraz (50 pisklat) - 2 400 zl, budowa 0 min
    8. szafa lęgowa na 200 jaj z alarmem GSM
-      200 jaj naraz (66 pisklat) - 3 200 zl, budowa 38 min
+      200 jaj naraz (66 pisklat) - 3 200 zl, budowa 1 min
    9. wylęgarnia na 270 jaj z agregatem prądotwórczym
-      270 jaj naraz (90 pisklat) - 6 500 zl, budowa 48 min
+      270 jaj naraz (90 pisklat) - 6 500 zl, budowa 1 min
   10. profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat
-      360 jaj naraz (120 pisklat) - 9 000 zl, budowa 1 h
+      360 jaj naraz (120 pisklat) - 9 000 zl, budowa 3 min
 
   Z 3 jaj wykluwa sie jedno pisklę, wiec inkubator na 48 jaj grzeje naraz 16
   pisklat. Inkubatory sa tanie jak w sklepie rolniczym - drogie sa kurniki.
@@ -367,12 +367,12 @@
   Lis to glowny powod, dla ktorego warto wydac pieniadze na obrone.
 
   KIEDY PRZYCHODZI
-    zawsze             kostka co 60 min realnych, szansa 33%
+    zawsze             kostka co 12.5 min realnych, szansa 33%
                        - tak samo, gdy grasz i gdy nie grasz
     gdy nie grasz      cala wizyta dzieje sie od razu: lis zabija
                        i znika, nie czeka na Ciebie. Co zrobil,
                        przeczytasz w KRONICE FERMY
-    nie przyjdzie      przez pierwsze 30 min nowej fermy
+    nie przyjdzie      przez pierwsze 6.25 min nowej fermy
                        ani gdy masz mniej niz 5 kur
 
   JAK PRZYCHODZI
@@ -383,7 +383,7 @@
     bij go palcem (pasek zycia); po kazdym trafieniu jednym dlugim susem
     przeskakuje do innego krzaka i znow sie chowa. Z owczarkiem albo
     kangalem pies od razu rzuca sie na wyploszonego lisa i przegania go.
-    Wygoniony palcem z krzakow wraca NA PEWNO po 2-6 minutach (raz;
+    Wygoniony palcem z krzakow wraca NA PEWNO po 0.416667-1.25 minutach (raz;
     wygoniony drugi raz z rzedu czeka juz na zwykla kostke). Przegnany
     przez owczarka nie wraca na pewno. Przy bardzo szybkim tempie gry
     lis i tak nie rzuca kostka czesciej niz co 20 minut.
@@ -447,23 +447,23 @@
    1. płotek z palet od szwagra
       od startu - lis zawraca w 10% podejsc
    2. płot z trzech desek i dobrych chęci
-      200 zl, budowa 2 min 30 s - lis zawraca w 20% podejsc
+      200 zl, budowa 1 s - lis zawraca w 20% podejsc
    3. siatka na kury rozpięta na kijach od szczotki
-      400 zl, budowa 4 min 00 s - lis zawraca w 30% podejsc
+      400 zl, budowa 1 s - lis zawraca w 30% podejsc
    4. sztachety z rozbiórki stodoły wujka
-      700 zl, budowa 6 min 00 s - lis zawraca w 40% podejsc
+      700 zl, budowa 3 s - lis zawraca w 40% podejsc
    5. sztachety pomalowane na zielono jak u sołtysa
-      1 200 zl, budowa 8 min 30 s - lis zawraca w 50% podejsc
+      1 200 zl, budowa 6 s - lis zawraca w 50% podejsc
    6. siatka leśna na dębowych słupkach
-      1 800 zl, budowa 11 min 30 s - lis zawraca w 60% podejsc
+      1 800 zl, budowa 12 s - lis zawraca w 60% podejsc
    7. siatka z pastuchem na akumulator od Malucha
-      2 500 zl, budowa 15 min 00 s - lis zawraca w 70% podejsc
+      2 500 zl, budowa 20 s - lis zawraca w 70% podejsc
    8. panele ogrodzeniowe na podmurówce, prosto z marketu
-      4 500 zl, budowa 19 min 00 s - lis zawraca w 80% podejsc
+      4 500 zl, budowa 31 s - lis zawraca w 80% podejsc
    9. mur z siatką i drutem kolczastym
-      7 500 zl, budowa 24 min 00 s - lis zawraca w 90% podejsc
+      7 500 zl, budowa 55 s - lis zawraca w 90% podejsc
   10. Fort Kurczakowo: mur, drut kolczasty i reflektory
-      11 000 zl, budowa 30 min 00 s - lis zawraca w 95% podejsc
+      11 000 zl, budowa 1 min 34 s - lis zawraca w 95% podejsc
 
   Plot dziala INACZEJ niz pies: nie wygania lisa z wybiegu, tylko z takim
   prawdopodobienstwem w ogole go nie wpuszcza. Plot i pies licza sie osobno,
@@ -477,11 +477,11 @@
 
   KIEDY WYBUCHA  co minute kostka; szansa rosnie z wielkoscia stada:
                    do 10 ptakow     nigdy
-                   20 ptakow        srednio co 20 h
-                   50 ptakow        srednio co 2 h
-                   100 i wiecej     srednio co 40 min
+                   20 ptakow        srednio co 4.2 h
+                   50 ptakow        srednio co 25 min
+                   100 i wiecej     srednio co 8 min
                  (licza sie dorosle ptaki, kury i koguty). Tak samo, gdy
-                 grasz i gdy nie grasz. Przez pierwsze 30 min nowej fermy
+                 grasz i gdy nie grasz. Przez pierwsze 6.25 min nowej fermy
                  nikt nie choruje.
 
   JAKA RASA      zaraza atakuje JEDNA rase naraz, losowo.
@@ -489,7 +489,7 @@
 
   JAK SIE SZERZY pierwszy ptak (zawsze DOROSLY) choruje od razu, potem
                  zaraza przechodzi na kolejnego zdrowego, NIEZASZCZEPIONEGO
-                 ptaka tej rasy co 60 s - az przejdzie przez cala rase.
+                 ptaka tej rasy co 12.5 s - az przejdzie przez cala rase.
                  Potem wygasa. SZCZEPIONE NIGDY NIE CHORUJA.
 
   PISKLĘTA       ognisko nie zaczyna sie od piskląt, ale pisklę moze
@@ -497,7 +497,7 @@
                  nie rosnie i ZAWSZE pada (panel inkubatora: "Chore -
                  padnie za ...").
 
-  CHORY PTAK     nie znosi. Po 5 minutach pada albo zdrowieje: przezywa
+  CHORY PTAK     nie znosi. Po 1.04167 minutach pada albo zdrowieje: przezywa
                  od 0% do 30% chorych (losowane przy wybuchu, co
                  10%). Ozdrowialy jest odporny do konca zycia. LEKU NIE
                  MA - chorego mozesz sprzedac do McDonalda za 5 zl.
@@ -521,9 +521,9 @@
 
   Czasy w grze sa wziete z natury: kura znosi tyle jaj rocznie co prawdziwa,
   jaja wysiaduje sie 21 dni, pisklę dorasta tyle tygodni co w zyciu. Gra
-  biegnie jednak 48 razy szybciej niz natura (tempo gry). Przy tym tempie
-  leghorn znosi jajko co ok. 39 min 08 s, wyleg trwa 10 h 30 min, a pisklę
-  leghorna dorasta 63 h 00 min. Wszystkie czasy w tej instrukcji i W GRZE
+  biegnie jednak 384 razy szybciej niz natura (tempo gry). Przy tym tempie
+  leghorn znosi jajko co ok. 2 min 02 s, wyleg trwa 32 min 49 s, a pisklę
+  leghorna dorasta 3 h 16 min. Wszystkie czasy w tej instrukcji i W GRZE
   (panele, budowy, "pasza starczy na") sa podane przy zegarku.
 
   Tempo moze zmienic admin gry - wtedy wszystkie czasy w grze skracaja sie
@@ -570,7 +570,7 @@
 
   Kury nie znosza jaj          -> brakuje KOGUTA tej rasy
   Rasa wyszarzona w sklepie    -> za niski poziom kurnika (patrz tabela ras)
-  Jaja znikaja z magazynu      -> gnija po 4 h, albo magazyn jest pelny
+  Jaja znikaja z magazynu      -> gnija po 0.416667 h, albo magazyn jest pelny
   Kury padaja bez ostrzezenia  -> skonczyla sie pasza
   Kury zielenieja i padaja     -> ZARAZA: szczep zdrowe, chore do McDonalda
   Pisklę nie wyrasta           -> brak paszy albo pelny kurnik

@@ -18,20 +18,34 @@ Podręcznik gracza: `PODRECZNIK_GRACZA.txt`. Szczegóły techniczne:
 
 Od 14.1.2 wszystkie przyciski admina są w **Panelu admina** — złoty
 heksagram w kółku obok zębatki (widać go tylko na fermie `000000`).
-Na dole ekranu nie ma już paska przycisków. Panel ma dwie części:
+Na dole ekranu nie ma już paska przycisków. Od 14.2.0 panel ma trzy części:
 
-- **LOKALNIE** (zielone) — ta ferma albo jedna wskazana: +1000 zł,
-  Przywołaj lisa, Wywołaj zarazę, Zabij psa, Dzień / Noc / Dzień-noc auto,
-  Lis na innej fermie, Zaraza na innej fermie, Rzuć urok, Wyślij przelew.
-- **GLOBALNIE** (złote) — wszystkie fermy: tempo gry, godziny dnia i nocy,
-  Wyślij na wszystkie fermy, Zatrzymaj grę globalnie, Zablokuj logowanie,
-  Wyłącz grę.
+- **LOKALNIE** (zielone) — tylko Twoja ferma: +1000 zł, Przywołaj lisa,
+  Wywołaj zarazę, Zabij psa, Dzień / Noc / Dzień-noc auto, Reset PIN-u
+  (moja ferma).
+- **INNA FERMA** (niebieskie) — jedna ferma WYBRANA Z LISTY, potem Tak /
+  Anuluj: Lis na fermę…, Zaraza na fermę…, Przelew na fermę… (z polem
+  „Tytułem”), Urok na fermę… (działa zawsze i przebija szczepienie), Reset
+  PIN-u na fermie….
+- **GLOBALNIE** (złote) — wszystkie fermy, bez wyjątków: tempo gry, godziny
+  dnia i nocy, Wyślij na wszystkie fermy, Zatrzymaj grę globalnie, Zablokuj
+  logowanie, Wyłącz grę, Dzień / Noc / Normalnie na wszystkich fermach, Lis
+  na wszystkie fermy, Zaraza na wszystkie fermy (każda ferma raz; ferma,
+  która wejdzie po ponad 6 h, już jej nie dostanie), przełączniki: Klątwy
+  włączone / wyłączone, Klątwa przebija szczepienie TAK / NIE, Dopłaty ARiMR
+  włączone / wyłączone. Przełączniki i akcje działają OD RAZU (bez „Wyślij na
+  wszystkie fermy”).
 
 Ustawienia całej gry (od 13.8.1) — w Panelu admina, część GLOBALNIE:
-1. **Tempo gry** — „+” / „−” o dokładnie 1, „÷2” / „×2” zaokrąglają do
-   całości (najmniej 1). „Zapisz” tylko chowa zmianę u Ciebie.
+1. **Tempo gry** — tempo całej gry to mnożnik („+” / „−” o 1, „÷2” / „×2”).
+   Od 14.2.0 każda grupa w PRAWDZIWYM czasie (np. „leghorn znosi jajo co
+   4 min”, „kurnik poziom 2 buduje się 10 min”): „+” / „−” o krok, „÷2” /
+   „×2” czas, „Domyślne” (z data/czas.json = Twoje ustawienia z 1.12:
+   ×384 i grupy 2,4 / 1,2 / 0,6). Zmiana tempa całej gry zmienia wszystkie
+   czasy razem. „Zapisz” tylko chowa zmianę u Ciebie.
 2. **Godziny dnia i nocy** — według słońca albo stałe godziny (czas
-   polski, dzień musi obejmować południe). Też tylko szkic.
+   polski, dzień musi obejmować południe; według słońca godziny są
+   wyszarzone). Też tylko szkic.
 3. **Wyślij na wszystkie fermy** — dopiero ten przycisk wysyła tempo
    i godziny wszystkim. Gracze w grze dostają zmianę w ciągu 15 s,
    pozostali przy następnym wejściu (zanim gra nadrobi ich nieobecność).
