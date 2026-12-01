@@ -34,6 +34,8 @@ przechodzi na następny wieczór):
 6. PS1 psy w sklepie wg poziomu kurnika (1, 2, 3, 6, 8), „Oddaj psa do
    schroniska”.
 7. NZ1 unikalne nazwy ferm.
+7b. OS1 statystyki ras i psów w panelu osiągnięć (czas zegara wg tempa),
+    obecny pies opisany.
 8. TG1 suwaki tempa w czasie zegara (najpierw odczyt AKTUALNYCH ustawień
    admina z bazy = domyślne), przycisk „Domyślne”.
 9. BB1 czasy budowy 10 min ... 6 h, płot połowa (załatwia PL1b).
@@ -193,6 +195,20 @@ SIM1. (właściciel 1.12, 19:00, NASTĘPNE WDROŻENIE - nie dziś) SYMULACJE
     i bez), sprawdzić, czy da się ją przejść od startu, gdzie gracz
     bankrutuje i co go zabija (lis, zaraza, pasza, ceny). Raport +
     propozycje zmian liczb do akceptacji. Właściciel też testuje ręcznie.
+
+OS1. [P1] (właściciel 1.12, 19:15, DZIŚ) STATYSTYKI W PANELU OSIĄGNIĘĆ.
+    Dziś gra opisuje tylko NASTĘPNEGO psa do kupienia, a o psie, którego
+    mamy, nic (zrzut: kurnik pokazuje „duży agresywny kundel... 60%”, a
+    posiadany to „mały tchórzliwy kundel” bez opisu).
+    - Panel osiągnięć, przy każdej odkrytej rasie kur: jak często znosi
+      jajo, cena jaja, wysiadywanie, dorastanie, jedzenie paszy itd. -
+      w CZASIE ZEGARA przeliczonym wg aktualnie ustawionego tempa gry.
+    - Na samym dole PSY: każdy pies, którego gracz miał / ma, z dokładnymi
+      statystykami (co ile s rzuca się na lisa, szansa ugryzienia,
+      ucieczka tchórza, ile żyje, ograniczenia - np. w nocy śpi) i
+      oznaczeniem „Twój pies” przy obecnym. Jak zdobyty (kupiony kiedy).
+    - Obrazki psów na razie obecne ikonki (później do wymiany - P2/P3).
+    - Te same statystyki psa w sklepie (PS1) przy każdym psie.
 
 WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
