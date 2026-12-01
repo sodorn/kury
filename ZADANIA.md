@@ -33,8 +33,8 @@ przechodzi na następny wieczór):
 4. PA1 panel admina: LOKALNIE / INNA FERMA / GLOBALNIE, wybór fermy
    z listy wszędzie; PT1 tytuł przelewu admina.
 5. LS1 sprawdzić lisa przy płocie, naprawić, jeśli źle losuje.
-6. PS1 psy w sklepie wg poziomu kurnika (1, 2, 3, 6, 8), „Oddaj psa do
-   schroniska”.
+6. PS1 psy w sklepie, nowy pies co drugi poziom kurnika (1-2, 3-4, 5-6,
+   7-8, 9-10), portrety psów, „Oddaj psa do schroniska”.
 7. NZ1 unikalne nazwy ferm.
 7b. OS1 statystyki ras i psów w panelu osiągnięć (czas zegara wg tempa),
     obecny pies opisany.
@@ -175,8 +175,15 @@ PS1. [P1] (właściciel 1.12, 18:50, DZIŚ) PSY W SKLEPIE, POZIOM PSA ZALEŻY
       pies wyszarzony (z napisem, od którego poziomu).
     - Każdego dostępnego psa można kupić od razu (bez kupowania
       słabszych). Brak psa też jest OK.
-    - Kurnik (poziom 1-10) -> pies: stary głuchy kundel 1, mały tchórzliwy
-      kundel 2, duży agresywny kundel 3, owczarek niemiecki 6, kangal 8.
+    - ZMIANA 20:34 - nowy pies CO DRUGI poziom kurnika (1-10):
+      kurnik 1-2 -> stary głuchy kundel; 3-4 -> mały tchórzliwy kundel;
+      5-6 -> duży agresywny kundel; 7-8 -> owczarek niemiecki; 9-10 ->
+      kangal. (Zastępuje wersję 18:50: 1, 2, 3, 6, 8.)
+    - PORTRETY PSÓW (właściciel 1.12, 20:34, Drive folder
+      1TV1jbBJmBMzSjnwzojAbE6UmoDeA6325): 5 obrazów 2048x2048, styl jak
+      portrety kur - sprawdzone OK. Plik „Gemini_Generated_Image_uujy…”
+      = kangal. Wstawić jako WebP 720 q82 (assets/portraits/
+      <pies>_portret.webp) - w sklepie (PS1) i w panelu osiągnięć (OS1).
     - Pies umrze -> kupujesz w sklepie dowolnego dostępnego (np. od razu
       owczarka przy kurniku 6+).
     - (19:00) „ODDAJ PSA DO SCHRONISKA” (Tak / Anuluj) - za darmo, bez
