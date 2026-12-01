@@ -119,11 +119,11 @@ static func _step(state: FarmState, step: float, out: Dictionary, loss_budget: i
 	if state.feed > 0.0:
 		out["hatched"] = int(out["hatched"]) + _advance_incubator(state, step * float(f["inkubacja"]))
 		out["grown_up"] = int(out["grown_up"]) + _advance_chicks(state, step * float(f["dorastanie"]))
-	out["rotted"] = int(out["rotted"]) + _advance_corpses(state, step)
+	out["rotted"] = int(out["rotted"]) + _advance_corpses(state, step * float(f.get("zwloki", 1.0)))
 	_corpses_spread(state, step * float(f.get("zwloki", 1.0)), out, loss_budget)
 	_advance_construction(state, step * float(f["budowy"]), out)
-	# 14.2.5: zycie psa liczy sie ZEGAREM (godziny), bez tempa gry.
-	_advance_dog(state, step, out)
+	# 14.2.6: zycie psa w czasie natury (tempo gry x grupa "pies").
+	_advance_dog(state, step * float(f["pies"]), out)
 	# Jaja starzeja sie niezaleznie od tego, czy stado jeszcze zyje — stad
 	# miejsce PRZED wyjsciem dla pustej farmy nizej.
 	_advance_egg_spoilage(state, step * float(f["psucie"]), out)

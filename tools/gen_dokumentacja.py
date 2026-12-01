@@ -375,10 +375,11 @@ OPISY_ROZ = {
                              "FarmState.dog_damage, Simulation"),
     "pies[].obrazenia_max": ("pkt", "Najmocniejsze ugryzienie (losowo rowno z przedzialu).",
                              "FarmState.dog_damage"),
-    "pies[].zyje_min_h": ("h ZEGARA", "14.2.5: najkrotsze zycie psa w prawdziwych godzinach (bez tempa). "
-                          "Losowane przy zakupie rozkladem Gaussa (srodek przedzialu).", "FarmState.roll_dog_life"),
-    "pies[].zyje_max_h": ("h ZEGARA", "Najdluzsze zycie psa w godzinach. Po nim pies umiera (Simulation._advance_dog).",
-                          "FarmState.roll_dog_life"),
+    "pies[].zyje_min": ("czas", "14.2.6: najkrotsze zycie psa, np. \"7 d zegara\" = 7 dni zegara przy "
+                        "DOMYSLNYM tempie (tempo gry i grupa pies skracaja / wydluzaja). Losowane przy zakupie "
+                        "rozkladem Gaussa (srodek przedzialu).", "FarmState.roll_dog_life"),
+    "pies[].zyje_max": ("czas", "Najdluzsze zycie psa. Po nim pies umiera (Simulation._advance_dog).",
+                        "FarmState.roll_dog_life"),
 }
 
 

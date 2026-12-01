@@ -150,7 +150,9 @@ static func disease_size_factor(flock: int) -> float:
 ## Zwraca czas natury (mnozony dalej przez tempo grupy "lis").
 static func fox_real_floor(key: String, default_real: float) -> float:
 	var fox: Dictionary = GameData.balance().get("fox", {})
-	return maxf(0.0, float(fox.get(key, default_real))) * Czas.factor("lis")
+	# 14.2.6: sekundy zegara przy DOMYSLNYM tempie - zmiana tempa przesuwa tez
+	# te granice (wszystkie czasy gry ida z tempem).
+	return maxf(0.0, float(fox.get(key, default_real))) * Czas.default_factor("lis")
 
 
 ## Odstep miedzy kostkami lisa (czas natury): z czas.json (razy kary
@@ -818,7 +820,7 @@ func roll_dog_life() -> void:
 	if ups.is_empty():
 		return
 	var cfg: Dictionary = ups[mini(dog_level, ups.size()) - 1]
-	# 14.2.5: sekundy ZEGARA (data: zyje_min_h / zyje_max_h w godzinach).
+	# 14.2.6: czas natury (data: "X d zegara"), na zegarku / tempo grupy "pies".
 	var low := float(cfg.get("life_seconds_min", 864000.0))
 	var high := maxf(low, float(cfg.get("life_seconds_max", 864000.0)))
 	dog_life = clampf(randfn((low + high) / 2.0, maxf(1.0, (high - low) / 4.0)), low, high)

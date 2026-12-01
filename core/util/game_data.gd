@@ -11,7 +11,7 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "14.2.5"
+const VERSION := "14.2.6"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
@@ -109,7 +109,8 @@ static func apply_czas(bal: Dictionary, breeds_list: Array, cfg: Dictionary) -> 
 	var psucie: Dictionary = cfg.get("psucie", {})
 	economy["egg_spoil_seconds"] = _need(psucie, "jaja_psuja_sie_po", "psucie", problems)
 	# 13.8.0 (A6): zwloki leza czas ZEGARA (doba), bez tempa - do pochowania lopata.
-	hunger["corpse_seconds"] = _need(psucie, "zwloki_leza_na_zegarku", "psucie", problems)
+	# 14.2.6: zwloki z glodu znikaja po czasie NATURY (grupa zwloki).
+	hunger["corpse_seconds"] = _need(psucie, "zwloki_leza_na_zegarku", "psucie", problems, "zwloki")
 	var lis: Dictionary = cfg.get("lis", {})
 	var fox: Dictionary = bal.get_or_add("fox", {})
 	fox["roll_seconds"] = _need(lis, "losowanie_co", "lis", problems)
@@ -233,9 +234,10 @@ static func apply_upgrades(bal: Dictionary, file: Dictionary) -> Array[String]:
 				"quit_after": maxf(0.0, float(lv.get("tchorzy_po_s", 0))),
 				"damage_min": maxi(1, int(lv.get("obrazenia_min", 5))),
 				"damage_max": maxi(1, int(lv.get("obrazenia_max", 5))),
-				# 14.2.5 (wlasciciel 1.12): zycie psa w GODZINACH ZEGARA, bez tempa.
-				"life_seconds_min": maxf(1.0, float(lv.get("zyje_min_h", 24)) * 3600.0),
-				"life_seconds_max": maxf(1.0, float(lv.get("zyje_max_h", 24)) * 3600.0),
+				# 14.2.6: zycie psa w CZASIE NATURY ("X d zegara" = dni zegara przy
+				# domyslnym tempie); tempo gry i grupa "pies" je skracaja / wydluzaja.
+				"life_seconds_min": maxf(1.0, Czas.parse_for("pies", lv.get("zyje_min", "1 d zegara"))),
+				"life_seconds_max": maxf(1.0, Czas.parse_for("pies", lv.get("zyje_max", "1 d zegara"))),
 				# 14.2.0 (PS1): od ktorego poziomu kurnika (1-10) pies jest w sklepie.
 				"coop_from": maxi(1, int(lv.get("kurnik_od", 1))),
 			})

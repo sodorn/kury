@@ -2503,7 +2503,9 @@ func call_paruvex() -> bool:
 		Events.notice.emit(tr("HINT_PARUVEX_NOTHING"))
 		return false
 	var cfg: Dictionary = GameData.balance().get("paruvex", {})
-	var wait := randf_range(float(cfg.get("arrive_min", 600.0)), float(cfg.get("arrive_max", 1800.0)))
+	# 14.2.6: czas dojazdu idzie z tempem (sekundy zegara przy domyslnym tempie).
+	var wait := randf_range(float(cfg.get("arrive_min", 600.0)), float(cfg.get("arrive_max", 1800.0))) \
+			* Czas.default_factor("zwloki") / maxf(0.000001, Czas.factor("zwloki"))
 	state.paruvex_eta = Time.get_unix_time_from_system() + wait
 	Events.notice.emit(tr("HINT_PARUVEX_CALLED") % NumberFormat.duration(wait))
 	journal(tr("JOURNAL_PARUVEX_CALLED"))
@@ -2650,8 +2652,8 @@ func dog_stats_text(level: int) -> String:
 	if quit > 0:
 		lines.append(tr("DOG_STAT_QUIT") % [quit, NumberFormat.amount_only(float(dog.get("quit_after", 0)))])
 	lines.append(tr("DOG_STAT_LIFE") % [
-		NumberFormat.duration(float(dog.get("life_seconds_min", 0))),
-		NumberFormat.duration(float(dog.get("life_seconds_max", 0)))])
+		NumberFormat.duration(Czas.to_real("pies", float(dog.get("life_seconds_min", 0)))),
+		NumberFormat.duration(Czas.to_real("pies", float(dog.get("life_seconds_max", 0))))])
 	lines.append(tr("DOG_STAT_NIGHT"))
 	lines.append(tr("DOG_STAT_FROM") % [dog_coop_from(level), NumberFormat.money(float(dog.get("price", 0)))])
 	return "\n".join(lines)

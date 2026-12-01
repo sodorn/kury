@@ -54,7 +54,10 @@ def tempo(group: str) -> float:
 
 
 def real(group: str, nature) -> float:
-    """Czas natury -> sekundy zegara przy tempie z pliku."""
+    """Czas natury -> sekundy zegara przy tempie z pliku. "X zegara" (14.2.0)
+    to juz czas zegara przy tempie z pliku."""
+    if "zegar" in str(nature):
+        return parse(nature)
     return parse(nature) / tempo(group)
 
 
@@ -84,7 +87,7 @@ def legacy_time_keys(bal: dict) -> dict:
     eco["chick_feed_multiplier"] = float(p["piskle_czesc_porcji"])
     hun["grace_minutes"] = real("pasza", p["glod_karencja"]) / 60.0
     hun["death_interval_seconds"] = real("pasza", p["glod_padniecie_co"])
-    hun["corpse_seconds"] = parse(c["psucie"]["zwloki_leza_na_zegarku"])
+    hun["corpse_seconds"] = real("zwloki", c["psucie"]["zwloki_leza_na_zegarku"])
     eco["egg_spoil_hours"] = real("psucie", c["psucie"]["jaja_psuja_sie_po"]) / 3600.0
     lis = c["lis"]
     fox["roll_minutes"] = real("lis", lis["losowanie_co"]) / 60.0
@@ -150,8 +153,8 @@ def apply_upgrades(bal: dict, plik: dict) -> dict:
          "damage_min": int(lv["obrazenia_min"]), "damage_max": int(lv["obrazenia_max"]),
          "deaf_chance": float(lv["nie_slyszy_proc"]) / 100.0,
          "quit_chance": float(lv["tchorzy_proc"]) / 100.0, "quit_after": float(lv["tchorzy_po_s"]),
-         "life_days_min": float(lv["zyje_min_h"]) / 24.0,
-         "life_days_max": float(lv["zyje_max_h"]) / 24.0}
+         "life_days_min": real("pies", lv["zyje_min"]) / 86400.0,
+         "life_days_max": real("pies", lv["zyje_max"]) / 86400.0}
         for lv in plik["pies"]]
     return bal
 

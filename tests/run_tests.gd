@@ -139,7 +139,12 @@ func _legacy_time() -> void:
 	bal["hunger"]["grace_seconds"] = 180.0
 	bal["hunger"]["death_interval_seconds"] = 50.0
 	# 13.8.0 (A6): zwloki leza czas ZEGARA - jak w prawdziwych danych.
-	bal["hunger"]["corpse_seconds"] = 86400.0
+	# 14.2.6: corpse_seconds w czasie natury (grupa zwloki).
+	bal["hunger"]["corpse_seconds"] = 86400.0 * s
+	# 14.2.6: granice lisa licza sie przy domyslnym tempie z pliku - dawne
+	# testy (tempo 48) ich nie znaja.
+	bal["fox"]["min_roll_real_seconds"] = 0.0
+	bal["fox"]["min_comeback_real_seconds"] = 0.0
 	bal["fox"]["roll_seconds"] = 3600.0 * s
 	bal["fox"]["grace_seconds"] = 1800.0 * s
 	bal["fox"]["comeback_min_seconds"] = 120.0 * s
@@ -764,7 +769,8 @@ func _test_hunger() -> void:
 	# Zwloki znikaja po czasie rozkladu.
 	var rotting := _fresh_state(["leghorn"], 100.0)
 	rotting.corpses.append(Corpse.create("leghorn", run.get_center()))
-	var total := rotting.corpses[0].total_seconds()
+	# 14.2.6: rozklad w czasie natury (grupa zwloki) - na zegarku / tempo.
+	var total := rotting.corpses[0].total_seconds() / Czas.factor("zwloki")
 	# 13.8.0: rozklad liczy sie zegarem (Simulation.advance, nie _advance).
 	rotting.chickens.clear()
 	Simulation.advance(rotting, total * 0.5)
@@ -1791,15 +1797,16 @@ func _test_v138_rules() -> void:
 			"Z3: chore pisklę przetrwa zapis")
 	# --- A6: zwloki leza doba zegara, lopata chowa wszystkie ---
 	var cz: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/czas.json"))
-	_check(is_equal_approx(Czas.parse(cz["psucie"]["zwloki_leza_na_zegarku"]), 86400.0), "A6: zwloki leza dobe")
+	_check(is_equal_approx(Czas.parse_for("zwloki", cz["psucie"]["zwloki_leza_na_zegarku"]),
+			86400.0 * Czas.default_factor("zwloki")), "A6: zwloki leza dobe (zegar przy domyslnym tempie)")
 	var trup := _fresh_state([], 10.0)
 	# 14.2.0 (ZW1): same znikaja tylko zwloki z glodu.
 	trup.corpses.append(Corpse.create("leghorn", Vector2(300, 1200), "hunger"))
-	var limit := float(GameData.balance()["hunger"]["corpse_seconds"])
+	var limit := float(GameData.balance()["hunger"]["corpse_seconds"]) / Czas.factor("zwloki")
 	Simulation.advance(trup, limit - 2.0)
 	var still := trup.corpses.size() == 1
 	Simulation.advance(trup, 4.0)
-	_check(still and trup.corpses.is_empty(), "A6: zwloki znikaja po czasie ZEGARA, bez tempa")
+	_check(still and trup.corpses.is_empty(), "A6: zwloki z glodu znikaja po swoim czasie")
 	trup.corpses.append(Corpse.create("leghorn", Vector2(300, 1200), "fox"))
 	trup.corpses.append(Corpse.create("brahma", Vector2(400, 1200), "disease"))
 	Game.state = trup
@@ -1893,18 +1900,27 @@ func _test_v138_rules() -> void:
 	_check((SaveGame.from_dict(stary_zapis)["state"] as FarmState).tutorial_seen,
 			"B3: stare fermy nie dostaja samouczka")
 	# --- 13.8.2 (L2): lis przy tempie 384 ---
+	# 14.2.6: granice lisa (20 min / 2 min) przy DOMYSLNYM tempie; tempo je przesuwa.
 	var hist_save := Czas.history()
-	Czas.set_history([{"od": 0.0, "tempo_gry": 384.0, "tempo": _ones()}], false)
+	var fox_cfg: Dictionary = GameData.balance()["fox"]
+	var fox_floor_backup := [fox_cfg.get("min_roll_real_seconds"), fox_cfg.get("min_comeback_real_seconds")]
+	fox_cfg["min_roll_real_seconds"] = 1200.0
+	fox_cfg["min_comeback_real_seconds"] = 120.0
+	Czas.set_history([Czas.file_settings()], false)
 	var lis_fast := _fresh_state(["leghorn"], 10.0)
 	_check(FarmState.fox_roll_floor(172800.0) / Czas.factor("lis") >= 1199.0,
-			"L2: przy tempie 384 kostka lisa nie czesciej niz co 20 min zegara")
+			"L2: przy domyslnym tempie kostka lisa nie czesciej niz co 20 min zegara")
 	var cb_min := INF
 	for i in 200:
 		cb_min = minf(cb_min, lis_fast.roll_fox_comeback() / Czas.factor("lis"))
 	_check(cb_min >= 119.0, "L2: wygoniony lis wraca najwczesniej po 2 min zegara (%.0f s)" % cb_min)
-	Czas.set_history([{"od": 0.0, "tempo_gry": 48.0, "tempo": _ones()}], false)
-	_check(is_equal_approx(FarmState.fox_roll_floor(172800.0), 172800.0),
-			"L2: przy tempie 48 kostka lisa bez zmian (co 1 h zegara)")
+	var szybsza := Czas.file_settings()
+	szybsza["tempo_gry"] = float(szybsza["tempo_gry"]) * 2.0
+	Czas.set_history([szybsza], false)
+	_check(absf(FarmState.fox_roll_floor(1.0) / Czas.factor("lis") - 600.0) < 1.0,
+			"14.2.6: 2 x szybsza gra - granica lisa 10 min zegara")
+	fox_cfg["min_roll_real_seconds"] = fox_floor_backup[0]
+	fox_cfg["min_comeback_real_seconds"] = fox_floor_backup[1]
 	Czas.set_history(hist_save, false)
 	# Wygoniony z krzakow wraca na pewno tylko raz; przegnany psem - wcale.
 	var poke := _fresh_state(["leghorn"], 10.0)
@@ -2215,8 +2231,9 @@ func _test_v13_basics() -> void:
 		if p.dog_quit_left >= 0.0:
 			tchorz += 1
 			_check(is_equal_approx(p.dog_quit_left, 3.0), "tchorz ucieka po 3 s")
-	_check(gluchy > 200 and gluchy < 300, "gluchy kundel nie slyszy w ~25%% wizyt (%d/1000)" % gluchy)
-	_check(tchorz > 150 and tchorz < 250, "tchorzliwy kundel ucieka w ~20%% wizyt (%d/1000)" % tchorz)
+	# 14.2.6: gluchy nie slyszy w polowie wizyt, tchorz ucieka w 35%.
+	_check(gluchy > 430 and gluchy < 570, "gluchy kundel nie slyszy w ~50%% wizyt (%d/1000)" % gluchy)
+	_check(tchorz > 290 and tchorz < 410, "tchorzliwy kundel ucieka w ~35%% wizyt (%d/1000)" % tchorz)
 	for lv in [3, 4, 5]:
 		p.set_building_level("dog", lv)
 		var zawsze := true
@@ -2247,8 +2264,9 @@ func _test_v13_basics() -> void:
 		Simulation._fox_arrives(t, out, 1 << 30, true)
 		terier_max = maxi(terier_max, int(out["fox_took"]))
 		terier_zabil += int(out.get("fox_killed", 0))
-	_check(terier_max <= 1 and terier_zabil == 130,
-			"przy kangalu lis bierze najwyzej 1 kure i zawsze ginie (%d, %d/130)" % [terier_max, terier_zabil])
+	# 14.2.6: kangal rzuca sie co 1 s (bylo 0,2 s) - lis zdazy wziac pare kur.
+	_check(terier_max <= 6 and terier_zabil == 130,
+			"przy kangalu lis bierze najwyzej kilka kur i zawsze ginie (%d, %d/130)" % [terier_max, terier_zabil])
 	# 13.0.5 (wlasciciel 27.11): psy redukuja straty srednio o ok. 50, 65,
 	# 80, 90% i prawie calkiem. Stado 30, 600 wizyt na psa, bez rzezi.
 	var straty := []
@@ -2269,7 +2287,8 @@ func _test_v13_basics() -> void:
 			suma_strat += int(out["fox_took"])
 		straty.append(suma_strat / 600.0)
 	cfg_lisa["massacre_chance"] = rzez
-	var cele := [0.0, 0.42, 0.57, 0.72, 0.84, 0.9]
+	# 14.2.6 (wlasciciel 2.12): kundle slabe, kazdy kolejny pies wyraznie lepszy.
+	var cele := [0.0, 0.0, 0.1, 0.3, 0.6, 0.8]
 	for lv in range(1, 6):
 		var redukcja := 1.0 - float(straty[lv]) / float(straty[0])
 		_check(redukcja >= cele[lv] and redukcja > 1.0 - float(straty[lv - 1]) / float(straty[0]) - 0.001,
@@ -2297,38 +2316,40 @@ func _test_v13_basics() -> void:
 
 	# Pies: zycie losowane z przedzialu, po nim pies umiera.
 	var dogs: Array = GameData.balance()["buildings"]["dog"]["upgrades"]
-	# 14.2.5: zycie psa w GODZINACH ZEGARA, bez tempa.
-	var godz := func(dog: Dictionary, key: String) -> float:
-		return float(dog[key]) / 3600.0
-	_check(is_equal_approx(godz.call(dogs[0], "life_seconds_min"), 24.0) and is_equal_approx(godz.call(dogs[0], "life_seconds_max"), 72.0)
-			and is_equal_approx(godz.call(dogs[2], "life_seconds_min"), 168.0) and is_equal_approx(godz.call(dogs[2], "life_seconds_max"), 384.0)
-			and is_equal_approx(godz.call(dogs[3], "life_seconds_min"), 120.0) and is_equal_approx(godz.call(dogs[3], "life_seconds_max"), 216.0)
-			and is_equal_approx(godz.call(dogs[4], "life_seconds_min"), 144.0) and is_equal_approx(godz.call(dogs[4], "life_seconds_max"), 288.0),
-			"14.2.5: stary kundel 1-3 dni, kundle 7-16, owczarek 5-9, kangal 6-12 (godziny zegara)")
+	# 14.2.6: zycie psa w dniach zegara przy DOMYSLNYM tempie, z tempem gry.
+	var dni_zegara := func(dog: Dictionary, key: String) -> float:
+		return float(dog[key]) / Czas.default_factor("pies") / 86400.0
+	_check(is_equal_approx(dni_zegara.call(dogs[0], "life_seconds_min"), 1.0) and is_equal_approx(dni_zegara.call(dogs[0], "life_seconds_max"), 3.0)
+			and is_equal_approx(dni_zegara.call(dogs[2], "life_seconds_min"), 7.0) and is_equal_approx(dni_zegara.call(dogs[2], "life_seconds_max"), 16.0)
+			and is_equal_approx(dni_zegara.call(dogs[3], "life_seconds_min"), 5.0) and is_equal_approx(dni_zegara.call(dogs[3], "life_seconds_max"), 9.0)
+			and is_equal_approx(dni_zegara.call(dogs[4], "life_seconds_min"), 6.0) and is_equal_approx(dni_zegara.call(dogs[4], "life_seconds_max"), 12.0),
+			"14.2.6: stary kundel 1-3 dni, kundle 7-16, owczarek 5-9, kangal 6-12 (dni zegara, domyslne tempo)")
 	var poza := 0
 	for i in 400:
 		var d := FarmState.new()
 		d.set_building_level("dog", 3)
-		if d.dog_life < 168.0 * 3600.0 or d.dog_life > 384.0 * 3600.0:
+		if d.dog_life < float(dogs[2]["life_seconds_min"]) - 1.0 or d.dog_life > float(dogs[2]["life_seconds_max"]) + 1.0:
 			poza += 1
 	_check(poza == 0, "kundel: zycie w przedziale")
 	var pies := _fresh_state(["leghorn"], 100000.0)
 	pies.set_building_level("dog", 4)
 	pies.dog_age = pies.dog_life - 5.0
 	var wynik := _advance(pies, 30.0)
-	_check(pies.dog_level == 0 and int(wynik.get("dog_died", 0)) == 4, "po swoim czasie (zegar) pies umiera")
-	var szybko := _fresh_state(["leghorn"], 100000.0)
-	szybko.set_building_level("dog", 4)
-	szybko.dog_age = szybko.dog_life - 100.0
-	_advance(szybko, 30.0)
-	_check(szybko.dog_level == 4, "14.2.5: tempo gry nie skraca zycia psa")
+	_check(pies.dog_level == 0 and int(wynik.get("dog_died", 0)) == 4, "po swoim czasie pies umiera")
 	var z11 := SaveGame.to_dict(_with_dog())
 	z11["version"] = 11
 	z11["dog_life"] = 1000.0
 	z11["dog_age"] = 500.0
 	var po12: FarmState = SaveGame.from_dict(z11)["state"]
-	_check(po12.dog_life > 3600.0 and absf(po12.dog_age / po12.dog_life - 0.5) < 0.01,
-			"migracja 12: pies dostaje zycie w godzinach, zachowuje polowe przezytego")
+	_check(absf(po12.dog_age / po12.dog_life - 0.5) < 0.01 and po12.dog_life > 86400.0,
+			"migracja 11 -> 13: pies zachowuje polowe przezytego zycia")
+	var z12 := SaveGame.to_dict(_with_dog())
+	z12["version"] = 12
+	z12["dog_life"] = 3600.0
+	z12["dog_age"] = 1800.0
+	var po13: FarmState = SaveGame.from_dict(z12)["state"]
+	_check(is_equal_approx(po13.dog_life, 3600.0 * Czas.default_factor("pies")),
+			"migracja 12 -> 13: zycie psa z zegara na czas natury")
 	var zapis := SaveGame.from_dict(SaveGame.to_dict(_with_dog()))
 	_check(zapis.has("state") and (zapis["state"] as FarmState).dog_life > 0.0, "zycie psa w zapisie")
 
@@ -2385,7 +2406,7 @@ func _test_v13_basics() -> void:
 		var hp_d := hp_stan.dog_damage()
 		hp_kmin = mini(hp_kmin, hp_d)
 		hp_kmax = maxi(hp_kmax, hp_d)
-	_check(hp_kmin == 8 and hp_kmax == 14, "kundel gryzie za 8..14 (%d..%d)" % [hp_kmin, hp_kmax])
+	_check(hp_kmin == 3 and hp_kmax == 6, "14.2.6: stary kundel gryzie za 3..6 (%d..%d)" % [hp_kmin, hp_kmax])
 	_check(hp_stan.dog_kill_chance() == 0.0, "kundel nie zagryza - lis ucieka")
 	hp_stan.set_building_level("dog", 4)
 	hp_kmin = 99
@@ -3055,8 +3076,8 @@ func _test_time_system() -> void:
 	_check(is_equal_approx(Czas.parse_for("budowy", "10 min zegara"), 600.0 * Czas.default_factor("budowy")),
 			"14.2.0: '10 min zegara' = 10 min przy domyslnym tempie")
 	var first_up: Dictionary = GameData.balance()["buildings"]["coop"]["upgrades"][0]
-	_check(absf(Czas.to_real("budowy", float(first_up.get("build_seconds", 0.0))) - 600.0) < 1.0,
-			"14.2.0 (BB1): kurnik poz. 2 buduje sie 10 min przy domyslnym tempie")
+	_check(absf(Czas.to_real("budowy", float(first_up.get("build_seconds", 0.0))) - 300.0) < 1.0,
+			"14.2.6: kurnik poz. 2 buduje sie 5 min przy domyslnym tempie")
 	# Dalej mechanika na dawnym tempie 48 i grupach 1 (podmiana pliku w pamieci).
 	GameData._czas["tempo_gry"] = 48.0
 	GameData._czas["tempo"] = _ones()
@@ -4449,11 +4470,14 @@ func _test_construction() -> void:
 			_check(not names.has(nazwa), "%s: nazwa '%s' sie nie powtarza" % [id, nazwa])
 			names[nazwa] = true
 			var m := float(u.get("build_seconds", 0)) / _scale() / 60.0
-			var want: float = [10.0, 20.0, 45.0, 90.0, 180.0, 300.0, 480.0, 840.0, 1440.0][i]
-			_check(is_equal_approx(m, want), "14.2.0 (BB1): %s poziom %d buduje sie %.0f min (%.1f)" % [id, i + 2, want, m])
-			_check(m > last, "%s poziom %d buduje sie dluzej niz poprzedni" % [id, i + 2])
+			# 14.2.6: kazdy poziom co najmniej 1,8 x dluzej i drozej niz poprzedni.
+			_check(m >= last * 1.79, "14.2.6: %s poziom %d buduje sie wyraznie dluzej (%.1f min)" % [id, i + 2, m])
+			if i > 0:
+				_check(float(u.get("price", 0)) >= float((ups[i - 1] as Dictionary).get("price", 0)) * 2.0,
+						"14.2.6: %s poziom %d co najmniej 2 x drozszy" % [id, i + 2])
 			last = m
-		_check(is_equal_approx(float(ups[-1].get("build_seconds", 0)) / _scale() / 3600.0, 24.0), "%s: ostatnia rozbudowa doba" % id)
+		var first_m := float(ups[0].get("build_seconds", 0)) / _scale() / 60.0
+		_check(first_m <= 5.01 and float(ups[0].get("price", 0)) <= 300.0, "14.2.6: %s - pierwsza rozbudowa tania i szybka" % id)
 
 	Game.new_game()
 	var state := Game.state
@@ -4590,7 +4614,10 @@ func _test_corpse_plague() -> void:
 	Game.state.corpses.append(Corpse.create("leghorn", Vector2.ZERO, "disease"))
 	Game.state.corpses.append(Corpse.create("leghorn", Vector2.ZERO, "hunger"))
 	var t0 := Time.get_unix_time_from_system()
+	var hist_p := Czas.history()
+	Czas.set_history([Czas.file_settings()], false)
 	_check(Game.call_paruvex(), "A13: telefon do Janusza")
+	Czas.set_history(hist_p, false)
 	var eta := Game.state.paruvex_eta - t0
 	_check(eta >= 599.0 and eta <= 1801.0, "A13: przyjazd za 10-30 min (%.0f s)" % eta)
 	_check(not Game.call_paruvex(), "A13: drugi telefon nic nie zamawia")
