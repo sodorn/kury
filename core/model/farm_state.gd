@@ -292,6 +292,9 @@ var dog_level: int = 0
 ## zyje_dni_min..max z data/rozbudowy.json).
 var dog_age: float = 0.0
 var dog_life: float = 0.0
+## 14.2.0 (OS1): psy, ktore gracz kiedykolwiek mial (poziomy 1-5) - do
+## statystyk w panelu osiagniec.
+var dogs_owned: Array[int] = []
 ## Czy gracz widzial juz ekran powitalny. Dzieki temu pokazuje sie raz,
 ## takze komus, kto zalozyl farme przed jego dodaniem.
 var intro_seen: bool = false

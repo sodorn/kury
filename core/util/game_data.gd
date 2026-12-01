@@ -227,6 +227,8 @@ static func apply_upgrades(bal: Dictionary, file: Dictionary) -> Array[String]:
 				"damage_max": maxi(1, int(lv.get("obrazenia_max", 5))),
 				"life_seconds_min": maxf(1.0, Czas.parse(lv.get("zyje_min", "10 d"))),
 				"life_seconds_max": maxf(1.0, Czas.parse(lv.get("zyje_max", "10 d"))),
+				# 14.2.0 (PS1): od ktorego poziomu kurnika (1-10) pies jest w sklepie.
+				"coop_from": maxi(1, int(lv.get("kurnik_od", 1))),
 			})
 	return problems
 

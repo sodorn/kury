@@ -154,10 +154,9 @@ func _check_dog_offer(panel: Control) -> void:
 		if button.text.contains(tr("PANEL_GUARD_SLIDE").split(" za")[0]) and plot < 0:
 			plot = index
 		index += 1
-	_check(pies >= 0, "jest przycisk zakupu psa: %s" % "; ".join(teksty))
+	# 14.2.0 (PS1): psa nie kupuje sie juz w kurniku - jest w sklepie.
+	_check(pies < 0, "14.2.0: w kurniku nie ma juz zakupu psa: %s" % "; ".join(teksty))
 	_check(plot >= 0, "jest przycisk zakupu plotu")
-	if pies >= 0 and plot >= 0:
-		_check(pies < plot, "pies stoi przed plotem (tanszy)")
 	# Szukamy NIEPODSTAWIONYCH wzorcow, a nie samego znaku procenta — napis
 	# o plocie slusznie zawiera "60%".
 	for tekst in teksty:
@@ -178,8 +177,8 @@ func _check_dog_offer(panel: Control) -> void:
 	var opis := " | ".join(opisy)
 	var nastepny := String(Game.state.upgrade_entry("coop").get("name", ""))
 	_check(opis.contains(nastepny), "nad suwakiem widac nazwe nastepnego kurnika '%s' (%s)" % [nastepny, opis])
-	_check(opis.contains(_first_name("dog")) and opis.contains(_first_name("guard")),
-			"nad suwakami widac nazwe psa i plotu z pliku rozbudow (%s)" % opis)
+	_check(opis.contains(_first_name("guard")),
+			"nad suwakiem widac nazwe plotu z pliku rozbudow (%s)" % opis)
 	_shot("panel_kurnik_suwaki.png")
 
 

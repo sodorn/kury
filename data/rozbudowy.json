@@ -68,10 +68,10 @@
 		{"poziom": 9, "nazwa": "Fort Kurczakowo: mur, drut kolczasty i reflektory", "cena": 11000, "budowa": "24 h",  "lis_zawraca_proc": 95}
 	],
 	"pies": [
-		{"poziom": 1, "nazwa": "stary głuchy kundel", "cena": 100, "probuje_co_s": 4, "przegania_proc": 50, "obrazenia_min": 8, "obrazenia_max": 14, "zagryza_proc": 0, "nie_slyszy_proc": 25, "tchorzy_proc": 0, "tchorzy_po_s": 0, "zyje_min": "288 d", "zyje_max": "576 d"},
-		{"poziom": 2, "nazwa": "mały tchórzliwy kundel", "cena": 200, "probuje_co_s": 3, "przegania_proc": 60, "obrazenia_min": 8, "obrazenia_max": 16, "zagryza_proc": 0, "nie_slyszy_proc": 0, "tchorzy_proc": 20, "tchorzy_po_s": 3, "zyje_min": "576 d", "zyje_max": "1056 d"},
-		{"poziom": 3, "nazwa": "duży agresywny kundel", "cena": 300, "probuje_co_s": 3, "przegania_proc": 60, "obrazenia_min": 10, "obrazenia_max": 17, "zagryza_proc": 0, "nie_slyszy_proc": 0, "tchorzy_proc": 0, "tchorzy_po_s": 0, "zyje_min": "576 d", "zyje_max": "1056 d"},
-		{"poziom": 4, "nazwa": "owczarek niemiecki z rodowodem", "cena": 5000, "probuje_co_s": 1.8, "przegania_proc": 75, "obrazenia_min": 12, "obrazenia_max": 22, "zagryza_proc": 100, "nie_slyszy_proc": 0, "tchorzy_proc": 0, "tchorzy_po_s": 0, "zyje_min": "192 d", "zyje_max": "576 d"},
-		{"poziom": 5, "nazwa": "kangal — turecki pogromca wilków", "cena": 11000, "probuje_co_s": 0.2, "przegania_proc": 100, "obrazenia_min": 50, "obrazenia_max": 50, "zagryza_proc": 100, "nie_slyszy_proc": 0, "tchorzy_proc": 0, "tchorzy_po_s": 0, "zyje_min": "192 d", "zyje_max": "576 d"}
+		{"poziom": 1, "nazwa": "stary głuchy kundel", "cena": 100, "probuje_co_s": 4, "przegania_proc": 50, "obrazenia_min": 8, "obrazenia_max": 14, "zagryza_proc": 0, "nie_slyszy_proc": 25, "tchorzy_proc": 0, "tchorzy_po_s": 0, "zyje_min": "288 d", "zyje_max": "576 d", "kurnik_od": 1},
+		{"poziom": 2, "nazwa": "mały tchórzliwy kundel", "cena": 200, "probuje_co_s": 3, "przegania_proc": 60, "obrazenia_min": 8, "obrazenia_max": 16, "zagryza_proc": 0, "nie_slyszy_proc": 0, "tchorzy_proc": 20, "tchorzy_po_s": 3, "zyje_min": "576 d", "zyje_max": "1056 d", "kurnik_od": 3},
+		{"poziom": 3, "nazwa": "duży agresywny kundel", "cena": 300, "probuje_co_s": 3, "przegania_proc": 60, "obrazenia_min": 10, "obrazenia_max": 17, "zagryza_proc": 0, "nie_slyszy_proc": 0, "tchorzy_proc": 0, "tchorzy_po_s": 0, "zyje_min": "576 d", "zyje_max": "1056 d", "kurnik_od": 5},
+		{"poziom": 4, "nazwa": "owczarek niemiecki z rodowodem", "cena": 5000, "probuje_co_s": 1.8, "przegania_proc": 75, "obrazenia_min": 12, "obrazenia_max": 22, "zagryza_proc": 100, "nie_slyszy_proc": 0, "tchorzy_proc": 0, "tchorzy_po_s": 0, "zyje_min": "192 d", "zyje_max": "576 d", "kurnik_od": 7},
+		{"poziom": 5, "nazwa": "kangal — turecki pogromca wilków", "cena": 11000, "probuje_co_s": 0.2, "przegania_proc": 100, "obrazenia_min": 50, "obrazenia_max": 50, "zagryza_proc": 100, "nie_slyszy_proc": 0, "tchorzy_proc": 0, "tchorzy_po_s": 0, "zyje_min": "192 d", "zyje_max": "576 d", "kurnik_od": 9}
 	]
 }
