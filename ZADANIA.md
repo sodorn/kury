@@ -70,6 +70,12 @@ PL1b. [P1] (właściciel 1.12, 18:07) PŁOT 10 POZIOMÓW - właściciel nie
     Uwaga: budowa liczy się czasem natury - przy tempie x384 „2 h” to ok.
     20 s zegara, więc może być niezauważalna. Wszystko, czego brakuje
     albo nie widać - naprawić w 14.1.3.
+    - (18:07) Właściciel: na nowej fermie płot 2. poziomu zbudował się
+      NATYCHMIAST. Przyczyna w kodzie: budowa (płot, kurnik, magazyn,
+      inkubator) liczy się czasem natury / (tempo gry x grupa „budowy”).
+      Przy x384 „2 h” natury = ok. 19 s zegara, „24 h” = ok. 4 min - więc
+      wszystko buduje się prawie od razu. Do decyzji właściciela: czasy
+      budowy w ZEGARZE (np. minimum zegarowe jak u lisa) - jakie.
 
 WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
