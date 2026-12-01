@@ -15,7 +15,7 @@ PL1 płot 10 poziomów z budową, NF1 nowa ferma z własnym kodem, T2 tempo
 w Opcjach, I1 jaja każdej rasy, zapis w formacie 9); wcześniej 13.8.2
 (hotfix lisa, tempo grup ×10), 13.8.1, 13.8.0. Szczegóły: release_notes/.
 
-## PLAN NA 1.12 WIECZÓR (ZAAKCEPTOWANY przez właściciela 18:29)
+## PLAN NA 1.12 WIECZÓR (OSTATECZNY 19:00, start ok. 20:00)
 
 Każde wydanie osobno: testy logiki (z serwerem i bez), test dymny ze
 zrzutami, wdrożenie, sprawdzenie gh-pages, gałąź vX.Y.Z, release notes.
@@ -28,7 +28,8 @@ zrzutami, wdrożenie, sprawdzenie gh-pages, gałąź vX.Y.Z, release notes.
      z listy wszędzie; PT1 tytuł przelewu admina (to samo okienko).
    - LS1 sprawdzić lisa przy płocie (P1) i naprawić, jeśli źle losuje.
 1b. 14.1.4 - P1:
-   - PS1 psy w sklepie, poziom psa zależy od kurnika, kurnik bez psa;
+   - PS1 psy w sklepie, poziom psa zależy od kurnika, kurnik bez psa,
+     „Oddaj psa do schroniska”;
    - NZ1 unikalne nazwy ferm.
 2. 14.2.0 - P1/P2, czas gry (zapis v11):
    - najpierw odczyt AKTUALNYCH ustawień admina z bazy (automat w Actions,
@@ -51,7 +52,7 @@ zrzutami, wdrożenie, sprawdzenie gh-pages, gałąź vX.Y.Z, release notes.
      (bez wyjątków, pytanie Tak / Anuluj);
    - K1 krzaki.
 
-Następny wieczór: C3 dziennik fermy, P2/P3 obrazki.
+Następny wieczór: SIM1 symulacje balansu, C3 dziennik fermy, P2/P3 obrazki.
 
 ## PLAN NA 30.11 WIECZÓR (zaakceptowany przez właściciela 20:26)
 
@@ -176,6 +177,9 @@ PS1. [P1] (właściciel 1.12, 18:50, DZIŚ) PSY W SKLEPIE, POZIOM PSA ZALEŻY
       kundel 2, duży agresywny kundel 3, owczarek niemiecki 6, kangal 8.
     - Pies umrze -> kupujesz w sklepie dowolnego dostępnego (np. od razu
       owczarka przy kurniku 6+).
+    - (19:00) „ODDAJ PSA DO SCHRONISKA” (Tak / Anuluj) - za darmo, bez
+      zwrotu pieniędzy. Nowego psa kupuje się, gdy nie ma się psa (żeby
+      wziąć lepszego, najpierw oddajesz obecnego).
     - Migracja zapisu: obecny pies zostaje bez zmian.
 
 NZ1. [P1] (właściciel 1.12, 18:50, DZIŚ) UNIKALNE NAZWY FERM - nie mogą
@@ -183,6 +187,15 @@ NZ1. [P1] (właściciel 1.12, 18:50, DZIŚ) UNIKALNE NAZWY FERM - nie mogą
     Sprawdzenie na serwerze przy nadawaniu / zmianie nazwy; zajęta =
     komunikat. Istniejące duplikaty (jeśli są): zostawić, ale nowej
     zajętej nazwy nadać się nie da.
+
+SIM1. (właściciel 1.12, 19:00, NASTĘPNE WDROŻENIE - nie dziś) SYMULACJE
+    BALANSU. Wrażenie właściciela: na niskich poziomach gra jest za trudna
+    (kury giną, brakuje pieniędzy, choroby wybijają). Po dzisiejszych
+    zmianach: puścić symulacje gry przez wiele dni (bot / headless, kilka
+    stylów gry: ostrożny, przeciętny, zaniedbujący; z dopłatami ARiMR
+    i bez), sprawdzić, czy da się ją przejść od startu, gdzie gracz
+    bankrutuje i co go zabija (lis, zaraza, pasza, ceny). Raport +
+    propozycje zmian liczb do akceptacji. Właściciel też testuje ręcznie.
 
 WK1. [P1] (właściciel 1.12, 15:39) PILNE. Po wczytaniu fermy z kodu zostają
     otwarte okienka (np. Opcje, klawiatura z kodem) i trzeba klikać
@@ -352,8 +365,8 @@ GO1. (właściciel 30.11, 13:11) GAME OVER tylko wtedy, gdy realnie nie da
         więc przy włączonych dopłatach game over nigdy (easy mode).
       * (18:43) Pomoc interwencyjna: najwyżej RAZ NA DOBĘ i tylko gdy ferma
         ma 0 kur. Gracz nic z nią nie robi = pieniądze leżą, ferma czeka.
-      * Dzienna dopłata 10 zł liczona od KUR (założenie: dorosłe kury, bez
-        kogutów i piskląt - właściciel nie zgłosił inaczej).
+      * Dzienna dopłata 10 zł liczona tylko od dorosłych KUR (bez kogutów
+        i piskląt) - potwierdzone przez właściciela 19:00.
       * „dziennie” = doba zegara.
       Poniżej stary opis (30.11) - zastąpiony tym, co wyżej, tam gdzie się
       różni.
