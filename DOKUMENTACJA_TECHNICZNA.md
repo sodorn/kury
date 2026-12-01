@@ -415,11 +415,11 @@ stary plot.
   +======+============+=========+========+=========+
   | poz. |       cena | rzut co | szansa | zagryza |
   +======+============+=========+========+=========+
-  |    1 |   100.0 zl |   6.0 s |    30% |      0% |
-  |    2 |   250.0 zl |   4.5 s |    40% |      0% |
-  |    3 |   600.0 zl |   3.0 s |    55% |      0% |
-  |    4 |  5000.0 zl |   2.0 s |    75% |    100% |
-  |    5 | 11000.0 zl |   1.0 s |   100% |    100% |
+  |    1 |    80.0 zl |   9.0 s |    30% |      0% |
+  |    2 |   300.0 zl |   6.0 s |    40% |      0% |
+  |    3 |   800.0 zl |   4.0 s |    55% |      0% |
+  |    4 |  7000.0 zl |   2.0 s |    75% |    100% |
+  |    5 | 22000.0 zl |   1.0 s |   100% |    100% |
   +------+------------+---------+--------+---------+
 ```
 
@@ -1399,12 +1399,12 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
     zawraca w 95%, 1440.0 min
 
   PIES:
-    1. stary głuchy kundel - 100 zl, co 6 s, przegania 30%, zagryza 0%
-    2. mały tchórzliwy kundel - 250 zl, co 4.5 s, przegania 40%, zagryza 0%
-    3. duży agresywny kundel - 600 zl, co 3 s, przegania 55%, zagryza 0%
-    4. owczarek niemiecki z rodowodem - 5000 zl, co 2 s, przegania 75%,
+    1. stary głuchy kundel - 80 zl, co 9 s, przegania 30%, zagryza 0%
+    2. mały tchórzliwy kundel - 300 zl, co 6 s, przegania 40%, zagryza 0%
+    3. duży agresywny kundel - 800 zl, co 4 s, przegania 55%, zagryza 0%
+    4. owczarek niemiecki z rodowodem - 7000 zl, co 2 s, przegania 75%,
     zagryza 100%
-    5. kangal — turecki pogromca wilków - 11000 zl, co 1 s, przegania 100%,
+    5. kangal — turecki pogromca wilków - 22000 zl, co 1 s, przegania 100%,
     zagryza 100%
 ```
 
