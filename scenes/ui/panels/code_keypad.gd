@@ -129,11 +129,11 @@ func _refresh() -> void:
 			key.disabled = _code.length() >= _max_len()
 		return
 	var shown := ""
-	for i in LENGTH:
+	for i in code_length:
 		if i > 0:
 			shown += " "
 		shown += _code[i] if i < _code.length() else "–"
 	_display.text = shown
-	_accept.disabled = _code.length() < LENGTH
+	_accept.disabled = _code.length() < code_length
 	for key in _keys:
-		key.disabled = _code.length() >= LENGTH
+		key.disabled = _code.length() >= code_length
