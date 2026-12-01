@@ -263,15 +263,23 @@ K1. (właściciel 30.11, 14:13 i 14:14) KRZAKI na wybiegu.
         (nad inkubatorem i nad sklepem).
       Lis ma się chować także w nowych krzakach i stamtąd się go wypłasza
       (BUSH_TAP_RADIUS, lista krzaków w farm.gd / fox.gd).
-ZW1. [P3] (właściciel 1.12, 18:14, wdrażamy DZIŚ) NIEPOCHOWANE ZWŁOKI
-    WYWOŁUJĄ ZARAZĘ. Zwłoki kur padłych na zarazę albo zabitych przez lisa,
-    jeśli leżą niepochowane dłużej niż 6 h, automatycznie wywołują zarazę
-    na fermie. Sprzątnięcie łopatą albo Paruvex (A13) przed upływem 6 h
-    = brak zarazy. Liczone zegarem, jak samo leżenie zwłok (dziś znikają
-    same po 24 h zegara - psucie.zwloki_leza_na_zegarku). Komunikat dla
-    gracza, dlaczego wybuchła. Ostrzeżenie wcześniej (np. „zwłoki leżą
-    już 5 h - pochowaj je”). Do potwierdzenia: czy także przy pełnym
-    szczepieniu (Z4 mówi, że wtedy zaraza nie wybucha).
+ZW1. [P3] (właściciel 1.12, 18:14, zmiana 18:16, wdrażamy DZIŚ)
+    NIEPOCHOWANE ZWŁOKI WYWOŁUJĄ ZARAZĘ.
+    - Zwłoki kur padłych na zarazę albo zabitych przez lisa, leżące
+      niepochowane przez 1 DOBĘ (24 h prawdziwego czasu przy domyślnym
+      tempie), wywołują zarazę na fermie - TAKŻE gdy wszystkie kury są
+      zaszczepione („trupy roznoszą zarazę”). To wyjątek od Z4 - opisać
+      w dokumentacji i teście.
+    - Pochowanie łopatą albo odbiór przez Paruvex (A13) przed upływem doby
+      = brak zarazy.
+    - NOWY REGULATOR w okienku „Tempo gry” (Panel admina), osobna grupa,
+      np. „Zwłoki roznoszą zarazę”: domyślnie 1 (= doba), można zwiększać
+      i zmniejszać jak inne grupy (TM1). Główne tempo gry też na to działa.
+    - Dziś zwłoki same znikają po 24 h zegara
+      (psucie.zwloki_leza_na_zegarku) - zmienić tak, żeby nie znikały,
+      zanim wywołają zarazę (np. leżą do pochowania / Paruvex).
+    - Komunikat, dlaczego wybuchła zaraza, i ostrzeżenie wcześniej
+      (np. kilka godzin przed: „pochowaj zwłoki, bo wybuchnie zaraza”).
 
 A13. [P3] (właściciel 30.11, 15:06; 1.12 18:14: aktualne, wdrażamy DZIŚ) „PARUVEX SP. Z O.O.” -
     odbiór padłych kur za pieniądze.
