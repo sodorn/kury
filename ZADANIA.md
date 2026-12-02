@@ -10,8 +10,52 @@ Zasady:
 - Nowe zgłoszenia trafiają do „SKRZYNKI” na dole; przy przeglądzie
   przenosimy je do kolejki, do POMYSLY.md albo odrzucamy (z powodem).
 
-Stan na 2.12.2026: wersja 14.3.0. Co zrobione w każdej wersji:
+Stan na 2.12.2026: wersja 14.3.0 (plan wydania niżej). Co zrobione w każdej wersji:
 release_notes/.
+
+## PLAN WYDANIA 2.12 WIECZÓR (właściciel 21:12: wszystkie P1 + P2, ew. P3)
+
+Wersja teraz: 14.3.0 (build 14.3.0.64). Numer nowej - DO UZGODNIENIA
+(major/minor tylko za zgodą właściciela). Propozycja:
+- ETAP A (poprawki i drobne funkcje) = 14.4.0,
+- ETAP B (BZ1: konta, baza, backupy) = 15.0.0 - osobne wydanie, bo zmienia
+  logowanie wszystkim graczom i wymaga kroku 0 po stronie właściciela.
+
+ETAP A - kolejność pracy (każdy punkt z testem):
+ 1. LK1 [P2] fałszywy komunikat „lis wysłany” po zapisie PIN-u.
+ 2. OP1 [P1] Opcje: przyciski na górze, informacje na dole, przewijanie.
+ 3. DZ2 [P2] Dziennik ucięty z prawej - zmieścić w szerokości telefonu.
+ 4. PV1 + IK2 [P1/P2] ikony sceny (Paruvex, Januszex, łopata) pod okienkami.
+ 5. IK1 [P2] łopata i Januszex w lewy dolny róg wybiegu, za płotem.
+ 6. SK1 (= E1a) [P1] nowy rysunek sklepu: wieśniak z białą kurą do góry
+    nogami (zamiast obecnego kształtu).
+ 7. PV2 [P1] Paruvex losowo 1-5 min (skala tempa - jak inne czasy).
+ 8. LS1 [P1] lis po udanym ataku wraca najwcześniej po dobie (przy obecnym
+    tempie ×384; zależne od tempa). Akcje admina ponad wszystkimi limitami
+    - przegląd wszystkich akcji admina.
+ 9. CZ1 [P2] obecne ustawienia tempa z serwera = nowe domyślne w czas.json
+    (lista przed / po do akceptacji w czacie przed wdrożeniem).
+10. TS1 [P2] panel tempa: +/- do równych wartości (5 min -> 30, 35…),
+    wartość nie łamie się w kolumnie.
+11. SZ1 [P2] zakładki w sklepie: Kury / Psy / Inne (pasza, jaja, pamiątki).
+12. TX1 [P3] spacje (oraz _ i -) w tytułach przelewów i nazwach ferm.
+13. Bez priorytetu - tylko jeśli właściciel je dopisze: LS2 (lis domyślnie
+    co 24 h), JZ1 (tryb zbierania jajek admin / gracz).
+14. AW1 (nowe, właściciel 21:12) każda wersja automatycznie: workflow po
+    wdrożeniu sam tworzy gałąź v<wersja> (jeśli jej nie ma) - wersja z
+    project.godot; zasada opisana w PROJECT_STATE.md.
+15. Testy logiki + test dymny (zrzuty: Opcje, Dziennik, Sklep z
+    zakładkami, okienko nad ikonami), release notes, PROJECT_STATE,
+    dokumentacja, podręczniki, push, sprawdzenie version.json.
+
+ETAP B - BZ1 (plan niżej, kroki 1-7). Warunki startu:
+- właściciel potwierdza krok 0 (repo sodorn/kury-kopie, sekrety
+  KOPIE_TOKEN i SUPABASE_DB_URL, Supabase Auth bez potwierdzania maili) -
+  sesja Claude nie widzi sekretów ani prywatnego repo, trzeba je dopiąć
+  do sesji (add_repo sodorn/kury-kopie),
+- decyzja: osobne konto admina (ferma 000000) czy rola admina na koncie
+  właściciela (666478),
+- ETAP A wdrożony i sprawdzony.
 
 ## PLAN NA 2.12 WIECZÓR - BZ1 (decyzje właściciela 2.12, 10:09)
 

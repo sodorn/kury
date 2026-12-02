@@ -84,6 +84,12 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 - Zgodność zapisów (migracje w core/save_game.gd), PROJECT_STATE aktualny.
 - Każda wersja: gałąź `vX.Y.Z-...` (tagi są zablokowane), notatka
   `release_notes/<wersja>_<data>_<GG-MM>.md`.
+- WERSJE (właściciel 2.12): MAJOR i MINOR tylko po uzgodnieniu z
+  właścicielem; Claude sam podnosi wyłącznie PATCH (poprawki). Jeden wieczór
+  wdrożeń = jedno wydanie. Każdy update = nowy numer wersji w project.godot
+  i core/util/game_data.gd (VERSION) + notatka + gałąź. Od AW1 gałąź
+  v<wersja> tworzy automatycznie workflow buduj-i-wdroz po udanym
+  wdrożeniu (do tego czasu - ręcznie).
 - Każdy niezrealizowany pomysł -> ZADANIA.md (kolejka) albo POMYSLY.md.
 - Ferma właściciela: 666478. Admin: 000000. Ferma 130090 to kolega —
   NIE RUSZAĆ. Ferma 784697 (FermaKurzaTwarz) — nie dotykać.
