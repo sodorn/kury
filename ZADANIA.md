@@ -59,13 +59,19 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
-LS1. [P1] (właściciel 2.12, 13:49) LIS PO UDANYM ATAKU WRACA NAJWCZEŚNIEJ
-    PO 1 DOBIE ZEGARA. Sztywna reguła: jeśli lis porwał choć 1 ptaka, następna
-    wizyta nie wcześniej niż po 1 d zegara (wpis w czas.json / balance.json,
-    np. fox.min_comeback_after_kill = "1 d zegara"). Dotyczy też wizyt w tle
-    (offline). Do ustalenia: czy liczyć w czasie zegara ze skalą tempa (jak
-    inne czasy) czy w prawdziwej dobie; czy dotyczy lisa przywołanego przez
-    admina / na wszystkie fermy.
+LS1. [P1] (właściciel 2.12, 13:49 / 13:51) LIS PO UDANYM ATAKU WRACA NAJWCZEŚNIEJ
+    PO 1 DOBIE PRZY OBECNYM TEMPIE GRY. Sztywna reguła: jeśli lis porwał choć
+    1 ptaka, następna wizyta nie wcześniej niż po 1 d przy tempie gry z 2.12
+    (sprawdzić tempo na serwerze; jeśli inne niż domyślne w czas.json,
+    przeliczyć wpis tak, żeby przy obecnym tempie wyszła doba). Zależne od
+    tempa: tempo ×2 → 12 h, ×4 → 6 h itd. Wpis w czas.json / balance.json
+    (np. fox.min_comeback_after_kill), dotyczy też wizyt w tle (offline).
+    Lis z panelu admina (lokalnie, na fermę, na wszystkie fermy) przychodzi
+    ZAWSZE - ta reguła go nie blokuje.
+
+REGUŁA (właściciel 2.12, 13:51): każde wywołanie z panelu admina działa
+    zawsze i nadpisuje wszystkie reguły i limity gry. Przy wdrożeniu sprawdzić
+    obecne akcje admina (lis, zaraza, urok...) pod tym kątem.
 
 PV2. [P1] (właściciel 2.12, 13:46) PARUVEX PRZYJEŻDŻA LOSOWO W 1-5 MINUT.
     Teraz balance.json paruvex arrive_min 600 / arrive_max 1800 (10-30 min
