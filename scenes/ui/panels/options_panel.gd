@@ -22,6 +22,7 @@ var _rename: PanelContainer
 var _name_edit: LineEdit
 var _buttons_sheet: ButtonsSheet
 var _tempo_sheet: TempoSheet
+var _egg_button: Button
 var _tempo_button: Button
 var _hours_button: Button
 var _publish_button: Button
@@ -306,33 +307,33 @@ func _build_sheet() -> void:
 	_sheet.offset_bottom = 680
 	add_child(_sheet)
 
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 22)
-	_sheet.add_child(box)
+	# 14.4.0 (OP1, wlasciciel 2.12): okno sie przewija; na gorze przyciski,
+	# na samym dole informacje (wersja, tempo, kod, nazwa).
+	var outer := VBoxContainer.new()
+	outer.name = "Outer"
+	outer.add_theme_constant_override("separation", 22)
+	_sheet.add_child(outer)
 	var title := Label.new()
 	title.theme_type_variation = &"TitleLabel"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.text = tr("OPTIONS_TITLE")
-	box.add_child(title)
+	outer.add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.name = "Scroll"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.name = "Box"
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 22)
+	scroll.add_child(box)
 	# 14.0 (NF1, wlasciciel 30.11): "Nowa ferma" na samej gorze.
 	var new_farm := Button.new()
 	new_farm.name = "NewFarm"
 	new_farm.text = tr("OPTIONS_NEW_FARM")
 	new_farm.pressed.connect(open_new_farm)
 	box.add_child(new_farm)
-	_version = _row(box, "OPTIONS_VERSION")
-	# 14.0 (T2): aktualne tempo gry - dla kazdego, tylko do odczytu.
-	_tempo_now = _row(box, "OPTIONS_TEMPO_NOW")
-	_tempo_groups = Label.new()
-	_tempo_groups.name = "TempoGroups"
-	_tempo_groups.theme_type_variation = &"NoteLabel"
-	_tempo_groups.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_tempo_groups)
-	_code = _row(box, "OPTIONS_FARM_CODE")
-	_name = _row(box, "OPTIONS_FARM_NAME")
-	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var rename_button := Button.new()
 	rename_button.name = "Rename"
 	rename_button.text = tr("OPTIONS_RENAME")
@@ -370,6 +371,14 @@ func _build_sheet() -> void:
 	buttons_button.text = tr("OPTIONS_BUTTONS")
 	buttons_button.pressed.connect(open_buttons)
 	box.add_child(buttons_button)
+	# 14.4.0 (JZ1): zbieranie jajek - Domyslne / Pojedyncze / Ulatwione.
+	_egg_button = Button.new()
+	_egg_button.name = "EggMode"
+	_egg_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_egg_button.pressed.connect(func() -> void:
+		Game.cycle_egg_mode()
+		_refresh_values())
+	box.add_child(_egg_button)
 	# 13.7.0: tempo gry dla CALEJ gry - tylko ferma admina.
 	_tempo_button = Button.new()
 	_tempo_button.name = "Tempo"
@@ -397,6 +406,20 @@ func _build_sheet() -> void:
 		global.pressed.connect(func() -> void: _ask_global(key))
 		box.add_child(global)
 		_global_buttons[what] = global
+	# Informacje - najmniej wazne, na samym dole.
+	_code = _row(box, "OPTIONS_FARM_CODE")
+	_name = _row(box, "OPTIONS_FARM_NAME")
+	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_version = _row(box, "OPTIONS_VERSION")
+	# 14.0 (T2): aktualne tempo gry - dla kazdego, tylko do odczytu.
+	_tempo_now = _row(box, "OPTIONS_TEMPO_NOW")
+	_tempo_groups = Label.new()
+	_tempo_groups.name = "TempoGroups"
+	_tempo_groups.theme_type_variation = &"NoteLabel"
+	_tempo_groups.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_tempo_groups)
 	var note := Label.new()
 	note.theme_type_variation = &"NoteLabel"
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -407,7 +430,7 @@ func _build_sheet() -> void:
 	close_button.theme_type_variation = &"PrimaryButton"
 	close_button.text = tr("OPTIONS_CLOSE")
 	close_button.pressed.connect(close)
-	box.add_child(close_button)
+	outer.add_child(close_button)
 
 
 func _row(box: VBoxContainer, key: String) -> Label:
@@ -451,6 +474,7 @@ func _build_rename() -> void:
 	_name_edit = LineEdit.new()
 	_name_edit.name = "NameEdit"
 	_name_edit.max_length = FarmState.FARM_NAME_MAX
+	TextPrompt.attach(_name_edit, tr("OPTIONS_RENAME"))
 	_name_edit.placeholder_text = tr("FARM_NO_NAME")
 	_name_edit.custom_minimum_size = Vector2(0, 96)
 	_name_edit.add_theme_font_size_override("font_size", 36)
@@ -834,6 +858,11 @@ func _refresh_values() -> void:
 	_publish_button.text = tr("OPTIONS_PUBLISH_PENDING") if Game.admin_has_draft() else tr("OPTIONS_PUBLISH")
 	for key: String in _switch_buttons:
 		(_switch_buttons[key] as Button).text = tr("GLOBAL_SWITCH_%s_%s" % [key.to_upper(), "OFF" if Czas.switch_on(key) else "ON"])
+	if _egg_button != null and Game.state != null:
+		var mode := Game.state.egg_mode
+		var now_text := tr("EGG_MODE_SINGLE" if Game.egg_manual() else "EGG_MODE_EASY")
+		var key := "EGG_MODE_BTN_DEFAULT" if mode.is_empty() else ("EGG_MODE_BTN_SINGLE" if mode == "single" else "EGG_MODE_BTN_EASY")
+		_egg_button.text = tr(key) % now_text
 	_version.text = GameData.VERSION
 	_refresh_tempo()
 	_code.text = Cloud.player_id

@@ -351,6 +351,17 @@ func _test_options() -> void:
 	var version := panel.find_child("OPTIONS_VERSION", true, false) as Label
 	_check(version != null and version.text == GameData.VERSION, "w opcjach widac wersje gry")
 	_shot("opcje.png")
+	# 14.4.0 (OP1): okno w ekranie, przewija sie; przyciski nad informacjami.
+	var o_sheet := panel.get_node("Sheet") as Control
+	var o_box := panel.find_child("Box", true, false) as VBoxContainer
+	var vp := _main.get_viewport().get_visible_rect().size
+	_check(o_sheet.get_global_rect().end.y <= vp.y + 1.0 and o_sheet.get_global_rect().position.y >= -1.0
+			and panel.find_child("Scroll", true, false) is ScrollContainer,
+			"OP1: Opcje mieszcza sie w ekranie i przewijaja (%s)" % str(o_sheet.get_global_rect()))
+	var load_idx := panel.find_child("LoadCode", true, false).get_index()
+	var ver_idx := version.get_parent().get_index()
+	_check(o_box != null and load_idx < ver_idx and panel.find_child("EggMode", true, false) != null,
+			"OP1/JZ1: przyciski nad informacjami, jest wybor zbierania jajek")
 	# 13.6.0: nazwa fermy.
 	var name_label := panel.find_child("OPTIONS_FARM_NAME", true, false) as Label
 	_check(name_label != null, "w opcjach jest nazwa fermy")
@@ -424,10 +435,18 @@ func _test_options() -> void:
 			and is_equal_approx(float(tsheet.pending_settings()["tempo"]["budowy"]), stary_f),
 			"TG1: 2x szybsza cala gra = czasy grup o polowe krotsze")
 	tsheet.default_value("tempo_gry")
-	(tsheet.find_child("Row_budowy", true, false).find_child("Default", true, false) as Button).pressed.emit()
+	(tsheet.find_child("Head_budowy", true, false).find_child("Default", true, false) as Button).pressed.emit()
 	await _frames(2)
 	_check(absf(tsheet.clock_seconds("budowy") - 300.0) < 1.0, "TG1: Domyslne wraca do 5 min")
 	_check(tsheet.find_child("Row_zwloki", true, false) != null, "ZW1: suwak 'Zwloki roznosza zaraze'")
+	# 14.4.0 (TS1): "+" / "-" do rownej wartosci kroku.
+	_check(is_equal_approx(TempoSheet.snap_step(33 * 60.0, 1), 35 * 60.0)
+			and is_equal_approx(TempoSheet.snap_step(33 * 60.0, -1), 30 * 60.0)
+			and is_equal_approx(TempoSheet.snap_step(28 * 60.0, 1), 30 * 60.0)
+			and is_equal_approx(TempoSheet.snap_step(90.5, 1), 120.0)
+			and is_equal_approx(TempoSheet.snap_step(3.4 * 86400.0, 1), 3.4 * 86400.0 + 3600.0 - fmod(3.4 * 86400.0, 3600.0))
+			and is_equal_approx(TempoSheet.snap_step(60 * 60.0, -1), 55 * 60.0),
+			"TS1: +/- dochodzi do rownych wartosci (33 -> 35 / 30 min, 1 h -> 55 min)")
 	_shot("opcje_tempo_admin.png")
 	tsheet.queue_free()
 	# 13.8.0 (B2a): wczytanie fermy z kodu w Opcjach, nie w kurniku.
@@ -556,6 +575,17 @@ func _test_options() -> void:
 	_check(tempo_now != null and tempo_now.text == "×%s" % str(int(round(float(Czas.current()["tempo_gry"])))),
 			"T2: Opcje pokazuja tempo gry (%s)" % (tempo_now.text if tempo_now else "brak"))
 	_shot("opcje_14.png")
+	# 14.4.0 (DZ2): dziennik miesci sie w szerokosci ekranu, z dlugimi wpisami.
+	for i in 5:
+		Game.journal("Bardzo dlugi wpis dziennika numer %d, ktory musi sie zawinac w kilku liniach i nie wyjsc poza ekran telefonu." % i)
+	var dz := JournalSheet.open(_main.get_node("Hud/Root"))
+	await _frames(10)
+	var dz_rect := dz.get_global_rect()
+	_check(dz_rect.position.x >= -1.0 and dz_rect.end.x <= _main.get_viewport().get_visible_rect().size.x + 1.0,
+			"DZ2: dziennik w szerokosci ekranu (%s)" % str(dz_rect))
+	_shot("dziennik.png")
+	dz.queue_free()
+	await _frames(5)
 	(panel.find_child("NewFarm", true, false) as Button).emit_signal("pressed")
 	await _frames(5)
 	var nf := panel.find_child("NewFarmSheet", true, false) as Control
@@ -687,16 +717,32 @@ func _test_shop() -> void:
 	await _tap(_canvas_point(shop, Vector2(0, -150)))
 	await _frames(30)
 	var actions: VBoxContainer = _main.get_node("Hud/Root/BuildingPanel/Sheet/Content/Scroll/Gutter/Scrollable/Actions")
-	var all_rows := actions.get_children()
-	# 14.2.0 (PS1): pod kartami ras naglowek "Psy" i karty psow.
-	var dogs_at := actions.get_node("DogsHeader").get_index()
-	_check(all_rows.size() == dogs_at + 1 + Game.dog_entries().size(),
-			"14.2.0: na dole sklepu naglowek Psy i %d kart psow" % Game.dog_entries().size())
-	var rows := all_rows.slice(0, dogs_at)
-	# 13.1.0 (wlasciciel 29.11): dwie kolumny (kup pasze | sprzedaj jaja),
-	# pod nimi "sprzedaj 80% kur", szczepienie, notka i karty ras.
-	_check(rows.size() == 4 + GameData.breeds().size(),
-			"sklep: kolumny, 80%% kur, szczepienie, notka i karty ras (jest %d)" % rows.size())
+	# 14.4.0 (SZ1): zakladki Kury / Psy / Inne.
+	var tab_hens := actions.get_node_or_null("Tab_hens") as VBoxContainer
+	var tab_dogs := actions.get_node_or_null("Tab_dogs") as VBoxContainer
+	var tab_other := actions.get_node_or_null("Tab_other") as VBoxContainer
+	_check(actions.get_node_or_null("ShopTabs") != null and tab_hens != null and tab_dogs != null and tab_other != null,
+			"SZ1: sklep ma zakladki Kury / Psy / Inne")
+	if tab_hens == null or tab_dogs == null or tab_other == null:
+		return
+	(actions.get_node("ShopTabs/TabButton_hens") as Button).pressed.emit()
+	await _frames(5)
+	_check(tab_hens.visible and not tab_dogs.visible and not tab_other.visible, "SZ1: zakladka Kury pokazuje tylko kury")
+	_shot("sklep_kury.png")
+	_check(tab_dogs.get_child_count() == 1 + Game.dog_entries().size() and tab_dogs.get_child(0).name == "DogsHeader",
+			"SZ1: zakladka Psy - naglowek i %d kart psow" % Game.dog_entries().size())
+	_check(tab_hens.get_child_count() == 3 + GameData.breeds().size(),
+			"SZ1: zakladka Kury - 80%% kur, szczepienie, notka i karty ras (jest %d)" % tab_hens.get_child_count())
+	(actions.get_node("ShopTabs/TabButton_dogs") as Button).pressed.emit()
+	await _frames(5)
+	var rows: Array[Node] = []
+	rows.assign(tab_hens.get_children())
+	_check(tab_dogs.visible and not tab_hens.visible, "SZ1: zakladka Psy")
+	_shot("sklep_psy.png")
+	(actions.get_node("ShopTabs/TabButton_other") as Button).pressed.emit()
+	await _frames(5)
+	_check(tab_other.visible and tab_other.get_node_or_null("TradeColumns") != null, "SZ1: zakladka Inne - pasza i jaja")
+	_shot("sklep_inne.png")
 	var buy_col := actions.find_child("BuyColumn", true, false) as VBoxContainer
 	var sell_col := actions.find_child("SellColumn", true, false) as VBoxContainer
 	_check(buy_col != null and sell_col != null and buy_col.get_index() < sell_col.get_index(),
@@ -707,7 +753,7 @@ func _test_shop() -> void:
 	_check(most != null and most.text.begins_with("80%"), "przycisk '80%%' jaj (%s)" % (most.text if most else "brak"))
 	var all_eggs := sell_col.get_node_or_null("SellEggsAll") as Button
 	_check(all_eggs != null and all_eggs.text.begins_with("Wszystkie"), "przycisk 'Wszystkie' jaja")
-	var flock := actions.get_node_or_null("SellFlockMost") as Button
+	var flock := actions.find_child("SellFlockMost", true, false) as Button
 	_check(flock is SlideButton and flock.text.begins_with("Sprzedaj 80% kur"), "suwak 'Sprzedaj 80%% kur'")
 	_check(buy_col.get_node("Feed0").theme_type_variation == &"BuyButton"
 			and sell_col.get_node("SellEggs").theme_type_variation == &"SellButton",
@@ -740,7 +786,7 @@ func _test_shop() -> void:
 	_check(worek.text == "Worek 20 kg · 40 zł" and bigbag.text == "Big-bag 500 kg · 800 zł"
 			and cysterna != null and cysterna.text.begins_with("Cysterna 10 T · 16"),
 			"napisy paszy: '%s' | '%s' | '%s'" % [worek.text, bigbag.text, cysterna.text if cysterna else ""])
-	var szczepionka := actions.get_node_or_null("Vaccine") as Button
+	var szczepionka := actions.find_child("Vaccine", true, false) as Button
 	_check(szczepionka != null and not (szczepionka is SlideButton), "szczepienie zwyklym przyciskiem")
 	var feed_before: float = Game.state.feed
 	worek.emit_signal("pressed")
@@ -752,8 +798,11 @@ func _test_shop() -> void:
 	await _frames(10)
 	_check(is_equal_approx(Game.state.feed, feed_before + 520.0), "big-bag dosypuje 500 kg")
 
+	# Dalej suwaki na kartach ras - zakladka Kury musi byc widoczna.
+	(actions.get_node("ShopTabs/TabButton_hens") as Button).pressed.emit()
+	await _frames(10)
 	# Kazda rasa ma teraz widoczny przycisk zakupu — sklep nie ma blokad.
-	var first_card := rows.size() - GameData.breeds().size()
+	var first_card: int = rows.size() - GameData.breeds().size()
 	var open_card := _card_button(rows[first_card])
 	var last_card := _card_button(rows[rows.size() - 1])
 	_check(open_card != null and open_card.visible, "karta rasy startowej ma przycisk zakupu")

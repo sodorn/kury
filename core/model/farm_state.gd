@@ -47,6 +47,10 @@ var played_real: float = 0.0
 ## 13.7.0 (wlasciciel 29.11): suwak czy zwykly przycisk - osobno dla
 ## kazdego rodzaju akcji (Game.BUTTON_KINDS), osobno dla kazdej fermy.
 var button_modes: Dictionary = {}
+## 14.4.0 (JZ1): zbieranie jajek wybrane przez gracza: "" = domyslne (jak
+## ustawi admin), "single" = kazde jajko osobno, "easy" = jedno dotkniecie
+## zgarnia jajka w promieniu run.pickup_radius. Zapisywane.
+var egg_mode: String = ""
 
 ## Cale stado: kury i koguty razem. `Chicken.is_rooster` rozstrzyga, kto jest kim.
 var chickens: Array[Chicken] = []
@@ -97,6 +101,14 @@ var fox_hp_max: int = 0
 var fox_comeback_left: float = 0.0
 ## 13.8.2 (L2): ile razy z rzedu lis wrocil "na pewno" po wygonieniu.
 var fox_comeback_streak: int = 0
+## 14.4.0 (LS1): czas natury do konca przerwy po udanym ataku lisa (gdy
+## porwal choc 1 ptaka). Zapisywany. 0 = brak przerwy.
+var fox_rest_left: float = 0.0
+## 14.4.0: liczba kur na poczatku wizyty - zeby wiedziec, czy lis cos porwal.
+var fox_visit_start_count: int = -1
+## 14.4.0 (regula wlasciciela 2.12): lis z panelu admina - przychodzi zawsze
+## (bez plotu / kurnika, przerwy, karencji). Nie zapisywany.
+var fox_forced: bool = false
 ## 13.0.6: czas UNIX ostatniego wykonanego rozkazu lisa od admina (zapis).
 var fox_order_done: float = 0.0
 ## 13.0.7: to samo dla rozkazu zarazy.

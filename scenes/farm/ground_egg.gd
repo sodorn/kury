@@ -59,6 +59,9 @@ func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> vo
 ## i liczy sie we wspolrzednych swiata, czyli tak samo dla kazdego ekranu.
 func _collect_around() -> void:
 	var radius := float(GameData.balance().get("run", {}).get("pickup_radius", 0.0))
+	# 14.4.0 (JZ1): tryb reczny - tylko jajko pod palcem.
+	if Game.egg_manual():
+		radius = 0.0
 	collect()
 	if radius <= 0.0:
 		return

@@ -176,9 +176,18 @@ func step_value(key: String, delta: int) -> void:
 		_pending[key] = whole_tempo(round(float(_pending.get(key, 1.0))) + delta)
 		_refresh()
 		return
-	var now := clock_seconds(key)
+	set_clock(key, snap_step(clock_seconds(key), delta))
+
+
+## 14.4.0 (TS1, wlasciciel 2.12): "+" / "−" do RÓWNEJ wartosci kroku, np. przy
+## kroku 5 min: 33 -> 35 (+) albo 30 (−), dalej 40, 45... Minimum 1 min.
+static func snap_step(now: float, delta: int) -> float:
 	var step := clock_step(now if delta > 0 else now - 1.0)
-	set_clock(key, maxf(60.0, now + delta * step))
+	var units := now / step
+	var target := (floorf(units + 0.0001) + 1.0) * step if delta > 0 \
+			else (ceilf(units - 0.0001) - 1.0) * step
+	return maxf(60.0, target)
+
 
 
 ## Grupa wraca do wartosci domyslnej (data/czas.json).
@@ -197,10 +206,17 @@ static func whole_tempo(value: float) -> float:
 
 
 func _add_row(box: VBoxContainer, key: String, text: String) -> void:
+	# 14.4.0 (TS1): "Domyslne" w linii z opisem - wartosc ma wiecej miejsca
+	# i nie lamie sie w waskiej kolumnie.
+	var head := HBoxContainer.new()
+	head.name = "Head_" + key
+	head.add_theme_constant_override("separation", 8)
+	box.add_child(head)
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(label)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(label)
 	var row := HBoxContainer.new()
 	row.name = "Row_" + key
 	row.add_theme_constant_override("separation", 8)
@@ -220,17 +236,18 @@ func _add_row(box: VBoxContainer, key: String, text: String) -> void:
 			var value := Label.new()
 			value.name = "Value"
 			value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			value.custom_minimum_size = Vector2(150, 0)
+			value.custom_minimum_size = Vector2(200, 0)
+			value.add_theme_font_size_override("font_size", 28)
 			value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(value)
 			_values[key] = value
 	var reset := Button.new()
 	reset.name = "Default"
 	reset.text = tr("TEMPO_DEFAULT")
-	reset.custom_minimum_size = Vector2(0, 76)
+	reset.custom_minimum_size = Vector2(0, 64)
+	reset.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	reset.pressed.connect(func() -> void: default_value(key))
-	row.add_child(reset)
+	head.add_child(reset)
 
 
 func _refresh() -> void:

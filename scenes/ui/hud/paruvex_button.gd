@@ -3,7 +3,7 @@ extends Button
 ## 14.2.0 (A13, wlasciciel 30.11): "PARUVEX SP. Z O.O." - okragly przycisk
 ## z furgonetka i wielka parowka obok lopaty. Widac go, gdy na wybiegu leza
 ## zwloki albo gdy Janusz jest w drodze. Dotkniecie -> "Zadzwonic do
-## Janusza...?" Tak / Anuluj -> przyjazd za 10-30 min zegara.
+## Janusza...?" Tak / Anuluj -> przyjazd za 1-5 min zegara (14.4.0, PV2).
 
 var _label: Label
 
@@ -12,11 +12,15 @@ func _ready() -> void:
 	name = "Paruvex"
 	text = ""
 	tooltip_text = tr("HUD_PARUVEX")
-	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	offset_left = 152
-	offset_right = 264
-	offset_top = -420
-	offset_bottom = -308
+	# 14.4.0 (IK1, wlasciciel 2.12): w lewym dolnym rogu wybiegu, za plotem.
+	# Kotwica w srodku ekranu w pionie - swiat farmy jest wysrodkowany
+	# (farm.gd _center_world), wiec ikona trzyma sie wybiegu na kazdym
+	# telefonie. Wybieg: balance.json run.area, swiat 2400 px wysokosci.
+	set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	offset_left = 258
+	offset_right = 370
+	offset_top = 190
+	offset_bottom = 302
 	var round_box := StyleBoxFlat.new()
 	round_box.bg_color = Color("#F4E9D8")
 	round_box.set_corner_radius_all(56)

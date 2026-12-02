@@ -132,11 +132,12 @@
 		"_opis_zwloki": "14.2.0 (ZW1): zwloki kur padlych z glodu znikaja same po zwloki_leza_na_zegarku. Zwloki od lisa i zarazy leza, az ktos je pochowa (lopata, Paruvex)."
 	},
 	"lis": {
-		"losowanie_co": "48 h",
+		"losowanie_co": "24 h zegara",
+		"przerwa_po_ataku": "24 h zegara",
 		"karencja_na_starcie": "24 h",
 		"powrot_z_krzakow_min": "96 min",
 		"powrot_z_krzakow_max": "288 min",
-		"_opis": "Co losowanie_co lis rzuca kostka (szansa w balance.json fox.chance). Wygoniony z krzakow wraca po powrot_z_krzakow. W nocy lis przychodzi najwyzej raz - noc to prawdziwy wschod i zachod slonca."
+		"_opis": "Co losowanie_co lis rzuca kostka (szansa w balance.json fox.chance); 14.4.0 (LS2, wlasciciel 2.12): domyslnie 24 h zegara. 14.4.0 (LS1): gdy lis porwie choc 1 ptaka, nastepna wizyta najwczesniej po przerwa_po_ataku (tez w nocy, bez powrotow z krzakow); lis z panelu admina przychodzi zawsze. X zegara = czas zegara przy DOMYSLNYM tempie - zmiana tempa skraca / wydluza. Wygoniony z krzakow wraca po powrot_z_krzakow. W nocy lis przychodzi najwyzej raz - noc to prawdziwy wschod i zachod slonca."
 	},
 	"zwloki": {
 		"zaraza_po": "1 d zegara",

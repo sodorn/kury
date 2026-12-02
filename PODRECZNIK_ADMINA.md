@@ -23,6 +23,8 @@ Na dole ekranu nie ma już paska przycisków. Od 14.2.0 panel ma trzy części:
 - **LOKALNIE** (zielone) — tylko Twoja ferma: +1000 zł, Przywołaj lisa,
   Wywołaj zarazę, Zabij psa, Dzień / Noc / Dzień-noc auto, Reset PIN-u
   (moja ferma).
+- 14.4.0: każda akcja admina działa zawsze — lis wchodzi mimo płotu i przerwy
+  po ataku, zaraza przebija szczepienie.
 - **INNA FERMA** (niebieskie) — jedna ferma WYBRANA Z LISTY, potem Tak /
   Anuluj: Lis na fermę…, Zaraza na fermę…, Przelew na fermę… (z polem
   „Tytułem”), Urok na fermę… (działa zawsze i przebija szczepienie), Reset
@@ -35,7 +37,8 @@ Na dole ekranu nie ma już paska przycisków. Od 14.2.0 panel ma trzy części:
   która wejdzie po ponad 6 h, już jej nie dostanie), przełączniki: Klątwy
   włączone / wyłączone, Klątwa przebija szczepienie TAK / NIE, Dopłaty ARiMR
   włączone / wyłączone, Pies: NOWY tryb (lis nie zabija, gdy pies go dopadł)
-  / STARY tryb (lis zabija mimo pogoni); Wyślij wiadomość globalnie (14.3.0:
+  / STARY tryb (lis zabija mimo pogoni), Zbieranie jajek: UŁATWIONE / RĘCZNE
+  (14.4.0; gracz może to nadpisać w swoich Opcjach); Wyślij wiadomość globalnie (14.3.0:
   każda ferma pokazuje ją raz, do 7 dni po wysłaniu). Przełączniki i akcje działają OD RAZU (bez „Wyślij na
   wszystkie fermy”).
 

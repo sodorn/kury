@@ -137,3 +137,20 @@ jobs:
           DEPLOY_REMOTE: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
           DEPLOY_AUTHOR: kury-automat
         run: bash tools/deploy_pages.sh /tmp/web_build
+
+      # 14.4.0 (AW1, wlasciciel 2.12): kazda wersja zostaje jako galaz
+      # v<wersja>-... (tagi sa zablokowane). Jesli Claude albo wlasciciel nie
+      # zrobil jej recznie, robi ja automat po udanym wdrozeniu.
+      - name: Kopia wersji jako galaz
+        run: |
+          base=$(git show HEAD:project.godot | sed -n 's/^config\/version="\(.*\)"$/\1/p')
+          if [ -z "$base" ]; then
+            echo "Brak numeru wersji - pomijam."
+            exit 0
+          fi
+          if git ls-remote --heads origin "v${base}" "v${base}-*" | grep -q .; then
+            echo "Galaz wersji ${base} juz jest."
+            exit 0
+          fi
+          git push -q origin "HEAD:refs/heads/v${base}-auto"
+          echo "Utworzona galaz v${base}-auto"
