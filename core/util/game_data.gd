@@ -11,7 +11,7 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "14.2.6"
+const VERSION := "14.2.7"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
@@ -232,6 +232,9 @@ static func apply_upgrades(bal: Dictionary, file: Dictionary) -> Array[String]:
 				"deaf_chance": clampf(float(lv.get("nie_slyszy_proc", 0)) / 100.0, 0.0, 1.0),
 				"quit_chance": clampf(float(lv.get("tchorzy_proc", 0)) / 100.0, 0.0, 1.0),
 				"quit_after": maxf(0.0, float(lv.get("tchorzy_po_s", 0))),
+				# 14.2.7: pies w koncu przegania lisa - ten zabiera najwyzej tyle kur.
+				"cap_hens": int(lv.get("lis_bierze_max_kur", -1)),
+				"cap_share": float(lv.get("lis_bierze_max_proc", -100)) / 100.0,
 				"damage_min": maxi(1, int(lv.get("obrazenia_min", 5))),
 				"damage_max": maxi(1, int(lv.get("obrazenia_max", 5))),
 				# 14.2.6: zycie psa w CZASIE NATURY ("X d zegara" = dni zegara przy

@@ -363,6 +363,11 @@ OPISY_ROZ = {
                               "FarmState.dog_chance"),
     "pies[].zagryza_proc": ("%", "Gdy lisowi skonczy sie zycie: szansa, ze pies go ZAGRYZIE (inaczej lis ucieka). Kundle 0, owczarek i kangal 100.",
                             "FarmState.dog_kill_chance"),
+    "pies[].lis_bierze_max_kur": ("szt", "14.2.7: pies, ktory ruszyl na lisa, w koncu go przegania - lis zabiera "
+                                  "najwyzej tyle kur. Bez limitu, gdy pies nie uslyszy, spi (noc) albo stchorzy.",
+                                  "FarmState.dog_fox_cap, Simulation._fox_arrives"),
+    "pies[].lis_bierze_max_proc": ("%", "14.2.7: to samo jako % stada (zaokraglone w gore); liczy sie mniejsza "
+                                   "z dwoch granic.", "FarmState.dog_fox_cap"),
     "pies[].nie_slyszy_proc": ("%", "Szansa, ze pies w ogole nie uslyszy lisa przy danej wizycie "
                                "(stary gluchy kundel 50%). Losowane przy wejsciu lisa.",
                                "FarmState.roll_dog_visit"),

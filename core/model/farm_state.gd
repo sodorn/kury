@@ -217,6 +217,10 @@ func roll_fox_share() -> float:
 var dog_off_visit: bool = false
 ## Ile sekund jeszcze pogoni, zanim tchorzliwy kundel ucieknie; -1 = nie ucieknie.
 var dog_quit_left: float = -1.0
+## 14.2.7: ofiary "wstrzymane" przez psa. Pies, ktory ruszyl na lisa, w koncu
+## go przegania: lis zabiera najwyzej limit rasy (lis_bierze_max_*). Gdy pies
+## stchorzy w trakcie, lis odzyskuje reszte puli.
+var fox_kill_extra: int = 0
 
 
 ## Losowane przy wejsciu lisa: czy pies go uslyszy i czy nie stchorzy.
@@ -229,6 +233,23 @@ func roll_dog_visit() -> void:
 	dog_off_visit = randf() < float(cfg.get("deaf_chance", 0.0))
 	if not dog_off_visit and randf() < float(cfg.get("quit_chance", 0.0)):
 		dog_quit_left = float(cfg.get("quit_after", 3.0))
+
+
+## 14.2.7: najwiecej kur, ile lis zabierze, gdy pies ruszyl do pogoni;
+## -1 = brak limitu (brak psa).
+func dog_fox_cap(herd: int) -> int:
+	if dog_level <= 0:
+		return -1
+	var cfg := current_building_upgrade("dog")
+	var by_count := int(cfg.get("cap_hens", -1))
+	var share := float(cfg.get("cap_share", -1.0))
+	var cap := -1
+	if by_count >= 0:
+		cap = by_count
+	if share >= 0.0:
+		var by_share := int(ceil(share * float(herd)))
+		cap = by_share if cap < 0 else mini(cap, by_share)
+	return cap
 
 
 ## Losuje zycie lisa: Gauss (hp_mean, hp_sd) przyciety do hp_min..hp_max -

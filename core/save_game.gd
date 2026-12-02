@@ -177,6 +177,7 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.fox_lurk_left = 0.0
 	state.fox_pending = 0
 	state.fox_kill_left = 0
+	state.fox_kill_extra = 0
 	state.fox_kill_timer = 0.0
 	state.fox_taps_left = 0
 	state.fox_hp_max = 0

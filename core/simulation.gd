@@ -633,6 +633,9 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 			if state.dog_quit_left <= 0.0:
 				state.dog_off_visit = true
 				out["dog_fled"] = int(out.get("dog_fled", 0)) + 1
+				# 14.2.7: pies uciekl - lis odzyskuje pule, ktora pies mu odebral.
+				state.fox_kill_left += state.fox_kill_extra
+				state.fox_kill_extra = 0
 		# Pies probuje do skutku: co `interval` sekund rzuca kostka.
 		if state.dog_level > 0 and not state.dog_off_visit:
 			state.dog_timer -= real
@@ -658,8 +661,15 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 		# Lis odchodzi, gdy wybierze swoja pule albo gdy skonczy mu sie czas.
 		if state.fox_kill_left <= 0 or state.fox_visit_left <= 0.0 \
 				or state.chickens.is_empty():
+			# 14.2.7: lis doszedl do limitu psa - to pies go przegonil.
+			var chased := state.fox_kill_left <= 0 and state.fox_kill_extra > 0 \
+					and state.dog_level > 0 and not state.dog_off_visit \
+					and not state.chickens.is_empty()
+			if chased:
+				_dog_ends_capped(state, out)
 			_fox_leaves(state)
-			out["fox_left"] = int(out.get("fox_left", 0)) + 1
+			if not chased:
+				out["fox_left"] = int(out.get("fox_left", 0)) + 1
 		return
 
 	# 1b. Lis czai sie w krzakach i podchodzi pod plot. Dopiero gdy dojdzie,
@@ -823,6 +833,14 @@ static func _fox_arrives(state: FarmState, out: Dictionary, budget: int,
 		out["fox_night_raid"] = int(out.get("fox_night_raid", 0)) + 1
 	elif state.dog_off_visit:
 		out["dog_deaf"] = int(out.get("dog_deaf", 0)) + 1
+	# 14.2.7: pies, ktory ruszyl na lisa, w koncu go przegania - lis zabiera
+	# najwyzej limit rasy. Reszta czeka, gdyby pies stchorzyl.
+	state.fox_kill_extra = 0
+	if state.dog_level > 0 and not state.dog_off_visit:
+		var cap := state.dog_fox_cap(state.chickens.size())
+		if cap >= 0 and state.fox_kill_left > cap:
+			state.fox_kill_extra = state.fox_kill_left - cap
+			state.fox_kill_left = cap
 
 	# Gdy gracza nie ma przy grze, nie ma kogo straszyc ani komu pokazywac
 	# wizyty: cala wizyte rozgrywamy od razu, na tej samej osi czasu co
@@ -893,6 +911,10 @@ static func _fox_visit_offline(state: FarmState, out: Dictionary, budget: int,
 	while state.fox_kill_left > 0:
 		if next_dog > dog_end:
 			next_dog = INF
+			# 14.2.7: pies uciekl - lis odzyskuje pule wstrzymana przez psa.
+			if next_kill >= dog_end:
+				state.fox_kill_left += state.fox_kill_extra
+				state.fox_kill_extra = 0
 		if next_dog < next_kill:
 			if next_dog > visit_seconds:
 				break
@@ -916,8 +938,25 @@ static func _fox_visit_offline(state: FarmState, out: Dictionary, budget: int,
 		if not _fox_grabs_one(state, out, budget):
 			break
 		next_kill += _fox_kill_gap(state)
+	# 14.2.7: lis doszedl do limitu psa - to pies go przegonil.
+	if dog_result.is_empty() and state.fox_kill_left <= 0 and state.fox_kill_extra > 0 \
+			and not state.chickens.is_empty():
+		dog_result = _dog_ends_capped(state, out)
 	_fox_leaves(state)
 	return dog_result
+
+
+## 14.2.7: lis doszedl do limitu psa - pies go dopadl: przegania albo
+## (zagryza_proc) zagryza, tak samo jak po wyczerpaniu zycia lisa.
+static func _dog_ends_capped(state: FarmState, out: Dictionary) -> String:
+	out["fox_dog_capped"] = int(out.get("fox_dog_capped", 0)) + 1
+	if randf() < state.dog_kill_chance():
+		state.fox_next_multiplier = maxf(1.0,
+				float(GameData.balance().get("fox", {}).get("killed_return_multiplier", 5.0)))
+		out["fox_killed"] = int(out.get("fox_killed", 0)) + 1
+		return "killed"
+	out["fox_chased"] = int(out.get("fox_chased", 0)) + 1
+	return "chased"
 
 
 ## Odstep miedzy kolejnymi ofiarami lisa, w sekundach REALNYCH. W rzezi
@@ -947,6 +986,7 @@ static func _fox_leaves(state: FarmState) -> void:
 	state.fox_lurk_left = 0.0
 	state.fox_visit_left = 0.0
 	state.fox_kill_left = 0
+	state.fox_kill_extra = 0
 	state.fox_kill_timer = 0.0
 	state.fox_taps_left = 0
 	state.fox_pending = 0
