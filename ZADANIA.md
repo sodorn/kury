@@ -10,7 +10,7 @@ Zasady:
 - Nowe zgłoszenia trafiają do „SKRZYNKI” na dole; przy przeglądzie
   przenosimy je do kolejki, do POMYSLY.md albo odrzucamy (z powodem).
 
-Stan na 2.12.2026: wersja 14.3.0 (plan wydania niżej). Co zrobione w każdej wersji:
+Stan na 2.12.2026: wersja 14.4.0 (etap A wydany; CZ1 -> 14.4.1; BZ1 -> 15.0.0). Co zrobione w każdej wersji:
 release_notes/.
 
 ## PLAN WYDANIA 2.12 WIECZÓR (właściciel 21:12: wszystkie P1 + P2, ew. P3)
@@ -103,7 +103,7 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
-OP1. [P1, DZIŚ 2.12] (właściciel 2.12, 15:26) OPCJE GRACZA UCIĘTE - PRZYCISKI
+ZROBIONE 14.4.0 - OP1. [P1, DZIŚ 2.12] (właściciel 2.12, 15:26) OPCJE GRACZA UCIĘTE - PRZYCISKI
     NA GÓRĘ, INFORMACJE NA DÓŁ, PRZEWIJANIE.
     Okno Opcji (zrzut z telefonu, 14.3.0.64) jest ucięte: czasy tempa gry
     (leghorn znosi jajo co…, lis losuje wizytę co… itd.) zajmują środek,
@@ -115,14 +115,14 @@ OP1. [P1, DZIŚ 2.12] (właściciel 2.12, 15:26) OPCJE GRACZA UCIĘTE - PRZYCISK
     - Sprawdzić na wąskim ekranie telefonu (zrzut w smoke) - ostatni
       przycisk i ostatnia linijka informacji osiągalne przewijaniem.
 
-LS2. [P?] (właściciel 2.12, 15:40) LIS DOMYŚLNIE CO 24 H.
+ZROBIONE 14.4.0 - LS2. [P?] (właściciel 2.12, 15:40) LIS DOMYŚLNIE CO 24 H.
     Teraz w Opcjach: „lis losuje wizytę co 13 min” (tempo ×384). Domyślna
     częstość przychodzenia lisa = 24 h (przy obecnym tempie gry), nadal
     regulowana w ustawieniach tempa (grupa lis). Ustalić relację z LS1
     (po udanym ataku nie wcześniej niż po dobie) i z fox.roll_seconds /
     min_roll_real_seconds w balance.json.
 
-CZ1. [P2, DZIŚ 2.12] (właściciel 2.12, 16:51) OBECNE USTAWIENIA ADMINA = NOWE DOMYŚLNE.
+CZ1. [P2, 14.4.1 - czeka na świeżą kopię ustawień] (właściciel 2.12, 16:51) OBECNE USTAWIENIA ADMINA = NOWE DOMYŚLNE.
     Właściciel podregulował w panelu admina czasy niektórych zdarzeń. W
     następnym wydaniu wartości ustawione TERAZ na serwerze (wiersz
     ustawien_gry: tempo_gry + mnożniki grup) przepisać do czas.json jako
@@ -130,7 +130,7 @@ CZ1. [P2, DZIŚ 2.12] (właściciel 2.12, 16:51) OBECNE USTAWIENIA ADMINA = NOWE
     teraz, a gracze widzieli te same czasy. Odczytać z serwera tuż przed
     wdrożeniem, pokazać właścicielowi listę przed / po.
 
-TS1. [P2, DZIŚ 2.12] (właściciel 2.12, 15:40 / 16:51) RÓWNE WARTOŚCI W USTAWIENIACH TEMPA.
+ZROBIONE 14.4.0 - TS1. [P2, DZIŚ 2.12] (właściciel 2.12, 15:40 / 16:51) RÓWNE WARTOŚCI W USTAWIENIACH TEMPA.
     (16:51) Plus / minus ma dawać sensowne wartości: przy skoku 5 min z 33 min
     „+” daje 35, „-” daje 30 (dalej 40, 45…); co minutę - skok o minutę; co
     godzinę - do równej godziny. Bez dziwnych wartości. Sprawdzić każdą grupę.
@@ -144,19 +144,19 @@ TS1. [P2, DZIŚ 2.12] (właściciel 2.12, 15:40 / 16:51) RÓWNE WARTOŚCI W USTA
       (domyśl / ne)”, przyciski rozciągnięte w pionie) - wartość w jednej
       linii albo „(domyślne)” pod spodem / mniejszą czcionką.
 
-TX1. [P3] (właściciel 2.12, 15:54) SPACJE W TYTUŁACH PRZELEWÓW I NAZWACH FERM.
+ZROBIONE 14.4.0 - TX1. [P3] (właściciel 2.12, 15:54) SPACJE W TYTUŁACH PRZELEWÓW I NAZWACH FERM.
     - Tytuł przelewu / wysyłki paszy: pozwolić na spacje, a co najmniej na
       „_” i „-”.
     - Nazwa fermy: pozwolić na spacje (unikalność nazw - Cloud.check_name -
       porównywać tak samo, np. bez wielokrotnych spacji / spacji na końcach).
     - Sprawdzić filtr znaków i klawiaturę na telefonie.
 
-SZ1. [P2] (właściciel 2.12, 18:45; uwaga od kolegi) ZAKŁADKI W SKLEPIE.
+ZROBIONE 14.4.0 - SZ1. [P2] (właściciel 2.12, 18:45; uwaga od kolegi) ZAKŁADKI W SKLEPIE.
     Podzielić sklep na zakładki: Kury / Psy / Inne (pasza, jaja, pamiątki
     itp.). Do ustalenia przy wdrożeniu: gdzie koguty, która zakładka otwiera
     się domyślnie, czy pamiętać ostatnią.
 
-JZ1. [P?] (właściciel 2.12, 13:55) TRYB ZBIERANIA JAJEK: UŁATWIONE / RĘCZNE.
+ZROBIONE 14.4.0 - JZ1. [P?] (właściciel 2.12, 13:55) TRYB ZBIERANIA JAJEK: UŁATWIONE / RĘCZNE.
     - Admin, sekcja GLOBALNIE: przełącznik „Zbieranie jajek: ułatwione /
       ręczne” (jak inne przełączniki, działa od razu na wszystkie fermy).
       Ręczne = jak na początku gry: trzeba kliknąć każde jajko osobno.
@@ -165,7 +165,7 @@ JZ1. [P?] (właściciel 2.12, 13:55) TRYB ZBIERANIA JAJEK: UŁATWIONE / RĘCZNE.
       Wybór gracza nadpisuje ustawienie globalne; „Domyślne” = to, co ustawi
       admin. Wybór gracza zapisany w jego fermie.
 
-LS1. [P1] (właściciel 2.12, 13:49 / 13:51) LIS PO UDANYM ATAKU WRACA NAJWCZEŚNIEJ
+ZROBIONE 14.4.0 - LS1. [P1] (właściciel 2.12, 13:49 / 13:51) LIS PO UDANYM ATAKU WRACA NAJWCZEŚNIEJ
     PO 1 DOBIE PRZY OBECNYM TEMPIE GRY. Sztywna reguła: jeśli lis porwał choć
     1 ptaka, następna wizyta nie wcześniej niż po 1 d przy tempie gry z 2.12
     (sprawdzić tempo na serwerze; jeśli inne niż domyślne w czas.json,
@@ -179,12 +179,12 @@ REGUŁA (właściciel 2.12, 13:51): każde wywołanie z panelu admina działa
     zawsze i nadpisuje wszystkie reguły i limity gry. Przy wdrożeniu sprawdzić
     obecne akcje admina (lis, zaraza, urok...) pod tym kątem.
 
-PV2. [P1] (właściciel 2.12, 13:46) PARUVEX PRZYJEŻDŻA LOSOWO W 1-5 MINUT.
+ZROBIONE 14.4.0 - PV2. [P1] (właściciel 2.12, 13:46) PARUVEX PRZYJEŻDŻA LOSOWO W 1-5 MINUT.
     Teraz balance.json paruvex arrive_min 600 / arrive_max 1800 (10-30 min
     zegara, skalowane tempem grupy zwłoki). Zmienić na losowo 1-5 min
     (arrive_min 60, arrive_max 300). Do ustalenia: czy skalowane tempem.
 
-PV1. [P1] (właściciel 2.12, 13:45; zgłaszał już wcześniej) IKONA PARUVEXU
+ZROBIONE 14.4.0 - PV1. [P1] (właściciel 2.12, 13:45; zgłaszał już wcześniej) IKONA PARUVEXU
     WYSTAJE NAD OKIENKA. Okrągły przycisk z furgonetką i licznikiem (np.
     „26:08”, ParuvexButton obok łopaty) jest rysowany nad otwartymi
     okienkami (zrzut: panel magazynu, na przycisku „Wyślij przelew”).
@@ -192,7 +192,7 @@ PV1. [P1] (właściciel 2.12, 13:45; zgłaszał już wcześniej) IKONA PARUVEXU
     przyciski na farmie. Sprawdzić też inne pływające ikony (łopata, licznik)
     i dodać test w smoke (ikona niewidoczna nad otwartym SheetPanel).
 
-SK1. [P1] (właściciel 2.12, 11:02) ZMIENIĆ RYSUNEK NA SKLEPIE.
+ZROBIONE 14.4.0 - SK1. [P1] (właściciel 2.12, 11:02) ZMIENIĆ RYSUNEK NA SKLEPIE.
     Beżowy kształt z „Y” na zielonym tle (najpewniej worek w
     assets/sprites/buildings/shop.svg) wygląda jak kobiece krocze, a w grę
     mogą grać dzieci. Usunąć i dać w to miejsce wieśniaka trzymającego białą
@@ -235,21 +235,21 @@ BZ1. [P1] (właściciel 2.12, 09:03) BEZPIECZEŃSTWO: UWIERZYTELNIANIE, BAZA, BA
     Zależności: zastępuje D3; D2 (historia zapisów w bazie) po B.
     DECYZJA 2.12 10:09: A1 + B1 (bez B2) - plan: „PLAN NA 2.12 WIECZÓR”.
 
-DZ2. [P2] (właściciel 2.12, 08:10) BŁĄD UI: OKNO „DZIENNIK FERMY” UCIĘTE Z PRAWEJ.
+ZROBIONE 14.4.0 - DZ2. [P2] (właściciel 2.12, 08:10) BŁĄD UI: OKNO „DZIENNIK FERMY” UCIĘTE Z PRAWEJ.
     Tekst wpisów, nagłówek i przyciski „Pokaż tylko ważne” / „Zamknij”
     wychodzą poza ekran. Okno ma się mieścić w szerokości telefonu.
 
-IK1. [P2] (właściciel 2.12, 08:10) ŁOPATA I JANUSZEX NA WYBIEG.
+ZROBIONE 14.4.0 - IK1. [P2] (właściciel 2.12, 08:10) ŁOPATA I JANUSZEX NA WYBIEG.
     Ikony łopaty i januszexu (ciężarówka przelewów) są za nisko -
     przenieść do środka wybiegu, w lewy dolny róg, za płot (wewnątrz
     ogrodzenia).
 
-IK2. [P2] (właściciel 2.12, 08:10) BŁĄD GRAFIKI: JANUSZEX NAD POPUPEM.
+ZROBIONE 14.4.0 - IK2. [P2] (właściciel 2.12, 08:10) BŁĄD GRAFIKI: JANUSZEX NAD POPUPEM.
     Ikona januszexu rysuje się nad otwartym okienkiem (np. Magazyn - wisi
     na przycisku „Wyślij paszę”). Okienka muszą przykrywać wszystkie
     ikony sceny.
 
-LK1. [P2] (właściciel 2.12, 08:10) BŁĄD: FAŁSZYWY KOMUNIKAT „LIS WYSŁANY NA FERMĘ …”.
+ZROBIONE 14.4.0 - LK1. [P2] (właściciel 2.12, 08:10) BŁĄD: FAŁSZYWY KOMUNIKAT „LIS WYSŁANY NA FERMĘ …”.
     Nikt nie wysyła lisa. Przyczyna (wstępnie): Game._on_order_sent()
     ma domyślny klucz HINT_ADMIN_FOX_SENT, a rozkaz "pin" (ustawienie /
     usunięcie / reset PIN-u przez Cloud.send_order) nie ma swojego case'a
@@ -297,7 +297,7 @@ D1. Logowanie (decyzja właściciela 28.11, 01:08). Robimy PÓŹNIEJ. Pełny
 D2. Historia zapisów w bazie: trigger kopiuje poprzednią wersję farmy do
     tabeli historii przy każdej zmianie (dziś są kopie co godzinę).
 D3. -> przeniesione do BZ1 (backupy).
-E1a. Obrazek sklepu: handlarz trzymający kurę za nogi do góry nogami.
+E1a. ZROBIONE 14.4.0 (SK1) - obrazek sklepu.
 E1c. Kundle 1–3 mają sprajt kundla przeskalowany i przyciemniony — każdy
     potrzebuje własnej grafiki (siwy stary kundel, mały chudy tchórzliwy,
     duży kudłaty agresor).

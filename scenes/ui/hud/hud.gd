@@ -29,8 +29,11 @@ func _ready() -> void:
 	var shovel := ShovelButton.new()
 	_root.add_child(shovel)
 	# 14.2.0 (A13): Paruvex obok lopaty.
-	_root.add_child(ParuvexButton.new())
+	var paruvex := ParuvexButton.new()
+	_root.add_child(paruvex)
+	# 14.4.0 (PV1/IK2): obie ikony POD wszystkimi okienkami.
 	_root.move_child(shovel, _root.get_node("AchievementsPanel").get_index())
+	_root.move_child(paruvex, _root.get_node("AchievementsPanel").get_index())
 	# 13.8.0 (B3): samouczek nad wszystkim.
 	_root.add_child(Tutorial.new())
 	# 14.1.1: zaslona globalnej pauzy / blokady / wylaczenia - nad wszystkim.
@@ -170,6 +173,7 @@ func _ask_gift_amount(code: String, name: String) -> void:
 	title_edit.max_length = Game.TITLE_MAX
 	title_edit.custom_minimum_size = Vector2(0, 80)
 	box.add_child(title_edit)
+	TextPrompt.attach(title_edit, tr("SEND_TITLE_LABEL"))
 	var send := func() -> void:
 		if not keypad.code().is_valid_int() or int(keypad.code()) <= 0:
 			Events.notice.emit(tr("HINT_GIFT_BAD_AMOUNT"))
@@ -204,6 +208,7 @@ func _ask_message(code: String = "", name: String = "") -> void:
 	edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	edit.custom_minimum_size = Vector2(0, 280)
 	box.add_child(edit)
+	TextPrompt.attach(edit, tr("ADMIN_MESSAGE_PLACEHOLDER"))
 	var send := func() -> void:
 		var text := edit.text.strip_edges().left(Game.MESSAGE_MAX)
 		if text.is_empty():

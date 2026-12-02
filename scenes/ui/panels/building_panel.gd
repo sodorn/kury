@@ -428,13 +428,58 @@ func _build_incubator() -> void:
 
 
 ## Sklep: jaja, pasza, weterynaria i karty ras ze zdjeciem.
+## 14.4.0 (SZ1, uwaga kolegi 2.12): sklep w zakladkach Kury / Psy / Inne.
+## Ostatnio otwarta zakladka zostaje zapamietana do konca sesji.
+static var shop_tab := "hens"
+var _card_parent: Container = null
+
+
+func _shop_tabs() -> Dictionary:
+	var bar := HBoxContainer.new()
+	bar.name = "ShopTabs"
+	bar.add_theme_constant_override("separation", 10)
+	_actions.add_child(bar)
+	var tabs := {}
+	var buttons := {}
+	for pair: Array in [["hens", "SHOP_TAB_HENS"], ["dogs", "SHOP_TAB_DOGS"], ["other", "SHOP_TAB_OTHER"]]:
+		var id: String = pair[0]
+		var page := VBoxContainer.new()
+		page.name = "Tab_" + id
+		page.add_theme_constant_override("separation", 14)
+		_actions.add_child(page)
+		tabs[id] = page
+		var button := Button.new()
+		button.name = "TabButton_" + id
+		button.text = tr(pair[1])
+		button.toggle_mode = true
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size = Vector2(0, 84)
+		bar.add_child(button)
+		buttons[id] = button
+	var show := func(id: String) -> void:
+		shop_tab = id
+		for key: String in tabs:
+			(tabs[key] as Control).visible = key == id
+			(buttons[key] as Button).set_pressed_no_signal(key == id)
+			(buttons[key] as Button).theme_type_variation = &"BuyButton" if key == id else &""
+	for key: String in buttons:
+		var tab_id := key
+		(buttons[key] as Button).pressed.connect(func() -> void: show.call(tab_id))
+	show.call(shop_tab if tabs.has(shop_tab) else "hens")
+	return tabs
+
+
 func _build_shop() -> void:
+	var tabs := _shop_tabs()
+	var other: VBoxContainer = tabs["other"]
+	var hens: VBoxContainer = tabs["hens"]
+	var dogs: VBoxContainer = tabs["dogs"]
 	# 13.1.0 (wlasciciel 29.11): dwie kolumny jak przy kurach - KUP po lewej
 	# (zielone), SPRZEDAJ po prawej (zolte), od najmniejszej ilosci u gory.
 	var cols := HBoxContainer.new()
 	cols.name = "TradeColumns"
 	cols.add_theme_constant_override("separation", 12)
-	_actions.add_child(cols)
+	other.add_child(cols)
 	var buy_col := VBoxContainer.new()
 	buy_col.name = "BuyColumn"
 	var sell_col := VBoxContainer.new()
@@ -505,7 +550,7 @@ func _build_shop() -> void:
 	var sell_flock := _grid_kind("sprzedaz_stada", &"SellButton")
 	sell_flock.name = "SellFlockMost"
 	sell_flock.pressed.connect(_on_sell_flock_share)
-	_actions.add_child(sell_flock)
+	hens.add_child(sell_flock)
 	_refreshers.append(func() -> void:
 		var plan: Array = Game.sell_flock_share_value()
 		sell_flock.disabled = int(plan[0]) <= 0
@@ -516,7 +561,7 @@ func _build_shop() -> void:
 	var vaccine := _grid_kind("szczepienie", &"")
 	vaccine.name = "Vaccine"
 	vaccine.pressed.connect(_on_buy_vaccine)
-	_actions.add_child(vaccine)
+	hens.add_child(vaccine)
 	_refreshers.append(func() -> void:
 		vaccine.visible = Game.state.unvaccinated_count() > 0
 		vaccine.disabled = Game.state.money < Game.vaccine_price()
@@ -527,8 +572,9 @@ func _build_shop() -> void:
 	vaccine_note.theme_type_variation = &"NoteLabel"
 	vaccine_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vaccine_note.text = tr("PANEL_VACCINE_NOTE")
-	_actions.add_child(vaccine_note)
+	hens.add_child(vaccine_note)
 
+	_card_parent = hens
 	for breed: Dictionary in GameData.breeds():
 		_add_breed_card(breed)
 	# 14.2.0 (PS1, wlasciciel 1.12): psy w sklepie pod kurami - kazdy dostepny
@@ -537,9 +583,11 @@ func _build_shop() -> void:
 	dogs_head.name = "DogsHeader"
 	dogs_head.theme_type_variation = &"TitleLabel"
 	dogs_head.text = tr("PANEL_SHOP_DOGS")
-	_actions.add_child(dogs_head)
+	dogs.add_child(dogs_head)
+	_card_parent = dogs
 	for level in range(1, Game.dog_entries().size() + 1):
 		_add_dog_card(level)
+	_card_parent = null
 
 
 ## Stan choroby w jednej linijce: ognisko w toku albo ryzyko wybuchu przy
@@ -1168,7 +1216,7 @@ func _add_breed_card(breed: Dictionary) -> void:
 	cull.pressed.connect(func() -> void: _on_cull_hen(breed_id, breed_name))
 	card.add_child(cull)
 
-	_actions.add_child(card)
+	(_card_parent if _card_parent != null else _actions).add_child(card)
 
 	_refreshers.append(func() -> void:
 		var owned := _owned(breed_id)
@@ -1274,7 +1322,7 @@ func _add_dog_card(level: int) -> void:
 				Game.give_dog_to_shelter()
 				_refresh()))
 	card.add_child(shelter)
-	_actions.add_child(card)
+	(_card_parent if _card_parent != null else _actions).add_child(card)
 	_refreshers.append(func() -> void:
 		var mine := Game.state.dog_level == level
 		yours.visible = mine

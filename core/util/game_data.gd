@@ -11,7 +11,7 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "14.3.0"
+const VERSION := "14.4.0"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
@@ -113,7 +113,9 @@ static func apply_czas(bal: Dictionary, breeds_list: Array, cfg: Dictionary) -> 
 	hunger["corpse_seconds"] = _need(psucie, "zwloki_leza_na_zegarku", "psucie", problems, "zwloki")
 	var lis: Dictionary = cfg.get("lis", {})
 	var fox: Dictionary = bal.get_or_add("fox", {})
-	fox["roll_seconds"] = _need(lis, "losowanie_co", "lis", problems)
+	fox["roll_seconds"] = _need(lis, "losowanie_co", "lis", problems, "lis")
+	# 14.4.0 (LS1): po udanym ataku (choc 1 ptak) lis nie wraca przed ta przerwa.
+	fox["rest_after_kill_seconds"] = _need(lis, "przerwa_po_ataku", "lis", problems, "lis")
 	fox["grace_seconds"] = _need(lis, "karencja_na_starcie", "lis", problems)
 	fox["comeback_min_seconds"] = _need(lis, "powrot_z_krzakow_min", "lis", problems)
 	fox["comeback_max_seconds"] = maxf(float(fox["comeback_min_seconds"]),

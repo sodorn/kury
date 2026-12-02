@@ -690,6 +690,14 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 		_fox_at_fence(state, out, budget, offline)
 		return
 
+	# 14.4.0 (LS1, wlasciciel 2.12): po udanym ataku lis nie przychodzi
+	# (dzien, noc, powroty z krzakow) przez fox.rest_after_kill_seconds natury.
+	if state.fox_rest_left > 0.0:
+		state.fox_rest_left = maxf(0.0, state.fox_rest_left - real * tempo)
+		state.fox_roll_timer = 0.0
+		state.fox_comeback_left = 0.0
+		return
+
 	# 2. Warunki wstepne: karencja na starcie gry i minimalne stado.
 	if state.played_real * tempo < float(fox.get("grace_seconds", 86400.0)):
 		return
@@ -777,6 +785,10 @@ static func _fox_at_fence(state: FarmState, out: Dictionary, budget: int,
 	var at_night := Daylight.is_night(_clock_start + float(out.get("_t", 0.0)))
 	if at_night:
 		block = state.night_coop_block()
+	# 14.4.0: lis z panelu admina wchodzi zawsze - ponad plotem i kurnikiem.
+	if state.fox_forced:
+		block = 0.0
+		state.fox_forced = false
 	if randf() < block:
 		out["fox_blocked"] = int(out["fox_blocked"]) + 1
 		# 14.2.0 (LS1): w nocy zatrzymuje KURNIK, nie plot - inny komunikat.
@@ -793,6 +805,7 @@ static func _fox_at_fence(state: FarmState, out: Dictionary, budget: int,
 static func _fox_arrives(state: FarmState, out: Dictionary, budget: int,
 		offline: bool) -> void:
 	var fox: Dictionary = GameData.balance().get("fox", {})
+	state.fox_visit_start_count = state.chickens.size()
 	# Lis bierze z gory ustalona liczbe kur, nie procent stada: wlasciciel
 	# chcial, zeby przychodzil, zabil pare sztuk i poszedl.
 	# 13.0.4 (wlasciciel 27.11): lis zabija PROCENT stada - 30..100%,
@@ -989,6 +1002,11 @@ static func _fox_pace_factor(state: FarmState) -> float:
 
 
 static func _fox_leaves(state: FarmState) -> void:
+	# 14.4.0 (LS1): porwal choc 1 ptaka - przerwa przed nastepna wizyta.
+	if state.fox_visit_start_count >= 0 and state.chickens.size() < state.fox_visit_start_count:
+		state.fox_rest_left = maxf(state.fox_rest_left,
+				float(GameData.balance().get("fox", {}).get("rest_after_kill_seconds", 0.0)))
+	state.fox_visit_start_count = -1
 	state.fox_lurk_taps = 0
 	state.fox_hp_max = 0
 	state.dog_off_visit = false

@@ -60,6 +60,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"day_end_hour": state.day_end_hour,
 		"played_real": state.played_real,
 		"button_modes": state.button_modes,
+		"egg_mode": state.egg_mode,
 		"unlocked": state.unlocked_breeds,
 		"chickens": hens,
 		"incubating": batches,
@@ -80,6 +81,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"fox_hand_scared": state.fox_hand_scared,
 		"fox_comeback_left": state.fox_comeback_left,
 		"fox_comeback_streak": state.fox_comeback_streak,
+		"fox_rest_left": state.fox_rest_left,
 		"fox_order_done": state.fox_order_done,
 		"plague_order_done": state.plague_order_done,
 		"orders_done": state.orders_done,
@@ -148,6 +150,8 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	if state.founded_day < 0:
 		state.founded_day = FarmState.day_index(Time.get_unix_time_from_system()) - state.days
 	state.played_real = maxf(0.0, float(data.get("played_real", 0.0)))
+	var egg_mode := str(data.get("egg_mode", ""))
+	state.egg_mode = egg_mode if egg_mode in ["", "single", "easy"] else ""
 	var modes: Variant = data.get("button_modes", {})
 	state.button_modes = {}
 	if typeof(modes) == TYPE_DICTIONARY:
@@ -188,6 +192,7 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.fox_hand_scared = bool(data.get("fox_hand_scared", false))
 	state.fox_comeback_left = maxf(0.0, float(data.get("fox_comeback_left", 0.0)))
 	state.fox_comeback_streak = maxi(0, int(data.get("fox_comeback_streak", 0)))
+	state.fox_rest_left = maxf(0.0, float(data.get("fox_rest_left", 0.0)))
 	state.fox_order_done = maxf(0.0, float(data.get("fox_order_done", 0.0)))
 	state.plague_order_done = maxf(0.0, float(data.get("plague_order_done", 0.0)))
 	var done: Variant = data.get("orders_done", {})

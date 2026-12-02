@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.3.0 * format zapisu w wersji 13 * Godot 4.7.2
+gra w wersji 14.4.0 * format zapisu w wersji 13 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -363,7 +363,7 @@ loss_budget - po powrocie gracza ognisko rusza dalej.
    [BRAK LISA]
        |  co klatke: fox_roll_timer += krok (ZEGAR)
        |  karencja 6.25 min ZEGARA i stado >= 5, inaczej czekaj
-       |  odstep = roll_minutes (12.5 min), w grze i w tle
+       |  odstep = roll_minutes (1440.0 min), w grze i w tle
        |           * hand_return_factor (0.1), gdy ostatni lis przegoniony
        |             PALCEM i ferma nie ma ani psa, ani plotu
        |           * fox_next_multiplier (5.0 po zagryzieniu, potem 1)
@@ -879,12 +879,12 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
 
 ```
   paruvex.arrive_min
-      = 600 [s ZEGARA]
+      = 60 [s ZEGARA]
       14.2.0 (A13): Janusz przyjezdza najwczesniej po tylu sekundach.
       uzycie: Game.call_paruvex
 
   paruvex.arrive_max
-      = 1800 [s ZEGARA]
+      = 300 [s ZEGARA]
       Najpozniej po tylu sekundach.
       uzycie: Game.call_paruvex
 
@@ -1086,7 +1086,7 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: FarmState.roll_night_share
 
   fox.roll_minutes
-      = 12.5 [min ZEGARA]
+      = 1440.0 [min ZEGARA]
       Co tyle minut leci kostka na przyjscie lisa - w grze i w tle tak samo
       (od 12.21).
       uzycie: Simulation._advance_fox
@@ -2148,4 +2148,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.3.0.
+Koniec dokumentu - wygenerowano z wersji 14.4.0.

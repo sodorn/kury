@@ -145,6 +145,8 @@ func _legacy_time() -> void:
 	# testy (tempo 48) ich nie znaja.
 	bal["fox"]["min_roll_real_seconds"] = 0.0
 	bal["fox"]["min_comeback_real_seconds"] = 0.0
+	# 14.4.0 (LS1): dawne testy lisa nie znaja przerwy po ataku.
+	bal["fox"]["rest_after_kill_seconds"] = 0.0
 	bal["fox"]["roll_seconds"] = 3600.0 * s
 	bal["fox"]["grace_seconds"] = 1800.0 * s
 	bal["fox"]["comeback_min_seconds"] = 120.0 * s
@@ -2318,6 +2320,38 @@ func _test_v13_basics() -> void:
 	var wylaczony := _fresh_state(sto, 0.0)
 	wylaczony.set_building_level("dog", 5)
 	_check(is_equal_approx(wylaczony.dog_reach_seconds(), 1.0), "PS2: kangal dobiega w 1 s")
+	# 14.4.0 (LS1): po udanym ataku przerwa; lis admina przychodzi mimo przerwy.
+	var rest_stary := float(GameData.balance()["fox"].get("rest_after_kill_seconds", 0.0))
+	var rest_nat := 5000.0
+	GameData.balance()["fox"]["rest_after_kill_seconds"] = rest_nat
+	var ls := _fresh_state(sto, 1000000.0)
+	var lso := {"fox_took": 0, "died_hunger": 0, "died_disease": 0, "fox_arrived": 0}
+	Simulation._fox_arrives(ls, lso, 1 << 30, true)
+	_check(int(lso["fox_took"]) > 0 and absf(ls.fox_rest_left - rest_nat) < 1.0,
+			"LS1: lis porwal %d - przerwa %.0f s natury" % [int(lso["fox_took"]), ls.fox_rest_left])
+	var ls2: FarmState = SaveGame.from_dict(SaveGame.to_dict(ls))["state"]
+	_check(absf(ls2.fox_rest_left - ls.fox_rest_left) < 1.0, "LS1: przerwa w zapisie")
+	GameData.balance()["fox"]["rest_after_kill_seconds"] = rest_stary
+	# JZ1: tryb zbierania jajek - gracz nadpisuje admina.
+	var jz_stary := Game.state
+	Game.state = _fresh_state(sto, 0.0)
+	var jz_sw := Czas.switches.duplicate()
+	var jz := jz_sw.duplicate()
+	jz["jajka_reczne"] = true
+	Czas.set_switches(jz, false)
+	var reczne_admin := Game.egg_manual()
+	Game.state.egg_mode = "easy"
+	var gracz_latwe := not Game.egg_manual()
+	jz["jajka_reczne"] = false
+	Czas.set_switches(jz, false)
+	Game.state.egg_mode = "single"
+	var gracz_reczne := Game.egg_manual()
+	Game.state.egg_mode = ""
+	var domyslne := not Game.egg_manual()
+	Czas.set_switches(jz_sw, false)
+	_check(reczne_admin and gracz_latwe and gracz_reczne and domyslne,
+			"JZ1: admin ustawia domyslne, wybor gracza wygrywa")
+	Game.state = jz_stary
 	# 13.0.5 (wlasciciel 27.11): psy redukuja straty srednio o ok. 50, 65,
 	# 80, 90% i prawie calkiem. Stado 30, 600 wizyt na psa, bez rzezi.
 	var straty := []
@@ -3129,6 +3163,11 @@ func _test_time_system() -> void:
 	var first_up: Dictionary = GameData.balance()["buildings"]["coop"]["upgrades"][0]
 	_check(absf(Czas.to_real("budowy", float(first_up.get("build_seconds", 0.0))) - 300.0) < 1.0,
 			"14.2.6: kurnik poz. 2 buduje sie 5 min przy domyslnym tempie")
+	_check(absf(Czas.to_real("lis", float(GameData.balance()["fox"]["rest_after_kill_seconds"])) - 86400.0) < 1.0,
+			"LS1: przerwa po ataku = 24 h zegara przy domyslnym tempie")
+	# 14.4.0 (LS2): lis losuje wizyte co 24 h zegara przy domyslnym tempie.
+	_check(absf(Czas.to_real("lis", float(GameData.balance()["fox"]["roll_seconds"])) - 86400.0) < 1.0,
+			"LS2: lis losuje wizyte co 24 h zegara")
 	# Dalej mechanika na dawnym tempie 48 i grupach 1 (podmiana pliku w pamieci).
 	GameData._czas["tempo_gry"] = 48.0
 	GameData._czas["tempo"] = _ones()
@@ -3143,8 +3182,6 @@ func _test_time_system() -> void:
 			"przy tempie 48 leghorn znosi co ok. 39 min (%.1f)" % (Czas.to_real("jaja", egg) / 60.0))
 	_check(is_equal_approx(Czas.to_real("inkubacja", float(GameData.breed("cemani").get("incubate_seconds", 0.0))), 37800.0),
 			"wyleg 21 dni = 10,5 h przy tempie 48")
-	_check(is_equal_approx(Czas.to_real("lis", float(GameData.balance()["fox"]["roll_seconds"])), 3600.0),
-			"lis: kostka co godzine zegara przy tempie 48 (jak dotad)")
 	# Admin zmienia tempo: historia, mnozniki, grupy osobno.
 	var t0 := Time.get_unix_time_from_system()
 	Czas.set_history([{"od": t0 - 100.0, "tempo_gry": 96.0, "tempo": {"lis": 0.5}}], false)
@@ -4670,7 +4707,7 @@ func _test_corpse_plague() -> void:
 	_check(Game.call_paruvex(), "A13: telefon do Janusza")
 	Czas.set_history(hist_p, false)
 	var eta := Game.state.paruvex_eta - t0
-	_check(eta >= 599.0 and eta <= 1801.0, "A13: przyjazd za 10-30 min (%.0f s)" % eta)
+	_check(eta >= 59.0 and eta <= 301.0, "A13/PV2: przyjazd za 1-5 min (%.0f s)" % eta)
 	_check(not Game.call_paruvex(), "A13: drugi telefon nic nie zamawia")
 	var zapis: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
 	_check(is_equal_approx(zapis.paruvex_eta, Game.state.paruvex_eta), "A13: zamowienie w zapisie")

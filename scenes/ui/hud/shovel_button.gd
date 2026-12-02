@@ -9,11 +9,15 @@ func _ready() -> void:
 	name = "Shovel"
 	text = ""
 	tooltip_text = tr("HUD_SHOVEL")
-	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	offset_left = 24
-	offset_right = 136
-	offset_top = -420
-	offset_bottom = -308
+	# 14.4.0 (IK1, wlasciciel 2.12): w lewym dolnym rogu wybiegu, za plotem.
+	# Kotwica w srodku ekranu w pionie - swiat farmy jest wysrodkowany
+	# (farm.gd _center_world), wiec ikona trzyma sie wybiegu na kazdym
+	# telefonie. Wybieg: balance.json run.area, swiat 2400 px wysokosci.
+	set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	offset_left = 130
+	offset_right = 242
+	offset_top = 190
+	offset_bottom = 302
 	var round_box := StyleBoxFlat.new()
 	round_box.bg_color = Color("#8B5A2B")
 	round_box.set_corner_radius_all(56)

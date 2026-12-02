@@ -37,11 +37,14 @@ func _ready() -> void:
 	var note := Label.new()
 	note.theme_type_variation = &"NoteLabel"
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# 14.4.0 (DZ2): dluga notka bez zawijania rozpychala okno poza ekran.
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.text = tr("JOURNAL_NOTE")
 	box.add_child(note)
 	_filter = Button.new()
 	_filter.name = "Filter"
 	_filter.custom_minimum_size = Vector2(0, 80)
+	_filter.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_filter.pressed.connect(func() -> void:
 		only_important = not only_important
 		_fill())
@@ -83,12 +86,14 @@ func _fill() -> void:
 		var item: Array = entries[i]
 		var dt := Time.get_datetime_dict_from_unix_time(int(float(item[0])) + bias)
 		var row := VBoxContainer.new()
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var when := Label.new()
 		when.theme_type_variation = &"NoteLabel"
 		when.text = "%02d.%02d, %02d:%02d" % [dt["day"], dt["month"], dt["hour"], dt["minute"]]
 		row.add_child(when)
 		var text := Label.new()
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.custom_minimum_size = Vector2(200, 0)
 		# Drobne wpisy (handel, liczniki) przygaszone, wazne normalnie.
 		if item.size() >= 3 and int(item[2]) == 0:
 			text.modulate = Color(1, 1, 1, 0.65)

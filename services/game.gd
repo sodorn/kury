@@ -573,7 +573,8 @@ func _admin_order(kind: String, code: String) -> void:
 		else:
 			admin_outbreak()
 		return
-	Cloud.send_order(kind, code)
+	# 14.4.0: znacznik admina - adresat wie, ze akcja dziala ponad regulami.
+	Cloud.send_order(kind, code, {"admin": true})
 
 
 func _on_order_sent(kind: String, code: String, ok: bool) -> void:
@@ -585,6 +586,13 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 			state.curse_day = -1
 			Events.resources_changed.emit()
 			save()
+	# 14.4.0 (LK1): zapis PIN-u to tez "rozkaz" - ma wlasne komunikaty
+	# (HINT_PIN_SET / HINT_PIN_REMOVED), wiec tu nie mowimy nic (wczesniej
+	# wypadal domyslny tekst o lisie).
+	if kind not in ["lis", "zaraza", "prezent", "naprawa"]:
+		if not ok:
+			Events.notice.emit(tr("HINT_PIN_SAVE_FAILED") % code)
+		return
 	if not ok:
 		Events.notice.emit(tr("HINT_ADMIN_FOX_SEND_FAIL") % code)
 		return
@@ -781,7 +789,7 @@ func _run_global_actions() -> void:
 		if kind == "lis" and state.fox_visit_left <= 0.0 and state.fox_lurk_left <= 0.0:
 			_summon_fox()
 		elif kind == "zaraza" and not state.outbreak_on and not state.chickens.is_empty():
-			_summon_outbreak()
+			_summon_outbreak(true)
 	# 14.3.0 (WD1): wiadomosc admina do wszystkich ferm - kazda ferma raz.
 	var msg: Variant = Czas.global_actions.get("wiadomosc", {})
 	if msg is Dictionary:
@@ -791,6 +799,27 @@ func _run_global_actions() -> void:
 			state.global_done["wiadomosc"] = m_at
 			if not m_text.is_empty() and now - m_at <= MESSAGE_KEEP_SECONDS:
 				_show_admin_message(m_text, m_at)
+
+
+## 14.4.0 (JZ1, wlasciciel 2.12): reczne zbieranie jajek (kazde osobno)?
+## Wybor gracza wygrywa; "domyslne" = przelacznik admina "jajka_reczne".
+func egg_manual() -> bool:
+	var mode := state.egg_mode if state != null else ""
+	if mode == "single":
+		return true
+	if mode == "easy":
+		return false
+	return Czas.switch_on("jajka_reczne")
+
+
+## Opcje gracza: Domyslne -> Pojedyncze -> Ulatwione -> Domyslne...
+func cycle_egg_mode() -> void:
+	if state == null:
+		return
+	var order := ["", "single", "easy"]
+	state.egg_mode = order[(order.find(state.egg_mode) + 1) % order.size()]
+	save()
+	Events.resources_changed.emit()
 
 
 ## 14.3.0 (WD1, wlasciciel 2.12): wiadomosc od admina - na jedna ferme
@@ -1338,7 +1367,8 @@ func _on_plague_order(sent_at: float, payload: Dictionary = {}) -> void:
 		return
 	# Klatwa to magia - przebija szczepienie, gdy admin tak ustawil
 	# (domyslnie tak); urok admina przebija zawsze.
-	_summon_outbreak(cursed and (by_admin or Czas.switch_on("klatwa_przebija")))
+	# 14.4.0 (regula wlasciciela 2.12): wszystko od admina przebija szczepienie.
+	_summon_outbreak(by_admin or (cursed and Czas.switch_on("klatwa_przebija")))
 	# 14.1.0: klatwa od innego gracza - mowimy od kogo.
 	if cursed:
 		if state.outbreak_on:
@@ -1350,6 +1380,10 @@ func _on_plague_order(sent_at: float, payload: Dictionary = {}) -> void:
 
 ## Lis od razu siada w krzakach (dalej wszystko jak przy zwyklej wizycie).
 func _summon_fox() -> void:
+	# 14.4.0 (regula wlasciciela 2.12): akcja admina dziala zawsze - ponad
+	# przerwa po ataku, plotem i kurnikiem.
+	state.fox_forced = true
+	state.fox_rest_left = 0.0
 	state.fox_lurk_left = maxf(1.0, state.fox_lurk_seconds())
 	# 13.0.1: bez sygnalu lis nie pokazywal sie w krzakach - wyskakiwal
 	# dopiero po kilkunastu sekundach, prosto na wybieg.
@@ -1374,7 +1408,8 @@ func admin_outbreak() -> void:
 	if state.outbreak_on:
 		Events.notice.emit(tr("HINT_ADMIN_OUTBREAK_BUSY"))
 		return
-	_summon_outbreak()
+	# 14.4.0: akcja admina dziala zawsze - przebija szczepienie.
+	_summon_outbreak(true)
 
 
 func _summon_outbreak(pierce: bool = false) -> void:

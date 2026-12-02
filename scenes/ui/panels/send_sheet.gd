@@ -177,6 +177,7 @@ func _show_amount(code: String, name: String) -> void:
 	title_edit.max_length = Game.TITLE_MAX
 	title_edit.custom_minimum_size = Vector2(0, 80)
 	_box.add_child(title_edit)
+	TextPrompt.attach(title_edit, tr("SEND_TITLE_LABEL"))
 	var go := Button.new()
 	go.name = "Send"
 	go.theme_type_variation = &"BuyButton"

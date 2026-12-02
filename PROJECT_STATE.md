@@ -6,6 +6,9 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.4.0** (2.12.2026, zapis v13): poprawki UI (Opcje, Dziennik, ikony,
+  sklep), lis co 24 h i przerwa po ataku, Paruvex 1-5 min, akcje admina ponad
+  regułami, zakładki sklepu, tryb zbierania jajek, pola tekstowe na telefonie.
 - Wersja **14.3.0** (2.12.2026, zapis v13): pies dobiega do lisa i lis
   przestaje zabijać (przełącznik admina NOWY / STARY tryb), wiadomości admina
   (na fermę i globalnie), dziennik: handel w paczkach co 5 min, ważne / drobne.
