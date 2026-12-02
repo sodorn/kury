@@ -2267,6 +2267,36 @@ func _test_v13_basics() -> void:
 	# 14.2.6: kangal rzuca sie co 1 s (bylo 0,2 s) - lis zdazy wziac pare kur.
 	_check(terier_max <= 6 and terier_zabil == 130,
 			"przy kangalu lis bierze najwyzej kilka kur i zawsze ginie (%d, %d/130)" % [terier_max, terier_zabil])
+	# 14.2.7: pies, ktory ruszyl na lisa, w koncu go przegania - limit strat.
+	var sto: Array[String] = []
+	for i in 100:
+		sto.append("leghorn")
+	var limit_max := 0
+	var bez_psa_max := 0
+	for i in 40:
+		var z := _fresh_state(sto, 1000000.0)
+		z.set_building_level("dog", 3)
+		var zo := {"fox_took": 0, "died_hunger": 0, "died_disease": 0, "fox_arrived": 0}
+		Simulation._fox_arrives(z, zo, 1 << 30, true)
+		limit_max = maxi(limit_max, int(zo["fox_took"]))
+		var b := _fresh_state(sto, 1000000.0)
+		var bo := {"fox_took": 0, "died_hunger": 0, "died_disease": 0, "fox_arrived": 0}
+		Simulation._fox_arrives(b, bo, 1 << 30, true)
+		bez_psa_max = maxi(bez_psa_max, int(bo["fox_took"]))
+	var cap3 := _fresh_state(sto, 0.0)
+	cap3.set_building_level("dog", 3)
+	_check(limit_max <= cap3.dog_fox_cap(100) and bez_psa_max > limit_max * 3,
+			"PL1: duzy kundel - lis bierze najwyzej limit (%d <= %d), bez psa duzo wiecej (%d)"
+			% [limit_max, cap3.dog_fox_cap(100), bez_psa_max])
+	var caps: Array[int] = []
+	for lv in range(1, 6):
+		var c := _fresh_state(sto, 0.0)
+		c.set_building_level("dog", lv)
+		caps.append(c.dog_fox_cap(100))
+	var malejace := true
+	for i in range(1, caps.size()):
+		malejace = malejace and caps[i] < caps[i - 1]
+	_check(malejace and caps[0] <= 20, "PL1: lepszy pies = nizszy limit strat (%s)" % str(caps))
 	# 13.0.5 (wlasciciel 27.11): psy redukuja straty srednio o ok. 50, 65,
 	# 80, 90% i prawie calkiem. Stado 30, 600 wizyt na psa, bez rzezi.
 	var straty := []

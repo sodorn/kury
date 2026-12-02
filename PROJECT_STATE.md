@@ -6,6 +6,8 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.2.7** (2.12.2026, zapis v13): pies w końcu przegania lisa –
+  limit strat na rasę (rozbudowy.json pies.lis_bierze_max_kur / _proc).
 - Wersja **14.2.6** (2.12.2026, zapis v13): wszystkie czasy gry z tempem
   („X zegara” = zegar przy domyślnym tempie), nowe psy (kundle słabe),
   ceny i czasy budynków rosnące ok. 2,5× na poziom.
