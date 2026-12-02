@@ -89,6 +89,17 @@ PS2. [do decyzji] (właściciel 2.12, 03:14) PIES W POGONI = LIS NIE ZABIJA.
     znika różnica między L3, owczarkiem i kangalem. Propozycja: pies
     potrzebuje czasu na dobiegnięcie (np. L1 20 s ... L5 2 s), dopiero
     potem lis przestaje zabijać; limity strat z 14.2.7 zostają.
+    - (03:19) Właściciel: dobieg L1 10 s, L2 ok. 8 s, L3 6 s, owczarek 3 s,
+      kangal 1 s. Symulacja (dzień, bez płotu, 400 wizyt, średnio/max kur):
+      stado 10:  14.2.7  L1 4,6 L2 3,8 L3 1,9 L4 1,0 L5 1,0
+                 dobieg  L1 3,7 L2 3,1 L3 1,4 L4 1,0 L5 1,0
+      stado 30:  14.2.7  L1 13,7 L2 10,7 L3 4,0 L4 1,7 L5 1,0
+                 dobieg  L1 9,6 L2 7,8 L3 2,2 L4 1,3 L5 1,0
+      stado 100: 14.2.7  L1 37,7 L2 26,4 L3 7,6 L4 3,5 L5 1,4
+                 dobieg  L1 31,3 L2 22,9 L3 5,8 L4 3,0 L5 1,4
+      Bez psa: 5,7 / 17 / 57. Bez limitów 14.2.7 dobieg daje prawie to
+      samo (L3 max 12, L4 max 6 przy 100 kurach). Średnie L1/L2 to głównie
+      wizyty, gdy kundel nie usłyszał / stchórzył.
 
 ZROBIONE 14.2.0 - PL1b. [P1] (właściciel 1.12, 18:07) PŁOT 10 POZIOMÓW - właściciel nie
     widzi tej zmiany. Wg kodu weszła w 14.0.0 (rozbudowy.json plot 0-9,
