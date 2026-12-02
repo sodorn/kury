@@ -71,6 +71,21 @@ OP1. [P1, DZIŚ 2.12] (właściciel 2.12, 15:26) OPCJE GRACZA UCIĘTE - PRZYCISK
     - Sprawdzić na wąskim ekranie telefonu (zrzut w smoke) - ostatni
       przycisk i ostatnia linijka informacji osiągalne przewijaniem.
 
+LS2. [P?] (właściciel 2.12, 15:40) LIS DOMYŚLNIE CO 24 H.
+    Teraz w Opcjach: „lis losuje wizytę co 13 min” (tempo ×384). Domyślna
+    częstość przychodzenia lisa = 24 h (przy obecnym tempie gry), nadal
+    regulowana w ustawieniach tempa (grupa lis). Ustalić relację z LS1
+    (po udanym ataku nie wcześniej niż po dobie) i z fox.roll_seconds /
+    min_roll_real_seconds w balance.json.
+
+TS1. [P?] (właściciel 2.12, 15:40) RÓWNE WARTOŚCI W USTAWIENIACH TEMPA.
+    W panelu tempa (TempoSheet) wartości wychodzą krzywe, np. „wylęg leghorna
+    trwa 28 min” albo 33 min, a skok +/- to 5 min. Po kliknięciu +/- (i dla
+    wartości wyjściowej, o ile się da bez psucia domyślnych) zaokrąglać do
+    pełnego skoku: 20, 25, 30… min (przy skoku 1 min do pełnych minut, 15 min
+    do kwadransów, 1 h do pełnych godzin). ÷2 / ×2 i „Domyślne” bez zmian albo
+    też do skoku - do ustalenia.
+
 JZ1. [P?] (właściciel 2.12, 13:55) TRYB ZBIERANIA JAJEK: UŁATWIONE / RĘCZNE.
     - Admin, sekcja GLOBALNIE: przełącznik „Zbieranie jajek: ułatwione /
       ręczne” (jak inne przełączniki, działa od razu na wszystkie fermy).
