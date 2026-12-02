@@ -221,6 +221,8 @@ var dog_quit_left: float = -1.0
 ## go przegania: lis zabiera najwyzej limit rasy (lis_bierze_max_*). Gdy pies
 ## stchorzy w trakcie, lis odzyskuje reszte puli.
 var fox_kill_extra: int = 0
+## 14.3.0 (PS2): sekundy pogoni psa w tej wizycie (akcja na zywo, bez tempa).
+var dog_chase_time: float = 0.0
 
 
 ## Losowane przy wejsciu lisa: czy pies go uslyszy i czy nie stchorzy.
@@ -250,6 +252,15 @@ func dog_fox_cap(herd: int) -> int:
 		var by_share := int(ceil(share * float(herd)))
 		cap = by_share if cap < 0 else mini(cap, by_share)
 	return cap
+
+
+## 14.3.0 (PS2): po ilu sekundach pogoni pies dopada lisa - od tej chwili
+## lis nie zabija kur. INF = stary tryb (przelacznik "pies_dobieg") albo brak psa.
+func dog_reach_seconds() -> float:
+	if dog_level <= 0 or not Czas.switch_on("pies_dobieg"):
+		return INF
+	var reach := float(current_building_upgrade("dog").get("reach_seconds", -1.0))
+	return reach if reach >= 0.0 else INF
 
 
 ## Losuje zycie lisa: Gauss (hp_mean, hp_sd) przyciety do hp_min..hp_max -
@@ -304,9 +315,15 @@ var outbreak_saved: int = 0
 var disease_calm: float = 0.0
 ## 14.2.0 (C3): dziennik fermy - [unix, tekst], najstarsze pierwsze. 7 dni,
 ## najwyzej JOURNAL_MAX wpisow (zeby zapis na serwerze nie puchl).
+## 14.3.0 (DZ1): trzeci element = 1 wazny (lis, zaraza, przesylki...) / 0 drobny
+## (handel, liczniki). Przy limicie najpierw znikaja najstarsze drobne.
 var journal: Array = []
-const JOURNAL_MAX := 400
+const JOURNAL_MAX := 500
 const JOURNAL_DAYS := 7
+## 14.3.0 (DZ1): handel zbierany w paczki - jeden wpis na rodzaj co
+## JOURNAL_BATCH_SECONDS: {rodzaj: {t, items {nazwa: szt}, count, money, amount}}.
+var journal_batch: Dictionary = {}
+const JOURNAL_BATCH_SECONDS := 300.0
 ## Zbiorcze wpisy na godzine: jaja, wylegi, dorosle piskleta.
 var journal_hour: int = -1
 var journal_counts: Dictionary = {}

@@ -2297,6 +2297,27 @@ func _test_v13_basics() -> void:
 	for i in range(1, caps.size()):
 		malejace = malejace and caps[i] < caps[i - 1]
 	_check(malejace and caps[0] <= 20, "PL1: lepszy pies = nizszy limit strat (%s)" % str(caps))
+	# 14.3.0 (PS2): nowy tryb - pies dobiegl, lis nie zabija. Stary tryb przelacznikiem.
+	var stare_sw := Czas.switches.duplicate()
+	var straty_ps2 := {}
+	for tryb: bool in [true, false]:
+		var sw := stare_sw.duplicate()
+		sw["pies_dobieg"] = tryb
+		Czas.set_switches(sw, false)
+		var suma := 0
+		for i in 60:
+			var z := _fresh_state(sto, 1000000.0)
+			z.set_building_level("dog", 3)
+			var zo := {"fox_took": 0, "died_hunger": 0, "died_disease": 0, "fox_arrived": 0}
+			Simulation._fox_arrives(z, zo, 1 << 30, true)
+			suma += int(zo["fox_took"])
+		straty_ps2[tryb] = suma
+	Czas.set_switches(stare_sw, false)
+	_check(int(straty_ps2[true]) < int(straty_ps2[false]),
+			"PS2: nowy tryb psa - mniej strat niz stary (%d < %d)" % [straty_ps2[true], straty_ps2[false]])
+	var wylaczony := _fresh_state(sto, 0.0)
+	wylaczony.set_building_level("dog", 5)
+	_check(is_equal_approx(wylaczony.dog_reach_seconds(), 1.0), "PS2: kangal dobiega w 1 s")
 	# 13.0.5 (wlasciciel 27.11): psy redukuja straty srednio o ok. 50, 65,
 	# 80, 90% i prawie calkiem. Stado 30, 600 wizyt na psa, bez rzezi.
 	var straty := []
@@ -4675,8 +4696,32 @@ func _test_corpse_plague() -> void:
 			"C3: dziennik w zapisie")
 	Game.state.journal.clear()
 	Game.state.money = 1000.0
+	Game.state.journal_batch.clear()
 	Game.buy_feed(0, 1)
-	_check(str(Game.state.journal[-1][1]).contains("paszę"), "C3: kupno paszy w dzienniku")
+	Game.buy_feed(0, 1)
+	_check(Game.state.journal.is_empty(), "DZ1: handel czeka w paczce (bez spamu)")
+	Game.journal_flush_batches(true)
+	_check(Game.state.journal.size() == 1 and str(Game.state.journal[-1][1]).contains("paszę"),
+			"C3/DZ1: dwa kupna paszy = jeden wpis")
+	# DZ1: 50 sprzedanych kur = jeden wpis, drobny; wazne przezywaja limit.
+	Game.state.journal.clear()
+	for i in 50:
+		Game.journal_batch("sold_hen", "Leghorn", 1, 10.0)
+	Game.journal("lis zabral kury")
+	_check(Game.state.journal.size() == 1, "DZ1: paczka jeszcze otwarta")
+	Game.journal_flush_batches(true)
+	var sprzedaz: Array = Game.state.journal.filter(func(e: Array) -> bool: return str(e[1]).contains("Sprzedano kury"))
+	_check(sprzedaz.size() == 1 and str(sprzedaz[0][1]).contains("50") and int(sprzedaz[0][2]) == 0,
+			"DZ1: 50 kur w jednym drobnym wpisie (%s)" % str(sprzedaz))
+	Game.state.journal.clear()
+	Game.journal("wazne: zaraza", teraz - 3600.0)
+	for i in FarmState.JOURNAL_MAX + 30:
+		Game.journal("drobny %d" % i, -1.0, false)
+	_check(str(Game.state.journal[0][1]) == "wazne: zaraza" and Game.state.journal.size() == FarmState.JOURNAL_MAX,
+			"DZ1: przy limicie znikaja drobne, wazne zostaja")
+	var dz2: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
+	_check(int(dz2.journal[0][2]) == 1 and int(dz2.journal[-1][2]) == 0, "DZ1: waznosc wpisu w zapisie")
+	Game.state.journal.clear()
 	# --- A12b: lis / zaraza na wszystkie fermy - kazda ferma raz ---
 	Game.state.fox_visit_left = 0.0
 	Game.state.fox_lurk_left = 0.0
@@ -4689,6 +4734,20 @@ func _test_corpse_plague() -> void:
 	Czas.global_actions = {"zaraza": Time.get_unix_time_from_system() - 7.0 * 3600.0}
 	Game._run_global_actions()
 	_check(not Game.state.outbreak_on, "A12b: akcja starsza niz 6 h przepada")
+	# --- WD1: wiadomosc admina - globalna raz, na ferme raz (id wiersza) ---
+	Game.state.journal.clear()
+	Czas.global_actions = {"wiadomosc": {"at": Time.get_unix_time_from_system() - 60.0, "text": "Witajcie"}}
+	Game._run_global_actions()
+	Game._run_global_actions()
+	var wiad: Array = Game.state.journal.filter(func(e: Array) -> bool: return str(e[1]).contains("Witajcie"))
+	_check(wiad.size() == 1 and int(wiad[0][2]) == 1, "WD1: wiadomosc globalna raz, jako wazna")
+	var wiersz := {"id": "wiadomosc_%s_000000_1" % Cloud.player_id, "kind": "wiadomosc",
+			"payload": {"text": "Tylko do ciebie", "amount": 0}}
+	var kasa_wd := Game.state.money
+	Game._on_transfers([wiersz])
+	Game._on_transfers([wiersz])
+	wiad = Game.state.journal.filter(func(e: Array) -> bool: return str(e[1]).contains("Tylko do ciebie"))
+	_check(wiad.size() == 1 and is_equal_approx(kasa_wd, Game.state.money), "WD1: wiadomosc na ferme raz, bez pieniedzy")
 	Czas.global_actions = {}
 	Daylight.global_force = 1
 	var lokalny := Daylight.force

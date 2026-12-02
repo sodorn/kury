@@ -101,6 +101,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"journal": state.journal,
 		"journal_hour": state.journal_hour,
 		"journal_counts": state.journal_counts,
+		"journal_batch": state.journal_batch,
 		"fox_visit_left": state.fox_visit_left,
 		"fox_pending": state.fox_pending,
 		"event_dry": state.event_dry,
@@ -219,10 +220,13 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	if raw_journal is Array:
 		for item: Variant in raw_journal:
 			if item is Array and (item as Array).size() >= 2:
-				state.journal.append([float(item[0]), str(item[1])])
+				var important := 1 if (item as Array).size() < 3 else int(item[2])
+				state.journal.append([float(item[0]), str(item[1]), important])
 	state.journal_hour = int(data.get("journal_hour", -1))
 	var raw_counts: Variant = data.get("journal_counts", {})
 	state.journal_counts = (raw_counts as Dictionary).duplicate() if raw_counts is Dictionary else {}
+	var raw_batch: Variant = data.get("journal_batch", {})
+	state.journal_batch = (raw_batch as Dictionary).duplicate(true) if raw_batch is Dictionary else {}
 	state.fox_massacre = false
 	state.rooster_hints = Dictionary(data.get("rooster_hints", {}))
 	# Licznik suchych minut przenosi sie przez zapis — na tym polega narastanie

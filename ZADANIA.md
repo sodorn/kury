@@ -73,7 +73,11 @@ Kolejność (ustalona 20:59, uzupełniona 22:43):
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
-WD1. [P2] (właściciel 2.12, 03:14) WIADOMOŚĆ OD ADMINA DO FERMY / DO WSZYSTKICH FERM.
+ZROBIONE 14.3.0 - DZ1. [P1] (właściciel 2.12, 03:30) DZIENNIK BEZ SPAMU - handel w paczkach
+    co 5 min, wpisy ważne / drobne, filtr „tylko ważne”, przy limicie
+    znikają drobne. Do obserwacji: czy 5 min to dobry odstęp.
+
+ZROBIONE 14.3.0 - WD1. [P2] (właściciel 2.12, 03:14) WIADOMOŚĆ OD ADMINA DO FERMY / DO WSZYSTKICH FERM.
     - Panel admina, sekcja INNA FERMA: przycisk „Wyślij wiadomość na fermę”
       (wybór fermy z listy jak przy innych akcjach, pole tekstu, Tak/Anuluj).
     - Sekcja GLOBALNIE: „Wyślij wiadomość globalnie” - do wszystkich ferm,
@@ -82,7 +86,7 @@ WD1. [P2] (właściciel 2.12, 03:14) WIADOMOŚĆ OD ADMINA DO FERMY / DO WSZYSTK
       w grze, z X), czy trafia do dziennika fermy, czy globalna dociera też
       do ferm wczytanych później (jak akcje globalne - limit wieku).
 
-PS2. [do decyzji] (właściciel 2.12, 03:14) PIES W POGONI = LIS NIE ZABIJA.
+ZROBIONE 14.3.0 - PS2. [P1] (właściciel 2.12, 03:14) PIES W POGONI = LIS NIE ZABIJA.
     Gdy pies usłyszał lisa, ruszył i nie stchórzył - lis w tym czasie nie
     zabija kur. Ocena (z symulacji 14.2.7): przy L3-L5 strata spada do
     ok. 1 kury na wizytę (pierwsza ofiara przy wejściu) w każdym stadzie -

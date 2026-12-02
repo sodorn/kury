@@ -4,6 +4,9 @@ extends PanelContainer
 ## 7 dni (data, godzina, opis), najnowsze na gorze. Otwierany z magazynu.
 
 var _list: VBoxContainer
+var _filter: Button
+## 14.3.0 (DZ1): tylko wazne wpisy (lis, zaraza, przesylki...) - bez handlu.
+static var only_important := false
 
 
 static func open(parent: Node) -> JournalSheet:
@@ -36,6 +39,13 @@ func _ready() -> void:
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.text = tr("JOURNAL_NOTE")
 	box.add_child(note)
+	_filter = Button.new()
+	_filter.name = "Filter"
+	_filter.custom_minimum_size = Vector2(0, 80)
+	_filter.pressed.connect(func() -> void:
+		only_important = not only_important
+		_fill())
+	box.add_child(_filter)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -55,7 +65,13 @@ func _ready() -> void:
 
 
 func _fill() -> void:
-	var entries: Array = Game.state.journal if Game.state != null else []
+	for child in _list.get_children():
+		child.queue_free()
+	_filter.text = tr("JOURNAL_SHOW_ALL" if only_important else "JOURNAL_SHOW_IMPORTANT")
+	Game.journal_flush_batches(true)
+	var all_entries: Array = Game.state.journal if Game.state != null else []
+	var entries: Array = all_entries.filter(func(item: Array) -> bool:
+		return not only_important or item.size() < 3 or int(item[2]) != 0)
 	if entries.is_empty():
 		var empty := Label.new()
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -73,6 +89,9 @@ func _fill() -> void:
 		row.add_child(when)
 		var text := Label.new()
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# Drobne wpisy (handel, liczniki) przygaszone, wazne normalnie.
+		if item.size() >= 3 and int(item[2]) == 0:
+			text.modulate = Color(1, 1, 1, 0.65)
 		text.text = str(item[1])
 		row.add_child(text)
 		_list.add_child(row)

@@ -319,7 +319,7 @@ func check_subsidy(now: float = -1.0) -> bool:
 		if amount > 0.0:
 			state.money += amount
 			Events.notice.emit(tr("HINT_DAILY_SUBSIDY") % [NumberFormat.money(amount), hens])
-			journal(tr("HINT_DAILY_SUBSIDY") % [NumberFormat.money(amount), hens])
+			journal(tr("HINT_DAILY_SUBSIDY") % [NumberFormat.money(amount), hens], -1.0, false)
 			paid = true
 	if paid:
 		Events.resources_changed.emit()
@@ -782,6 +782,58 @@ func _run_global_actions() -> void:
 			_summon_fox()
 		elif kind == "zaraza" and not state.outbreak_on and not state.chickens.is_empty():
 			_summon_outbreak()
+	# 14.3.0 (WD1): wiadomosc admina do wszystkich ferm - kazda ferma raz.
+	var msg: Variant = Czas.global_actions.get("wiadomosc", {})
+	if msg is Dictionary:
+		var m_at := float((msg as Dictionary).get("at", 0.0))
+		var m_text := str((msg as Dictionary).get("text", "")).strip_edges()
+		if m_at > float(state.global_done.get("wiadomosc", 0.0)) + 1.0:
+			state.global_done["wiadomosc"] = m_at
+			if not m_text.is_empty() and now - m_at <= MESSAGE_KEEP_SECONDS:
+				_show_admin_message(m_text, m_at)
+
+
+## 14.3.0 (WD1, wlasciciel 2.12): wiadomosc od admina - na jedna ferme
+## (osobny wiersz jak przelew, nic nie ginie) albo na wszystkie (wiersz
+## ustawien, kazda ferma pokazuje ja raz; starsza niz tydzien przepada).
+const MESSAGE_MAX := 400
+const MESSAGE_KEEP_SECONDS := 7.0 * 86400.0
+
+
+func admin_message(code: String, text: String) -> void:
+	if not is_admin():
+		return
+	text = text.strip_edges().left(MESSAGE_MAX)
+	code = code.strip_edges()
+	if text.is_empty():
+		Events.notice.emit(tr("HINT_MESSAGE_EMPTY"))
+		return
+	if code.length() != Cloud.CODE_LENGTH or not code.is_valid_int():
+		Events.notice.emit(tr("HINT_ADMIN_FOX_BAD_CODE"))
+		return
+	Cloud.send_transfer("wiadomosc", code, {"text": text, "from_name": tr("TRANSFER_ADMIN_TITLE")})
+	journal(tr("JOURNAL_MESSAGE_SENT") % [code, text])
+
+
+func admin_message_all(text: String) -> void:
+	if not is_admin():
+		return
+	text = text.strip_edges().left(MESSAGE_MAX)
+	if text.is_empty():
+		Events.notice.emit(tr("HINT_MESSAGE_EMPTY"))
+		return
+	var now := Time.get_unix_time_from_system()
+	Czas.global_actions["wiadomosc"] = {"at": now, "text": text}
+	Czas.set_switches(Czas.switches)
+	_publish_quick(now)
+	journal(tr("JOURNAL_MESSAGE_SENT_ALL") % text)
+	Events.notice.emit(tr("HINT_SWITCH_SAVED"))
+
+
+func _show_admin_message(text: String, when: float = -1.0) -> void:
+	Events.alert.emit(tr("ALERT_ADMIN_MESSAGE_TITLE"), text)
+	journal(tr("JOURNAL_MESSAGE_IN") % text, when)
+	save()
 
 
 ## 14.2.0 (KL1, GO1): przelacznik calej gry - OD RAZU na wszystkie fermy
@@ -1041,6 +1093,9 @@ func _on_transfer_sent(kind: String, code: String, ok: bool) -> void:
 			sent = item
 			_pending_sends.remove_at(i)
 			break
+	if kind == "wiadomosc":
+		Events.notice.emit(tr("HINT_MESSAGE_SENT" if ok else "HINT_SEND_FAILED") % code)
+		return
 	if ok:
 		Events.notice.emit(tr("HINT_SENT_MONEY" if kind == "przelew" else "HINT_SENT_FEED") % code)
 		return
@@ -1069,6 +1124,11 @@ func _on_transfers(rows: Array) -> void:
 			continue
 		state.transfers_done.append(id)
 		var payload: Dictionary = row.get("payload", {})
+		if str(row.get("kind", "")) == "wiadomosc":
+			var m_text := str(payload.get("text", "")).strip_edges().left(MESSAGE_MAX)
+			if not m_text.is_empty():
+				_show_admin_message(m_text)
+			continue
 		var amount := maxf(0.0, floorf(float(payload.get("amount", 0))))
 		if amount <= 0.0:
 			continue
@@ -1800,7 +1860,7 @@ func sell_eggs(count: int = 0) -> float:
 		if earned_all <= 0.0:
 			return 0.0
 		state.money += earned_all
-		journal(tr("JOURNAL_SOLD_EGGS") % [state.egg_count(), NumberFormat.money(earned_all)])
+		journal_batch("sold_eggs", "", state.egg_count(), earned_all)
 		state.eggs.clear()
 		state.egg_ages.clear()
 		Events.resources_changed.emit()
@@ -1813,7 +1873,7 @@ func sell_eggs(count: int = 0) -> float:
 	if earned <= 0.0:
 		return 0.0
 	state.money += earned
-	journal(tr("JOURNAL_SOLD_EGGS") % [count, NumberFormat.money(earned)])
+	journal_batch("sold_eggs", "", count, earned)
 	Events.resources_changed.emit()
 	return earned
 
@@ -1840,7 +1900,7 @@ func buy_feed(option: int = 0, packs: int = 1) -> bool:
 		return false
 	state.money -= price
 	state.feed += float(pack["size"]) * packs
-	journal(tr("JOURNAL_FEED") % [NumberFormat.weight(float(pack["size"]) * packs), NumberFormat.money(price)])
+	journal_batch("feed", "", packs, price, float(pack["size"]) * packs)
 	_reported_no_feed = false
 	Events.resources_changed.emit()
 	return true
@@ -1882,8 +1942,7 @@ func buy_hen(breed_id: String, rooster: bool = false) -> bool:
 	state.money -= price
 	var hen := Chicken.create_rooster(breed_id) if rooster else Chicken.create(breed_id)
 	state.chickens.append(hen)
-	journal(tr("JOURNAL_BOUGHT_ROOSTER" if rooster else "JOURNAL_BOUGHT_HEN") % [
-			tr(String(def.get("name", ""))), NumberFormat.money(price)])
+	journal_batch("bought_rooster" if rooster else "bought_hen", tr(String(def.get("name", ""))), 1, price)
 	Events.hen_added.emit(hen)
 	# Kura bez koguta swojej rasy nie zniesie ani jednego jajka. Lepiej
 	# powiedziec to od razu, niz pozwolic graczowi myslec, ze gra jest zepsuta.
@@ -1960,8 +2019,7 @@ func sell_hen(breed_id: String, rooster: bool = false) -> float:
 	var price := FarmState.hen_sell_price(breed_id, false, rooster)
 	state.chickens.remove_at(index)
 	state.money += price
-	journal(tr("JOURNAL_SOLD_ROOSTER" if rooster else "JOURNAL_SOLD_HEN") % [
-			tr(String(GameData.breed(breed_id).get("name", ""))), NumberFormat.money(price)])
+	journal_batch("sold_rooster" if rooster else "sold_hen", tr(String(GameData.breed(breed_id).get("name", ""))), 1, price)
 	Events.hen_removed.emit(breed_id)
 	Events.resources_changed.emit()
 	# Sprzedany kogut moze byc ostatnim kogutem swojej rasy — wtedy cala
@@ -2045,7 +2103,7 @@ func buy_vaccine() -> bool:
 		count += 1
 	Events.resources_changed.emit()
 	Events.notice.emit(tr("HINT_VACCINATED") % count)
-	journal(tr("HINT_VACCINATED") % count)
+	journal(tr("HINT_VACCINATED") % count, -1.0, false)
 	return true
 
 
@@ -2142,7 +2200,7 @@ func upgrade_building(building_id: String) -> bool:
 		Events.resources_changed.emit()
 		Events.notice.emit(tr("HINT_BUILD_STARTED") % [tr(String(upgrade.get("name", ""))),
 				NumberFormat.duration(seconds)])
-		journal(tr("JOURNAL_BUILD_STARTED") % [tr(String(upgrade.get("name", ""))), NumberFormat.money(price)])
+		journal(tr("JOURNAL_BUILD_STARTED") % [tr(String(upgrade.get("name", ""))), NumberFormat.money(price)], -1.0, false)
 		save()
 		return true
 	state.set_building_level(building_id, state.building_level(building_id) + 1)
@@ -2277,26 +2335,97 @@ func upgrade_incubator() -> bool:
 # --- dziennik fermy (14.2.0, C3) ------------------------------------------
 
 ## Dopisuje wpis do dziennika (domyslnie z obecna chwila). Wpisy starsze niz
-## tydzien i ponad limit znikaja.
-func journal(text: String, when: float = -1.0) -> void:
+## tydzien znikaja; ponad limit - najpierw najstarsze DROBNE (14.3.0, DZ1),
+## zeby wazne (lis, zaraza...) z ostatnich dni zostaly.
+func journal(text: String, when: float = -1.0, important: bool = true) -> void:
 	if state == null or text.is_empty():
 		return
+	var now := Time.get_unix_time_from_system()
 	if when < 0.0:
-		when = Time.get_unix_time_from_system()
-	state.journal.append([when, text])
-	var cutoff := Time.get_unix_time_from_system() - FarmState.JOURNAL_DAYS * 86400.0
-	while not state.journal.is_empty() and (float((state.journal[0] as Array)[0]) < cutoff
-			or state.journal.size() > FarmState.JOURNAL_MAX):
+		when = now
+	var entry := [when, text, 1 if important else 0]
+	# Paczki handlu dopisujemy z czasem ich poczatku - wstawiamy po kolei.
+	var at := state.journal.size()
+	while at > 0 and float((state.journal[at - 1] as Array)[0]) > when:
+		at -= 1
+	state.journal.insert(at, entry)
+	var cutoff := now - FarmState.JOURNAL_DAYS * 86400.0
+	while not state.journal.is_empty() and float((state.journal[0] as Array)[0]) < cutoff:
 		state.journal.remove_at(0)
+	while state.journal.size() > FarmState.JOURNAL_MAX:
+		var drop := 0
+		for i in state.journal.size():
+			var item: Array = state.journal[i]
+			if item.size() >= 3 and int(item[2]) == 0:
+				drop = i
+				break
+		state.journal.remove_at(drop)
+
+
+## 14.3.0 (DZ1, wlasciciel 2.12): handel nie spamuje - kupno / sprzedaz kur,
+## jaj i paszy zbieramy przez JOURNAL_BATCH_SECONDS w jeden wpis na rodzaj.
+## kind: sold_hen, sold_rooster, bought_hen, bought_rooster, sold_eggs, feed.
+func journal_batch(kind: String, item: String, count: int, money: float, amount: float = 0.0) -> void:
+	if state == null:
+		return
+	journal_flush_batches()
+	var now := Time.get_unix_time_from_system()
+	if not state.journal_batch.has(kind):
+		state.journal_batch[kind] = {"t": now, "items": {}, "count": 0, "money": 0.0, "amount": 0.0}
+	var b: Dictionary = state.journal_batch[kind]
+	var items: Dictionary = b.get("items", {})
+	if not item.is_empty():
+		items[item] = int(items.get(item, 0)) + count
+	b["items"] = items
+	b["count"] = int(b.get("count", 0)) + count
+	b["money"] = float(b.get("money", 0.0)) + money
+	b["amount"] = float(b.get("amount", 0.0)) + amount
+
+
+## Zamyka paczki starsze niz JOURNAL_BATCH_SECONDS (force - wszystkie,
+## np. przy otwarciu dziennika).
+func journal_flush_batches(force: bool = false) -> void:
+	if state == null or state.journal_batch.is_empty():
+		return
+	var now := Time.get_unix_time_from_system()
+	for kind: String in state.journal_batch.keys():
+		var b: Dictionary = state.journal_batch[kind]
+		var t := float(b.get("t", now))
+		if not force and now - t < FarmState.JOURNAL_BATCH_SECONDS:
+			continue
+		state.journal_batch.erase(kind)
+		var text := _journal_batch_text(kind, b)
+		journal(text, t, false)
+
+
+func _journal_batch_text(kind: String, b: Dictionary) -> String:
+	var count := int(b.get("count", 0))
+	var money := NumberFormat.money(float(b.get("money", 0.0)))
+	match kind:
+		"sold_eggs":
+			return tr("JOURNAL_SOLD_EGGS") % [count, money]
+		"feed":
+			return tr("JOURNAL_FEED") % [NumberFormat.weight(float(b.get("amount", 0.0))), money]
+	var parts: Array[String] = []
+	var items: Dictionary = b.get("items", {})
+	for name: String in items:
+		parts.append("%s ×%d" % [name, int(items[name])])
+	return tr("JOURNAL_BATCH_" + kind.to_upper()) % [count, money, ", ".join(parts)]
 
 
 ## Zdarzenia z symulacji do dziennika. `start` - chwila (unix) poczatku
 ## przeliczonego odcinka; wpis "t" w logu to sekundy od tego poczatku.
+## 14.3.0 (DZ1): zdarzenia symulacji zapisywane jako drobne.
+const JOURNAL_MINOR_LOG := ["built"]
+
+
 func _journal_result(result: Dictionary, start: float) -> void:
 	if state == null:
 		return
+	journal_flush_batches()
 	for entry: Dictionary in result.get("log", []):
-		journal(_log_text(entry), start + float(entry.get("t", 0.0)))
+		journal(_log_text(entry), start + float(entry.get("t", 0.0)),
+				not (String(entry.get("kind", "")) in JOURNAL_MINOR_LOG))
 	var end := Time.get_unix_time_from_system()
 	if int(result.get("died_hunger", 0)) > 0:
 		journal(tr("JOURNAL_HUNGER") % int(result["died_hunger"]), end)
@@ -2321,7 +2450,7 @@ func _journal_flush_counts(when: float) -> void:
 			parts.append(tr("JOURNAL_COUNT_" + key.to_upper()) % n)
 	state.journal_counts = {}
 	if not parts.is_empty():
-		journal(tr("JOURNAL_HOUR") % ", ".join(parts), when)
+		journal(tr("JOURNAL_HOUR") % ", ".join(parts), when, false)
 
 
 # --- PIN fermy (14.2.0, PN1) ---------------------------------------------
@@ -2508,7 +2637,7 @@ func call_paruvex() -> bool:
 			* Czas.default_factor("zwloki") / maxf(0.000001, Czas.factor("zwloki"))
 	state.paruvex_eta = Time.get_unix_time_from_system() + wait
 	Events.notice.emit(tr("HINT_PARUVEX_CALLED") % NumberFormat.duration(wait))
-	journal(tr("JOURNAL_PARUVEX_CALLED"))
+	journal(tr("JOURNAL_PARUVEX_CALLED"), -1.0, false)
 	Events.resources_changed.emit()
 	save()
 	return true
