@@ -107,6 +107,11 @@ TX1. [P3] (właściciel 2.12, 15:54) SPACJE W TYTUŁACH PRZELEWÓW I NAZWACH FER
       porównywać tak samo, np. bez wielokrotnych spacji / spacji na końcach).
     - Sprawdzić filtr znaków i klawiaturę na telefonie.
 
+SZ1. [P2] (właściciel 2.12, 18:45; uwaga od kolegi) ZAKŁADKI W SKLEPIE.
+    Podzielić sklep na zakładki: Kury / Psy / Inne (pasza, jaja, pamiątki
+    itp.). Do ustalenia przy wdrożeniu: gdzie koguty, która zakładka otwiera
+    się domyślnie, czy pamiętać ostatnią.
+
 JZ1. [P?] (właściciel 2.12, 13:55) TRYB ZBIERANIA JAJEK: UŁATWIONE / RĘCZNE.
     - Admin, sekcja GLOBALNIE: przełącznik „Zbieranie jajek: ułatwione /
       ręczne” (jak inne przełączniki, działa od razu na wszystkie fermy).
