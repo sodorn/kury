@@ -78,7 +78,18 @@ LS2. [P?] (właściciel 2.12, 15:40) LIS DOMYŚLNIE CO 24 H.
     (po udanym ataku nie wcześniej niż po dobie) i z fox.roll_seconds /
     min_roll_real_seconds w balance.json.
 
-TS1. [P?] (właściciel 2.12, 15:40) RÓWNE WARTOŚCI W USTAWIENIACH TEMPA.
+CZ1. [P2, DZIŚ 2.12] (właściciel 2.12, 16:51) OBECNE USTAWIENIA ADMINA = NOWE DOMYŚLNE.
+    Właściciel podregulował w panelu admina czasy niektórych zdarzeń. W
+    następnym wydaniu wartości ustawione TERAZ na serwerze (wiersz
+    ustawien_gry: tempo_gry + mnożniki grup) przepisać do czas.json jako
+    domyślne, tak żeby „Domyślne” / „Wszystko domyślne” dawały to, co jest
+    teraz, a gracze widzieli te same czasy. Odczytać z serwera tuż przed
+    wdrożeniem, pokazać właścicielowi listę przed / po.
+
+TS1. [P2, DZIŚ 2.12] (właściciel 2.12, 15:40 / 16:51) RÓWNE WARTOŚCI W USTAWIENIACH TEMPA.
+    (16:51) Plus / minus ma dawać sensowne wartości: przy skoku 5 min z 33 min
+    „+” daje 35, „-” daje 30 (dalej 40, 45…); co minutę - skok o minutę; co
+    godzinę - do równej godziny. Bez dziwnych wartości. Sprawdzić każdą grupę.
     W panelu tempa (TempoSheet) wartości wychodzą krzywe, np. „wylęg leghorna
     trwa 28 min” albo 33 min, a skok +/- to 5 min. Po kliknięciu +/- (i dla
     wartości wyjściowej, o ile się da bez psucia domyślnych) zaokrąglać do
