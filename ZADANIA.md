@@ -59,6 +59,14 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+LS1. [P1] (właściciel 2.12, 13:49) LIS PO UDANYM ATAKU WRACA NAJWCZEŚNIEJ
+    PO 1 DOBIE ZEGARA. Sztywna reguła: jeśli lis porwał choć 1 ptaka, następna
+    wizyta nie wcześniej niż po 1 d zegara (wpis w czas.json / balance.json,
+    np. fox.min_comeback_after_kill = "1 d zegara"). Dotyczy też wizyt w tle
+    (offline). Do ustalenia: czy liczyć w czasie zegara ze skalą tempa (jak
+    inne czasy) czy w prawdziwej dobie; czy dotyczy lisa przywołanego przez
+    admina / na wszystkie fermy.
+
 PV2. [P1] (właściciel 2.12, 13:46) PARUVEX PRZYJEŻDŻA LOSOWO W 1-5 MINUT.
     Teraz balance.json paruvex arrive_min 600 / arrive_max 1800 (10-30 min
     zegara, skalowane tempem grupy zwłoki). Zmienić na losowo 1-5 min
