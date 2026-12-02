@@ -59,6 +59,18 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+OP1. [P1, DZIŚ 2.12] (właściciel 2.12, 15:26) OPCJE GRACZA UCIĘTE - PRZYCISKI
+    NA GÓRĘ, INFORMACJE NA DÓŁ, PRZEWIJANIE.
+    Okno Opcji (zrzut z telefonu, 14.3.0.64) jest ucięte: czasy tempa gry
+    (leghorn znosi jajo co…, lis losuje wizytę co… itd.) zajmują środek,
+    przyciski są niżej i nie da się do nich przewinąć.
+    - Całe okno ma się przewijać w dół.
+    - Kolejność: na górze przyciski opcji (Nowa ferma, Nazwij fermę, PIN,
+      Wczytaj fermę z kodu, Samouczek, …), NA SAMYM DOLE informacje: wersja
+      gry, tempo gry z listą czasów, kod i nazwa fermy itp. (najmniej ważne).
+    - Sprawdzić na wąskim ekranie telefonu (zrzut w smoke) - ostatni
+      przycisk i ostatnia linijka informacji osiągalne przewijaniem.
+
 JZ1. [P?] (właściciel 2.12, 13:55) TRYB ZBIERANIA JAJEK: UŁATWIONE / RĘCZNE.
     - Admin, sekcja GLOBALNIE: przełącznik „Zbieranie jajek: ułatwione /
       ręczne” (jak inne przełączniki, działa od razu na wszystkie fermy).
