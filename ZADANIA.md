@@ -18,6 +18,42 @@ release_notes/.
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+BZ1. [P1] (właściciel 2.12, 09:03) BEZPIECZEŃSTWO: UWIERZYTELNIANIE, BAZA, BACKUPY.
+    Do ogarnięcia całościowo. Zasada: żaden gracz nie może czytać ani
+    zmieniać cudzej fermy; backupy nie mogą być publiczne.
+    Stan dziś (2.12):
+    - Repo publiczne (musi być - GitHub Pages na darmowym planie).
+    - kopie/saves-*.json (workflow kopia-farm.yml) = pełne zrzuty tabeli
+      saves w publicznym repo: wszystkie fermy, rozkazy, hash+sól PIN-ów.
+    - PIN 4 cyfry (10 000 kombinacji) - hash z publicznej kopii łamie się
+      w sekundy. Kod admina 000000 jest jawnie w kodzie gry.
+    - RLS using(true): każdy z kluczem z gry czyta i nadpisuje każdą fermę
+      bezpośrednio przez API Supabase (PIN chroni tylko w samej grze).
+    Opcje (do decyzji właściciela):
+    A) BACKUPY (pilne, niezależne od logowania):
+       A1. Osobne PRYWATNE repo (np. sodorn/kury-kopie); kopia-farm.yml
+           pisze tam (token w sekretach). Darmowe, przywroc-ferme.yml
+           czyta stamtąd.
+       A2. Kopie szyfrowane (gpg/age, klucz w sekretach GitHuba) i dalej
+           w tym repo. Najmniej zmian, ale pliki nadal publiczne
+           (zaszyfrowane).
+       Do obu: usunąć kopie/ z historii git (git filter-repo + force push
+       na main i gałęzie v*). Traktować dotychczasowe dane jako wyciekłe:
+       zmienić PIN admina PO zmianie backupów.
+    B) BAZA I KONTA:
+       B1. Pełne D1 (wyżej): konto nazwa+hasło w Supabase Auth, ferma
+           przypisana do owner_id, RLS - tylko właściciel; admin przez
+           rolę w app_metadata, nie przez kod 000000. Docelowe.
+       B2. Etap przejściowy bez kont: zamknąć bezpośredni dostęp do
+           tabeli (RLS bez using(true)), zapis/odczyt tylko przez funkcje
+           w bazie (RPC), które sprawdzają kod + sekret fermy po stronie
+           serwera; dłuższy sekret zamiast 4-cyfrowego PIN-u. Szybsze,
+           ale do wyrzucenia po D1.
+       Rozkazy (lis, zaraza, przelew, wiadomość): osobna tabela, gracz
+       może tylko DODAĆ rozkaz; odczytać i skasować - tylko adresat.
+       (Przy tym zamknąć też notatkę „rozkazy do osobnej tabeli przy G4”.)
+    Zależności: zastępuje D3; D2 (historia zapisów w bazie) po B.
+
 DZ2. [P2] (właściciel 2.12, 08:10) BŁĄD UI: OKNO „DZIENNIK FERMY” UCIĘTE Z PRAWEJ.
     Tekst wpisów, nagłówek i przyciski „Pokaż tylko ważne” / „Zamknij”
     wychodzą poza ekran. Okno ma się mieścić w szerokości telefonu.
@@ -79,8 +115,7 @@ D1. Logowanie (decyzja właściciela 28.11, 01:08). Robimy PÓŹNIEJ. Pełny
     przepływ (a–j) i setup maili: niżej, sekcja „D1 — szczegóły”.
 D2. Historia zapisów w bazie: trigger kopiuje poprzednią wersję farmy do
     tabeli historii przy każdej zmianie (dziś są kopie co godzinę).
-D3. Codzienny zrzut do PRYWATNEGO miejsca (dziś katalog kopie/ jest
-    w publicznym repo — wszystkie zapisy są publiczne).
+D3. -> przeniesione do BZ1 (backupy).
 E1a. Obrazek sklepu: handlarz trzymający kurę za nogi do góry nogami.
 E1c. Kundle 1–3 mają sprajt kundla przeskalowany i przyciemniony — każdy
     potrzebuje własnej grafiki (siwy stary kundel, mały chudy tchórzliwy,
