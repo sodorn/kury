@@ -59,6 +59,15 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+JZ1. [P?] (właściciel 2.12, 13:55) TRYB ZBIERANIA JAJEK: UŁATWIONE / RĘCZNE.
+    - Admin, sekcja GLOBALNIE: przełącznik „Zbieranie jajek: ułatwione /
+      ręczne” (jak inne przełączniki, działa od razu na wszystkie fermy).
+      Ręczne = jak na początku gry: trzeba kliknąć każde jajko osobno.
+      Ułatwione = jak teraz.
+    - Gracz, Opcje: wybór „Pojedyncze (ręczne)” / „Ułatwione” / „Domyślne”.
+      Wybór gracza nadpisuje ustawienie globalne; „Domyślne” = to, co ustawi
+      admin. Wybór gracza zapisany w jego fermie.
+
 LS1. [P1] (właściciel 2.12, 13:49 / 13:51) LIS PO UDANYM ATAKU WRACA NAJWCZEŚNIEJ
     PO 1 DOBIE PRZY OBECNYM TEMPIE GRY. Sztywna reguła: jeśli lis porwał choć
     1 ptaka, następna wizyta nie wcześniej niż po 1 d przy tempie gry z 2.12
