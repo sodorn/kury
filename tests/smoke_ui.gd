@@ -465,9 +465,13 @@ func _test_options() -> void:
 	_check(publish.is_visible_in_tree() and publish.text == tr("OPTIONS_PUBLISH")
 			and admin_sheet.is_ancestor_of(publish), "admin: Wyslij na wszystkie fermy w panelu admina")
 	var local_grid := admin_sheet.find_child("Local", true, false) as GridContainer
-	_check(local_grid != null and local_grid.get_child_count() == 8 and admin_sheet.find_child("Other", true, false).get_child_count() == 5
+	_check(local_grid != null and local_grid.get_child_count() == 8 and admin_sheet.find_child("Other", true, false).get_child_count() == 6
 			and (local_grid.get_child(0) as Button).theme_type_variation == &"BuyButton"
 			and publish.theme_type_variation != &"" , "A12: LOKALNIE zielone, GLOBALNIE osobno")
+	_check(admin_sheet.find_child("Admin_Message", true, false) != null
+			and admin_sheet.find_child("Admin_AllMessage", true, false) != null
+			and admin_sheet.find_child("Switch_pies_dobieg", true, false) != null,
+			"WD1/PS2: wiadomosc na ferme, globalnie i przelacznik psa w panelu admina")
 	_shot("admin_panel.png")
 	(panel.find_child("DayHours", true, false) as Button).emit_signal("pressed")
 	await _frames(5)

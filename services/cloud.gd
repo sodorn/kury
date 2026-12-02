@@ -40,7 +40,8 @@ signal transfers_found(rows: Array)
 ## (pieniadze od innej fermy). "Rzuc urok" uzywa rozkazu "zaraza".
 const ORDER_KINDS := ["lis", "zaraza", "naprawa", "prezent"]
 ## 14.1.0: przesylki od graczy (osobny wiersz na kazda).
-const TRANSFER_KINDS := ["przelew", "pasza"]
+## 14.3.0 (WD1): "wiadomosc" - wiadomosc od admina do jednej fermy.
+const TRANSFER_KINDS := ["przelew", "pasza", "wiadomosc"]
 
 const PLAYER_ID_PATH := "user://player_id.txt"
 ## Kody ferm, na ktorych grano na tym urzadzeniu (12.30, wlasciciel 26.11:

@@ -622,6 +622,12 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 	if state.fox_visit_left > 0.0:
 		state.fox_visit_left -= real
 		state.fox_kill_timer -= real
+		# 14.3.0 (PS2): pies dobiegl do lisa i go szarpie - lis nie zabija.
+		var dog_on := state.dog_level > 0 and not state.dog_off_visit
+		if dog_on:
+			state.dog_chase_time += real
+		if dog_on and state.dog_chase_time >= state.dog_reach_seconds():
+			state.fox_kill_timer = maxf(state.fox_kill_timer, 0.0)
 		while state.fox_kill_timer <= 0.0 and state.fox_kill_left > 0:
 			if not _fox_grabs_one(state, out, budget):
 				break
@@ -836,6 +842,7 @@ static func _fox_arrives(state: FarmState, out: Dictionary, budget: int,
 	# 14.2.7: pies, ktory ruszyl na lisa, w koncu go przegania - lis zabiera
 	# najwyzej limit rasy. Reszta czeka, gdyby pies stchorzyl.
 	state.fox_kill_extra = 0
+	state.dog_chase_time = 0.0
 	if state.dog_level > 0 and not state.dog_off_visit:
 		var cap := state.dog_fox_cap(state.chickens.size())
 		if cap >= 0 and state.fox_kill_left > cap:
@@ -908,6 +915,7 @@ static func _fox_visit_offline(state: FarmState, out: Dictionary, budget: int,
 	var next_dog := state.dog_interval() if state.dog_level > 0 and not state.dog_off_visit else INF
 	# Tchorzliwy kundel goni tylko do swojej chwili, potem ucieka.
 	var dog_end := state.dog_quit_left if state.dog_quit_left >= 0.0 else INF
+	var reach := state.dog_reach_seconds() if state.dog_level > 0 and not state.dog_off_visit else INF
 	while state.fox_kill_left > 0:
 		if next_dog > dog_end:
 			next_dog = INF
@@ -933,6 +941,10 @@ static func _fox_visit_offline(state: FarmState, out: Dictionary, budget: int,
 				out["fox_chased"] = int(out.get("fox_chased", 0)) + 1
 				dog_result = "chased"
 			break
+		# 14.3.0 (PS2): od dobiegniecia psa lis nie zabija (chyba ze pies uciekl).
+		if next_kill >= reach and next_kill < dog_end and next_kill <= visit_seconds:
+			next_kill = dog_end
+			continue
 		if next_kill > visit_seconds:
 			break
 		if not _fox_grabs_one(state, out, budget):
@@ -987,6 +999,7 @@ static func _fox_leaves(state: FarmState) -> void:
 	state.fox_visit_left = 0.0
 	state.fox_kill_left = 0
 	state.fox_kill_extra = 0
+	state.dog_chase_time = 0.0
 	state.fox_kill_timer = 0.0
 	state.fox_taps_left = 0
 	state.fox_pending = 0

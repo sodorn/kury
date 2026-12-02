@@ -191,6 +191,43 @@ func _ask_gift_amount(code: String, name: String) -> void:
 	box.add_child(cancel)
 
 
+## 14.3.0 (WD1): wiadomosc od admina - na jedna ferme (code) albo na
+## wszystkie (code pusty, wtedy jeszcze Tak / Anuluj).
+func _ask_message(code: String = "", name: String = "") -> void:
+	var all := code.is_empty()
+	var parts := _dialog(tr("ADMIN_MESSAGE_ALL_ASK") if all else tr("ADMIN_MESSAGE_ASK") % _farm_line(code, name))
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	var edit := TextEdit.new()
+	edit.name = "MessageEdit"
+	edit.placeholder_text = tr("ADMIN_MESSAGE_PLACEHOLDER")
+	edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	edit.custom_minimum_size = Vector2(0, 280)
+	box.add_child(edit)
+	var send := func() -> void:
+		var text := edit.text.strip_edges().left(Game.MESSAGE_MAX)
+		if text.is_empty():
+			Events.notice.emit(tr("HINT_MESSAGE_EMPTY"))
+			return
+		panel.queue_free()
+		if all:
+			_confirm(tr("ADMIN_MESSAGE_ALL_CONFIRM") % text, func() -> void: Game.admin_message_all(text))
+		else:
+			Game.admin_message(code, text)
+	var go := Button.new()
+	go.name = "Send"
+	go.theme_type_variation = &"BuyButton"
+	go.text = tr("SEND_GO")
+	go.custom_minimum_size = Vector2(0, 100)
+	go.pressed.connect(send)
+	box.add_child(go)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
+
+
 ## 13.1.0 (wlasciciel 29.11): zebatka z opcjami - wersja gry i kod fermy.
 func _make_options() -> void:
 	var options := OptionsPanel.new()

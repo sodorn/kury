@@ -26,14 +26,17 @@ Na dole ekranu nie ma już paska przycisków. Od 14.2.0 panel ma trzy części:
 - **INNA FERMA** (niebieskie) — jedna ferma WYBRANA Z LISTY, potem Tak /
   Anuluj: Lis na fermę…, Zaraza na fermę…, Przelew na fermę… (z polem
   „Tytułem”), Urok na fermę… (działa zawsze i przebija szczepienie), Reset
-  PIN-u na fermie….
+  PIN-u na fermie…, Wyślij wiadomość na fermę… (14.3.0: gracz dostaje
+  okienko „Wiadomość od admina gry” i wpis w dzienniku).
 - **GLOBALNIE** (złote) — wszystkie fermy, bez wyjątków: tempo gry, godziny
   dnia i nocy, Wyślij na wszystkie fermy, Zatrzymaj grę globalnie, Zablokuj
   logowanie, Wyłącz grę, Dzień / Noc / Normalnie na wszystkich fermach, Lis
   na wszystkie fermy, Zaraza na wszystkie fermy (każda ferma raz; ferma,
   która wejdzie po ponad 6 h, już jej nie dostanie), przełączniki: Klątwy
   włączone / wyłączone, Klątwa przebija szczepienie TAK / NIE, Dopłaty ARiMR
-  włączone / wyłączone. Przełączniki i akcje działają OD RAZU (bez „Wyślij na
+  włączone / wyłączone, Pies: NOWY tryb (lis nie zabija, gdy pies go dopadł)
+  / STARY tryb (lis zabija mimo pogoni); Wyślij wiadomość globalnie (14.3.0:
+  każda ferma pokazuje ją raz, do 7 dni po wysłaniu). Przełączniki i akcje działają OD RAZU (bez „Wyślij na
   wszystkie fermy”).
 
 Ustawienia całej gry (od 13.8.1) — w Panelu admina, część GLOBALNIE:

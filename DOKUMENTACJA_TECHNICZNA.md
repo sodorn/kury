@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.2.7 * format zapisu w wersji 13 * Godot 4.7.2
+gra w wersji 14.3.0 * format zapisu w wersji 13 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -1291,6 +1291,12 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
       ucieka). Kundle 0, owczarek i kangal 100.
       uzycie: FarmState.dog_kill_chance
 
+  pies[].dobiega_s   [s]
+      14.3.0: po tylu sekundach pogoni pies dopada lisa - od tej chwili lis
+      nie zabija kur (do przegonienia albo ucieczki psa). Dziala, gdy
+      przelacznik admina pies_dobieg jest wlaczony (nowy tryb).
+      uzycie: FarmState.dog_reach_seconds, Simulation
+
   pies[].lis_bierze_max_kur   [szt]
       14.2.7: pies, ktory ruszyl na lisa, w koncu go przegania - lis zabiera
       najwyzej tyle kur. Bez limitu, gdy pies nie uslyszy, spi (noc) albo
@@ -2142,4 +2148,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.2.7.
+Koniec dokumentu - wygenerowano z wersji 14.3.0.

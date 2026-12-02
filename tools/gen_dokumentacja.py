@@ -363,6 +363,9 @@ OPISY_ROZ = {
                               "FarmState.dog_chance"),
     "pies[].zagryza_proc": ("%", "Gdy lisowi skonczy sie zycie: szansa, ze pies go ZAGRYZIE (inaczej lis ucieka). Kundle 0, owczarek i kangal 100.",
                             "FarmState.dog_kill_chance"),
+    "pies[].dobiega_s": ("s", "14.3.0: po tylu sekundach pogoni pies dopada lisa - od tej chwili lis nie "
+                         "zabija kur (do przegonienia albo ucieczki psa). Dziala, gdy przelacznik admina "
+                         "pies_dobieg jest wlaczony (nowy tryb).", "FarmState.dog_reach_seconds, Simulation"),
     "pies[].lis_bierze_max_kur": ("szt", "14.2.7: pies, ktory ruszyl na lisa, w koncu go przegania - lis zabiera "
                                   "najwyzej tyle kur. Bez limitu, gdy pies nie uslyszy, spi (noc) albo stchorzy.",
                                   "FarmState.dog_fox_cap, Simulation._fox_arrives"),

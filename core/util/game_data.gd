@@ -11,7 +11,7 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "14.2.7"
+const VERSION := "14.3.0"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
@@ -233,6 +233,8 @@ static func apply_upgrades(bal: Dictionary, file: Dictionary) -> Array[String]:
 				"quit_chance": clampf(float(lv.get("tchorzy_proc", 0)) / 100.0, 0.0, 1.0),
 				"quit_after": maxf(0.0, float(lv.get("tchorzy_po_s", 0))),
 				# 14.2.7: pies w koncu przegania lisa - ten zabiera najwyzej tyle kur.
+				# 14.3.0 (PS2): po tylu sekundach pogoni lis przestaje zabijac.
+				"reach_seconds": float(lv.get("dobiega_s", -1)),
 				"cap_hens": int(lv.get("lis_bierze_max_kur", -1)),
 				"cap_share": float(lv.get("lis_bierze_max_proc", -100)) / 100.0,
 				"damage_min": maxi(1, int(lv.get("obrazenia_min", 5))),
