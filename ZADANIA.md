@@ -73,6 +73,28 @@ Kolejność (ustalona 20:59, uzupełniona 22:43):
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+DZ2. [P2] (właściciel 2.12, 08:10) BŁĄD UI: OKNO „DZIENNIK FERMY” UCIĘTE Z PRAWEJ.
+    Tekst wpisów, nagłówek i przyciski „Pokaż tylko ważne” / „Zamknij”
+    wychodzą poza ekran. Okno ma się mieścić w szerokości telefonu.
+
+IK1. [P2] (właściciel 2.12, 08:10) ŁOPATA I JANUSZEX NA WYBIEG.
+    Ikony łopaty i januszexu (ciężarówka przelewów) są za nisko -
+    przenieść do środka wybiegu, w lewy dolny róg, za płot (wewnątrz
+    ogrodzenia).
+
+IK2. [P2] (właściciel 2.12, 08:10) BŁĄD GRAFIKI: JANUSZEX NAD POPUPEM.
+    Ikona januszexu rysuje się nad otwartym okienkiem (np. Magazyn - wisi
+    na przycisku „Wyślij paszę”). Okienka muszą przykrywać wszystkie
+    ikony sceny.
+
+LK1. [P2] (właściciel 2.12, 08:10) BŁĄD: FAŁSZYWY KOMUNIKAT „LIS WYSŁANY NA FERMĘ …”.
+    Nikt nie wysyła lisa. Przyczyna (wstępnie): Game._on_order_sent()
+    ma domyślny klucz HINT_ADMIN_FOX_SENT, a rozkaz "pin" (ustawienie /
+    usunięcie / reset PIN-u przez Cloud.send_order) nie ma swojego case'a
+    w match - po udanym zapisie PIN-u pokazuje się tekst o lisie. Lis się
+    nie pojawia. Poprawka: rozkaz "pin" bez tego komunikatu (HINT_PIN_SET /
+    HINT_PIN_REMOVED już jest), klucz lisa tylko dla "lis"; dodać test.
+
 ZROBIONE 14.3.0 - DZ1. [P1] (właściciel 2.12, 03:30) DZIENNIK BEZ SPAMU - handel w paczkach
     co 5 min, wpisy ważne / drobne, filtr „tylko ważne”, przy limicie
     znikają drobne. Do obserwacji: czy 5 min to dobry odstęp.
