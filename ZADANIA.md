@@ -85,6 +85,9 @@ TS1. [P?] (właściciel 2.12, 15:40) RÓWNE WARTOŚCI W USTAWIENIACH TEMPA.
     pełnego skoku: 20, 25, 30… min (przy skoku 1 min do pełnych minut, 15 min
     do kwadransów, 1 h do pełnych godzin). ÷2 / ×2 i „Domyślne” bez zmian albo
     też do skoku - do ustalenia.
+    + (15:42) Długa wartość łamie się w wąskiej kolumnie („11 dni 12 godz.
+      (domyśl / ne)”, przyciski rozciągnięte w pionie) - wartość w jednej
+      linii albo „(domyślne)” pod spodem / mniejszą czcionką.
 
 JZ1. [P?] (właściciel 2.12, 13:55) TRYB ZBIERANIA JAJEK: UŁATWIONE / RĘCZNE.
     - Admin, sekcja GLOBALNIE: przełącznik „Zbieranie jajek: ułatwione /
