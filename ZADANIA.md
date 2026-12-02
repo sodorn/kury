@@ -13,6 +13,47 @@ Zasady:
 Stan na 2.12.2026: wersja 14.3.0. Co zrobione w każdej wersji:
 release_notes/.
 
+## PLAN NA 2.12 WIECZÓR - BZ1 (decyzje właściciela 2.12, 10:09)
+
+Decyzje: backupy wariant A1 (prywatne repo). Logowanie od razu, pełne:
+nazwa + hasło, BEZ e-maila i bez samodzielnej zmiany hasła (na razie).
+Admin resetuje hasła graczy. Furtka awaryjna dla hasła admina.
+
+KROK 0 - robi właściciel PRZED wieczorem (instrukcja w czacie 2.12):
+    sodorn/kury-kopie (prywatne), sekret KOPIE_TOKEN, sekret
+    SUPABASE_DB_URL, Supabase Auth: e-mail bez potwierdzania.
+KROK 1 - BACKUPY: kopia-farm.yml i przywroc-ferme.yml piszą/czytają
+    sodorn/kury-kopie; jednorazowo przenieść tam istniejące kopie;
+    katalog kopie/ usunąć z repo. Usunięcie kopii z HISTORII git
+    (przepisanie historii main i gałęzi v*, force push) - tylko po
+    osobnej zgodzie właściciela; zmieni numery commitów.
+KROK 2 - KONTA: Supabase Auth. Nazwa gracza (a-z 0-9 _, 3-20 znaków)
+    zamieniana w grze na techniczny e-mail nazwa@<domena techniczna>,
+    żadne maile nie są wysyłane. Ekran startowy: Zaloguj / Załóż konto.
+    Sesja zapamiętana w przeglądarce. Wylogowanie w Opcjach.
+KROK 3 - BAZA: nowa tabela ferm z owner_id; RLS - ferma tylko dla
+    właściciela; rozkazy (lis, zaraza, przelew, pasza, wiadomość) w
+    osobnej tabeli: każdy zalogowany może dodać, czyta i kasuje tylko
+    adresat; ustawienia globalne czyta każdy, zmienia tylko admin.
+    Koniec PIN-ów i dostępu po samym kodzie fermy.
+KROK 4 - PRZEJĘCIE FERM: po aktualizacji gra z zapamiętanym kodem
+    prosi o założenie konta i przypisuje mu tę fermę (jeśli nikt jej
+    nie przejął). Inne urządzenie: konto + jednorazowo kod fermy.
+    Fermę 130090 przejmuje kolega sam.
+KROK 5 - ADMIN: rola admin w app_metadata konta (nadaje workflow).
+    Panel admina widoczny tylko dla tej roli. Nowe w panelu: „Resetuj
+    hasło gracza” (nazwa gracza + nowe hasło; funkcja w bazie sprawdza
+    rolę admina).
+KROK 6 - FURTKI AWARYJNE: (1) workflow „zresetuj-haslo.yml” (nazwa +
+    nowe hasło, klucz serwisowy w sekretach) - działa też dla admina;
+    (2) workflow „nadaj-admina.yml”; (3) ręcznie w panelu Supabase:
+    Authentication -> Users. Opisać w PODRECZNIK_ADMINA.md.
+KROK 7 - testy (logika + test z prawdziwą bazą przez workflow),
+    release notes, PROJECT_STATE, dokumentacja (rozdział 17 do
+    przepisania).
+Do ustalenia z właścicielem przed startem: osobne konto admina dla
+fermy 000000 czy rola admin na jego koncie (ferma 666478).
+
 ## NASTĘPNE (zatwierdzone)
 
 !!! PRIORYTET
@@ -53,6 +94,7 @@ BZ1. [P1] (właściciel 2.12, 09:03) BEZPIECZEŃSTWO: UWIERZYTELNIANIE, BAZA, BA
        może tylko DODAĆ rozkaz; odczytać i skasować - tylko adresat.
        (Przy tym zamknąć też notatkę „rozkazy do osobnej tabeli przy G4”.)
     Zależności: zastępuje D3; D2 (historia zapisów w bazie) po B.
+    DECYZJA 2.12 10:09: A1 + B1 (bez B2) - plan: „PLAN NA 2.12 WIECZÓR”.
 
 DZ2. [P2] (właściciel 2.12, 08:10) BŁĄD UI: OKNO „DZIENNIK FERMY” UCIĘTE Z PRAWEJ.
     Tekst wpisów, nagłówek i przyciski „Pokaż tylko ważne” / „Zamknij”
