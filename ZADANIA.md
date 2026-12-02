@@ -59,6 +59,12 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+SK1. [P1] (właściciel 2.12, 11:02) ZMIENIĆ RYSUNEK NA SKLEPIE.
+    Beżowy kształt z „Y” na zielonym tle (najpewniej worek w
+    assets/sprites/buildings/shop.svg) wygląda jak kobiece krocze, a w grę
+    mogą grać dzieci. Usunąć i dać w to miejsce wieśniaka trzymającego białą
+    kurę do góry nogami za nogi. Przy wdrożeniu sprawdzić zrzut sklepu.
+
 BZ1. [P1] (właściciel 2.12, 09:03) BEZPIECZEŃSTWO: UWIERZYTELNIANIE, BAZA, BACKUPY.
     Do ogarnięcia całościowo. Zasada: żaden gracz nie może czytać ani
     zmieniać cudzej fermy; backupy nie mogą być publiczne.
