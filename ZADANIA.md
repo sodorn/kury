@@ -59,6 +59,14 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+PV1. [P1] (właściciel 2.12, 13:45; zgłaszał już wcześniej) IKONA PARUVEXU
+    WYSTAJE NAD OKIENKA. Okrągły przycisk z furgonetką i licznikiem (np.
+    „26:08”, ParuvexButton obok łopaty) jest rysowany nad otwartymi
+    okienkami (zrzut: panel magazynu, na przycisku „Wyślij przelew”).
+    Ma być pod okienkami / chowany, gdy okienko jest otwarte - jak inne
+    przyciski na farmie. Sprawdzić też inne pływające ikony (łopata, licznik)
+    i dodać test w smoke (ikona niewidoczna nad otwartym SheetPanel).
+
 SK1. [P1] (właściciel 2.12, 11:02) ZMIENIĆ RYSUNEK NA SKLEPIE.
     Beżowy kształt z „Y” na zielonym tle (najpewniej worek w
     assets/sprites/buildings/shop.svg) wygląda jak kobiece krocze, a w grę
