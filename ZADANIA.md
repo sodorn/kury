@@ -59,6 +59,11 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+PV2. [P1] (właściciel 2.12, 13:46) PARUVEX PRZYJEŻDŻA DO 2 MINUT.
+    Teraz balance.json paruvex arrive_min 600 / arrive_max 1800 (10-30 min
+    zegara, skalowane tempem grupy zwłoki). Zmniejszyć do 2 minut
+    (do ustalenia: stałe 2 min czy losowo np. 1-2 min).
+
 PV1. [P1] (właściciel 2.12, 13:45; zgłaszał już wcześniej) IKONA PARUVEXU
     WYSTAJE NAD OKIENKA. Okrągły przycisk z furgonetką i licznikiem (np.
     „26:08”, ParuvexButton obok łopaty) jest rysowany nad otwartymi
