@@ -89,6 +89,13 @@ TS1. [P?] (właściciel 2.12, 15:40) RÓWNE WARTOŚCI W USTAWIENIACH TEMPA.
       (domyśl / ne)”, przyciski rozciągnięte w pionie) - wartość w jednej
       linii albo „(domyślne)” pod spodem / mniejszą czcionką.
 
+TX1. [P3] (właściciel 2.12, 15:54) SPACJE W TYTUŁACH PRZELEWÓW I NAZWACH FERM.
+    - Tytuł przelewu / wysyłki paszy: pozwolić na spacje, a co najmniej na
+      „_” i „-”.
+    - Nazwa fermy: pozwolić na spacje (unikalność nazw - Cloud.check_name -
+      porównywać tak samo, np. bez wielokrotnych spacji / spacji na końcach).
+    - Sprawdzić filtr znaków i klawiaturę na telefonie.
+
 JZ1. [P?] (właściciel 2.12, 13:55) TRYB ZBIERANIA JAJEK: UŁATWIONE / RĘCZNE.
     - Admin, sekcja GLOBALNIE: przełącznik „Zbieranie jajek: ułatwione /
       ręczne” (jak inne przełączniki, działa od razu na wszystkie fermy).
