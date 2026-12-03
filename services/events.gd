@@ -99,6 +99,10 @@ signal farm_loaded()
 
 ## 14.2.0 (A13): furgonetka Paruvex wjezdza po zwloki (animacja na fermie).
 signal paruvex_arrived()
+## 14.5.0 (UR1): event urodzinowy wlaczony / wylaczony albo paczka otwarta.
+signal birthday_changed()
+## 14.5.0 (UR1): paczka otwarta - z ilu ptakow (do animacji wyskakiwania).
+signal birthday_gift_opened(count: int)
 
 ## 14.2.0 (PN1): wczytywana ferma ma PIN - HUD pyta o niego.
 signal pin_required(code: String)

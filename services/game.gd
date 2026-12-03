@@ -560,6 +560,20 @@ func admin_plague_elsewhere(code: String) -> void:
 	_admin_order("zaraza", code)
 
 
+## 14.5.0 (UR1): event urodzinowy na innej fermie (imie - na baner, moze byc puste).
+func admin_birthday_elsewhere(code: String, name: String = "") -> void:
+	if not is_admin():
+		return
+	code = code.strip_edges()
+	if code == Cloud.player_id:
+		birthday_set(true, name)
+		return
+	if code.length() != Cloud.CODE_LENGTH or not code.is_valid_int():
+		Events.notice.emit(tr("HINT_ADMIN_FOX_BAD_CODE"))
+		return
+	Cloud.send_order("urodziny", code, {"admin": true, "imie": name.strip_edges().left(30)})
+
+
 func _admin_order(kind: String, code: String) -> void:
 	if not is_admin():
 		return
@@ -589,7 +603,7 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 	# 14.4.0 (LK1): zapis PIN-u to tez "rozkaz" - ma wlasne komunikaty
 	# (HINT_PIN_SET / HINT_PIN_REMOVED), wiec tu nie mowimy nic (wczesniej
 	# wypadal domyslny tekst o lisie).
-	if kind not in ["lis", "zaraza", "prezent", "naprawa"]:
+	if kind not in ["lis", "zaraza", "prezent", "naprawa", "urodziny"]:
 		if not ok:
 			Events.notice.emit(tr("HINT_PIN_SAVE_FAILED") % code)
 		return
@@ -605,6 +619,8 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 			key = "HINT_ADMIN_GIFT_SENT"
 		"naprawa":
 			key = "HINT_ADMIN_REPAIR_SENT"
+		"urodziny":
+			key = "HINT_ADMIN_BIRTHDAY_SENT"
 	Events.notice.emit(tr(key) % code)
 
 
@@ -799,6 +815,78 @@ func _run_global_actions() -> void:
 			state.global_done["wiadomosc"] = m_at
 			if not m_text.is_empty() and now - m_at <= MESSAGE_KEEP_SECONDS:
 				_show_admin_message(m_text, m_at)
+
+
+## 14.5.0 (UR1, wlasciciel 3.12): event urodzinowy. Admin wlacza go na
+## fermie (lokalnie albo rozkazem "urodziny" na inna ferme). Na wybiegu
+## dekoracje i paczka; po dotknieciu paczki wyskakuje BIRTHDAY_HENS kur i
+## BIRTHDAY_ROOSTERS kogut nowej rasy BIRTHDAY_BREED - za darmo, ponad
+## limit kurnika i bez wymogu poziomu kurnika. Raz na event.
+const BIRTHDAY_BREED := "sebright"
+const BIRTHDAY_HENS := 35
+const BIRTHDAY_ROOSTERS := 1
+
+
+func birthday_set(on: bool, name: String = "") -> void:
+	if state == null:
+		return
+	state.birthday_on = on
+	if on:
+		state.birthday_opened = false
+		state.birthday_name = name.strip_edges().left(30)
+		journal(tr("JOURNAL_BIRTHDAY_ON"))
+	save()
+	Events.birthday_changed.emit()
+
+
+## Otwiera paczke. Zwraca liczbe ptakow (0 = nic, juz otwarta albo brak eventu).
+func birthday_open() -> int:
+	if state == null or not state.birthday_on or state.birthday_opened:
+		return 0
+	state.birthday_opened = true
+	for i in BIRTHDAY_HENS:
+		state.chickens.append(Chicken.create(BIRTHDAY_BREED))
+	for i in BIRTHDAY_ROOSTERS:
+		state.chickens.append(Chicken.create_rooster(BIRTHDAY_BREED))
+	var first := not state.has_ever_owned(BIRTHDAY_BREED)
+	state.mark_owned(BIRTHDAY_BREED)
+	var count := BIRTHDAY_HENS + BIRTHDAY_ROOSTERS
+	journal(tr("JOURNAL_BIRTHDAY_GIFT") % [BIRTHDAY_HENS, BIRTHDAY_ROOSTERS,
+			tr(String(GameData.breed(BIRTHDAY_BREED).get("name", "")))])
+	save()
+	Events.birthday_gift_opened.emit(count)
+	Events.birthday_changed.emit()
+	Events.resources_changed.emit()
+	# Karta nowej rasy dopiero po wybuchu paczki - zeby bylo widac kury.
+	if first:
+		get_tree().create_timer(4.0).timeout.connect(func() -> void:
+			Events.breed_unlocked.emit(BIRTHDAY_BREED))
+	return count
+
+
+## Czy rasa jest w sklepie / albumie. Rasa z eventu ("event" w breeds.json)
+## pokazuje sie dopiero po evencie na tej fermie, gdy gracz ja ma, albo gdy
+## admin wlaczy ja wszystkim (przelacznik "rasa_<event>").
+func breed_listed(breed_id: String) -> bool:
+	var event := str(GameData.breed(breed_id).get("event", ""))
+	if event.is_empty():
+		return true
+	if Czas.switch_on("rasa_" + event):
+		return true
+	return state != null and (state.birthday_on or state.birthday_opened
+			or state.has_ever_owned(breed_id))
+
+
+func listed_breeds() -> Array:
+	return GameData.breeds().filter(func(b: Dictionary) -> bool:
+		return breed_listed(String(b.get("id", ""))))
+
+
+func admin_birthday_here() -> void:
+	if not is_admin() or state == null:
+		return
+	birthday_set(not state.birthday_on)
+	Events.notice.emit(tr("HINT_BIRTHDAY_ON" if state.birthday_on else "HINT_BIRTHDAY_OFF"))
 
 
 ## 14.4.0 (JZ1, wlasciciel 2.12): reczne zbieranie jajek (kazde osobno)?
@@ -1271,6 +1359,9 @@ func _on_order(kind: String, sent_at: float, payload: Dictionary = {}) -> void:
 		"naprawa":
 			if _take_order(kind, sent_at):
 				apply_repair(payload)
+		"urodziny":
+			if _take_order(kind, sent_at):
+				birthday_set(true, str(payload.get("imie", "")))
 
 
 ## Prezent i naprawa waza 7 dni, kazdy dziala raz (state.orders_done).

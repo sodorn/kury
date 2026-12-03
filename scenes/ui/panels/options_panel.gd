@@ -150,6 +150,7 @@ func _build_admin_sheet() -> void:
 		["Auto", "ADMIN_BTN_AUTO", func() -> void: Daylight.force = -1],
 		["PinReset", "ADMIN_BTN_PIN_RESET_OWN", func() -> void:
 			_hud_dialog("_confirm", [tr("ADMIN_PIN_RESET_OWN_ASK"), func() -> void: Game.admin_reset_pin(Cloud.player_id)])],
+		["Birthday", "ADMIN_BTN_BIRTHDAY_HERE", func() -> void: _admin_then(func() -> void: Game.admin_birthday_here())],
 	])
 	_admin_header("ADMIN_OTHER_HEADER", "ADMIN_OTHER_NOTE")
 	_admin_grid("Other", &"OtherFarmButton", [
@@ -165,6 +166,7 @@ func _build_admin_sheet() -> void:
 		["PinResetOther", "ADMIN_BTN_PIN_RESET", func() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_PIN_RESET_TITLE", "ADMIN_PIN_RESET_ASK", Game.admin_reset_pin])],
 		["Message", "ADMIN_BTN_MESSAGE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_MESSAGE_TITLE", "_ask_message"])],
+		["BirthdayElsewhere", "ADMIN_BTN_BIRTHDAY", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_BIRTHDAY_TITLE", "_ask_birthday"])],
 	])
 
 	_admin_header("ADMIN_GLOBAL_HEADER", "ADMIN_GLOBAL_NOTE")
@@ -854,6 +856,11 @@ func _refresh_values() -> void:
 	for what: String in _global_buttons:
 		var button: Button = _global_buttons[what]
 		button.visible = Game.is_admin()
+		# 14.5.0 (wlasciciel 3.12): jeden przycisk "Przerwa techniczna"
+		# (blokada = logowanie zablokowane + czas stoi). Osobna pauza tylko
+		# wtedy, gdy jest wlaczona - zeby dalo sie ja zdjac.
+		if what == "pauza":
+			button.visible = Game.is_admin() and bool(st[what])
 		button.text = tr("GLOBAL_%s_%s" % [what.to_upper(), "OFF" if bool(st[what]) else "ON"])
 	_publish_button.text = tr("OPTIONS_PUBLISH_PENDING") if Game.admin_has_draft() else tr("OPTIONS_PUBLISH")
 	for key: String in _switch_buttons:

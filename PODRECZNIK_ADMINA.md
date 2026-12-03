@@ -25,6 +25,9 @@ Na dole ekranu nie ma już paska przycisków. Od 14.2.0 panel ma trzy części:
   (moja ferma).
 - 14.4.0: każda akcja admina działa zawsze — lis wchodzi mimo płotu i przerwy
   po ataku, zaraza przebija szczepienie.
+- 14.5.0: „Urodziny tutaj” (LOKALNIE) i „Urodziny na fermę…” (INNA FERMA) –
+  dekoracje i paczka z 35 kurami i kogutem Sebright; GLOBALNIE przełącznik
+  „Sebright w sklepie”. „Przerwa techniczna” = blokada logowania + stop czasu.
 - **INNA FERMA** (niebieskie) — jedna ferma WYBRANA Z LISTY, potem Tak /
   Anuluj: Lis na fermę…, Zaraza na fermę…, Przelew na fermę… (z polem
   „Tytułem”), Urok na fermę… (działa zawsze i przebija szczepienie), Reset

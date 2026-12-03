@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.4.1 * format zapisu w wersji 13 * Godot 4.7.2
+gra w wersji 14.5.0 * format zapisu w wersji 13 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -1492,6 +1492,10 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
   coop_level         [poziom]
       Od tego poziomu kurnika rasa jest w sklepie.
 
+  event              [tekst]
+      14.5.0: rasa z eventu (np. urodziny) - w sklepie / albumie dopiero po
+      evencie na fermie albo po wlaczeniu przelacznika rasa_<event>.
+
   egg_tint           [kolor #RRGGBB, opcjonalne]
       Kolor skorupki jaja tej rasy na wybiegu. Brak pola = jajo biale.
 
@@ -1528,6 +1532,7 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
   | onagadori   | 1500 | 1050 |   39 |    70 |   8.2 |   0.5 |   4.7 |   7 |
   | dongtao     | 2500 | 1750 |   58 |    60 |   9.5 |   0.5 |   5.5 |   8 |
   | cemani      | 4000 | 2800 |   93 |    80 |   7.1 |   0.5 |   4.7 |   9 |
+  | sebright    | 5500 | 3850 |  170 |    60 |   9.5 |   0.5 |   4.0 |   9 |
   +-------------+------+------+------+-------+-------+-------+-------+-----+
 ```
 
@@ -1623,6 +1628,8 @@ tego gra pokazuje stare teksty.
   alert(title: String, message: String)
   farm_loaded()
   paruvex_arrived()
+  birthday_changed()
+  birthday_gift_opened(count: int)
   pin_required(code: String)
   game_over()
   away_report(report: Dictionary)
@@ -2148,4 +2155,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.4.1.
+Koniec dokumentu - wygenerowano z wersji 14.5.0.

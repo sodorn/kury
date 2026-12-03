@@ -84,6 +84,7 @@ func _run() -> void:
 	await _test_fox_death()
 	await _test_achievements()
 	await _test_away_report()
+	await _test_birthday()
 	await _test_game_over_screen()
 
 	SaveGame.clear()
@@ -484,7 +485,7 @@ func _test_options() -> void:
 	_check(publish.is_visible_in_tree() and publish.text == tr("OPTIONS_PUBLISH")
 			and admin_sheet.is_ancestor_of(publish), "admin: Wyslij na wszystkie fermy w panelu admina")
 	var local_grid := admin_sheet.find_child("Local", true, false) as GridContainer
-	_check(local_grid != null and local_grid.get_child_count() == 8 and admin_sheet.find_child("Other", true, false).get_child_count() == 6
+	_check(local_grid != null and local_grid.get_child_count() == 9 and admin_sheet.find_child("Other", true, false).get_child_count() == 7
 			and (local_grid.get_child(0) as Button).theme_type_variation == &"BuyButton"
 			and publish.theme_type_variation != &"" , "A12: LOKALNIE zielone, GLOBALNIE osobno")
 	_check(admin_sheet.find_child("Admin_Message", true, false) != null
@@ -515,9 +516,12 @@ func _test_options() -> void:
 	_check(bool(Czas.hours["stale"]) != was_fixed and Daylight.fixed_hours == bool(Czas.hours["stale"]),
 			"13.8.1: Wyslij - godziny dzialaja od razu u admina")
 	# 14.1.1: przyciski globalne admina + zaslona u gracza.
-	var gp := panel.find_child("Global_pauza", true, false) as Button
-	_check(gp != null and gp.visible and panel.find_child("Global_wylaczenie", true, false) != null,
-			"admin: Zatrzymaj gre / Zablokuj logowanie / Wylacz gre")
+	# 14.5.0: jeden przycisk "Przerwa techniczna" (blokada) - osobna pauza ukryta.
+	var gp := panel.find_child("Global_blokada", true, false) as Button
+	var gpause := panel.find_child("Global_pauza", true, false) as Button
+	_check(gp != null and gp.visible and gpause != null and not gpause.visible
+			and gp.text.contains("Przerwa techniczna") and panel.find_child("Global_wylaczenie", true, false) != null,
+			"14.5.0: Przerwa techniczna (jeden przycisk) / Wylacz gre")
 	if gp != null:
 		gp.pressed.emit()
 		await _frames(3)
@@ -731,7 +735,7 @@ func _test_shop() -> void:
 	_shot("sklep_kury.png")
 	_check(tab_dogs.get_child_count() == 1 + Game.dog_entries().size() and tab_dogs.get_child(0).name == "DogsHeader",
 			"SZ1: zakladka Psy - naglowek i %d kart psow" % Game.dog_entries().size())
-	_check(tab_hens.get_child_count() == 3 + GameData.breeds().size(),
+	_check(tab_hens.get_child_count() == 3 + Game.listed_breeds().size(),
 			"SZ1: zakladka Kury - 80%% kur, szczepienie, notka i karty ras (jest %d)" % tab_hens.get_child_count())
 	(actions.get_node("ShopTabs/TabButton_dogs") as Button).pressed.emit()
 	await _frames(5)
@@ -802,7 +806,7 @@ func _test_shop() -> void:
 	(actions.get_node("ShopTabs/TabButton_hens") as Button).pressed.emit()
 	await _frames(10)
 	# Kazda rasa ma teraz widoczny przycisk zakupu — sklep nie ma blokad.
-	var first_card: int = rows.size() - GameData.breeds().size()
+	var first_card: int = rows.size() - Game.listed_breeds().size()
 	var open_card := _card_button(rows[first_card])
 	var last_card := _card_button(rows[rows.size() - 1])
 	_check(open_card != null and open_card.visible, "karta rasy startowej ma przycisk zakupu")
@@ -2053,7 +2057,7 @@ func _test_achievements() -> void:
 	await _frames(10)
 	_check(ach.is_open(), "gwiazdka otwiera osiagniecia")
 	var grid := ach.get_node("Sheet/Content").find_child("Grid", true, false) as GridContainer
-	_check(grid != null and grid.get_child_count() == GameData.breeds().size(), "karta dla kazdej rasy")
+	_check(grid != null and grid.get_child_count() == Game.listed_breeds().size(), "karta dla kazdej rasy")
 	var card := grid.get_node_or_null("Card_cemani") as Button
 	_check(card != null and not card.disabled, "zdobyta karta cemani jest aktywna")
 	var locked := grid.get_node_or_null("Card_onagadori") as Button
@@ -2112,7 +2116,7 @@ func _test_achievements() -> void:
 	await _frames(3)
 	farms_btn.pressed.emit()
 	await _frames(5)
-	_check(not ach.is_listing() and grid.get_child_count() == GameData.breeds().size(),
+	_check(not ach.is_listing() and grid.get_child_count() == Game.listed_breeds().size(),
 			"powrot z listy ferm do kart")
 	ach.close_panel()
 	await _frames(5)
@@ -2120,6 +2124,37 @@ func _test_achievements() -> void:
 
 
 ## Kronika fermy po dlugiej przerwie.
+## 14.5.0 (UR1): event urodzinowy - dekoracje, paczka, 35 kur + kogut, rasa w sklepie.
+func _test_birthday() -> void:
+	CloseX.close_all(_main.get_tree())
+	await _frames(5)
+	var layer := _main.find_child("Birthday", true, false) as BirthdayLayer
+	_check(layer != null and not layer.visible, "UR1: warstwa urodzin jest, ale bez eventu niewidoczna")
+	_check(not Game.breed_listed("sebright"), "UR1: Sebright ukryta w sklepie przed urodzinami")
+	Game.birthday_set(true, "Ola")
+	await _frames(30)
+	_check(layer.visible and layer.gift_waiting(), "UR1: dekoracje i paczka po wlaczeniu")
+	_check(Game.breed_listed("sebright"), "UR1: Sebright w sklepie na fermie z urodzinami")
+	_shot("urodziny_paczka.png")
+	var before := Game.state.chickens.size()
+	layer.open_gift()
+	await _frames(25)
+	_shot("urodziny_wybuch.png")
+	var sebright := Game.state.chickens.filter(func(c: Chicken) -> bool: return c.breed_id == "sebright")
+	var roosters := sebright.filter(func(c: Chicken) -> bool: return c.is_rooster)
+	_check(Game.state.chickens.size() == before + 36 and sebright.size() == 36 and roosters.size() == 1,
+			"UR1: z paczki 35 kur i 1 kogut (%d, kogutow %d)" % [sebright.size(), roosters.size()])
+	_check(not layer.gift_waiting() and Game.birthday_open() == 0, "UR1: paczka tylko raz")
+	CloseX.close_all(_main.get_tree())
+	await _frames(90)
+	_shot("urodziny_po.png")
+	var saved: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
+	_check(saved.birthday_on and saved.birthday_opened and saved.birthday_name == "Ola", "UR1: urodziny w zapisie")
+	Game.birthday_set(false)
+	await _frames(5)
+	_check(not layer.visible and Game.breed_listed("sebright"), "UR1: po evencie dekoracje znikaja, rasa zostaje (ma ja)")
+
+
 func _test_away_report() -> void:
 	var panel: Control = _main.get_node("Hud/Root/AwayReportPanel")
 	var fake := {"eggs_laid": 820, "eggs_lost": 300, "eggs_spoiled": 0, "hatched": 0, "grown_up": 0,
