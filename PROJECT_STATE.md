@@ -6,6 +6,8 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.4.1** (3.12.2026, hotfix): okienko tekstu na telefonie nie
+  otwiera się w kółko (przelew zawieszał grę).
 - Wersja **14.4.0** (2.12.2026, zapis v13): poprawki UI (Opcje, Dziennik, ikony,
   sklep), lis co 24 h i przerwa po ataku, Paruvex 1-5 min, akcje admina ponad
   regułami, zakładki sklepu, tryb zbierania jajek, pola tekstowe na telefonie.
