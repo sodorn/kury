@@ -103,12 +103,14 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
-UR2. [P1, DZIŚ 3.12] (właściciel 3.12, 12:17) URODZINY TRWAJĄ 1 DZIEŃ.
-    Event urodzinowy (14.5.0) nie wyłącza się sam - dekoracje i paczka zostają,
-    dopóki admin nie wyłączy. Ma zniknąć automatycznie po 1 dniu (do końca dnia
-    kalendarzowego albo 24 h od włączenia - do ustalenia; dzień kalendarzowy =
-    wyjątek od tempa jak dopłaty). Nieotwarta paczka: zostaje do otwarcia czy
-    znika? Do ustalenia. Kury z paczki i rasa w sklepie zostają.
+UR2. [P1] (właściciel 3.12, 12:17 / 12:20) PRZYCISK „ZAKOŃCZ URODZINY NA FERMIE…”.
+    Zamiast automatycznego końca po 1 dniu: w panelu admina, INNA FERMA, obok
+    „Urodziny na fermę…” przycisk „Zakończ urodziny na fermie…” (wybór fermy z
+    listy, Tak / Anuluj) - wysyła rozkaz, ferma wyłącza dekoracje i paczkę.
+    Kury i kogut z prezentu zostają na zawsze, rasa w sklepie też (gracz ją ma).
+    UWAGA (błąd w 14.5.0): ponowne „Urodziny na fermę…” zeruje „paczka
+    otwarta” - druga paczka = kolejne 35 kur i kogut. Przy wdrożeniu: ponowne
+    włączenie nie daje drugiej paczki (chyba że admin świadomie zresetuje).
 
 NT1. [P1, DZIŚ 3.12] (właściciel 3.12, 12:17) KOMUNIKATY ZASŁANIAJĄ GÓRNE IKONY.
     Dymki z informacjami (np. „Pod twoją nieobecność kury zniosły…”, „wysłano
