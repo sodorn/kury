@@ -103,6 +103,20 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+UR2. [P1, DZIŚ 3.12] (właściciel 3.12, 12:17) URODZINY TRWAJĄ 1 DZIEŃ.
+    Event urodzinowy (14.5.0) nie wyłącza się sam - dekoracje i paczka zostają,
+    dopóki admin nie wyłączy. Ma zniknąć automatycznie po 1 dniu (do końca dnia
+    kalendarzowego albo 24 h od włączenia - do ustalenia; dzień kalendarzowy =
+    wyjątek od tempa jak dopłaty). Nieotwarta paczka: zostaje do otwarcia czy
+    znika? Do ustalenia. Kury z paczki i rasa w sklepie zostają.
+
+NT1. [P1, DZIŚ 3.12] (właściciel 3.12, 12:17) KOMUNIKATY ZASŁANIAJĄ GÓRNE IKONY.
+    Dymki z informacjami (np. „Pod twoją nieobecność kury zniosły…”, „wysłano
+    urodziny”, „wysłano klątwę”) pojawiają się na wysokości ikon gwiazdki /
+    zębatki i przy kilku naraz zasłaniają je. Przesunąć komunikaty niżej (pod
+    ikony) albo ikony - tak, żeby nic nie zasłaniało. Sprawdzić przy kilku
+    komunikatach naraz (zrzut w smoke).
+
 ZROBIONE 14.4.0 - OP1. [P1, DZIŚ 2.12] (właściciel 2.12, 15:26) OPCJE GRACZA UCIĘTE - PRZYCISKI
     NA GÓRĘ, INFORMACJE NA DÓŁ, PRZEWIJANIE.
     Okno Opcji (zrzut z telefonu, 14.3.0.64) jest ucięte: czasy tempa gry
