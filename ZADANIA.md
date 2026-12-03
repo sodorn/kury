@@ -122,6 +122,15 @@ ZROBIONE 14.4.0 - LS2. [P?] (właściciel 2.12, 15:40) LIS DOMYŚLNIE CO 24 H.
     (po udanym ataku nie wcześniej niż po dobie) i z fox.roll_seconds /
     min_roll_real_seconds w balance.json.
 
+TX2. [P3] (właściciel 3.12, 08:42) OKIENKO PRZEGLĄDARKI DO TEKSTU WYGLĄDA ŹLE.
+    Od 14.4.0/14.4.1 na telefonie pole tekstu (tytuł przelewu, nazwa fermy,
+    wiadomość) otwiera systemowe czarne okienko „Komunikat ze strony
+    sodorn.github.io” (window.prompt). Działa, ale wygląda brzydko - wcześniej
+    było lepiej: okienko i pole na tytuł w stylu gry. Wrócić do pola w grze,
+    ale z działającymi spacjami / _ / - (np. ukryte pole HTML <input> nad
+    polem gry albo włączona wirtualna klawiatura Godota - sprawdzić na
+    telefonie, Brave/Chrome Android).
+
 CZ1. [P2, 14.4.2 - lista gotowa, czeka na akceptację właściciela]
     Kopia 3.12: ustawienia z 2.12 16:42 - tempo ×384; grupy (plik -> serwer):
     jaja 2,4 -> 2,4; pasza 1,2 -> 0,01875; inkubacja 2,4 -> 2,83; dorastanie
