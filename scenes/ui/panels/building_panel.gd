@@ -575,7 +575,7 @@ func _build_shop() -> void:
 	hens.add_child(vaccine_note)
 
 	_card_parent = hens
-	for breed: Dictionary in GameData.breeds():
+	for breed: Dictionary in Game.listed_breeds():
 		_add_breed_card(breed)
 	# 14.2.0 (PS1, wlasciciel 1.12): psy w sklepie pod kurami - kazdy dostepny
 	# od swojego poziomu kurnika, kupowany od razu, bez slabszych.

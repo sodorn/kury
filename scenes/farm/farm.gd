@@ -94,6 +94,10 @@ func _ready() -> void:
 	Events.fox_repelled.connect(_on_fox_repelled)
 	Events.fox_dog_rush.connect(_on_fox_dog_rush)
 	Events.paruvex_arrived.connect(_on_paruvex_arrived)
+	# 14.5.0 (UR1): dekoracje urodzinowe i paczka (widoczne tylko w czasie eventu).
+	var birthday := BirthdayLayer.new()
+	birthday.name = "Birthday"
+	add_child(birthday)
 	_center_world()
 	_sync_night()
 	_sync_livestock()

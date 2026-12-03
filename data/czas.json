@@ -116,6 +116,11 @@
 			"jaj_rocznie": 80,
 			"wysiadywanie": "21 d",
 			"dojrzewanie": "26 tyg"
+		},
+			"sebright": {
+			"jaj_rocznie": 60,
+			"wysiadywanie": "20 d",
+			"dojrzewanie": "22 tyg"
 		}
 	},
 	"_rasy_opis": "jaj_rocznie - niesnosc w naturze (zrodla jak w 13.0.2). wysiadywanie - kurze jaja 21 dni. dojrzewanie - wiek pierwszego jajka (nioski 18-20 tyg, rasy uzytkowe 20-24, ciezkie i ozdobne 26-30, jedwabista ok. 9 mies.).",

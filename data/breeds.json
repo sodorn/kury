@@ -444,5 +444,33 @@
       "#605C69"
     ],
     "rooster_portrait": "res://assets/portraits/cemani_kogut_portret.webp"
+  },
+  {
+    "id": "sebright",
+    "name": "BREED_SEBRIGHT_NAME",
+    "desc": "BREED_SEBRIGHT_DESC",
+    "lore": "BREED_SEBRIGHT_LORE",
+    "facts": [
+      "BREED_SEBRIGHT_FACT1",
+      "BREED_SEBRIGHT_FACT2",
+      "BREED_SEBRIGHT_FACT3"
+    ],
+    "rarity": "RARITY_LEGENDARY",
+    "sprite": "res://assets/sprites/animals/sebright_kura_miniaturka.svg",
+    "rooster_sprite": "res://assets/sprites/animals/sebright_kogut_miniaturka.svg",
+    "photo": "res://assets/photos/sebright.jpg",
+    "portrait": "res://assets/portraits/sebright_kura_portret.webp",
+    "egg_value": 170,
+    "price": 5500,
+    "sell_price": 3850,
+    "egg_tint": "#F4ECDC",
+    "coop_level": 9,
+    "feather_colors": [
+      "#F6CC5C",
+      "#E0A52C",
+      "#2E2418"
+    ],
+    "rooster_portrait": "res://assets/portraits/sebright_kogut_portret.webp",
+    "event": "urodziny"
   }
 ]

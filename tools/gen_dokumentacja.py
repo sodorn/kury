@@ -295,6 +295,7 @@ OPISY_RAS = {
                          "rasy.*.wysiadywanie)."),
     "grow_seconds": ("s ZEGARA", "Odchow pisklecia przy tempie z pliku (czas.json rasy.*.dojrzewanie)."),
     "coop_level": ("poziom", "Od tego poziomu kurnika rasa jest w sklepie."),
+    "event": ("tekst", "14.5.0: rasa z eventu (np. urodziny) - w sklepie / albumie dopiero po evencie na fermie albo po wlaczeniu przelacznika rasa_<event>."),
     "egg_tint": ("kolor #RRGGBB, opcjonalne", "Kolor skorupki jaja tej rasy na wybiegu. Brak pola = "
                  "jajo biale."),
     "feather_colors": ("lista kolorow #RRGGBB", "Kolory piór, ktore sypia sie fontanna, gdy lis "

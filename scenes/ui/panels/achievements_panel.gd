@@ -236,7 +236,7 @@ func _fill() -> void:
 		_grid.remove_child(child)
 		child.queue_free()
 	var have := 0
-	var all := GameData.breeds()
+	var all := Game.listed_breeds()
 	for breed: Dictionary in all:
 		var breed_id: String = breed.get("id", "")
 		var owned := Game.state.has_ever_owned(breed_id) if _viewing.is_empty() \
@@ -313,7 +313,7 @@ func _on_farms_listed(rows: Array, ok: bool) -> void:
 		_cached_unlocked[String(row.get("player_id", ""))] = row.get("unlocked", [])
 		_cached_names[String(row.get("player_id", ""))] = str(row.get("name", ""))
 	var mine := Cloud.my_farms()
-	var total := GameData.breeds().size()
+	var total := Game.listed_breeds().size()
 	var title_mine := Label.new()
 	title_mine.theme_type_variation = &"GroupLabel"
 	title_mine.text = tr("ACH_FARMS_MINE")

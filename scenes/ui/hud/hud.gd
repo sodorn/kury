@@ -195,6 +195,35 @@ func _ask_gift_amount(code: String, name: String) -> void:
 	box.add_child(cancel)
 
 
+## 14.5.0 (UR1): event urodzinowy na wybranej fermie - imie na baner
+## (moze byc puste), potem Wyslij / Anuluj.
+func _ask_birthday(code: String, name: String = "") -> void:
+	var parts := _dialog(tr("ADMIN_BIRTHDAY_ASK") % _farm_line(code, name))
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	var edit := LineEdit.new()
+	edit.name = "BirthdayName"
+	edit.placeholder_text = tr("ADMIN_BIRTHDAY_NAME")
+	edit.max_length = 30
+	edit.custom_minimum_size = Vector2(0, 80)
+	box.add_child(edit)
+	TextPrompt.attach(edit, tr("ADMIN_BIRTHDAY_NAME"))
+	var go := Button.new()
+	go.name = "Send"
+	go.theme_type_variation = &"BuyButton"
+	go.text = tr("SEND_GO")
+	go.custom_minimum_size = Vector2(0, 100)
+	go.pressed.connect(func() -> void:
+		panel.queue_free()
+		Game.admin_birthday_elsewhere(code, edit.text))
+	box.add_child(go)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
+
+
 ## 14.3.0 (WD1): wiadomosc od admina - na jedna ferme (code) albo na
 ## wszystkie (code pusty, wtedy jeszcze Tak / Anuluj).
 func _ask_message(code: String = "", name: String = "") -> void:

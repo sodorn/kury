@@ -51,6 +51,11 @@ var button_modes: Dictionary = {}
 ## ustawi admin), "single" = kazde jajko osobno, "easy" = jedno dotkniecie
 ## zgarnia jajka w promieniu run.pickup_radius. Zapisywane.
 var egg_mode: String = ""
+## 14.5.0 (UR1, wlasciciel 3.12 - urodziny jego dziewczyny): event urodzinowy
+## na fermie (dekoracje, paczka z prezentem). Zapisywane.
+var birthday_on: bool = false
+var birthday_opened: bool = false
+var birthday_name: String = ""
 
 ## Cale stado: kury i koguty razem. `Chicken.is_rooster` rozstrzyga, kto jest kim.
 var chickens: Array[Chicken] = []

@@ -38,6 +38,7 @@ PALETTE = {
 	"feniks":      ("#D79C50", "#B4772C", "#845216", "#2E2822", "#DB4740"),
 	"deathlayer":  ("#E8E8DE", "#CFCFC2", "#A8A89A", "#2A2A30", "#D6423C"),
 	"sultanka":    ("#FFFBF2", "#F7F3EA", "#DCD6C6", "#EFE8D8", "#D8453F"),
+	"sebright":    ("#F6CC5C", "#E0A52C", "#B07818", "#2E2418", "#D8453F"),
 	"onagadori":   ("#F8F0DE", "#F0E6D2", "#D2C6AC", "#3A3228", "#D9453E"),
 	"dongtao":     ("#CE7850", "#B35A35", "#82391C", "#5A2612", "#DD4C44"),
 	"cemani":      ("#34343E", "#1B1B22", "#0C0C10", "#101016", "#2A2A32"),

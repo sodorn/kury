@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="130" viewBox="0 0 140 130">
+  <!-- 14.5.0 (urodziny 3.12): Sebright zlocista - zlote piora obwiedzione
+       czarna lamowka, rozowy grzebien rozetowy. Rysunek reczny. -->
+  <defs>
+    <radialGradient id="sbBody" cx="52" cy="54" r="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBD873"/>
+      <stop offset="0.6" stop-color="#EBB23A"/>
+      <stop offset="1" stop-color="#C98A1E"/>
+    </radialGradient>
+    <radialGradient id="sbHead" cx="92" cy="30" r="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FCDC80"/>
+      <stop offset="1" stop-color="#E3A630"/>
+    </radialGradient>
+    <linearGradient id="sbBeak" x1="116" y1="38" x2="136" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8C7A6A"/>
+      <stop offset="1" stop-color="#5E4E40"/>
+    </linearGradient>
+  </defs>
+
+  <g stroke="#6A4A2A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="66" cy="120" rx="40" ry="8" fill="#6B8F4E" fill-opacity="0.28" stroke="none"/>
+
+    <!-- ogon: zlote piora z czarnym brzegiem -->
+    <path d="M24 72Q2 54 8 30Q26 40 34 60Z" fill="#E8AE36"/>
+    <path d="M24 72Q2 54 8 30" fill="none" stroke="#2E2418" stroke-width="3.5"/>
+    <path d="M18 78Q-2 70 0 50Q18 56 28 70Z" fill="#F2C24E"/>
+    <path d="M18 78Q-2 70 0 50" fill="none" stroke="#2E2418" stroke-width="3.5"/>
+
+    <!-- nogi lupkowo-szare -->
+    <path d="M58 100v14M58 114h-9M58 114h9" stroke="#7E8A96"/>
+    <path d="M82 100v14M82 114h-9M82 114h9" stroke="#7E8A96"/>
+
+    <!-- tulow -->
+    <ellipse cx="64" cy="70" rx="44" ry="37" fill="url(#sbBody)"/>
+    <!-- lamowka: luski piora -->
+    <g fill="none" stroke="#2E2418" stroke-width="2.6">
+      <path d="M34 60q6 7 12 0M46 60q6 7 12 0M58 60q6 7 12 0M70 60q6 7 12 0"/>
+      <path d="M28 74q6 7 12 0M40 74q6 7 12 0M52 74q6 7 12 0M64 74q6 7 12 0M76 74q6 7 12 0M88 74q6 7 12 0"/>
+      <path d="M34 88q6 7 12 0M46 88q6 7 12 0M58 88q6 7 12 0M70 88q6 7 12 0M82 88q6 7 12 0"/>
+    </g>
+
+    <!-- skrzydlo -->
+    <path d="M44 62Q68 52 84 72Q66 90 46 82Q38 72 44 62Z" fill="#F0BE48"/>
+    <path d="M50 70q5 6 10 0M60 70q5 6 10 0M70 72q5 6 10 0M52 79q5 6 10 0M62 80q5 6 10 0" fill="none" stroke="#2E2418" stroke-width="2.4"/>
+
+    <!-- glowa -->
+    <circle cx="98" cy="40" r="25" fill="url(#sbHead)"/>
+
+    <!-- grzebien rozetowy (plaski, gruzlowaty) -->
+    <path d="M86 22q6-8 12-3q6-7 12-1q5-4 10 3q-12 4-34 1Z" fill="#D95A6A"/>
+    <!-- korale -->
+    <path d="M106 58q8 2 8 10q-8 2-12-4Z" fill="#D95A6A"/>
+    <!-- dziob -->
+    <path d="M120 42l16 5-16 6Z" fill="url(#sbBeak)"/>
+
+    <!-- oko -->
+    <circle cx="108" cy="36" r="4.5" fill="#3A2A1A" stroke="none"/>
+    <circle cx="109.6" cy="34.4" r="1.6" fill="#FFFFFF" stroke="none"/>
+  </g>
+</svg>
