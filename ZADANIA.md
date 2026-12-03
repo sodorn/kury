@@ -122,7 +122,18 @@ ZROBIONE 14.4.0 - LS2. [P?] (właściciel 2.12, 15:40) LIS DOMYŚLNIE CO 24 H.
     (po udanym ataku nie wcześniej niż po dobie) i z fox.roll_seconds /
     min_roll_real_seconds w balance.json.
 
-CZ1. [P2, 14.4.1 - czeka na świeżą kopię ustawień] (właściciel 2.12, 16:51) OBECNE USTAWIENIA ADMINA = NOWE DOMYŚLNE.
+CZ1. [P2, 14.4.2 - lista gotowa, czeka na akceptację właściciela]
+    Kopia 3.12: ustawienia z 2.12 16:42 - tempo ×384; grupy (plik -> serwer):
+    jaja 2,4 -> 2,4; pasza 1,2 -> 0,01875; inkubacja 2,4 -> 2,83; dorastanie
+    2,4 -> 2,83; psucie 1,2 -> 0,24; lis 0,6 -> 0,0074; choroba 0,6 -> 0,6;
+    budowy 1,2 -> 0,3; pies 1,2 -> 1,2; zwłoki 1,0 -> 2,0.
+    UWAGA: czasy zapisane jako „X zegara” (budowy, lis 24 h, przerwa po ataku,
+    Paruvex, zwłoki, życie psa) liczą się od tempa z pliku - przy tempie z
+    serwera teraz: lis co ok. 81 dni zamiast 24 h, Paruvex 0,5-2,5 min,
+    zwłoki -> zaraza po 12 h, kurnik poz. 2 buduje się 20 min.
+    Plan: czas.json = wartości z serwera; czasy „zegara” przeliczone tak, żeby
+    w grze zostało to, co jest teraz (budowy ×4, zwłoki 12 h), poza ustalonymi
+    2.12: lis 24 h, przerwa 24 h, Paruvex 1-5 min. (właściciel 2.12, 16:51) OBECNE USTAWIENIA ADMINA = NOWE DOMYŚLNE.
     Właściciel podregulował w panelu admina czasy niektórych zdarzeń. W
     następnym wydaniu wartości ustawione TERAZ na serwerze (wiersz
     ustawien_gry: tempo_gry + mnożniki grup) przepisać do czas.json jako
