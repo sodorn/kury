@@ -103,6 +103,15 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+OS1. [P1] (właściciel 4.12, 13:49) OSIĄGNIĘCIA → „FERMY GRACZY” UCIĘTE.
+    Lista ferm (Twoje fermy / Fermy innych graczy) nie przewija się do końca -
+    dolne fermy schowane za „Wróć na fermę”. Okno jest też ucięte z prawej:
+    długie wiersze („…· karty 16/18 · grasz tu…”, „…· 04.12, 13:48”) wychodzą
+    poza ekran razem z ramką panelu. Do zrobienia: przewijanie całej listy,
+    wiersze zawijane / skracane do szerokości telefonu, panel w ekranie.
+    Test w smoke: dużo ferm, ostatni wiersz osiągalny, panel w szerokości
+    ekranu.
+
 UR2. [P1] (właściciel 3.12, 12:17 / 12:20) PRZYCISK „ZAKOŃCZ URODZINY NA FERMIE…”.
     Zamiast automatycznego końca po 1 dniu: w panelu admina, INNA FERMA, obok
     „Urodziny na fermę…” przycisk „Zakończ urodziny na fermie…” (wybór fermy z
