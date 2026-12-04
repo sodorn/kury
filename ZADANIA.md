@@ -103,6 +103,19 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+NT2. [P2] (właściciel 4.12, 14:27) POWIADOMIENIA W KOLEJCE NA DOLE EKRANU.
+    Gdy wyskakują 2 naraz, jedno przykrywa drugie. Powiadomienia mają się
+    kolejkować na dole ekranu i zjeżdżać (nowe pod / nad starymi, każde
+    widoczne, znikają po kolei). Razem z NT1 (komunikaty zasłaniają górne
+    ikony) - przeniesienie na dół rozwiązuje oba. Uwaga na przyciski na dole
+    (łopata, Paruvex, dolne budynki) i paski okienek.
+
+SZ2. [P2] (właściciel 4.12, 14:27) SKLEP KURCZY SIĘ PO ZMIANIE ZAKŁADKI.
+    Otwarcie sklepu -> „Inne” -> okno sklepu się zmniejsza; potem „Kury” -> okno
+    zostaje małe, nie wraca do pełnej wysokości (trzeba zamknąć i otworzyć
+    sklep). Okno ma mieć stały rozmiar niezależnie od zakładki (albo wracać do
+    pełnego). Test w smoke: rozmiar panelu po Kury -> Inne -> Kury taki sam.
+
 OS1. [P1] (właściciel 4.12, 13:49) OSIĄGNIĘCIA → „FERMY GRACZY” UCIĘTE.
     Lista ferm (Twoje fermy / Fermy innych graczy) nie przewija się do końca -
     dolne fermy schowane za „Wróć na fermę”. Okno jest też ucięte z prawej:
