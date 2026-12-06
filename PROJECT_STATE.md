@@ -6,6 +6,8 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.5.1** (6.12.2026, hotfix): budowa płotu nie znika przy wczytaniu,
+  nazwa „Płot” w kronice.
 - Wersja **14.5.0** (3.12.2026, zapis v13): event urodzinowy (dekoracje, paczka z
   35 kurami i kogutem), nowa rasa Sebright złocista, jeden przycisk „Przerwa
   techniczna”.

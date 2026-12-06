@@ -115,7 +115,7 @@ ST1. [P1] (właściciel 4.12, 14:30-14:32 / 6.12 „tak”) ŁATWIEJSZY START - 
     - Do decyzji później: ochrona nowej fermy przez 3 dni, zadania z nagrodami
       na start, lis / koszty rosnące z wielkością fermy (propozycje 4.12).
 
-TR1. [P1] (właściciel 6.12, 15:41) BRAK TŁUMACZENIA „BUILDING_GUARD_NAME”.
+ZROBIONE 14.5.1 - TR1. [P1] (właściciel 6.12, 15:41) BRAK TŁUMACZENIA „BUILDING_GUARD_NAME”.
     Kronika fermy / dziennik po budowie płotu: „Skończyła się budowa:
     BUILDING_GUARD_NAME: sztachety z rozbiórki stodoły wujka.” W strings.csv
     brak klucza BUILDING_GUARD_NAME (są COOP / INCUBATOR / STORAGE / SHOP).
