@@ -4541,6 +4541,16 @@ func _finish_build(state: FarmState, building_id: String) -> void:
 ## 12.19: kurnik, magazyn i inkubator maja po 10 poziomow, a rozbudowa
 ## trwa od 5 minut do godziny ZEGARA (wlasciciel, 25.11).
 func _test_construction() -> void:
+	# 14.5.1 (hotfix): budowa KAZDEGO budynku (tez plotu) przetrwa zapis i
+	# wczytanie; kazdy budynek ma przetlumaczona nazwe.
+	for id: String in ["coop", "storage", "incubator", "guard"]:
+		var bz := FarmState.new()
+		bz.construction[id] = [1234.0, 5000.0]
+		var bz2: FarmState = SaveGame.from_dict(SaveGame.to_dict(bz))["state"]
+		_check(bz2.construction.has(id) and is_equal_approx(float(bz2.construction[id][0]), 1234.0),
+				"14.5.1: budowa '%s' przetrwa wczytanie fermy" % id)
+		var key := "BUILDING_%s_NAME" % id.to_upper()
+		_check(tr(key) != key, "14.5.1: nazwa budynku %s przetlumaczona" % key)
 	for id: String in ["coop", "storage", "incubator"]:
 		var cfg: Dictionary = GameData.balance()["incubator"] if id == "incubator" \
 				else GameData.balance()["buildings"][id]

@@ -248,10 +248,13 @@ static func from_dict(data: Dictionary) -> Dictionary:
 				(data.get("event_dry", {}) as Dictionary).get(key, 0.0)))
 	state.hunger_seconds = maxf(0.0, float(data.get("hunger_seconds", 0.0)))
 	# Budowy w toku (od 12.19). Starsze zapisy ich nie znaja.
+	# 14.5.1 (hotfix 6.12, zgloszenie gracza): brakowalo "guard" - budowa
+	# plotu znikala przy kazdym wczytaniu fermy (zaplacone, a plot sie nie
+	# budowal / zaczynal od nowa).
 	state.construction = {}
 	var jobs: Variant = data.get("construction", {})
 	if jobs is Dictionary:
-		for id: String in ["coop", "storage", "incubator"]:
+		for id: String in ["coop", "storage", "incubator", "guard"]:
 			var job: Variant = (jobs as Dictionary).get(id, [])
 			if job is Array and (job as Array).size() >= 2:
 				var left := maxf(0.0, float(job[0]))

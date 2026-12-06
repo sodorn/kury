@@ -6,6 +6,7 @@ BUILDING_INCUBATOR_DESC,"Włóż jaja, a wyklują się z nich pisklęta twoich r
 BUILDING_STORAGE_NAME,Magazyn
 BUILDING_STORAGE_DESC,"Zebrane jaja i zapas paszy."
 BUILDING_SHOP_NAME,Sklep
+BUILDING_GUARD_NAME,Płot
 BUILDING_SHOP_DESC,"Kupujesz i sprzedajesz tu wszystko: jaja, kury, paszę i szczepionki."
 BREED_LEGHORN_NAME,Leghorn
 BREED_LEGHORN_DESC,"Biała nioska. Znosi najczęściej ze wszystkich, ale jaja są najtańsze."
