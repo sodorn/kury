@@ -103,6 +103,24 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+ST1. [P1] (właściciel 4.12, 14:30-14:32 / 6.12 „tak”) ŁATWIEJSZY START - BUDYNKI.
+    Gracze: „na początku chuja zrobisz i trzeba czekać do następnego dnia”.
+    - Ceny poziomów 2 i 3 (kurnik, magazyn, inkubator, płot) ok. 2× taniej:
+      kurnik 300->150, 900->450; magazyn 200->100; płot 100->50, 250->125.
+      Garaż blaszany i inkubatory ×0,6 (realizm): garaż 700->420, inkubator
+      150->90, 350->210. Od poziomu 4 bez zmian.
+    - Czasy budowy bez skoków: poziom 2 ×0,25, 3 ×0,4, 4 ×0,6, 5 ×0,8, od 6 bez
+      zmian (wszystkie budynki). Mnożniki w rozbudowy.json, łatwe do zmiany.
+    - Nazwy poziomów mają pasować do cen (reguła właściciela).
+    - Do decyzji później: ochrona nowej fermy przez 3 dni, zadania z nagrodami
+      na start, lis / koszty rosnące z wielkością fermy (propozycje 4.12).
+
+TR1. [P1] (właściciel 6.12, 15:41) BRAK TŁUMACZENIA „BUILDING_GUARD_NAME”.
+    Kronika fermy / dziennik po budowie płotu: „Skończyła się budowa:
+    BUILDING_GUARD_NAME: sztachety z rozbiórki stodoły wujka.” W strings.csv
+    brak klucza BUILDING_GUARD_NAME (są COOP / INCUBATOR / STORAGE / SHOP).
+    Dodać „Płot” i test: każdy budynek ma przetłumaczoną nazwę.
+
 NT2. [P2] (właściciel 4.12, 14:27) POWIADOMIENIA W KOLEJCE NA DOLE EKRANU.
     Gdy wyskakują 2 naraz, jedno przykrywa drugie. Powiadomienia mają się
     kolejkować na dole ekranu i zjeżdżać (nowe pod / nad starymi, każde
