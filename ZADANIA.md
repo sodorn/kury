@@ -26,10 +26,30 @@ Teraz w grze: 14.5.1 (build 14.5.1.68).
    Paruvex 1-5 min); lista przed / po w zadaniu CZ1.
 6. ST1 - łatwiejszy start: poziomy 2-3 budynków ok. 2× taniej, pierwsze
    poziomy budują się szybciej (×0,25 / 0,4 / 0,6 / 0,8).
+6a. AD1 - przegląd przycisków admina: jedno nazewnictwo, logiczny układ,
+   krótsze nazwy.
+6b. PA1 - pasza: zbalansować zużycie i wprowadzić limit paszy w magazynie.
 7. TX2 [P3, jeśli starczy czasu] - pole tekstu w stylu gry zamiast czarnego
    okienka przeglądarki, ze spacjami.
 8. Testy (logika + dymny ze zrzutami), notatka, dokumentacja, wdrożenie.
 Osobno: BZ1 (konta, 15.0.0) - czeka na krok 0 właściciela.
+
+AD1. [P2] (właściciel 9.12, 07:35) PRZEGLĄD PRZYCISKÓW ADMINA.
+    Ujednolicić nazewnictwo (jeden styl, np. „Lis tutaj” / „Lis na fermę…” /
+    „Lis na wszystkie fermy”), logiczniejszy układ w sekcjach LOKALNIE / INNA
+    FERMA / GLOBALNIE (grupy: zdarzenia, gracz, ustawienia gry, serwis),
+    skrócić nazwy, gdzie się da. Lista przed / po do akceptacji.
+
+PA1. [P1] (właściciel 9.12, 07:35) PASZA SCHODZI ZA WOLNO + LIMIT W MAGAZYNIE.
+    Cel: przy pełnym kurniku na danym poziomie i magazynie na tym samym
+    poziomie paszę kupuje się raz na 3-4 dni (czas zegara przy obecnym tempie).
+    Wprowadzić maksymalny zapas paszy w magazynie (zależny od poziomu
+    magazynu) = tyle, żeby pełny kurnik tego poziomu jadł 3-4 dni - nie da
+    się gromadzić paszy na miesiące. Przejrzeć zużycie na kurę, pojemność,
+    zakupy ponad limit (blokada / tylko do limitu), co z zapasem ponad limit
+    w istniejących zapisach (zostaje, tylko nie można dokupić). Uwaga: tempo
+    „pasza” ustawione w panelu (0,01875 = 64× wolniej niż w pliku) - liczyć
+    razem z CZ1. Symulacja / tabela poziomów do akceptacji, testy.
 
 EV1. [P1] (właściciel 7.12, 08:24) GLOBALNIE „WYŁĄCZ WSZYSTKIE EVENTY”.
     Wyłącza wszystkie włączone wcześniej eventy (urodziny) na wszystkich
