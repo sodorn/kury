@@ -13,6 +13,18 @@ Zasady:
 Stan na 2.12.2026: wersja 14.4.0 (etap A wydany; CZ1 -> 14.4.1; BZ1 -> 15.0.0). Co zrobione w każdej wersji:
 release_notes/.
 
+## PLAN NASTĘPNEGO WYDANIA (proponowana wersja 14.7.0 - do akceptacji)
+
+Teraz w grze: 14.6.0 (build 14.6.0.69).
+1. PV3 [P2] - Paruvex przyjeżdża w ciągu minuty (losowo 20-60 s).
+2. AD1 [P2] - nowe nazwy i układ przycisków admina (lista wyżej, po akceptacji).
+3. TX2 [P3] - pole tekstu w stylu gry ze spacjami zamiast czarnego okienka
+   przeglądarki (sprawdzenie na telefonie).
+4. PZ1 [P3] - event pożaru budynku: ogień i dym, „998”, wóz strażacki, gaszenie,
+   straty, odbudowa / budowa od zera.
+5. Testy (logika + dymny ze zrzutami), notatka, dokumentacja, wdrożenie.
+Osobno: BZ1 (konta i bezpieczeństwo, 15.0.0) - czeka na krok 0 właściciela.
+
 ## PLAN WYDANIA 9.12 - 14.6.0 (wydane 9.12; AD1 czeka na akceptację listy, TX2 i PZ1 później)
 
 Teraz w grze: 14.5.1 (build 14.5.1.68).
