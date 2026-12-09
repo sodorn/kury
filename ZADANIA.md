@@ -13,6 +13,29 @@ Zasady:
 Stan na 2.12.2026: wersja 14.4.0 (etap A wydany; CZ1 -> 14.4.1; BZ1 -> 15.0.0). Co zrobione w każdej wersji:
 release_notes/.
 
+## PLAN WYDANIA 9.12 (proponowana wersja 14.6.0 - do akceptacji właściciela)
+
+Teraz w grze: 14.5.1 (build 14.5.1.68).
+1. NT1 + NT2 - powiadomienia w kolejce na dole ekranu, nie zasłaniają ikon.
+2. OS1 - Osiągnięcia / „Fermy graczy”: przewijanie do końca, w szerokości ekranu.
+3. SZ2 - sklep nie kurczy się po zmianie zakładki.
+4. UR2 + EV1 - „Zakończ urodziny na fermie…” (INNA FERMA) i „Wyłącz wszystkie
+   eventy” (GLOBALNIE); ponowne włączenie urodzin nie daje drugiej paczki;
+   kury z prezentu zostają.
+5. CZ1 - obecne ustawienia tempa z serwera = domyślne (lis znów co 24 h,
+   Paruvex 1-5 min); lista przed / po w zadaniu CZ1.
+6. ST1 - łatwiejszy start: poziomy 2-3 budynków ok. 2× taniej, pierwsze
+   poziomy budują się szybciej (×0,25 / 0,4 / 0,6 / 0,8).
+7. TX2 [P3, jeśli starczy czasu] - pole tekstu w stylu gry zamiast czarnego
+   okienka przeglądarki, ze spacjami.
+8. Testy (logika + dymny ze zrzutami), notatka, dokumentacja, wdrożenie.
+Osobno: BZ1 (konta, 15.0.0) - czeka na krok 0 właściciela.
+
+EV1. [P1] (właściciel 7.12, 08:24) GLOBALNIE „WYŁĄCZ WSZYSTKIE EVENTY”.
+    Wyłącza wszystkie włączone wcześniej eventy (urodziny) na wszystkich
+    fermach - także tych, na których nikt teraz nie gra (przy najbliższym
+    wejściu). Kury z prezentów zostają.
+
 ## PLAN WYDANIA 2.12 WIECZÓR (właściciel 21:12: wszystkie P1 + P2, ew. P3)
 
 Wersja teraz: 14.3.0 (build 14.3.0.64). Numer nowej - DO UZGODNIENIA
