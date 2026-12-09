@@ -84,6 +84,7 @@ func _ready() -> void:
 	_test_away_fox_and_report()
 	_test_fox_left_and_victims()
 	_test_construction()
+	_test_feed_cap()
 	_test_real_time_texts()
 	_test_fox_fence_odds()
 	_test_corpse_plague()
@@ -1800,7 +1801,7 @@ func _test_v138_rules() -> void:
 	# --- A6: zwloki leza doba zegara, lopata chowa wszystkie ---
 	var cz: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/czas.json"))
 	_check(is_equal_approx(Czas.parse_for("zwloki", cz["psucie"]["zwloki_leza_na_zegarku"]),
-			86400.0 * Czas.default_factor("zwloki")), "A6: zwloki leza dobe (zegar przy domyslnym tempie)")
+			43200.0 * Czas.default_factor("zwloki")), "A6/CZ1: zwloki leza 12 h (zegar przy domyslnym tempie)")
 	var trup := _fresh_state([], 10.0)
 	# 14.2.0 (ZW1): same znikaja tylko zwloki z glodu.
 	trup.corpses.append(Corpse.create("leghorn", Vector2(300, 1200), "hunger"))
@@ -3217,8 +3218,11 @@ func _test_time_system() -> void:
 	# Pasza: 120 g na kure dziennie (natura).
 	Czas.set_history([], false)
 	var jedzace := _fresh_state(["leghorn"], 100.0)
-	_check(is_equal_approx(jedzace.feed_per_day(), 0.12), "kura zjada 0,12 kg paszy na dobe natury")
-	_check(is_equal_approx(jedzace.feed_per_real_hour(), 0.12 * 48.0 / 24.0), "przy tempie 48: 0,24 kg na godzine zegara")
+	# 14.6.0 (PA1): 0,12 kg x mnoznik_zuzycia z czas.json.
+	var cz_p: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/czas.json")) as Dictionary)["pasza"]
+	var kg_dzien := float(cz_p["kura_dziennie_kg"]) * float(cz_p.get("mnoznik_zuzycia", 1.0))
+	_check(is_equal_approx(jedzace.feed_per_day(), kg_dzien), "kura zjada 0,12 kg x mnoznik paszy na dobe natury")
+	_check(is_equal_approx(jedzace.feed_per_real_hour(), kg_dzien * 48.0 / 24.0), "przy tempie 48: dobowa porcja x 2 na godzine zegara")
 	_restore_event("fox", fox_snap)
 	_restore_event("disease", dis_snap)
 	# Migracja zapisu 7 -> 8: postep procentowo, sekundy zegara x 48.
@@ -4540,6 +4544,42 @@ func _finish_build(state: FarmState, building_id: String) -> void:
 
 ## 12.19: kurnik, magazyn i inkubator maja po 10 poziomow, a rozbudowa
 ## trwa od 5 minut do godziny ZEGARA (wlasciciel, 25.11).
+func _test_feed_cap() -> void:
+	# 14.6.0 (PA1): pelny kurnik poziomu L zjada pelny magazyn poziomu L w 3-4
+	# dni zegara (domyslne tempo, kury jedza ok. 14 h na dobe).
+	var cz_raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/czas.json"))
+	var per_hen := float(cz_raw["pasza"]["kura_dziennie_kg"]) * float(cz_raw["pasza"]["mnoznik_zuzycia"])
+	var def_factor := float(cz_raw["tempo_gry"]) * float(cz_raw["tempo"]["pasza"])
+	var coop: Dictionary = GameData.balance()["buildings"]["coop"]
+	var store: Dictionary = GameData.balance()["buildings"]["storage"]
+	var caps: Array = [float(store["feed_capacity"])]
+	var places: Array = [int(coop["capacity"])]
+	for u: Dictionary in store["upgrades"]:
+		caps.append(float(u["feed_capacity"]))
+	for u: Dictionary in coop["upgrades"]:
+		places.append(int(u["capacity"]))
+	var per_clock_day_hen := per_hen * def_factor * 14.0 / 24.0
+	var ok := true
+	var opis := []
+	for i in caps.size():
+		var days: float = float(caps[i]) / (int(places[i]) * per_clock_day_hen)
+		opis.append("%.1f" % days)
+		ok = ok and days >= 3.0 and days <= 4.0
+	_check(ok, "PA1: pelny kurnik zjada pelny magazyn w 3-4 dni (%s)" % ", ".join(opis))
+	var st := FarmState.new()
+	st.money = 1000000.0
+	var stary := Game.state
+	Game.state = st
+	var cap := st.feed_capacity()
+	_check(cap > 0.0 and Game.buy_feed(0, int(cap / 20.0)) and not Game.buy_feed(0, 1),
+			"PA1: kupno do limitu (%.0f kg), ponad limit zablokowane" % cap)
+	var kasa := st.money
+	_check(not Game.buy_feed(1, 1) and is_equal_approx(kasa, st.money), "PA1: big-bag sie nie miesci - bez pobrania pieniedzy")
+	st.feed = cap * 3.0
+	_check(not Game.buy_feed(0, 1) and is_equal_approx(st.feed, cap * 3.0), "PA1: stary zapas ponad limit zostaje, ale nie mozna dokupic")
+	Game.state = stary
+
+
 func _test_construction() -> void:
 	# 14.5.1 (hotfix): budowa KAZDEGO budynku (tez plotu) przetrwa zapis i
 	# wczytanie; kazdy budynek ma przetlumaczona nazwe.
@@ -4685,10 +4725,11 @@ func _test_corpse_plague() -> void:
 	farm.corpses.append(Corpse.create("leghorn", Vector2(100, 100), "fox"))
 	var hour := 3600.0 * Czas.factor("zwloki")
 	var out := _empty_out()
-	Simulation._corpses_spread(farm, 20.0 * hour, out, 1 << 30)
-	_check(int(out.get("corpse_warning", 0)) == 0 and not farm.outbreak_on, "ZW1: po 20 h nic")
-	Simulation._corpses_spread(farm, 2.0 * hour, out, 1 << 30)
-	_check(int(out.get("corpse_warning", 0)) == 1 and not farm.outbreak_on, "ZW1: po 22 h ostrzezenie, jeszcze bez zarazy")
+	# 14.6.0 (CZ1): zaraza po 12 h, ostrzezenie 1,5 h wczesniej.
+	Simulation._corpses_spread(farm, 10.0 * hour, out, 1 << 30)
+	_check(int(out.get("corpse_warning", 0)) == 0 and not farm.outbreak_on, "ZW1: po 10 h nic")
+	Simulation._corpses_spread(farm, 1.0 * hour, out, 1 << 30)
+	_check(int(out.get("corpse_warning", 0)) == 1 and not farm.outbreak_on, "ZW1: po 11 h ostrzezenie, jeszcze bez zarazy")
 	Simulation._corpses_spread(farm, 2.5 * hour, out, 1 << 30)
 	_check(farm.outbreak_on and int(out.get("corpse_plague", 0)) == 1 and farm.sick_count() > 0,
 			"ZW1: po dobie zaraza mimo szczepienia (chore: %d)" % farm.sick_count())
@@ -4795,6 +4836,26 @@ func _test_corpse_plague() -> void:
 	Game._on_transfers([wiersz])
 	wiad = Game.state.journal.filter(func(e: Array) -> bool: return str(e[1]).contains("Tylko do ciebie"))
 	_check(wiad.size() == 1 and is_equal_approx(kasa_wd, Game.state.money), "WD1: wiadomosc na ferme raz, bez pieniedzy")
+	# --- UR2 / EV1: urodziny - druga paczka tylko z resetem, koniec eventow ---
+	Game.birthday_set(true, "")
+	var ur_hens := Game.state.chickens.size()
+	var ur_first := Game.birthday_open()
+	Game.birthday_set(false)
+	Game.birthday_set(true, "")
+	_check(ur_first == 36 and Game.birthday_open() == 0 and Game.state.chickens.size() == ur_hens + 36,
+			"UR2: ponowne urodziny bez drugiej paczki")
+	Game._on_order("koniec_urodzin", Time.get_unix_time_from_system() - 5.0, {"admin": true})
+	_check(not Game.state.birthday_on and Game.state.chickens.size() == ur_hens + 36,
+			"UR2: koniec urodzin z panelu admina, kury zostaja")
+	Game.birthday_set(true, "")
+	Game.state.birthday_since = Time.get_unix_time_from_system() - 100.0
+	Czas.global_actions = {"koniec_eventow": Time.get_unix_time_from_system() - 50.0}
+	Game._run_global_actions()
+	_check(not Game.state.birthday_on, "EV1: Wylacz wszystkie eventy wylacza urodziny")
+	Game.birthday_set(true, "")
+	Game._run_global_actions()
+	_check(Game.state.birthday_on, "EV1: urodziny wlaczone PO kliknieciu zostaja")
+	Game.birthday_set(false)
 	Czas.global_actions = {}
 	Daylight.global_force = 1
 	var lokalny := Daylight.force

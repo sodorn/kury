@@ -5,20 +5,21 @@
 		"Czas trwania w grze = czas z tego pliku / (tempo_gry x tempo grupy). Czestosc zdarzen rosnie tak samo.",
 		"UWAGA: admin moze ustawic tempo w grze (ferma 000000, Opcje -> Tempo gry). Ustawienie admina ma pierwszenstwo przed tempem z tego pliku.",
 		"Czasy budowy i zycia psa sa w rozbudowy.json (budowa, zyje) - tez czas w naturze, grupy 'budowy' i 'pies'.",
-		"Akcja na zywo (lis biegnacy po wybiegu, pies, czajenie w krzakach) idzie zawsze w zwyklym tempie - to nie jest czas biologiczny."
+		"Akcja na zywo (lis biegnacy po wybiegu, pies, czajenie w krzakach) idzie zawsze w zwyklym tempie - to nie jest czas biologiczny.",
+		"14.6.0 (CZ1, wlasciciel 9.12): tempo ponizej = ustawienia admina z serwera z 6.12 (wczesniej 1.12). Czasy \"X zegara\" przeliczone tak, zeby w grze zostalo to, co bylo (budowy x4, zwloki /2)."
 	],
 	"tempo_gry": 384,
 	"tempo": {
 		"jaja": 2.4,
-		"pasza": 1.2,
-		"inkubacja": 2.4,
-		"dorastanie": 2.4,
-		"psucie": 1.2,
-		"lis": 0.6,
+		"pasza": 0.009375,
+		"inkubacja": 2.8314606741573,
+		"dorastanie": 2.8314606741573,
+		"psucie": 0.12,
+		"lis": 0.2,
 		"choroba": 0.6,
-		"budowy": 1.2,
+		"budowy": 0.3,
 		"pies": 1.2,
-		"zwloki": 1.0
+		"zwloki": 2.0
 	},
 	"_grupy": {
 		"jaja": "znoszenie jaj",
@@ -126,6 +127,7 @@
 	"_rasy_opis": "jaj_rocznie - niesnosc w naturze (zrodla jak w 13.0.2). wysiadywanie - kurze jaja 21 dni. dojrzewanie - wiek pierwszego jajka (nioski 18-20 tyg, rasy uzytkowe 20-24, ciezkie i ozdobne 26-30, jedwabista ok. 9 mies.).",
 	"pasza": {
 		"kura_dziennie_kg": 0.12,
+		"mnoznik_zuzycia": 22.7,
 		"piskle_czesc_porcji": 0.5,
 		"glod_karencja": "7 h 12 min",
 		"glod_padniecie_co": "2 h",
@@ -133,7 +135,7 @@
 	},
 	"psucie": {
 		"jaja_psuja_sie_po": "8 d",
-		"zwloki_leza_na_zegarku": "24 h zegara",
+		"zwloki_leza_na_zegarku": "12 h zegara",
 		"_opis_zwloki": "14.2.0 (ZW1): zwloki kur padlych z glodu znikaja same po zwloki_leza_na_zegarku. Zwloki od lisa i zarazy leza, az ktos je pochowa (lopata, Paruvex)."
 	},
 	"lis": {
@@ -145,8 +147,8 @@
 		"_opis": "Co losowanie_co lis rzuca kostka (szansa w balance.json fox.chance); 14.4.0 (LS2, wlasciciel 2.12): domyslnie 24 h zegara. 14.4.0 (LS1): gdy lis porwie choc 1 ptaka, nastepna wizyta najwczesniej po przerwa_po_ataku (tez w nocy, bez powrotow z krzakow); lis z panelu admina przychodzi zawsze. X zegara = czas zegara przy DOMYSLNYM tempie - zmiana tempa skraca / wydluza. Wygoniony z krzakow wraca po powrot_z_krzakow. W nocy lis przychodzi najwyzej raz - noc to prawdziwy wschod i zachod slonca."
 	},
 	"zwloki": {
-		"zaraza_po": "1 d zegara",
-		"ostrzezenie_przed": "3 h zegara",
+		"zaraza_po": "12 h zegara",
+		"ostrzezenie_przed": "1 h 30 min zegara",
 		"_opis": "14.2.0 (ZW1, wlasciciel 1.12): zwloki od lisa albo zarazy lezace niepochowane zaraza_po wywoluja zaraze - TAKZE przy zaszczepionym stadzie. Grupa tempa zwloki. ostrzezenie_przed: tyle przed wybuchem gracz dostaje ostrzezenie."
 	},
 	"choroba": {

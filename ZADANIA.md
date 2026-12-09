@@ -13,7 +13,7 @@ Zasady:
 Stan na 2.12.2026: wersja 14.4.0 (etap A wydany; CZ1 -> 14.4.1; BZ1 -> 15.0.0). Co zrobione w każdej wersji:
 release_notes/.
 
-## PLAN WYDANIA 9.12 (proponowana wersja 14.6.0 - do akceptacji właściciela)
+## PLAN WYDANIA 9.12 - 14.6.0 (wydane 9.12; AD1 czeka na akceptację listy, TX2 i PZ1 później)
 
 Teraz w grze: 14.5.1 (build 14.5.1.68).
 1. NT1 + NT2 - powiadomienia w kolejce na dole ekranu, nie zasłaniają ikon.
@@ -66,7 +66,35 @@ AD1. [P2] (właściciel 9.12, 07:35) PRZEGLĄD PRZYCISKÓW ADMINA.
     FERMA / GLOBALNIE (grupy: zdarzenia, gracz, ustawienia gry, serwis),
     skrócić nazwy, gdzie się da. Lista przed / po do akceptacji.
 
-PA1. [P1] (właściciel 9.12, 07:35) PASZA SCHODZI ZA WOLNO + LIMIT W MAGAZYNIE.
+    PROPOZYCJA AD1 (9.12, do akceptacji - jeszcze NIE wdrożone):
+    Zasada: LOKALNIE „… tutaj”, INNA FERMA „… na fermę…”, GLOBALNIE
+    „… wszędzie”; przełączniki „Nazwa: STAN” (dotknięcie zmienia). Kolejność w
+    każdej sekcji: Zdarzenia (lis, zaraza, urodziny) -> Gracz (pieniądze,
+    wiadomość, PIN, pies) -> Dzień / noc -> Gra (tempo, godziny, serwis).
+    LOKALNIE:
+      „Przywołaj lisa” -> „Lis tutaj”; „Wywołaj zarazę” -> „Zaraza tutaj”;
+      „Urodziny tutaj: włącz / wyłącz” -> „Urodziny tutaj”; „+1000 zł” bez
+      zmian; „Zabij psa” bez zmian; „Reset PIN-u (moja ferma)” -> „Reset PIN-u
+      tutaj”; „Dzień” / „Noc” / „Dzień/noc: auto” -> „Dzień tutaj” / „Noc tutaj”
+      / „Dzień i noc: auto”.
+    INNA FERMA:
+      „Lis na fermę…”, „Zaraza na fermę…” bez zmian; „Urok na fermę…” bez zmian;
+      „Urodziny na fermę…”, „Zakończ urodziny na fermie…” -> „Koniec urodzin na
+      fermie…”; „Przelew na fermę…” bez zmian; „Wyślij wiadomość na fermę…” ->
+      „Wiadomość na fermę…”; „Reset PIN-u na fermie…” bez zmian.
+    GLOBALNIE:
+      „Lis na wszystkie fermy” -> „Lis wszędzie”; „Zaraza na wszystkie fermy” ->
+      „Zaraza wszędzie”; „Wyłącz wszystkie eventy” -> „Koniec eventów wszędzie”;
+      „Wyślij wiadomość globalnie” -> „Wiadomość wszędzie”; „Dzień na wszystkich
+      fermach” / „Noc na wszystkich fermach” / „Dzień/noc normalnie (wszystkie)”
+      -> „Dzień wszędzie” / „Noc wszędzie” / „Dzień i noc: auto wszędzie”;
+      „Przerwa techniczna: włącz (…)” -> „Przerwa techniczna: WYŁ.”;
+      „Wyłącz grę (z kopią zapasową)” -> „Gra: WŁĄCZONA (wyłącz z kopią)”;
+      przełączniki: „Klątwy: WŁ.”, „Klątwa przebija szczepienie: TAK”, „Dopłaty
+      ARiMR: WŁ.”, „Pies: NOWY tryb”, „Zbieranie jajek: UŁATWIONE”, „Sebright w
+      sklepie: PO URODZINACH” (stan teraz, bez „– zmień na …”).
+
+ZROBIONE 14.6.0 - PA1. [P1] (właściciel 9.12, 07:35) PASZA SCHODZI ZA WOLNO + LIMIT W MAGAZYNIE.
     Cel: przy pełnym kurniku na danym poziomie i magazynie na tym samym
     poziomie paszę kupuje się raz na 3-4 dni (czas zegara przy obecnym tempie).
     Wprowadzić maksymalny zapas paszy w magazynie (zależny od poziomu
@@ -77,7 +105,7 @@ PA1. [P1] (właściciel 9.12, 07:35) PASZA SCHODZI ZA WOLNO + LIMIT W MAGAZYNIE.
     „pasza” ustawione w panelu (0,01875 = 64× wolniej niż w pliku) - liczyć
     razem z CZ1. Symulacja / tabela poziomów do akceptacji, testy.
 
-EV1. [P1] (właściciel 7.12, 08:24) GLOBALNIE „WYŁĄCZ WSZYSTKIE EVENTY”.
+ZROBIONE 14.6.0 - EV1. [P1] (właściciel 7.12, 08:24) GLOBALNIE „WYŁĄCZ WSZYSTKIE EVENTY”.
     Wyłącza wszystkie włączone wcześniej eventy (urodziny) na wszystkich
     fermach - także tych, na których nikt teraz nie gra (przy najbliższym
     wejściu). Kury z prezentów zostają.
@@ -172,7 +200,7 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
-ST1. [P1] (właściciel 4.12, 14:30-14:32 / 6.12 „tak”) ŁATWIEJSZY START - BUDYNKI.
+ZROBIONE 14.6.0 - ST1. [P1] (właściciel 4.12, 14:30-14:32 / 6.12 „tak”) ŁATWIEJSZY START - BUDYNKI.
     Gracze: „na początku chuja zrobisz i trzeba czekać do następnego dnia”.
     - Ceny poziomów 2 i 3 (kurnik, magazyn, inkubator, płot) ok. 2× taniej:
       kurnik 300->150, 900->450; magazyn 200->100; płot 100->50, 250->125.
@@ -190,20 +218,20 @@ ZROBIONE 14.5.1 - TR1. [P1] (właściciel 6.12, 15:41) BRAK TŁUMACZENIA „BUIL
     brak klucza BUILDING_GUARD_NAME (są COOP / INCUBATOR / STORAGE / SHOP).
     Dodać „Płot” i test: każdy budynek ma przetłumaczoną nazwę.
 
-NT2. [P2] (właściciel 4.12, 14:27) POWIADOMIENIA W KOLEJCE NA DOLE EKRANU.
+ZROBIONE 14.6.0 - NT2. [P2] (właściciel 4.12, 14:27) POWIADOMIENIA W KOLEJCE NA DOLE EKRANU.
     Gdy wyskakują 2 naraz, jedno przykrywa drugie. Powiadomienia mają się
     kolejkować na dole ekranu i zjeżdżać (nowe pod / nad starymi, każde
     widoczne, znikają po kolei). Razem z NT1 (komunikaty zasłaniają górne
     ikony) - przeniesienie na dół rozwiązuje oba. Uwaga na przyciski na dole
     (łopata, Paruvex, dolne budynki) i paski okienek.
 
-SZ2. [P2] (właściciel 4.12, 14:27) SKLEP KURCZY SIĘ PO ZMIANIE ZAKŁADKI.
+ZROBIONE 14.6.0 - SZ2. [P2] (właściciel 4.12, 14:27) SKLEP KURCZY SIĘ PO ZMIANIE ZAKŁADKI.
     Otwarcie sklepu -> „Inne” -> okno sklepu się zmniejsza; potem „Kury” -> okno
     zostaje małe, nie wraca do pełnej wysokości (trzeba zamknąć i otworzyć
     sklep). Okno ma mieć stały rozmiar niezależnie od zakładki (albo wracać do
     pełnego). Test w smoke: rozmiar panelu po Kury -> Inne -> Kury taki sam.
 
-OS1. [P1] (właściciel 4.12, 13:49) OSIĄGNIĘCIA → „FERMY GRACZY” UCIĘTE.
+ZROBIONE 14.6.0 - OS1. [P1] (właściciel 4.12, 13:49) OSIĄGNIĘCIA → „FERMY GRACZY” UCIĘTE.
     Lista ferm (Twoje fermy / Fermy innych graczy) nie przewija się do końca -
     dolne fermy schowane za „Wróć na fermę”. Okno jest też ucięte z prawej:
     długie wiersze („…· karty 16/18 · grasz tu…”, „…· 04.12, 13:48”) wychodzą
@@ -212,7 +240,7 @@ OS1. [P1] (właściciel 4.12, 13:49) OSIĄGNIĘCIA → „FERMY GRACZY” UCIĘT
     Test w smoke: dużo ferm, ostatni wiersz osiągalny, panel w szerokości
     ekranu.
 
-UR2. [P1] (właściciel 3.12, 12:17 / 12:20) PRZYCISK „ZAKOŃCZ URODZINY NA FERMIE…”.
+ZROBIONE 14.6.0 - UR2. [P1] (właściciel 3.12, 12:17 / 12:20) PRZYCISK „ZAKOŃCZ URODZINY NA FERMIE…”.
     Zamiast automatycznego końca po 1 dniu: w panelu admina, INNA FERMA, obok
     „Urodziny na fermę…” przycisk „Zakończ urodziny na fermie…” (wybór fermy z
     listy, Tak / Anuluj) - wysyła rozkaz, ferma wyłącza dekoracje i paczkę.
@@ -221,7 +249,7 @@ UR2. [P1] (właściciel 3.12, 12:17 / 12:20) PRZYCISK „ZAKOŃCZ URODZINY NA FE
     otwarta” - druga paczka = kolejne 35 kur i kogut. Przy wdrożeniu: ponowne
     włączenie nie daje drugiej paczki (chyba że admin świadomie zresetuje).
 
-NT1. [P1, DZIŚ 3.12] (właściciel 3.12, 12:17) KOMUNIKATY ZASŁANIAJĄ GÓRNE IKONY.
+ZROBIONE 14.6.0 - NT1. [P1, DZIŚ 3.12] (właściciel 3.12, 12:17) KOMUNIKATY ZASŁANIAJĄ GÓRNE IKONY.
     Dymki z informacjami (np. „Pod twoją nieobecność kury zniosły…”, „wysłano
     urodziny”, „wysłano klątwę”) pojawiają się na wysokości ikon gwiazdki /
     zębatki i przy kilku naraz zasłaniają je. Przesunąć komunikaty niżej (pod
@@ -256,7 +284,7 @@ TX2. [P3] (właściciel 3.12, 08:42) OKIENKO PRZEGLĄDARKI DO TEKSTU WYGLĄDA Ź
     polem gry albo włączona wirtualna klawiatura Godota - sprawdzić na
     telefonie, Brave/Chrome Android).
 
-CZ1. [P2, 14.4.2 - lista gotowa, czeka na akceptację właściciela]
+ZROBIONE 14.6.0 - CZ1. [P2]
     Kopia 3.12: ustawienia z 2.12 16:42 - tempo ×384; grupy (plik -> serwer):
     jaja 2,4 -> 2,4; pasza 1,2 -> 0,01875; inkubacja 2,4 -> 2,83; dorastanie
     2,4 -> 2,83; psucie 1,2 -> 0,24; lis 0,6 -> 0,0074; choroba 0,6 -> 0,6;

@@ -485,7 +485,7 @@ func _test_options() -> void:
 	_check(publish.is_visible_in_tree() and publish.text == tr("OPTIONS_PUBLISH")
 			and admin_sheet.is_ancestor_of(publish), "admin: Wyslij na wszystkie fermy w panelu admina")
 	var local_grid := admin_sheet.find_child("Local", true, false) as GridContainer
-	_check(local_grid != null and local_grid.get_child_count() == 9 and admin_sheet.find_child("Other", true, false).get_child_count() == 7
+	_check(local_grid != null and local_grid.get_child_count() == 9 and admin_sheet.find_child("Other", true, false).get_child_count() == 8
 			and (local_grid.get_child(0) as Button).theme_type_variation == &"BuyButton"
 			and publish.theme_type_variation != &"" , "A12: LOKALNIE zielone, GLOBALNIE osobno")
 	_check(admin_sheet.find_child("Admin_Message", true, false) != null
@@ -732,6 +732,30 @@ func _test_shop() -> void:
 	(actions.get_node("ShopTabs/TabButton_hens") as Button).pressed.emit()
 	await _frames(5)
 	_check(tab_hens.visible and not tab_dogs.visible and not tab_other.visible, "SZ1: zakladka Kury pokazuje tylko kury")
+	# 14.6.0 (SZ2): okno sklepu ma ten sam rozmiar w kazdej zakladce.
+	var sz_sheet := _main.get_node("Hud/Root/BuildingPanel/Sheet") as Control
+	var sz_h := sz_sheet.get_global_rect()
+	(actions.get_node("ShopTabs/TabButton_other") as Button).pressed.emit()
+	await _frames(8)
+	var sz_other := sz_sheet.get_global_rect()
+	(actions.get_node("ShopTabs/TabButton_hens") as Button).pressed.emit()
+	await _frames(8)
+	var sz_back := sz_sheet.get_global_rect()
+	_check(absf(sz_other.size.y - sz_h.size.y) < 2.0 and absf(sz_back.size.y - sz_h.size.y) < 2.0
+			and absf(sz_back.position.y - sz_h.position.y) < 2.0,
+			"SZ2: sklep nie kurczy sie po zmianie zakladki (%s / %s / %s)" % [sz_h, sz_other, sz_back])
+	# 14.6.0 (NT1/NT2): dwa komunikaty naraz - oba widoczne, na dole, pod ikonami.
+	var notice := _main.get_node("Hud/Root/Notice") as Notice
+	Events.notice.emit("Pierwszy komunikat testowy")
+	Events.notice.emit("Drugi komunikat testowy, troche dluzszy, zeby sie zawinal w dwie linie")
+	Events.notice.emit("Pierwszy komunikat testowy")
+	await _frames(20)
+	var nstack := _main.find_child("NoticeStack", true, false) as Control
+	var vh := _main.get_viewport().get_visible_rect().size.y
+	_check(notice.visible_count() == 2 and nstack != null
+			and nstack.get_global_rect().end.y <= vh and nstack.get_global_rect().position.y > vh * 0.5,
+			"NT1/NT2: 2 komunikaty w kolejce na dole ekranu (%d, %s)" % [notice.visible_count(), nstack.get_global_rect() if nstack else Rect2()])
+	_shot("komunikaty.png")
 	_shot("sklep_kury.png")
 	_check(tab_dogs.get_child_count() == 1 + Game.dog_entries().size() and tab_dogs.get_child(0).name == "DogsHeader",
 			"SZ1: zakladka Psy - naglowek i %d kart psow" % Game.dog_entries().size())
@@ -781,6 +805,10 @@ func _test_shop() -> void:
 	await _frames(10)
 	_check(Game.state.egg_count() == 0, "'Wszystkie' sprzedaje reszte")
 	_check(sprzedaz.disabled and all_eggs.disabled, "bez jaj przyciski sa wyszarzone")
+	# 14.6.0 (PA1): limit paszy - do testu magazyn na najwyzszym poziomie.
+	Game.state.set_building_level("storage", 9)
+	Events.resources_changed.emit()
+	await _frames(10)
 	# Pasza: worek i big-bag zwykle, 10 T suwakiem.
 	var worek := buy_col.get_node("Feed0") as Button
 	var bigbag := buy_col.get_node("Feed1") as Button
@@ -2024,7 +2052,8 @@ func _test_game_over_screen() -> void:
 	var ekran := get_viewport().get_visible_rect()
 	_check(over.get_global_rect().encloses(ekran) or over.get_global_rect().size == ekran.size,
 			"plansza zakrywa caly ekran")
-	_check(over.get_index() == over.get_parent().get_child_count() - 1, "plansza lezy na wierzchu")
+	_check(over.get_index() == over.get_parent().get_child_count() - 1, "plansza lezy na wierzchu (%s)"
+			% str(over.get_parent().get_children().slice(-3).map(func(n: Node) -> String: return n.name)))
 	var title := over.get_node("Margin/Content/Title") as Label
 	var body := over.get_node("Margin/Content/Body") as Label
 	_check(title.text == "GAME OVER", "napis GAME OVER")
@@ -2099,6 +2128,31 @@ func _test_achievements() -> void:
 			"nazwana ferma pokazuje nazwe")
 	_check(farms.get_node_or_null("Farm_" + Cloud.player_id) != null, "wlasna ferma na liscie")
 	_shot("osiagniecia_fermy.png")
+	# 14.6.0 (OS1): duzo ferm z dlugimi nazwami - okno w szerokosci ekranu,
+	# lista przewija sie do ostatniej fermy.
+	var many: Array = []
+	for i in 25:
+		many.append({"player_id": "%06d" % (700000 + i), "updated_at": 1795700000 - i,
+				"name": "Bardzo dobra ferma z dlugą nazwą numer %d" % i, "unlocked": ["leghorn"]})
+	ach._on_farms_listed(many, true)
+	await _frames(10)
+	var os_sheet := ach.get_node("Sheet") as Control
+	var vw := _main.get_viewport().get_visible_rect().size.x
+	_check(os_sheet.get_global_rect().position.x >= -1.0 and os_sheet.get_global_rect().end.x <= vw + 1.0,
+			"OS1: Fermy graczy w szerokosci ekranu (%s)" % str(os_sheet.get_global_rect()))
+	var os_scroll := ach.find_child("FarmsScroll", true, false) as ScrollContainer
+	os_scroll.scroll_vertical = 100000
+	await _frames(5)
+	var last := farms.get_node_or_null("Farm_700024") as Control
+	_check(last != null and os_scroll.get_global_rect().encloses(Rect2(last.get_global_rect().position, Vector2(1, last.size.y))),
+			"OS1: lista przewija sie do ostatniej fermy")
+	_shot("osiagniecia_fermy_dlugie.png")
+	ach._on_farms_listed([
+		{"player_id": "130090", "updated_at": 1795700000, "unlocked": ["leghorn", "rhode", "marans", "cemani"]},
+		{"player_id": "555123", "updated_at": 1795600000, "name": "Zielona Grzeda", "unlocked": ["leghorn"]},
+	], true)
+	await _frames(5)
+	row = farms.get_node_or_null("Farm_130090") as Button
 	row.pressed.emit()
 	await _frames(5)
 	_check(not ach.is_listing() and ach.viewing_code() == "130090", "dotkniecie kodu pokazuje tamta ferme")
@@ -2145,6 +2199,10 @@ func _test_birthday() -> void:
 	_check(Game.state.chickens.size() == before + 36 and sebright.size() == 36 and roosters.size() == 1,
 			"UR1: z paczki 35 kur i 1 kogut (%d, kogutow %d)" % [sebright.size(), roosters.size()])
 	_check(not layer.gift_waiting() and Game.birthday_open() == 0, "UR1: paczka tylko raz")
+	# Karta nowej rasy wyskakuje 4 s po paczce - poczekaj i zamknij.
+	await _seconds(4.5)
+	var unlock := _main.get_node("Hud/Root/UnlockPanel") as Control
+	_check(unlock.visible, "UR1: po paczce karta nowej rasy")
 	CloseX.close_all(_main.get_tree())
 	await _frames(90)
 	_shot("urodziny_po.png")

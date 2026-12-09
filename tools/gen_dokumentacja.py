@@ -325,6 +325,7 @@ OPISY_ROZ = {
                             "Simulation._advance_construction"),
     "kurnik[].miejsc": ("szt.", "Dorosle ptaki (kury i koguty), ktore mieszcza sie w kurniku.",
                         "FarmState.coop_capacity"),
+    "magazyn[].pasza_kg": ("kg", "14.6.0 (PA1): najwiecej paszy w magazynie = miejsca kurnika tego samego poziomu x 20 kg (zapas na 3-4 dni pelnego kurnika). Ponad limit nie da sie dokupic.", "FarmState.feed_capacity, Game.buy_feed"),
     "magazyn[].poziom": ("nr", "Numer poziomu, 0 = start.", "GameData.apply_upgrades"),
     "magazyn[].nazwa": ("tekst", "Nazwa poziomu magazynu.", "panel magazynu"),
     "magazyn[].cena": ("zl", "Cena przejscia NA ten poziom.", "Game.upgrade_building"),

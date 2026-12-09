@@ -348,6 +348,10 @@ func _farm_row(code: String, name: String, have: int, total: int, updated_at: in
 	button.name = "Farm_" + code
 	button.custom_minimum_size = Vector2(0, 96)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	# 14.6.0 (OS1): dlugi wiersz zawija sie - wczesniej rozpychal okno poza
+	# ekran (ucinal z prawej) i lista nie dawala sie przewinac do konca.
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := Game.farm_title(code, name, own)
 	if current:
 		button.text = tr("ACH_FARM_ROW_CURRENT") % [title, have, total]

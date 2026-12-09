@@ -64,6 +64,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"birthday_on": state.birthday_on,
 		"birthday_opened": state.birthday_opened,
 		"birthday_name": state.birthday_name,
+		"birthday_since": state.birthday_since,
 		"unlocked": state.unlocked_breeds,
 		"chickens": hens,
 		"incubating": batches,
@@ -156,6 +157,7 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.birthday_on = bool(data.get("birthday_on", false))
 	state.birthday_opened = bool(data.get("birthday_opened", false))
 	state.birthday_name = str(data.get("birthday_name", "")).left(30)
+	state.birthday_since = float(data.get("birthday_since", 0.0))
 	var egg_mode := str(data.get("egg_mode", ""))
 	state.egg_mode = egg_mode if egg_mode in ["", "single", "easy"] else ""
 	var modes: Variant = data.get("button_modes", {})

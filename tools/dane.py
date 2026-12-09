@@ -83,7 +83,7 @@ def legacy_time_keys(bal: dict) -> dict:
     dis = bal.setdefault("disease", {})
     bal.setdefault("offline", {})["scale"] = 1.0
     p = c["pasza"]
-    eco["feed_per_hen_minute"] = float(p["kura_dziennie_kg"]) * tempo("pasza") / 1440.0
+    eco["feed_per_hen_minute"] = float(p["kura_dziennie_kg"]) * float(p.get("mnoznik_zuzycia", 1.0)) * tempo("pasza") / 1440.0
     eco["chick_feed_multiplier"] = float(p["piskle_czesc_porcji"])
     hun["grace_minutes"] = real("pasza", p["glod_karencja"]) / 60.0
     hun["death_interval_seconds"] = real("pasza", p["glod_padniecie_co"])

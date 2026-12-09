@@ -111,6 +111,10 @@ func open(building_id: String, picture: Texture2D = null) -> void:
 func _limit_height() -> void:
 	_scrollable.reset_size()
 	var wanted := _scrollable.get_combined_minimum_size().y
+	# 14.6.0 (SZ2): sklep ma zakladki o roznej dlugosci - zawsze pelna
+	# wysokosc, zeby okno nie kurczylo sie po zmianie zakladki.
+	if _building_id == "shop":
+		wanted = INF
 	_scroll.custom_minimum_size.y = minf(wanted, size.y * 0.5)
 
 
@@ -511,7 +515,11 @@ func _build_shop() -> void:
 			var text := tr("PANEL_BUY_FEED") % [
 				NumberFormat.feed_unit(pack), NumberFormat.small_money(float(pack["price"]))]
 			text = text.left(1).to_upper() + text.substr(1)
-			feed_button.disabled = Game.state.money < float(pack["price"])
+			# 14.6.0 (PA1): opakowanie, ktore sie nie zmiesci w magazynie, wylaczone.
+			var fits := float(pack["size"]) <= Game.state.feed_room() + 0.001
+			feed_button.disabled = Game.state.money < float(pack["price"]) or not fits
+			if not fits:
+				text += "\n" + tr("PANEL_FEED_NO_ROOM")
 			feed_button.text = text)
 
 	# Jaja: partia (100), 80% i wszystkie.
@@ -863,6 +871,13 @@ func _level_name(building_id: String) -> String:
 
 ## Pasza: zuzycie na godzine ZEGARA i na jak dlugo starczy.
 func _add_feed_time_rows() -> void:
+	# 14.6.0 (PA1): ile paszy jest i ile zmiesci magazyn.
+	_add_row("PANEL_FEED_STOCK",
+			func() -> String:
+				var cap := Game.state.feed_capacity()
+				if cap <= 0.0:
+					return NumberFormat.weight(Game.state.feed)
+				return tr("PANEL_FEED_STOCK_VALUE") % [NumberFormat.weight(Game.state.feed), NumberFormat.weight(cap)])
 	_add_row("PANEL_FEED_BURN",
 			func() -> String:
 				var per_hour := Game.state.feed_per_real_hour()
