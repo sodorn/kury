@@ -2564,7 +2564,10 @@ func upgrade_block_reason(building_id: String) -> String:
 	if state != null and state.is_burning(building_id):
 		return tr("PANEL_FIRE_BLOCK")
 	# 13.1.0 (wlasciciel 29.11): budowy tylko za dnia (pies to zakup, nie budowa).
-	if building_id != "dog" and Daylight.is_night_now():
+	# 14.7.1 (OP2, wlasciciel 10.12): odbudowa UGASZONEGO budynku wyjatkowo
+	# takze w nocy (spalony i zwykle rozbudowy - tylko za dnia).
+	var night_ok := state != null and state.ruin_of(building_id) == "damaged"
+	if building_id != "dog" and not night_ok and Daylight.is_night_now():
 		return tr("PANEL_BUILD_NIGHT") % _clock_text(Daylight.next_day(Time.get_unix_time_from_system()))
 	if building_id == "incubator" and not state.incubating.is_empty():
 		return tr("PANEL_INCUBATOR_BUSY")

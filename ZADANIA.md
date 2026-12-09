@@ -496,7 +496,7 @@ D2. Historia zapisów w bazie: trigger kopiuje poprzednią wersję farmy do
     tabeli historii przy każdej zmianie (dziś są kopie co godzinę).
 D3. -> przeniesione do BZ1 (backupy).
 E1a. ZROBIONE 14.4.0 (SK1) - obrazek sklepu.
-E1c. Kundle 1–3 mają sprajt kundla przeskalowany i przyciemniony — każdy
+ZROBIONE 14.7.1 - E1c. Kundle 1–3 mają sprajt kundla przeskalowany i przyciemniony — każdy
     potrzebuje własnej grafiki (siwy stary kundel, mały chudy tchórzliwy,
     duży kudłaty agresor).
 E2. Kura szabo od nowa według prawdziwych zdjęć (portret i sprite).
@@ -564,19 +564,19 @@ G5. (właściciel 1.12, 18:50) Filtr brzydkich słów - ODRZUCONE (dopisek
 
 ---------------------------------------------------------------------------
 
-WS1. [P2] (właściciel 9.12, 23:57) WÓZ STRAŻACKI ZASŁONIĘTY.
+ZROBIONE 14.7.1 - WS1. [P2] (właściciel 9.12, 23:57) WÓZ STRAŻACKI ZASŁONIĘTY.
     Przy pożarze wóz bywa częściowo poza ekranem / zasłonięty (zrzut:
     inkubator poz. 10, wóz ucięty przy lewej krawędzi). Wóz ma ZAWSZE
     parkować na środku wybiegu dla kur, żeby był dobrze widoczny; strumień
     wody stamtąd do płonącego budynku. Wjazd z boku planszy jak teraz.
 
-OP2. [P2] (właściciel 10.12, 00:00) ODBUDOWA PO POŻARZE TAKŻE W NOCY.
+ZROBIONE 14.7.1 - OP2. [P2] (właściciel 10.12, 00:00) ODBUDOWA PO POŻARZE TAKŻE W NOCY.
     Wyjątek od zasady „budowy tylko za dnia”: „Odbuduj po pożarze”
     (budynek UGASZONY) wolno zacząć też w nocy. Budynek SPALONY („Zbuduj na
     nowo”) i zwykłe rozbudowy na kolejne poziomy - dalej tylko za dnia.
     (Game.upgrade_block_reason: pominąć regułę nocy, gdy ruin_of == "damaged".)
 
-OP3. [P2] (właściciel 10.12, 00:03) SZYBSZA ODBUDOWA UGASZONEGO BUDYNKU.
+ZROBIONE 14.7.1 - OP3. [P2] (właściciel 10.12, 00:03) SZYBSZA ODBUDOWA UGASZONEGO BUDYNKU.
     „Odbuduj po pożarze” (budynek ugaszony): czas = czas budowy jego
     obecnego poziomu / 12 (teraz pełny czas). Cena bez zmian. Spalony
     („Zbuduj na nowo”) bez zmian. (FarmState.rebuild_entry, build_seconds.)

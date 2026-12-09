@@ -2269,6 +2269,7 @@ func _test_fire() -> void:
 	var f: Array = Game.state.fires["coop"]
 	f[1] = float(f[3]) * 0.4
 	await _frames(10)
+	_check(Simulation.run_area().has_point(layer.truck_park()), "WS1: woz parkuje na srodku wybiegu")
 	_shot("pozar_woz.png")
 	f[2] = float(f[2]) + float(f[1])
 	f[1] = 0.0

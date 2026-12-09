@@ -4686,6 +4686,15 @@ func _test_fire() -> void:
 					var want := float((ups[2] as Dictionary)["price"]) if in_time 							else roundf(float((ups[0] as Dictionary)["price"]) / 3.0)
 					_check(is_equal_approx(float(entry.get("price", -1)), want),
 							"PZ1 %s: cena odbudowy %.0f (ma byc %.0f)" % [opis, float(entry.get("price", -1)), want])
+					# 14.7.1 (OP3): naprawa ugaszonego 12x szybciej niz budowa poziomu.
+					if in_time:
+						_check(is_equal_approx(float(entry["build_seconds"]),
+								float((ups[2] as Dictionary)["build_seconds"]) / 12.0),
+								"OP3 %s: odbudowa 12x szybciej" % opis)
+					# 14.7.1 (OP2): w nocy wolno tylko odbudowe ugaszonego.
+					Daylight.force = 1
+					_check(Game.upgrade_block_reason(id).is_empty() == in_time,
+							"OP2 %s: odbudowa w nocy %s" % [opis, "wolno" if in_time else "nie wolno"])
 					Daylight.force = 0
 					var money := st.money
 					_check(Game.upgrade_building(id) and st.is_building(id)

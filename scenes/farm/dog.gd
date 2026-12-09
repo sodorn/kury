@@ -26,6 +26,13 @@ const SHEPHERD_LEAP := preload("res://assets/sprites/animals/dog_shepherd_leap.s
 const KANGAL := preload("res://assets/sprites/animals/dog_kangal.svg")
 const KANGAL_LEAP := preload("res://assets/sprites/animals/dog_kangal_leap.svg")
 
+## 14.7.1 (E1c): kazdy kundel ma wlasny rysunek (tools/gen_mutts.py).
+const MUTTS := {
+	1: [preload("res://assets/sprites/animals/dog_old.svg"), preload("res://assets/sprites/animals/dog_old_leap.svg")],
+	2: [preload("res://assets/sprites/animals/dog_small.svg"), preload("res://assets/sprites/animals/dog_small_leap.svg")],
+	3: [preload("res://assets/sprites/animals/dog_shaggy.svg"), preload("res://assets/sprites/animals/dog_shaggy_leap.svg")],
+}
+
 ## Dwie klatki biegu wybranego psa: stojaca i z wyrzuconymi lapami.
 var _stand: Texture2D = MUTT
 var _leap: Texture2D = MUTT_LEAP
@@ -55,8 +62,8 @@ func _ready() -> void:
 	show_breed(Game.state.dog_level if Game.state != null else 1)
 
 
-## Dobiera wyglad i rozmiar do kupionego psa. Kundle (1-3) na razie z tego
-## samego sprajtu kundla (inny rozmiar i masc; ZADANIA E1b). 13.3.0:
+## Dobiera wyglad i rozmiar do kupionego psa. Kundle (1-3) od 14.7.1 maja
+## wlasne rysunki (E1c). 13.3.0:
 ## owczarek czarno-podpalany i kangal maja wlasne rysunki.
 func show_breed(level: int) -> void:
 	_sprite.modulate = Color.WHITE
@@ -75,18 +82,17 @@ func show_breed(level: int) -> void:
 			_sprite.offset = Vector2(0, -76)
 			scale = Vector2(1.12, 1.12)
 	else:
-		_stand = MUTT
-		_leap = MUTT_LEAP
+		var frames: Array = MUTTS.get(level, [MUTT, MUTT_LEAP])
+		_stand = frames[0]
+		_leap = frames[1]
 		_sprite.offset = Vector2(0, -56)
 		match level:
-			1:  # stary gluchy - siwy
+			1:  # stary gluchy - siwy, uszy klapniete
 				scale = Vector2(1.0, 1.0)
-				_sprite.modulate = Color(0.82, 0.8, 0.78)
-			2:  # maly tchorzliwy
+			2:  # maly tchorzliwy - ogon podkulony
 				scale = Vector2(0.78, 0.78)
-			3:  # duzy agresywny - wiekszy i ciemniejszy
+			3:  # duzy kudlaty agresor
 				scale = Vector2(1.28, 1.28)
-				_sprite.modulate = Color(0.72, 0.62, 0.55)
 	_sprite.texture = _stand
 
 
