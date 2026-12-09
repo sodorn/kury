@@ -200,6 +200,11 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 !!! PRIORYTET
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
+PV3. [P2] (właściciel 9.12, 22:42) PARUVEX DO 1 MINUTY.
+    Za długie czekanie (teraz losowo 1-5 min zegara, balance.json paruvex
+    arrive_min 60 / arrive_max 300). Ma przyjeżdżać w ciągu minuty, np.
+    losowo 20-60 s. Do ustalenia: czy dalej zależne od tempa (grupa zwłoki).
+
 ZROBIONE 14.6.0 - ST1. [P1] (właściciel 4.12, 14:30-14:32 / 6.12 „tak”) ŁATWIEJSZY START - BUDYNKI.
     Gracze: „na początku chuja zrobisz i trzeba czekać do następnego dnia”.
     - Ceny poziomów 2 i 3 (kurnik, magazyn, inkubator, płot) ok. 2× taniej:
