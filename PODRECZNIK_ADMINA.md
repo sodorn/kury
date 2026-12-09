@@ -18,34 +18,57 @@ Podręcznik gracza: `PODRECZNIK_GRACZA.txt`. Szczegóły techniczne:
 
 Od 14.1.2 wszystkie przyciski admina są w **Panelu admina** — złoty
 heksagram w kółku obok zębatki (widać go tylko na fermie `000000`).
-Na dole ekranu nie ma już paska przycisków. Od 14.2.0 panel ma trzy części:
+Na dole ekranu nie ma już paska przycisków. Od 14.2.0 panel ma trzy części.
+Od 14.7.0 (AD1) jedno nazewnictwo: LOKALNIE „… tutaj”, INNA FERMA
+„… na fermę…”, GLOBALNIE „… wszędzie”; przełączniki „Nazwa: STAN”
+(dotknięcie pyta „Teraz / Po zmianie”, Tak / Anuluj).
 
-- **LOKALNIE** (zielone) — tylko Twoja ferma: +1000 zł, Przywołaj lisa,
-  Wywołaj zarazę, Zabij psa, Dzień / Noc / Dzień-noc auto, Reset PIN-u
-  (moja ferma).
-- 14.4.0: każda akcja admina działa zawsze — lis wchodzi mimo płotu i przerwy
-  po ataku, zaraza przebija szczepienie.
-- 14.5.0: „Urodziny tutaj” (LOKALNIE) i „Urodziny na fermę…” (INNA FERMA) –
-  dekoracje i paczka z 35 kurami i kogutem Sebright; GLOBALNIE przełącznik
-  „Sebright w sklepie”. „Przerwa techniczna” = blokada logowania + stop czasu.
-- 14.6.0: „Zakończ urodziny na fermie…” (INNA FERMA) i „Wyłącz wszystkie
-  eventy” (GLOBALNIE). Ponowne urodziny nie dają drugiej paczki.
+- **LOKALNIE** (zielone) — tylko Twoja ferma, w tej kolejności: Lis tutaj,
+  Zaraza tutaj, Urodziny tutaj, Pożar tutaj… (14.7.0: wybór budynku, Tak /
+  Anuluj), +1000 zł, Reset PIN-u tutaj, Zabij psa, Dzień tutaj, Noc tutaj,
+  Dzień i noc: auto.
 - **INNA FERMA** (niebieskie) — jedna ferma WYBRANA Z LISTY, potem Tak /
-  Anuluj: Lis na fermę…, Zaraza na fermę…, Przelew na fermę… (z polem
-  „Tytułem”), Urok na fermę… (działa zawsze i przebija szczepienie), Reset
-  PIN-u na fermie…, Wyślij wiadomość na fermę… (14.3.0: gracz dostaje
-  okienko „Wiadomość od admina gry” i wpis w dzienniku).
-- **GLOBALNIE** (złote) — wszystkie fermy, bez wyjątków: tempo gry, godziny
-  dnia i nocy, Wyślij na wszystkie fermy, Zatrzymaj grę globalnie, Zablokuj
-  logowanie, Wyłącz grę, Dzień / Noc / Normalnie na wszystkich fermach, Lis
-  na wszystkie fermy, Zaraza na wszystkie fermy (każda ferma raz; ferma,
-  która wejdzie po ponad 6 h, już jej nie dostanie), przełączniki: Klątwy
-  włączone / wyłączone, Klątwa przebija szczepienie TAK / NIE, Dopłaty ARiMR
-  włączone / wyłączone, Pies: NOWY tryb (lis nie zabija, gdy pies go dopadł)
-  / STARY tryb (lis zabija mimo pogoni), Zbieranie jajek: UŁATWIONE / RĘCZNE
-  (14.4.0; gracz może to nadpisać w swoich Opcjach); Wyślij wiadomość globalnie (14.3.0:
-  każda ferma pokazuje ją raz, do 7 dni po wysłaniu). Przełączniki i akcje działają OD RAZU (bez „Wyślij na
-  wszystkie fermy”).
+  Anuluj: Lis na fermę…, Zaraza na fermę…, Urok na fermę… (działa zawsze
+  i przebija szczepienie), Urodziny na fermę…, Koniec urodzin na fermie…,
+  Pożar na fermę… (14.7.0), Przelew na fermę… (z polem „Tytułem”),
+  Wiadomość na fermę… (gracz dostaje okienko i wpis w dzienniku), Reset
+  PIN-u na fermie….
+- **GLOBALNIE** (złote) — wszystkie fermy, bez wyjątków. Najpierw akcje: Lis
+  wszędzie, Zaraza wszędzie (każda ferma raz; ferma, która wejdzie po ponad
+  6 h, już jej nie dostanie), Koniec eventów wszędzie, Wiadomość wszędzie
+  (każda ferma pokazuje ją raz, do 7 dni), Dzień wszędzie, Noc wszędzie,
+  Dzień i noc: auto wszędzie. Potem gra i serwis: tempo gry, godziny dnia
+  i nocy, Wyślij na wszystkie fermy, Przerwa techniczna: WYŁ. / TRWA, Gra:
+  WŁĄCZONA / WYŁĄCZONA, Stara pauza. Na końcu przełączniki: Klątwy WYŁ. /
+  WŁ., Klątwa przebija szczepienie NIE / TAK, Dopłaty ARiMR WYŁ. / WŁ., Pies
+  STARY / NOWY tryb, Zbieranie jajek UŁATWIONE / RĘCZNE (gracz może to
+  nadpisać w Opcjach), Sebright w sklepie PO URODZINACH / WSZĘDZIE.
+  Przełączniki i akcje działają OD RAZU (bez „Wyślij na wszystkie fermy”).
+
+Zasady (od 14.4.0): każda akcja admina działa zawsze — lis wchodzi mimo płotu
+i przerwy po ataku, zaraza przebija szczepienie. Urodziny (14.5.0 / 14.6.0):
+dekoracje i paczka z 35 kurami i kogutem Sebright; ponowne urodziny nie dają
+drugiej paczki, kury z prezentu zostają po końcu urodzin.
+
+**Klątwa (14.7.0, KL2).** Przeklęty gracz dostaje okienko (także przy wejściu
+do gry), wpis w dzienniku z nazwą fermy, która rzuciła klątwę (Twój urok
+podpisany „Admin gry”), i fioletowy znaczek „Klątwa!” na ekranie do końca
+zarazy. Odbita klątwa (zaszczepione stado, przełącznik „przebija: NIE”) — też
+okienko i wpis, bez znaczka.
+
+**Pożar (14.7.0, PZ1).** Pożar tutaj… / Pożar na fermę… → budynek (kurnik,
+magazyn, inkubator) → Tak / Anuluj. Gracz NIE dowiaduje się, że to admin:
+widzi „Pożar!” (okienko, dziennik, czerwony znaczek). Budynek płonie 1 h
+zegara (czas.json pozar.plonie, tempo „budowy”). Straty od razu: kurnik
+w nocy — wszystkie kury (w dzień nic), magazyn — cała pasza i jaja,
+inkubator — jaja i pisklęta. Czerwony przycisk „998” obok budynku (i w jego
+panelu) wzywa straż: dojazd 1-5 min, gaszenie 1-5 min (losowo). Zdążyli —
+budynek stoi, ale nie działa do „Odbuduj po pożarze” (cena i czas rozbudowy
+do posiadanego poziomu). Nie zdążyli — spłonął: poziom 1, „Zbuduj na nowo”
+3× taniej i 3× szybciej niż rozbudowa do poziomu 2. Niedziałający budynek:
+kurnik nie chroni w nocy przed lisem i nie przyjmuje nowych ptaków, magazyn
+nie przyjmuje jaj (przepadają) i trzyma paszę tylko jak poziom 1 (400 kg),
+inkubator ma 0 miejsc. Pożar trwa też, gdy nikt nie gra.
 
 Ustawienia całej gry (od 13.8.1) — w Panelu admina, część GLOBALNIE:
 1. **Tempo gry** — tempo całej gry to mnożnik („+” / „−” o 1, „÷2” / „×2”).
@@ -68,7 +91,7 @@ Automaty w zakładce **Actions** repozytorium (Run workflow):
 | automat (nazwa w Actions) | co robi |
 |---|---|
 | Buduj i wdroz gre | sam po każdym pushu na main: testy, build, wdrożenie |
-| Rozkaz dla fermy | lis / zaraza / prezent / naprawa na jednej fermie |
+| Rozkaz dla fermy | lis / zaraza / prezent / naprawa na jednej fermie (pożar tylko z panelu admina) |
 | Przywroc ferme | stan fermy z kopii godzinowej (rozdział 2) |
 | Sprawdz farme w bazie | podsumowanie jednej fermy i lista wszystkich |
 | Kopia zapasowa farm | codzienna kopia tabeli do katalogu kopie/ |

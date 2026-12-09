@@ -151,6 +151,14 @@
 		"ostrzezenie_przed": "1 h 30 min zegara",
 		"_opis": "14.2.0 (ZW1, wlasciciel 1.12): zwloki od lisa albo zarazy lezace niepochowane zaraza_po wywoluja zaraze - TAKZE przy zaszczepionym stadzie. Grupa tempa zwloki. ostrzezenie_przed: tyle przed wybuchem gracz dostaje ostrzezenie."
 	},
+	"pozar": {
+		"plonie": "1 h zegara",
+		"straz_dojazd_min": "1 min zegara",
+		"straz_dojazd_max": "5 min zegara",
+		"gaszenie_min": "1 min zegara",
+		"gaszenie_max": "5 min zegara",
+		"_opis": "14.7.0 (PZ1, wlasciciel 9.12): pozar budynku (event admina). Budynek plonie przez plonie; gracz dzwoni 998, straz jedzie straz_dojazd_min..max i gasi gaszenie_min..max. Zdazyli przed koncem - budynek stoi, ale nie dziala do odbudowy; nie zdazyli - splonal, budowa od poziomu 1. Grupa tempa: budowy."
+	},
 	"choroba": {
 		"losowanie_co": "48 min",
 		"szansa_na_dobe": [

@@ -59,6 +59,17 @@ var birthday_name: String = ""
 ## 14.6.0 (EV1): kiedy urodziny wlaczono (unix) - "Wylacz wszystkie eventy"
 ## wylacza tylko te wlaczone przed kliknieciem.
 var birthday_since: float = 0.0
+## 14.7.0 (KL2, wlasciciel 9.12): kto rzucil klatwe, ktora trwa (nazwa fermy
+## albo "admin gry"). Pusty = brak klatwy. Znaczek na ekranie do konca zarazy.
+var cursed_by: String = ""
+## 14.7.0 (PZ1): pozary w toku. id budynku -> [plonie_jeszcze, straz_jedzie,
+## gaszenie] - CZAS NATURY (grupa "budowy"); straz_jedzie -1 = 998 nie wezwane.
+var fires: Dictionary = {}
+## 14.7.0 (PZ1): budynki po pozarze. id -> "damaged" (ugaszony, nie dziala
+## do odbudowy) albo "burned" (splonal - poziom 1, buduje sie na nowo).
+var ruins: Dictionary = {}
+## Budynki, ktore moga sie palic.
+const FIRE_BUILDINGS := ["coop", "storage", "incubator"]
 
 ## Cale stado: kury i koguty razem. `Chicken.is_rooster` rozstrzyga, kto jest kim.
 var chickens: Array[Chicken] = []
@@ -192,6 +203,9 @@ func roll_fox_comeback() -> float:
 
 
 func night_coop_block() -> float:
+	# 14.7.0 (PZ1): kurnik po pozarze nie chroni w nocy.
+	if building_broken("coop"):
+		return 0.0
 	var fox: Dictionary = GameData.balance().get("fox", {})
 	var per := float(fox.get("night_coop_block_per_level", 0.1))
 	return clampf((coop_level + 1) * per, 0.0, float(fox.get("night_coop_block_max", 0.98)))
@@ -653,6 +667,9 @@ func eggs_value() -> float:
 ## Limit jaj w magazynie. Bez niego gra przechodzila sie sama: wystarczylo
 ## wrocic po dobie i zastac gore jaj. Teraz trzeba zajrzec i sprzedac.
 func egg_capacity() -> int:
+	# 14.7.0 (PZ1): magazyn po pozarze nie przyjmuje jaj (przepadaja).
+	if building_broken("storage"):
+		return 0
 	var storage: Dictionary = GameData.balance().get("buildings", {}).get("storage", {})
 	if storage_level <= 0:
 		return maxi(1, int(storage.get("egg_capacity", 200)))
@@ -773,6 +790,10 @@ func feed_per_real_hour() -> float:
 ## magazynu; 0 = bez limitu (stare dane).
 func feed_capacity() -> float:
 	var store: Dictionary = GameData.balance().get("buildings", {}).get("storage", {})
+	# 14.7.0 (PZ1): bez magazynu pasza stoi pod wiata - najwyzej tyle, ile
+	# miesci poziom 1 (stado nie moze pasc z glodu przez sam pozar).
+	if building_broken("storage"):
+		return float(store.get("feed_capacity", 0.0))
 	var upgrade := current_building_upgrade("storage")
 	if upgrade.is_empty():
 		return float(store.get("feed_capacity", 0.0))
@@ -796,6 +817,8 @@ func incubation_speed() -> float:
 
 ## Ile miejsc ma inkubator przy obecnym poziomie rozbudowy.
 func incubator_slots() -> int:
+	if building_broken("incubator"):
+		return 0
 	var incubator: Dictionary = GameData.balance().get("incubator", {})
 	var upgrades: Array = incubator.get("upgrades", [])
 	if incubator_level <= 0 or upgrades.is_empty():
@@ -817,6 +840,9 @@ func next_incubator_upgrade() -> Dictionary:
 
 ## Nastepny poziom budynku albo inkubatora - jeden odczyt dla wszystkich.
 func upgrade_entry(building_id: String) -> Dictionary:
+	# 14.7.0 (PZ1): po pozarze zamiast rozbudowy - odbudowa.
+	if ruins.has(building_id):
+		return rebuild_entry(building_id)
 	if building_id == "incubator":
 		return next_incubator_upgrade()
 	return next_building_upgrade(building_id)
@@ -937,6 +963,8 @@ func coop_occupied() -> int:
 
 
 func coop_has_room(extra: int = 1) -> bool:
+	if building_broken("coop"):
+		return false
 	return coop_occupied() + extra <= coop_capacity()
 
 
@@ -1092,3 +1120,84 @@ func fox_block_chance() -> float:
 	# Gorny poziom daje pelne 100%, czyli wylacza lisa calkowicie — tak zyczyl
 	# sobie wlasciciel. Wczesniej sufit wynosil 0,99.
 	return clampf(float(upgrade.get("block_chance", 0.0)), 0.0, 1.0)
+
+
+# --- pozar (14.7.0, PZ1) --------------------------------------------------
+
+
+func fire_active() -> bool:
+	return not fires.is_empty()
+
+
+func is_burning(building_id: String) -> bool:
+	return fires.has(building_id)
+
+
+## "damaged", "burned" albo "" (budynek cały).
+func ruin_of(building_id: String) -> String:
+	return String(ruins.get(building_id, ""))
+
+
+## Budynek nie dziala: plonie albo czeka na odbudowe (takze w trakcie niej).
+func building_broken(building_id: String) -> bool:
+	return fires.has(building_id) or ruins.has(building_id)
+
+
+func firefighters_called(building_id: String) -> bool:
+	var f: Array = fires.get(building_id, [])
+	return f.size() >= 3 and float(f[1]) >= 0.0
+
+
+## Faza pozaru: "burning" (nikt nie gasi), "truck" (straz w drodze),
+## "water" (gaszenie), "" (nie plonie).
+func fire_phase(building_id: String) -> String:
+	var f: Array = fires.get(building_id, [])
+	if f.size() < 3:
+		return ""
+	if float(f[1]) < 0.0:
+		return "burning"
+	return "truck" if float(f[1]) > 0.0 else "water"
+
+
+## Sekundy ZEGARA do: [splonie, przyjazd strazy (-1), koniec gaszenia (-1)].
+func fire_times(building_id: String) -> Array:
+	var f: Array = fires.get(building_id, [])
+	if f.size() < 3:
+		return [0.0, -1.0, -1.0]
+	var burn := Czas.to_real("budowy", float(f[0]))
+	if float(f[1]) < 0.0:
+		return [burn, -1.0, -1.0]
+	var truck := Czas.to_real("budowy", float(f[1]))
+	return [burn, truck, truck + Czas.to_real("budowy", float(f[2]))]
+
+
+## Lista poziomow budynku (inkubator trzyma je osobno).
+func _levels_of(building_id: String) -> Array:
+	if building_id == "incubator":
+		return GameData.balance().get("incubator", {}).get("upgrades", [])
+	return GameData.balance().get("buildings", {}).get(building_id, {}).get("upgrades", [])
+
+
+## Odbudowa po pozarze jako wpis "rozbudowy" (cena, czas, to co daje):
+## - ugaszony: cena i czas rozbudowy do posiadanego poziomu;
+## - splonal (albo ugaszony na poziomie 1): poziom 1, 3x taniej i 3x szybciej
+##   niz rozbudowa do poziomu 2.
+func rebuild_entry(building_id: String) -> Dictionary:
+	var ups := _levels_of(building_id)
+	if ups.is_empty():
+		return {}
+	var level := building_level(building_id)
+	var entry: Dictionary
+	if ruin_of(building_id) == "damaged" and level > 0:
+		entry = (ups[mini(level, ups.size()) - 1] as Dictionary).duplicate()
+	else:
+		var first: Dictionary = ups[0]
+		var cfg: Dictionary = GameData.balance().get("incubator", {}) if building_id == "incubator" \
+				else GameData.balance().get("buildings", {}).get(building_id, {})
+		entry = cfg.duplicate()
+		entry.erase("upgrades")
+		entry["price"] = roundf(float(first.get("price", 0)) / 3.0)
+		entry["build_seconds"] = float(first.get("build_seconds", 0.0)) / 3.0
+	entry["rebuild"] = ruin_of(building_id)
+	return entry
+

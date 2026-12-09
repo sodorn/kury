@@ -121,6 +121,7 @@ static func _step(state: FarmState, step: float, out: Dictionary, loss_budget: i
 		out["grown_up"] = int(out["grown_up"]) + _advance_chicks(state, step * float(f["dorastanie"]))
 	out["rotted"] = int(out["rotted"]) + _advance_corpses(state, step * float(f.get("zwloki", 1.0)))
 	_corpses_spread(state, step * float(f.get("zwloki", 1.0)), out, loss_budget)
+	_advance_fire(state, step * float(f["budowy"]), out)
 	_advance_construction(state, step * float(f["budowy"]), out)
 	# 14.2.6: zycie psa w czasie natury (tempo gry x grupa "pies").
 	_advance_dog(state, step * float(f["pies"]), out)
@@ -184,6 +185,15 @@ static func _advance_construction(state: FarmState, nat: float, out: Dictionary)
 		if float(job[0]) > 0.0:
 			continue
 		state.construction.erase(id)
+		# 14.7.0 (PZ1): koniec odbudowy po pozarze - budynek znow dziala
+		# (poziom bez zmian).
+		if state.ruins.has(id):
+			state.ruins.erase(id)
+			var rebuilt: Array = out.get("rebuilt", [])
+			rebuilt.append(id)
+			out["rebuilt"] = rebuilt
+			_log(out, "rebuilt", {"id": id})
+			continue
 		state.set_building_level(id, state.building_level(id) + 1)
 		var built: Array = out.get("built", [])
 		built.append(id)
@@ -191,12 +201,52 @@ static func _advance_construction(state: FarmState, nat: float, out: Dictionary)
 		_log(out, "built", {"id": id, "level": state.building_level(id)})
 
 
+## 14.7.0 (PZ1): pozary (czas natury, grupa "budowy"). Straz (po 998)
+## jedzie, potem gasi; zdazy przed koncem pozaru - budynek ugaszony, ale nie
+## dziala do odbudowy ("damaged"); nie zdazy - splonal ("burned", poziom 1).
+static func _advance_fire(state: FarmState, nat: float, out: Dictionary) -> void:
+	if state.fires.is_empty() or nat <= 0.0:
+		return
+	for id: String in state.fires.keys():
+		var f: Array = state.fires[id]
+		var burn := float(f[0])
+		var need := INF
+		if float(f[1]) >= 0.0:
+			need = float(f[1]) + float(f[2])
+		if need <= nat and need <= burn:
+			state.fires.erase(id)
+			state.ruins[id] = "damaged"
+			_fire_out(out, "fire_out", id)
+		elif burn <= nat:
+			state.fires.erase(id)
+			state.ruins[id] = "burned"
+			state.construction.erase(id)
+			state.set_building_level(id, 0)
+			_fire_out(out, "fire_burned", id)
+		else:
+			f[0] = burn - nat
+			if float(f[1]) >= 0.0:
+				var truck := float(f[1]) - nat
+				if truck < 0.0:
+					f[2] = maxf(0.0, float(f[2]) + truck)
+					truck = 0.0
+				f[1] = truck
+
+
+static func _fire_out(out: Dictionary, kind: String, id: String) -> void:
+	var list: Array = out.get(kind, [])
+	list.append(id)
+	out[kind] = list
+	_log(out, kind, {"id": id})
+
+
 ## Inkubator: partie jaj dochodza do wyklucia i zamieniaja sie w pisklęta.
 static func _advance_incubator(state: FarmState, step: float) -> int:
 	# 13.0 (wlasciciel 26.11): w trakcie rozbudowy inkubator stoi - nic sie
 	# nie wykluwa. (Rozbudowy i tak nie da sie zaczac przy pelnym inkubatorze,
 	# ale stare zapisy moga miec obie rzeczy naraz.)
-	if state.incubating.is_empty() or state.is_building("incubator"):
+	if state.incubating.is_empty() or state.is_building("incubator") \
+			or state.building_broken("incubator"):
 		return 0
 	var speed := state.incubation_speed()
 	var hatched := 0

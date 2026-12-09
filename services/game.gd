@@ -118,6 +118,7 @@ func _process(delta: float) -> void:
 	_check_settings(elapsed)
 	_check_paruvex(true)
 	_check_fox_order(elapsed)
+	_check_curse_end()
 
 	var feed_now := int(floor(state.feed))
 	if feed_now != _shown_feed:
@@ -235,6 +236,7 @@ func _report(result: Dictionary) -> void:
 	for id in result.get("built", []):
 		_announce_built(String(id))
 		Events.resources_changed.emit()
+	_fire_results(result)
 	if int(result.get("fox_lurking", 0)) > 0:
 		Events.notice.emit(tr("HINT_FOX_LURKING"))
 		Events.fox_lurking.emit(state.fox_lurk_left)
@@ -627,7 +629,7 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 	# 14.4.0 (LK1): zapis PIN-u to tez "rozkaz" - ma wlasne komunikaty
 	# (HINT_PIN_SET / HINT_PIN_REMOVED), wiec tu nie mowimy nic (wczesniej
 	# wypadal domyslny tekst o lisie).
-	if kind not in ["lis", "zaraza", "prezent", "naprawa", "urodziny", "koniec_urodzin"]:
+	if kind not in ["lis", "zaraza", "prezent", "naprawa", "urodziny", "koniec_urodzin", "pozar"]:
 		if not ok:
 			Events.notice.emit(tr("HINT_PIN_SAVE_FAILED") % code)
 		return
@@ -647,6 +649,8 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 			key = "HINT_ADMIN_BIRTHDAY_SENT"
 		"koniec_urodzin":
 			key = "HINT_ADMIN_BIRTHDAY_END_SENT"
+		"pozar":
+			key = "HINT_ADMIN_FIRE_SENT"
 	Events.notice.emit(tr(key) % code)
 
 
@@ -922,6 +926,127 @@ func listed_breeds() -> Array:
 		return breed_listed(String(b.get("id", ""))))
 
 
+# --- pozar budynku (14.7.0, PZ1) ------------------------------------------
+
+
+## Nazwa budynku w zdaniu ("Kurnik").
+func fire_building_name(building_id: String) -> String:
+	return tr("BUILDING_%s_NAME" % building_id.to_upper())
+
+
+## Pozar budynku na TEJ fermie (rozkaz admina albo test lokalny). Straty
+## w chwili pozaru: kurnik w nocy - wszystkie kury, magazyn - pasza i jaja,
+## inkubator - jaja i pisklęta. Komunikaty NIE mowia, kto podpalil.
+func start_fire(building_id: String) -> bool:
+	if state == null or building_id not in FarmState.FIRE_BUILDINGS:
+		return false
+	var cfg: Dictionary = GameData.balance().get("fire", {})
+	var burn := maxf(1.0, float(cfg.get("burn_seconds", 3600.0)))
+	state.fires[building_id] = [burn, -1.0, 0.0, 0.0, 0.0]
+	# Budowa w toku tez idzie z dymem.
+	state.construction.erase(building_id)
+	var loss := ""
+	match building_id:
+		"coop":
+			if Daylight.is_night_now() and not state.chickens.is_empty():
+				var n := state.chickens.size()
+				state.chickens.clear()
+				loss = tr("FIRE_LOSS_HENS") % n
+			else:
+				loss = tr("FIRE_LOSS_DAY")
+		"storage":
+			var eggs := state.egg_count()
+			var feed := state.feed
+			state.eggs.clear()
+			state.egg_ages.clear()
+			state.feed = 0.0
+			loss = tr("FIRE_LOSS_STORAGE") % [NumberFormat.weight(feed), eggs]
+		"incubator":
+			var lost := state.incubating.size() + state.chicks.size()
+			state.incubating.clear()
+			state.chicks.clear()
+			loss = tr("FIRE_LOSS_INCUBATOR") % lost
+	var name := fire_building_name(building_id)
+	journal(tr("JOURNAL_FIRE_START") % [name, loss])
+	Events.alert.emit(tr("ALERT_FIRE_TITLE"), tr("ALERT_FIRE_BODY") % [name, loss,
+			NumberFormat.duration(Czas.to_real("budowy", burn))])
+	Events.resources_changed.emit()
+	save()
+	return true
+
+
+## "998" nad plonacym budynkiem: straz jedzie (losowo), potem gasi (losowo).
+func call_firefighters(building_id: String) -> bool:
+	if state == null or not state.is_burning(building_id) or state.firefighters_called(building_id):
+		return false
+	var cfg: Dictionary = GameData.balance().get("fire", {})
+	var truck := randf_range(float(cfg.get("truck_min", 60.0)), float(cfg.get("truck_max", 300.0)))
+	var water := randf_range(float(cfg.get("extinguish_min", 60.0)), float(cfg.get("extinguish_max", 300.0)))
+	var f: Array = state.fires[building_id]
+	f[1] = truck
+	f[2] = water
+	# Pelne czasy (do rysowania wozu i gaszenia).
+	while f.size() < 5:
+		f.append(0.0)
+	f[3] = truck
+	f[4] = water
+	var eta := NumberFormat.duration(Czas.to_real("budowy", truck))
+	Events.notice.emit(tr("HINT_FIRE_CALLED") % eta)
+	journal(tr("JOURNAL_FIRE_CALLED") % fire_building_name(building_id))
+	Events.resources_changed.emit()
+	save()
+	return true
+
+
+## Admin: pozar na fermie `code` (wlasna = od razu, inna = rozkaz "pozar").
+func admin_fire(code: String, building_id: String) -> void:
+	if not is_admin() or building_id not in FarmState.FIRE_BUILDINGS:
+		return
+	code = code.strip_edges()
+	if code == Cloud.player_id or code.is_empty():
+		start_fire(building_id)
+		return
+	if code.length() != Cloud.CODE_LENGTH or not code.is_valid_int():
+		Events.notice.emit(tr("HINT_ADMIN_FOX_BAD_CODE"))
+		return
+	Cloud.send_order("pozar", code, {"admin": true, "budynek": building_id})
+
+
+## Stan pozarow w zdaniach (znaczek "Pożar!", panel budynku).
+func fire_status_line(building_id: String) -> String:
+	var t: Array = state.fire_times(building_id)
+	match state.fire_phase(building_id):
+		"burning":
+			return tr("FIRE_STATUS_BURNING") % NumberFormat.duration(float(t[0]))
+		"truck":
+			return tr("FIRE_STATUS_TRUCK") % NumberFormat.duration(float(t[1]))
+		"water":
+			return tr("FIRE_STATUS_WATER") % NumberFormat.duration(float(t[2]))
+	return ""
+
+
+func fire_status_text() -> String:
+	var lines: Array[String] = []
+	for id: String in state.fires:
+		lines.append("%s: %s" % [fire_building_name(id), fire_status_line(id)])
+	return "\n".join(lines)
+
+
+## Wyniki symulacji: ugaszony / spalony / odbudowany - dymek i okienko.
+func _fire_results(result: Dictionary) -> void:
+	for id: Variant in result.get("fire_out", []):
+		Events.alert.emit(tr("ALERT_FIRE_OUT_TITLE"), tr("LOG_FIRE_OUT") % fire_building_name(String(id)))
+	for id: Variant in result.get("fire_burned", []):
+		Events.alert.emit(tr("ALERT_FIRE_BURNED_TITLE"), tr("LOG_FIRE_BURNED") % fire_building_name(String(id)))
+	for id: Variant in result.get("rebuilt", []):
+		Events.notice.emit(tr("LOG_REBUILT") % fire_building_name(String(id)))
+	if not (result.get("fire_out", []) as Array).is_empty() \
+			or not (result.get("fire_burned", []) as Array).is_empty() \
+			or not (result.get("rebuilt", []) as Array).is_empty():
+		Events.resources_changed.emit()
+		save()
+
+
 func admin_birthday_here() -> void:
 	if not is_admin() or state == null:
 		return
@@ -1177,7 +1302,7 @@ func admin_curse(code: String) -> void:
 		_admin_order("zaraza", code)
 		return
 	Cloud.send_order("zaraza", code.strip_edges(), {"curse": true, "admin": true,
-			"from_name": tr("TRANSFER_ADMIN_TITLE")})
+			"from_name": tr("CURSE_ADMIN_NAME")})
 
 
 ## 13.6.0: prezent pieniezny od fermy admina dla innej fermy.
@@ -1405,6 +1530,9 @@ func _on_order(kind: String, sent_at: float, payload: Dictionary = {}) -> void:
 		"koniec_urodzin":
 			if _take_order(kind, sent_at):
 				birthday_set(false)
+		"pozar":
+			if _take_order(kind, sent_at):
+				start_fire(str(payload.get("budynek", "")))
 
 
 ## Prezent i naprawa waza 7 dni, kazdy dziala raz (state.orders_done).
@@ -1484,6 +1612,17 @@ func _on_fox_order(sent_at: float) -> void:
 	_summon_fox()
 
 
+## 14.7.0 (KL2): zaraza z klatwy sie skonczyla (wygasla, kury padly albo
+## przezyly) - znaczek znika, wpis w dzienniku.
+func _check_curse_end() -> void:
+	if state == null or state.cursed_by.is_empty() or state.outbreak_on:
+		return
+	journal(tr("JOURNAL_CURSE_ENDED") % state.cursed_by)
+	state.cursed_by = ""
+	Events.resources_changed.emit()
+	save()
+
+
 func _on_plague_order(sent_at: float, payload: Dictionary = {}) -> void:
 	if state == null or not order_is_new(sent_at, state.plague_order_done):
 		return
@@ -1504,12 +1643,19 @@ func _on_plague_order(sent_at: float, payload: Dictionary = {}) -> void:
 	# 14.4.0 (regula wlasciciela 2.12): wszystko od admina przebija szczepienie.
 	_summon_outbreak(by_admin or (cursed and Czas.switch_on("klatwa_przebija")))
 	# 14.1.0: klatwa od innego gracza - mowimy od kogo.
+	# 14.7.0 (KL2): okienko (czeka na gracza, takze po wejsciu), wazny wpis w
+	# dzienniku i znaczek klatwy do konca zarazy.
 	if cursed:
+		var who := farm_label(from_name)
 		if state.outbreak_on:
-			Events.notice.emit(tr("HINT_CURSED_BY") % farm_label(from_name))
-			journal(tr("HINT_CURSED_BY") % farm_label(from_name))
+			state.cursed_by = who
+			Events.alert.emit(tr("ALERT_CURSED_TITLE"), tr("ALERT_CURSED_BODY") % who)
+			journal(tr("HINT_CURSED_BY") % who)
+			save()
+			Events.resources_changed.emit()
 		else:
-			Events.alert.emit(tr("ALERT_CURSE_FAILED_TITLE"), tr("ALERT_CURSE_FAILED_BODY") % farm_label(from_name))
+			Events.alert.emit(tr("ALERT_CURSE_FAILED_TITLE"), tr("ALERT_CURSE_FAILED_BODY") % who)
+			journal(tr("JOURNAL_CURSE_FAILED") % who)
 
 
 ## Lis od razu siada w krzakach (dalej wszystko jak przy zwyklej wizycie).
@@ -1857,6 +2003,7 @@ func _apply_elapsed(elapsed: float) -> void:
 	_check_game_over()
 	for id in result.get("built", []):
 		_announce_built(String(id))
+	_fire_results(result)
 	# Dluga przerwa (np. noc): zamiast dymkow KRONIKA FERMY z godzinami.
 	var report_hours := float(offline.get("report_hours", 3.0))
 	if real_seconds >= report_hours * 3600.0:
@@ -1957,6 +2104,12 @@ func _log_text(entry: Dictionary) -> String:
 			return tr("LOG_DOG_DIED") % _dog_name(int(entry.get("level", 1)))
 		"corpse_plague":
 			return tr("LOG_CORPSE_PLAGUE")
+		"fire_out":
+			return tr("LOG_FIRE_OUT") % fire_building_name(String(entry.get("id", "")))
+		"fire_burned":
+			return tr("LOG_FIRE_BURNED") % fire_building_name(String(entry.get("id", "")))
+		"rebuilt":
+			return tr("LOG_REBUILT") % fire_building_name(String(entry.get("id", "")))
 	return String(entry["kind"])
 
 
@@ -2110,6 +2263,9 @@ func buy_hen(breed_id: String, rooster: bool = false) -> bool:
 	if state.money < price:
 		return false
 	if not state.coop_has_room():
+		if state.building_broken("coop"):
+			Events.notice.emit(tr("HINT_COOP_BROKEN"))
+			return false
 		Events.notice.emit(tr("HINT_COOP_FULL") % state.coop_capacity())
 		return false
 	state.money -= price
@@ -2376,6 +2532,13 @@ func upgrade_building(building_id: String) -> bool:
 		journal(tr("JOURNAL_BUILD_STARTED") % [tr(String(upgrade.get("name", ""))), NumberFormat.money(price)], -1.0, false)
 		save()
 		return true
+	# 14.7.0 (PZ1): odbudowa bez czasu budowy - od razu dziala.
+	if state.ruins.has(building_id):
+		state.ruins.erase(building_id)
+		Events.notice.emit(tr("LOG_REBUILT") % fire_building_name(building_id))
+		Events.resources_changed.emit()
+		save()
+		return true
 	state.set_building_level(building_id, state.building_level(building_id) + 1)
 	Events.resources_changed.emit()
 	_announce_built(building_id)
@@ -2397,6 +2560,9 @@ func bury_corpses() -> int:
 
 
 func upgrade_block_reason(building_id: String) -> String:
+	# 14.7.0 (PZ1): plonacego budynku sie nie rozbudowuje ani nie odbudowuje.
+	if state != null and state.is_burning(building_id):
+		return tr("PANEL_FIRE_BLOCK")
 	# 13.1.0 (wlasciciel 29.11): budowy tylko za dnia (pies to zakup, nie budowa).
 	if building_id != "dog" and Daylight.is_night_now():
 		return tr("PANEL_BUILD_NIGHT") % _clock_text(Daylight.next_day(Time.get_unix_time_from_system()))

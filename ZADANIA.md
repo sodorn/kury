@@ -13,9 +13,11 @@ Zasady:
 Stan na 2.12.2026: wersja 14.4.0 (etap A wydany; CZ1 -> 14.4.1; BZ1 -> 15.0.0). Co zrobione w każdej wersji:
 release_notes/.
 
-## PLAN NASTĘPNEGO WYDANIA (proponowana wersja 14.7.0 - do akceptacji)
+## WYDANE 14.7.0 (9.12, plan zaakceptowany 22:47 + KL2 22:51)
 
-Teraz w grze: 14.6.0 (build 14.6.0.69).
+Teraz w grze: 14.7.0. Wszystkie punkty niżej zrobione (szczegóły:
+release_notes/14.7.0_*). Decyzje przy PZ1 do potwierdzenia przez właściciela
+(opisane w notatce wydania, sekcja „Do decyzji”).
 1. PV3 [P2] - Paruvex przyjeżdża w ciągu minuty (losowo 20-60 s).
 2. AD1 [P2] - nowe nazwy i układ przycisków admina (lista wyżej, po akceptacji).
 3. TX2 [P3] - pole tekstu w stylu gry ze spacjami zamiast czarnego okienka
@@ -46,7 +48,7 @@ Teraz w grze: 14.5.1 (build 14.5.1.68).
 8. Testy (logika + dymny ze zrzutami), notatka, dokumentacja, wdrożenie.
 Osobno: BZ1 (konta, 15.0.0) - czeka na krok 0 właściciela.
 
-PZ1. [P3] (właściciel 9.12, 18:43) EVENT ADMINA: POŻAR BUDYNKU.
+ZROBIONE 14.7.0 - PZ1. [P3] (właściciel 9.12, 18:43) EVENT ADMINA: POŻAR BUDYNKU.
     Uruchamianie: panel admina, INNA FERMA (i LOKALNIE do testu) „Pożar na
     fermę…” -> wybór fermy z listy -> wybór budynku (kurnik / magazyn /
     inkubator) -> Tak / Anuluj. Rozkaz jak urodziny (akcja admina działa zawsze).
@@ -72,7 +74,7 @@ PZ1. [P3] (właściciel 9.12, 18:43) EVENT ADMINA: POŻAR BUDYNKU.
     zapis stanu (pożar, straż w drodze, gaszenie, spalony, odbudowa).
     Testy: każdy budynek x (ugaszony / spalony) x dzień / noc, odbudowa, zapis.
 
-AD1. [P2] (właściciel 9.12, 07:35) PRZEGLĄD PRZYCISKÓW ADMINA.
+ZROBIONE 14.7.0 - AD1. [P2] (właściciel 9.12, 07:35) PRZEGLĄD PRZYCISKÓW ADMINA.
     Ujednolicić nazewnictwo (jeden styl, np. „Lis tutaj” / „Lis na fermę…” /
     „Lis na wszystkie fermy”), logiczniejszy układ w sekcjach LOKALNIE / INNA
     FERMA / GLOBALNIE (grupy: zdarzenia, gracz, ustawienia gry, serwis),
@@ -210,9 +212,15 @@ fermy 000000 czy rola admin na jego koncie (ferma 666478).
 ## NASTĘPNE (zatwierdzone)
 
 !!! PRIORYTET
+ZROBIONE 14.7.0 - KL2. (właściciel 9.12, 22:51) KLĄTWA I POŻAR - INFORMACJA DLA GRACZA.
+    Przeklęty gracz: okienko (także przy wejściu do gry), wpis w dzienniku
+    z nazwą fermy, która rzuciła klątwę (admin = „Admin gry”), znaczek
+    „Klątwa!” do końca zarazy. Pożar: okienko, dziennik i znaczek „Pożar!”
+    bez informacji, że to admin.
+
 Skala priorytetów (właściciel 1.12, 15:41): P1 najważniejsze ... P4 najmniej.
 
-PV3. [P2] (właściciel 9.12, 22:42) PARUVEX DO 1 MINUTY.
+ZROBIONE 14.7.0 - PV3. [P2] (właściciel 9.12, 22:42) PARUVEX DO 1 MINUTY.
     Za długie czekanie (teraz losowo 1-5 min zegara, balance.json paruvex
     arrive_min 60 / arrive_max 300). Ma przyjeżdżać w ciągu minuty, np.
     losowo 20-60 s. Do ustalenia: czy dalej zależne od tempa (grupa zwłoki).
@@ -292,7 +300,7 @@ ZROBIONE 14.4.0 - LS2. [P?] (właściciel 2.12, 15:40) LIS DOMYŚLNIE CO 24 H.
     (po udanym ataku nie wcześniej niż po dobie) i z fox.roll_seconds /
     min_roll_real_seconds w balance.json.
 
-TX2. [P3] (właściciel 3.12, 08:42) OKIENKO PRZEGLĄDARKI DO TEKSTU WYGLĄDA ŹLE.
+ZROBIONE 14.7.0 - TX2. [P3] (właściciel 3.12, 08:42) OKIENKO PRZEGLĄDARKI DO TEKSTU WYGLĄDA ŹLE.
     Od 14.4.0/14.4.1 na telefonie pole tekstu (tytuł przelewu, nazwa fermy,
     wiadomość) otwiera systemowe czarne okienko „Komunikat ze strony
     sodorn.github.io” (window.prompt). Działa, ale wygląda brzydko - wcześniej
@@ -456,7 +464,7 @@ SIM1. (właściciel 1.12, 19:00, NASTĘPNE WDROŻENIE - nie dziś) SYMULACJE
     bankrutuje i co go zabija (lis, zaraza, pasza, ceny). Raport +
     propozycje zmian liczb do akceptacji. Właściciel też testuje ręcznie.
 
-Z4. (właściciel 30.11, 20:11) Upewnić się, że zaraza NIE MA PRAWA wybuchnąć,
+ZROBIONE 14.7.0 - Z4. (właściciel 30.11, 20:11) Upewnić się, że zaraza NIE MA PRAWA wybuchnąć,
     gdy wszystkie dorosłe kury i koguty są zaszczepione.
     - Ognisko może powstać tylko, gdy jest choć jeden NIEZASZCZEPIONY
       dorosły ptak (kura albo kogut). Dopiero wtedy zaraza roznosi się
@@ -492,7 +500,7 @@ E1c. Kundle 1–3 mają sprajt kundla przeskalowany i przyciemniony — każdy
     potrzebuje własnej grafiki (siwy stary kundel, mały chudy tchórzliwy,
     duży kudłaty agresor).
 E2. Kura szabo od nowa według prawdziwych zdjęć (portret i sprite).
-A3. Pasza: wrócić po tygodniu gry z nocą — jeśli dalej za drogo,
+A3. SKREŚLONE 9.12 (zastąpione przez PA1 w 14.6.0) - Pasza: wrócić po tygodniu gry z nocą — jeśli dalej za drogo,
     zmniejszyć zużycie 1,5–2 razy (data/czas.json, pasza).
 DOK. (13.8.0, niezrobione) DOKUMENTACJA_TECHNICZNA.md nadal liczy część
     wartości przez warstwę zgodności w tools/dane.py (dawne klucze

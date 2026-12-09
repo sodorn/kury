@@ -6,6 +6,9 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.7.0** (9.12.2026, zapis v13): pożar budynku (event admina, 998,
+  straż, odbudowa), informacja o klątwie (okienko, dziennik, znaczek),
+  Paruvex 20-60 s, nowe nazwy przycisków admina, pole tekstu w stylu gry.
 - Wersja **14.6.0** (9.12.2026, zapis v13): komunikaty na dole w kolejce,
   poprawki Osiągnięć i sklepu, koniec urodzin (fermy / wszystkie), domyślne
   tempo = ustawienia admina, łatwiejszy start, limit paszy w magazynie.

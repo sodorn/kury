@@ -85,6 +85,9 @@ func _ready() -> void:
 	_test_fox_left_and_victims()
 	_test_construction()
 	_test_feed_cap()
+	_test_z4_vaccinated()
+	_test_kl2_curse_info()
+	_test_fire()
 	_test_real_time_texts()
 	_test_fox_fence_odds()
 	_test_corpse_plague()
@@ -4544,6 +4547,203 @@ func _finish_build(state: FarmState, building_id: String) -> void:
 
 ## 12.19: kurnik, magazyn i inkubator maja po 10 poziomow, a rozbudowa
 ## trwa od 5 minut do godziny ZEGARA (wlasciciel, 25.11).
+## 14.7.0 (Z4): przy pelnym szczepieniu doroslych naturalna zaraza nie ma
+## prawa wybuchnac ani przeskoczyc na inna rase; szczepienie przetrwa zapis.
+## Wyjatki (celowe, decyzje wlasciciela): admin, klatwa (przelacznik), zwloki.
+## Tekst ostatniego wpisu dziennika (albo "").
+func _last_journal() -> String:
+	if Game.state.journal.is_empty():
+		return ""
+	return String((Game.state.journal[-1] as Array)[1])
+
+
+func _journal_has(fragment: String) -> bool:
+	for item: Array in Game.state.journal:
+		if String(item[1]).contains(fragment):
+			return true
+	return false
+
+
+## 14.7.0 (KL2): przeklety gracz dostaje okienko (takze na wejsciu - kolejka
+## alertow), wpis w dzienniku z nazwa rzucajacego i znaczek do konca zarazy.
+func _test_kl2_curse_info() -> void:
+	var stary := Game.state
+	var alerts: Array = []
+	var grab := func(title: String, body: String) -> void: alerts.append([title, body])
+	Events.alert.connect(grab)
+	Game.state = _fresh_state(["leghorn", "leghorn", "leghorn", "leghorn"], 100.0)
+	var now := Time.get_unix_time_from_system()
+	Game._on_order("zaraza", now - 30.0, {"curse": true, "from_name": "Wredna"})
+	_check(Game.state.outbreak_on and Game.state.cursed_by == "Wredna",
+			"KL2: klatwa zapamietuje, kto ja rzucil (%s)" % Game.state.cursed_by)
+	_check(alerts.any(func(a: Array) -> bool: return String(a[1]).contains("Wredna")),
+			"KL2: okienko z nazwa fermy, ktora rzucila klatwe")
+	_check(_journal_has("Wredna"), "KL2: wpis w dzienniku z nazwa rzucajacego")
+	var back: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
+	_check(back.cursed_by == "Wredna", "KL2: klatwa (znaczek) przetrwa zapis")
+	Game._check_curse_end()
+	_check(Game.state.cursed_by == "Wredna", "KL2: znaczek trwa, dopoki trwa zaraza")
+	Game.state.outbreak_on = false
+	Game._check_curse_end()
+	_check(Game.state.cursed_by == "" and _journal_has("minęła"),
+			"KL2: koniec zarazy - znaczek znika, wpis w dzienniku")
+	# Klatwa admina: nazwa "Admin gry"; odbita klatwa - tez wpis i okienko.
+	Game.state.plague_order_done = 0.0
+	Game._on_order("zaraza", now - 20.0, {"curse": true, "admin": true, "from_name": tr("CURSE_ADMIN_NAME")})
+	_check(Game.state.cursed_by == tr("CURSE_ADMIN_NAME"), "KL2: klatwa admina podpisana 'Admin gry'")
+	Game.state.outbreak_on = false
+	Game._check_curse_end()
+	var sw_backup := Czas.switches.duplicate()
+	Czas.set_switches({"klatwa_przebija": false}, false)
+	for hen: Chicken in Game.state.chickens:
+		hen.sick = false
+		hen.vaccinated = true
+	alerts.clear()
+	Game._on_order("zaraza", now - 10.0, {"curse": true, "from_name": "Zlosliwa"})
+	_check(not Game.state.outbreak_on and Game.state.cursed_by == "" and _journal_has("Zlosliwa")
+			and alerts.size() == 1, "KL2: odbita klatwa - okienko i wpis, bez znaczka")
+	Czas.set_switches(sw_backup, false)
+	Events.alert.disconnect(grab)
+	Game.state = stary
+
+
+## 14.7.0 (PZ1): pozar budynku - straty, 998, ugaszony / spalony, odbudowa,
+## zapis, rozkaz. Komunikaty nie mowia, ze to admin.
+func _test_fire() -> void:
+	var stary := Game.state
+	var day_force := Daylight.force
+	var alerts: Array = []
+	var grab := func(title: String, body: String) -> void: alerts.append([title, body])
+	Events.alert.connect(grab)
+	var cfg: Dictionary = GameData.balance()["fire"]
+	_check(float(cfg["burn_seconds"]) > 0.0 and float(cfg["truck_max"]) >= float(cfg["truck_min"])
+			and float(cfg["extinguish_max"]) >= float(cfg["extinguish_min"]),
+			"PZ1: czasy pozaru wczytane z czas.json")
+	_check(is_equal_approx(Czas.to_real("budowy", float(cfg["burn_seconds"])), 3600.0)
+			or not is_equal_approx(Czas.factor("budowy"), Czas.default_factor("budowy")),
+			"PZ1: pozar trwa 1 h zegara przy domyslnym tempie")
+	var burn := float(cfg["burn_seconds"])
+	for night in [false, true]:
+		for id: String in FarmState.FIRE_BUILDINGS:
+			for save_it in [false, true]:
+				for in_time in [true, false]:
+					Daylight.force = 1 if night else 0
+					var st := _fresh_state(["leghorn", "leghorn", "rhode"], 300.0)
+					st.coop_level = 3
+					st.storage_level = 3
+					st.incubator_level = 3
+					st.money = 1000000.0
+					st.add_egg("leghorn", 40)
+					st.incubating.append(EggBatch.create("leghorn", 1))
+					st.chicks.append(Chick.create("leghorn"))
+					Game.state = st
+					var opis := "%s/%s/%s/%s" % [id, "noc" if night else "dzien",
+							"ugaszony" if in_time else "splonal", "zapis" if save_it else "bez zapisu"]
+					alerts.clear()
+					_check(Game.start_fire(id) and st.is_burning(id) and st.fire_active(),
+							"PZ1 %s: pozar sie zaczyna" % opis)
+					_check(alerts.size() == 1 and not String(alerts[0][1]).to_lower().contains("admin"),
+							"PZ1 %s: okienko o pozarze bez slowa o adminie" % opis)
+					_check(_last_journal().begins_with("Pożar") and not _last_journal().to_lower().contains("admin"),
+							"PZ1 %s: wpis w dzienniku" % opis)
+					match id:
+						"coop":
+							_check(st.chickens.size() == (0 if night else 3),
+									"PZ1 %s: kury w kurniku (%d)" % [opis, st.chickens.size()])
+							_check(st.night_coop_block() == 0.0 and not st.coop_has_room(),
+									"PZ1 %s: kurnik nie chroni i nie przyjmuje ptakow" % opis)
+						"storage":
+							_check(st.egg_count() == 0 and st.feed == 0.0 and st.egg_capacity() == 0,
+									"PZ1 %s: pasza i jaja spalone, jaja sie nie mieszcza" % opis)
+							_check(st.chickens.size() == 3, "PZ1 %s: kury zyja" % opis)
+						"incubator":
+							_check(st.incubating.is_empty() and st.chicks.is_empty() and st.incubator_slots() == 0,
+									"PZ1 %s: inkubator pusty, 0 miejsc" % opis)
+					_check(not Game.upgrade_building(id), "PZ1 %s: plonacego nie rozbudujesz" % opis)
+					if in_time:
+						_check(Game.call_firefighters(id) and st.firefighters_called(id)
+								and not Game.call_firefighters(id), "PZ1 %s: 998 raz" % opis)
+						var f: Array = st.fires[id]
+						# Najgorszy przypadek: tuz przed koncem.
+						f[0] = float(f[1]) + float(f[2]) + 1.0
+					if save_it:
+						st = SaveGame.from_dict(SaveGame.to_dict(st))["state"]
+						Game.state = st
+						_check(st.is_burning(id) and st.firefighters_called(id) == in_time,
+								"PZ1 %s: pozar i straz przetrwaja zapis" % opis)
+					var out := Simulation.advance(st, burn * 2.0 / maxf(0.001, Czas.factor("budowy")) + 10.0, true)
+					Game._journal_result(out, Time.get_unix_time_from_system())
+					Game._fire_results(out)
+					_check(not st.fire_active(), "PZ1 %s: pozar sie konczy" % opis)
+					_check(st.ruin_of(id) == ("damaged" if in_time else "burned"),
+							"PZ1 %s: stan po pozarze %s" % [opis, st.ruin_of(id)])
+					_check(st.building_level(id) == (3 if in_time else 0),
+							"PZ1 %s: poziom %d" % [opis, st.building_level(id)])
+					_check(_journal_has("ugasiła" if in_time else "spłonął"),
+							"PZ1 %s: dziennik po pozarze" % opis)
+					var entry := st.upgrade_entry(id)
+					var ups: Array = GameData.balance()["incubator"]["upgrades"] if id == "incubator" 							else GameData.balance()["buildings"][id]["upgrades"]
+					var want := float((ups[2] as Dictionary)["price"]) if in_time 							else roundf(float((ups[0] as Dictionary)["price"]) / 3.0)
+					_check(is_equal_approx(float(entry.get("price", -1)), want),
+							"PZ1 %s: cena odbudowy %.0f (ma byc %.0f)" % [opis, float(entry.get("price", -1)), want])
+					Daylight.force = 0
+					var money := st.money
+					_check(Game.upgrade_building(id) and st.is_building(id)
+							and is_equal_approx(money - st.money, want),
+							"PZ1 %s: odbudowa ruszyla i kosztowala" % opis)
+					_check(st.building_broken(id), "PZ1 %s: w trakcie odbudowy dalej nie dziala" % opis)
+					var out2 := Simulation.advance(st, Czas.to_real("budowy", float(entry["build_seconds"])) + 30.0, true)
+					Game._fire_results(out2)
+					_check(not st.building_broken(id) and st.building_level(id) == (3 if in_time else 0),
+							"PZ1 %s: po odbudowie dziala, poziom %d" % [opis, st.building_level(id)])
+					_check(not st.upgrade_entry(id).has("rebuild"), "PZ1 %s: dalej zwykla rozbudowa" % opis)
+	# Rozkaz admina z innej fermy + przycisk lokalny.
+	Daylight.force = 0
+	Game.state = _fresh_state(["leghorn"], 50.0)
+	var now := Time.get_unix_time_from_system()
+	Game._on_order("pozar", now - 30.0, {"admin": true, "budynek": "storage"})
+	_check(Game.state.is_burning("storage"), "PZ1: rozkaz 'pozar' podpala wskazany budynek")
+	Game._on_order("pozar", now - 30.0, {"admin": true, "budynek": "storage"})
+	_check(Game.state.fires.size() == 1, "PZ1: ten sam rozkaz dziala raz")
+	_check(not Game.start_fire("shop") and not Game.start_fire("guard"), "PZ1: tylko kurnik, magazyn, inkubator")
+	_check("pozar" in Cloud.ORDER_KINDS, "PZ1: rozkaz pozaru na liscie rozkazow")
+	Events.alert.disconnect(grab)
+	Daylight.force = day_force
+	Game.state = stary
+
+
+func _test_z4_vaccinated() -> void:
+	var rasy: Array[String] = []
+	for i in 120:
+		rasy.append("leghorn" if i % 2 == 0 else "rhode")
+	var st := _fresh_state(rasy, 10000000.0)
+	for hen: Chicken in st.chickens:
+		hen.vaccinated = true
+	st.chicks.append(Chick.create("leghorn"))
+	var wybuchy := 0
+	for i in 400:
+		var out := _empty_out()
+		Simulation._advance_disease(st, 3600.0, out, 1 << 30, true)
+		wybuchy += int(out.get("outbreaks", 0))
+	_check(wybuchy == 0 and not st.outbreak_on and st.sick_count() == 0,
+			"Z4: 120 zaszczepionych, 400 h losowania - zero ognisk (%d)" % wybuchy)
+	var out2 := _empty_out()
+	Simulation._start_outbreak(st, out2, 1 << 30, false)
+	_check(not st.outbreak_on, "Z4: proba wybuchu bez przebicia przy pelnym szczepieniu nic nie robi")
+	st.outbreak_on = true
+	st.outbreak_breed = "cemani"
+	st.outbreak_stage = 0
+	Simulation._mutate_outbreak(st, out2, 1 << 30)
+	_check(st.sick_count() == 0 and String(out2.get("outbreak_jump", "")) == "",
+			"Z4: mutacja nie przeskakuje na zaszczepione rasy")
+	st.outbreak_on = false
+	var back: FarmState = SaveGame.from_dict(SaveGame.to_dict(st))["state"]
+	var wszystkie := true
+	for hen: Chicken in back.chickens:
+		wszystkie = wszystkie and hen.vaccinated
+	_check(wszystkie, "Z4: szczepienie przetrwa zapis i wczytanie")
+
+
 func _test_feed_cap() -> void:
 	# 14.6.0 (PA1): pelny kurnik poziomu L zjada pelny magazyn poziomu L w 3-4
 	# dni zegara (domyslne tempo, kury jedza ok. 14 h na dobe).
@@ -4758,7 +4958,7 @@ func _test_corpse_plague() -> void:
 	_check(Game.call_paruvex(), "A13: telefon do Janusza")
 	Czas.set_history(hist_p, false)
 	var eta := Game.state.paruvex_eta - t0
-	_check(eta >= 59.0 and eta <= 301.0, "A13/PV2: przyjazd za 1-5 min (%.0f s)" % eta)
+	_check(eta >= 19.0 and eta <= 61.0, "A13/PV3: przyjazd w 20-60 s (%.0f s)" % eta)
 	_check(not Game.call_paruvex(), "A13: drugi telefon nic nie zamawia")
 	var zapis: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
 	_check(is_equal_approx(zapis.paruvex_eta, Game.state.paruvex_eta), "A13: zamowienie w zapisie")

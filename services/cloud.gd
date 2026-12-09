@@ -39,7 +39,8 @@ signal transfers_found(rows: Array)
 ## 13.6.0: "naprawa" (admin przywraca utracony stan fermy) i "prezent"
 ## (pieniadze od innej fermy). "Rzuc urok" uzywa rozkazu "zaraza".
 ## 14.5.0 (UR1): "urodziny" - admin wlacza event urodzinowy na fermie.
-const ORDER_KINDS := ["lis", "zaraza", "naprawa", "prezent", "urodziny", "koniec_urodzin"]
+## 14.7.0 (PZ1): "pozar" - admin podpala budynek na fermie (dane: budynek).
+const ORDER_KINDS := ["lis", "zaraza", "naprawa", "prezent", "urodziny", "koniec_urodzin", "pozar"]
 ## 14.1.0: przesylki od graczy (osobny wiersz na kazda).
 ## 14.3.0 (WD1): "wiadomosc" - wiadomosc od admina do jednej fermy.
 const TRANSFER_KINDS := ["przelew", "pasza", "wiadomosc"]
