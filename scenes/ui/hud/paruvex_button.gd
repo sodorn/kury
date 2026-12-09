@@ -3,7 +3,7 @@ extends Button
 ## 14.2.0 (A13, wlasciciel 30.11): "PARUVEX SP. Z O.O." - okragly przycisk
 ## z furgonetka i wielka parowka obok lopaty. Widac go, gdy na wybiegu leza
 ## zwloki albo gdy Janusz jest w drodze. Dotkniecie -> "Zadzwonic do
-## Janusza...?" Tak / Anuluj -> przyjazd za 1-5 min zegara (14.4.0, PV2).
+## Janusza...?" Tak / Anuluj -> przyjazd w 20-60 s zegara (14.7.0, PV3).
 
 var _label: Label
 

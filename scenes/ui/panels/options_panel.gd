@@ -140,17 +140,19 @@ func _build_admin_sheet() -> void:
 	# 14.2.0 (PA1): LOKALNIE = tylko ferma admina; INNA FERMA = jedna wskazana
 	# (wybor z listy + Tak / Anuluj); GLOBALNIE = wszystkie fermy.
 	_admin_header("ADMIN_LOCAL_HEADER", "ADMIN_LOCAL_NOTE")
+	# 14.7.0 (AD1): kolejnosc Zdarzenia -> Gracz -> Dzien / noc.
 	_admin_grid("Local", &"BuyButton", [
-		["Money", "ADMIN_BTN_MONEY", func() -> void: Game.admin_add_money(1000.0)],
 		["Fox", "ADMIN_BTN_FOX", func() -> void: _admin_then(func() -> void: Game.admin_call_fox())],
 		["Plague", "ADMIN_BTN_PLAGUE", func() -> void: _admin_then(func() -> void: Game.admin_outbreak())],
+		["Birthday", "ADMIN_BTN_BIRTHDAY_HERE", func() -> void: _admin_then(func() -> void: Game.admin_birthday_here())],
+		["FireHere", "ADMIN_BTN_FIRE_HERE", func() -> void: _hud_dialog("_ask_fire", [Cloud.player_id])],
+		["Money", "ADMIN_BTN_MONEY", func() -> void: Game.admin_add_money(1000.0)],
+		["PinReset", "ADMIN_BTN_PIN_RESET_OWN", func() -> void:
+			_hud_dialog("_confirm", [tr("ADMIN_PIN_RESET_OWN_ASK"), func() -> void: Game.admin_reset_pin(Cloud.player_id)])],
 		["KillDog", "ADMIN_BTN_KILL_DOG", func() -> void: Game.admin_kill_dog()],
 		["Day", "ADMIN_BTN_DAY", func() -> void: Daylight.force = 0],
 		["Night", "ADMIN_BTN_NIGHT", func() -> void: Daylight.force = 1],
 		["Auto", "ADMIN_BTN_AUTO", func() -> void: Daylight.force = -1],
-		["PinReset", "ADMIN_BTN_PIN_RESET_OWN", func() -> void:
-			_hud_dialog("_confirm", [tr("ADMIN_PIN_RESET_OWN_ASK"), func() -> void: Game.admin_reset_pin(Cloud.player_id)])],
-		["Birthday", "ADMIN_BTN_BIRTHDAY_HERE", func() -> void: _admin_then(func() -> void: Game.admin_birthday_here())],
 	])
 	_admin_header("ADMIN_OTHER_HEADER", "ADMIN_OTHER_NOTE")
 	_admin_grid("Other", &"OtherFarmButton", [
@@ -160,15 +162,16 @@ func _build_admin_sheet() -> void:
 		["PlagueElsewhere", "ADMIN_BTN_PLAGUE_ELSEWHERE", func() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_PLAGUE_ELSEWHERE_TITLE", "ADMIN_PLAGUE_ELSEWHERE_ASK",
 					Game.admin_plague_elsewhere])],
-		["Gift", "ADMIN_BTN_GIFT", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_GIFT_TITLE", "_ask_gift_amount"])],
 		["Curse", "ADMIN_BTN_CURSE", func() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_PICK_CURSE_TITLE", "ADMIN_CURSE_ASK", Game.admin_curse])],
-		["PinResetOther", "ADMIN_BTN_PIN_RESET", func() -> void:
-			_hud_dialog("_pick_and_confirm", ["ADMIN_PIN_RESET_TITLE", "ADMIN_PIN_RESET_ASK", Game.admin_reset_pin])],
-		["Message", "ADMIN_BTN_MESSAGE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_MESSAGE_TITLE", "_ask_message"])],
 		["BirthdayElsewhere", "ADMIN_BTN_BIRTHDAY", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_BIRTHDAY_TITLE", "_ask_birthday"])],
 		["BirthdayEnd", "ADMIN_BTN_BIRTHDAY_END", func() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_PICK_BIRTHDAY_END_TITLE", "ADMIN_BIRTHDAY_END_ASK", Game.admin_birthday_end_elsewhere])],
+		["FireElsewhere", "ADMIN_BTN_FIRE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_FIRE_TITLE", "_ask_fire"])],
+		["Gift", "ADMIN_BTN_GIFT", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_GIFT_TITLE", "_ask_gift_amount"])],
+		["Message", "ADMIN_BTN_MESSAGE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_MESSAGE_TITLE", "_ask_message"])],
+		["PinResetOther", "ADMIN_BTN_PIN_RESET", func() -> void:
+			_hud_dialog("_pick_and_confirm", ["ADMIN_PIN_RESET_TITLE", "ADMIN_PIN_RESET_ASK", Game.admin_reset_pin])],
 	])
 
 	_admin_header("ADMIN_GLOBAL_HEADER", "ADMIN_GLOBAL_NOTE")
@@ -177,6 +180,16 @@ func _build_admin_sheet() -> void:
 	close_button.text = tr("OPTIONS_CLOSE")
 	close_button.pressed.connect(close)
 	outer.add_child(close_button)
+	# 14.2.0 (A12b): dzien / noc / auto, lis i zaraza na WSZYSTKIE fermy.
+	_admin_grid("GlobalActions", &"SellButton", [
+		["AllFox", "ADMIN_ALL_FOX", func() -> void: _ask_global_action("ADMIN_ALL_FOX", func() -> void: Game.admin_global_action("lis"))],
+		["AllPlague", "ADMIN_ALL_PLAGUE", func() -> void: _ask_global_action("ADMIN_ALL_PLAGUE", func() -> void: Game.admin_global_action("zaraza"))],
+		["AllEventsOff", "ADMIN_ALL_EVENTS_OFF", func() -> void: _ask_global_action("ADMIN_ALL_EVENTS_OFF", func() -> void: Game.admin_all_events_off())],
+		["AllMessage", "ADMIN_ALL_MESSAGE", func() -> void: _hud_dialog("_ask_message", [])],
+		["AllDay", "ADMIN_ALL_DAY", func() -> void: _ask_global_action("ADMIN_ALL_DAY", func() -> void: Game.admin_global_day_night(0))],
+		["AllNight", "ADMIN_ALL_NIGHT", func() -> void: _ask_global_action("ADMIN_ALL_NIGHT", func() -> void: Game.admin_global_day_night(1))],
+		["AllAuto", "ADMIN_ALL_AUTO", func() -> void: _ask_global_action("ADMIN_ALL_AUTO", func() -> void: Game.admin_global_day_night(-1))],
+	])
 	# Przyciski calej gry przenosimy z Opcji tutaj (Opcje zostaja dla graczy).
 	for node: Control in [_tempo_button, _hours_button, _publish_button,
 			_global_buttons["pauza"], _global_buttons["blokada"], _global_buttons["wylaczenie"]]:
@@ -185,16 +198,6 @@ func _build_admin_sheet() -> void:
 		node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		node.custom_minimum_size = Vector2(0, 92)
 		_admin_box.add_child(node)
-	# 14.2.0 (A12b): dzien / noc / auto, lis i zaraza na WSZYSTKIE fermy.
-	_admin_grid("GlobalActions", &"SellButton", [
-		["AllDay", "ADMIN_ALL_DAY", func() -> void: _ask_global_action("ADMIN_ALL_DAY", func() -> void: Game.admin_global_day_night(0))],
-		["AllNight", "ADMIN_ALL_NIGHT", func() -> void: _ask_global_action("ADMIN_ALL_NIGHT", func() -> void: Game.admin_global_day_night(1))],
-		["AllAuto", "ADMIN_ALL_AUTO", func() -> void: _ask_global_action("ADMIN_ALL_AUTO", func() -> void: Game.admin_global_day_night(-1))],
-		["AllFox", "ADMIN_ALL_FOX", func() -> void: _ask_global_action("ADMIN_ALL_FOX", func() -> void: Game.admin_global_action("lis"))],
-		["AllPlague", "ADMIN_ALL_PLAGUE", func() -> void: _ask_global_action("ADMIN_ALL_PLAGUE", func() -> void: Game.admin_global_action("zaraza"))],
-		["AllMessage", "ADMIN_ALL_MESSAGE", func() -> void: _hud_dialog("_ask_message", [])],
-		["AllEventsOff", "ADMIN_ALL_EVENTS_OFF", func() -> void: _ask_global_action("ADMIN_ALL_EVENTS_OFF", func() -> void: Game.admin_all_events_off())],
-	])
 	# 14.2.0 (KL1, GO1): przelaczniki calej gry - dzialaja OD RAZU (Tak / Anuluj).
 	for key: String in Czas.SWITCH_DEFAULTS:
 		var sw := Button.new()
@@ -237,7 +240,9 @@ func _ask_switch(key: String, button: Button) -> void:
 	var apply := func() -> void:
 		Game.admin_set_switch(key, not on)
 		_refresh_values()
-	_hud_dialog("_confirm", [tr("GLOBAL_SWITCH_ASK") % button.text, apply])
+	# 14.7.0 (AD1): przycisk pokazuje STAN - w pytaniu teraz i po zmianie.
+	var after := tr("GLOBAL_SWITCH_%s_%s" % [key.to_upper(), "OFF" if not on else "ON"])
+	_hud_dialog("_confirm", [tr("GLOBAL_SWITCH_ASK") % [button.text, after], apply])
 
 
 func _admin_header(title_key: String, note_key: String) -> void:

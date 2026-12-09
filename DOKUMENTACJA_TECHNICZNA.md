@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.6.0 * format zapisu w wersji 13 * Godot 4.7.2
+gra w wersji 14.7.0 * format zapisu w wersji 13 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -879,12 +879,12 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
 
 ```
   paruvex.arrive_min
-      = 60 [s ZEGARA]
+      = 20 [s ZEGARA]
       14.2.0 (A13): Janusz przyjezdza najwczesniej po tylu sekundach.
       uzycie: Game.call_paruvex
 
   paruvex.arrive_max
-      = 300 [s ZEGARA]
+      = 60 [s ZEGARA]
       Najpozniej po tylu sekundach.
       uzycie: Game.call_paruvex
 
@@ -1145,6 +1145,38 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       = 0.0 [min ZEGARA]
       0 = kod przy KAZDYM wejsciu. Liczba > 0 = dopiero po takiej przerwie.
       uzycie: Game.must_enter_code
+```
+
+### balance.json -> fire
+
+```
+  fire.burn_seconds
+      = 3600.0 [s NATURY]
+      14.7.0 (PZ1): jak dlugo plonie budynek, zanim splonie calkiem (czas.json
+      pozar.plonie, grupa tempa budowy).
+      uzycie: Simulation._advance_fire
+
+  fire.truck_min
+      = 60.0 [s NATURY]
+      14.7.0 (PZ1): najkrotszy dojazd strazy po telefonie 998
+      (pozar.straz_dojazd_min).
+      uzycie: Game.call_firefighters
+
+  fire.truck_max
+      = 300.0 [s NATURY]
+      14.7.0 (PZ1): najdluzszy dojazd strazy (pozar.straz_dojazd_max).
+      uzycie: Game.call_firefighters
+
+  fire.extinguish_min
+      = 60.0 [s NATURY]
+      14.7.0 (PZ1): najkrotsze gaszenie po przyjezdzie strazy
+      (pozar.gaszenie_min).
+      uzycie: Simulation._advance_fire
+
+  fire.extinguish_max
+      = 300.0 [s NATURY]
+      14.7.0 (PZ1): najdluzsze gaszenie (pozar.gaszenie_max).
+      uzycie: Simulation._advance_fire
 ```
 
 ### rozbudowy.json - poziomy budynkow (plik do recznej edycji)
@@ -2160,4 +2192,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.6.0.
+Koniec dokumentu - wygenerowano z wersji 14.7.0.

@@ -98,6 +98,10 @@ func _ready() -> void:
 	var birthday := BirthdayLayer.new()
 	birthday.name = "Birthday"
 	add_child(birthday)
+	# 14.7.0 (PZ1): pozar budynku - ogien, dym, 998, woz strazacki.
+	var fire := FireLayer.new()
+	fire.name = "Fire"
+	add_child(fire)
 	_center_world()
 	_sync_night()
 	_sync_livestock()
@@ -849,6 +853,16 @@ func _sync_buildings() -> void:
 		var texture := _building_look(String(BUILDING_LOOKS[node_name]), level)
 		if sprite.texture != texture:
 			sprite.texture = texture
+		# 14.7.0 (PZ1): budynek po pozarze - osmalony (spalony: prawie czarny).
+		var tint := Color.WHITE
+		match Game.state.ruin_of(String(building.building_id)):
+			"damaged":
+				tint = Color(0.55, 0.5, 0.45)
+			"burned":
+				tint = Color(0.28, 0.25, 0.23)
+		if Game.state.is_burning(String(building.building_id)):
+			tint = Color(1.0, 0.8, 0.7)
+		sprite.modulate = tint
 		_sync_construction(building, String(building.building_id))
 
 

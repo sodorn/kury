@@ -65,6 +65,9 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"birthday_opened": state.birthday_opened,
 		"birthday_name": state.birthday_name,
 		"birthday_since": state.birthday_since,
+		"cursed_by": state.cursed_by,
+		"fires": state.fires,
+		"ruins": state.ruins,
 		"unlocked": state.unlocked_breeds,
 		"chickens": hens,
 		"incubating": batches,
@@ -158,6 +161,21 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.birthday_opened = bool(data.get("birthday_opened", false))
 	state.birthday_name = str(data.get("birthday_name", "")).left(30)
 	state.birthday_since = float(data.get("birthday_since", 0.0))
+	state.cursed_by = str(data.get("cursed_by", "")).left(40)
+	# 14.7.0 (PZ1): pozary i ruiny (starsze zapisy ich nie znaja).
+	state.fires = {}
+	state.ruins = {}
+	var fires: Variant = data.get("fires", {})
+	var ruins: Variant = data.get("ruins", {})
+	for id: String in FarmState.FIRE_BUILDINGS:
+		if fires is Dictionary and (fires as Dictionary).get(id) is Array \
+				and ((fires as Dictionary)[id] as Array).size() >= 3:
+			var f: Array = (fires as Dictionary)[id]
+			state.fires[id] = [maxf(0.0, float(f[0])), float(f[1]) if float(f[1]) >= 0.0 else -1.0,
+					maxf(0.0, float(f[2])), maxf(0.0, float(f[3])) if f.size() >= 4 else 0.0,
+					maxf(0.0, float(f[4])) if f.size() >= 5 else 0.0]
+		if ruins is Dictionary and str((ruins as Dictionary).get(id, "")) in ["damaged", "burned"]:
+			state.ruins[id] = str((ruins as Dictionary)[id])
 	var egg_mode := str(data.get("egg_mode", ""))
 	state.egg_mode = egg_mode if egg_mode in ["", "single", "easy"] else ""
 	var modes: Variant = data.get("button_modes", {})

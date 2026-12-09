@@ -85,6 +85,7 @@ func _run() -> void:
 	await _test_achievements()
 	await _test_away_report()
 	await _test_birthday()
+	await _test_fire()
 	await _test_game_over_screen()
 
 	SaveGame.clear()
@@ -485,7 +486,7 @@ func _test_options() -> void:
 	_check(publish.is_visible_in_tree() and publish.text == tr("OPTIONS_PUBLISH")
 			and admin_sheet.is_ancestor_of(publish), "admin: Wyslij na wszystkie fermy w panelu admina")
 	var local_grid := admin_sheet.find_child("Local", true, false) as GridContainer
-	_check(local_grid != null and local_grid.get_child_count() == 9 and admin_sheet.find_child("Other", true, false).get_child_count() == 8
+	_check(local_grid != null and local_grid.get_child_count() == 10 and admin_sheet.find_child("Other", true, false).get_child_count() == 9
 			and (local_grid.get_child(0) as Button).theme_type_variation == &"BuyButton"
 			and publish.theme_type_variation != &"" , "A12: LOKALNIE zielone, GLOBALNIE osobno")
 	_check(admin_sheet.find_child("Admin_Message", true, false) != null
@@ -2211,6 +2212,125 @@ func _test_birthday() -> void:
 	Game.birthday_set(false)
 	await _frames(5)
 	_check(not layer.visible and Game.breed_listed("sebright"), "UR1: po evencie dekoracje znikaja, rasa zostaje (ma ja)")
+
+
+## 14.7.0 (PZ1): pozar - wybor budynku (admin), ogien, 998, woz, gaszenie,
+## pogorzelisko, odbudowa w panelu; znaczek "Pożar!".
+func _test_fire() -> void:
+	CloseX.close_all(_main.get_tree())
+	await _frames(10)
+	var day_force := Daylight.force
+	Daylight.force = 0
+	var kept := [Game.state.storage_level, Game.state.feed, Game.state.money]
+	var layer := _main.find_child("Fire", true, false) as FireLayer
+	_check(layer != null and not layer.visible, "PZ1: warstwa pozaru jest, bez pozaru niewidoczna")
+	var real_code := Cloud.player_id
+	Cloud.player_id = Game.ADMIN_CODE
+	var hud := _main.get_node("Hud")
+	hud.call("_ask_fire", Cloud.player_id)
+	await _frames(10)
+	var ask := _main.get_node("Hud/Root/FoxFarmAsk") as Control
+	_check(ask != null and ask.find_child("Fire_coop", true, false) != null
+			and ask.find_child("Fire_storage", true, false) != null
+			and ask.find_child("Fire_incubator", true, false) != null, "PZ1: admin wybiera budynek")
+	_shot("admin_pozar_budynek.png")
+	(ask.find_child("Fire_coop", true, false) as Button).emit_signal("pressed")
+	await _frames(10)
+	var confirm := _main.get_node("Hud/Root/FoxFarmAsk") as Control
+	_check(confirm.find_child("Yes", true, false) != null, "PZ1: potem Tak / Anuluj")
+	(confirm.find_child("Yes", true, false) as Button).emit_signal("pressed")
+	Cloud.player_id = real_code
+	await _frames(20)
+	_check(Game.state.is_burning("coop") and layer.visible, "PZ1: kurnik plonie, ogien na farmie")
+	var alert: Control = _main.get_node("Hud/Root/AlertPanel")
+	_check(alert.visible, "PZ1: okienko o pozarze")
+	_shot("pozar_okienko.png")
+	CloseX.close_all(_main.get_tree())
+	var ok_button := _find_button(alert)
+	if alert.visible and ok_button != null:
+		ok_button.emit_signal("pressed")
+	await _frames(40)
+	var badge := _main.find_child("FireBadge", true, false) as Button
+	_check(badge != null and badge.visible, "PZ1: znaczek Pożar! na ekranie")
+	var call := layer.get_node("Call998_coop") as Button
+	_check(call.visible, "PZ1: 998 nad plonacym budynkiem")
+	_shot("pozar.png")
+	var panel: Control = _main.get_node("Hud/Root/BuildingPanel")
+	panel.open("coop")
+	await _frames(30)
+	var in_panel := panel.find_child("Call998", true, false) as Button
+	_check(in_panel != null and in_panel.visible, "PZ1: 998 tez w panelu kurnika")
+	_shot("pozar_panel.png")
+	panel.close()
+	await _frames(30)
+	call.emit_signal("pressed")
+	await _frames(10)
+	_check(Game.state.firefighters_called("coop") and not call.visible, "PZ1: 998 wzywa straz")
+	var f: Array = Game.state.fires["coop"]
+	f[1] = float(f[3]) * 0.4
+	await _frames(10)
+	_shot("pozar_woz.png")
+	f[2] = float(f[2]) + float(f[1])
+	f[1] = 0.0
+	await _frames(10)
+	_check(Game.state.fire_phase("coop") == "water", "PZ1: gaszenie")
+	_shot("pozar_gaszenie.png")
+	f[2] = 0.5
+	var out := Simulation.advance(Game.state, 30.0, true)
+	Game._journal_result(out, Time.get_unix_time_from_system())
+	Game._fire_results(out)
+	await _frames(10)
+	CloseX.close_all(_main.get_tree())
+	ok_button = _find_button(alert)
+	if alert.visible and ok_button != null:
+		ok_button.emit_signal("pressed")
+	await _seconds(1.2)
+	_check(Game.state.ruin_of("coop") == "damaged" and not badge.visible, "PZ1: ugaszony - budynek do odbudowy")
+	_shot("pozar_ugaszony.png")
+	# Magazyn splonal - panel z "Zbuduj na nowo".
+	Game.start_fire("storage")
+	(Game.state.fires["storage"] as Array)[0] = 1.0
+	out = Simulation.advance(Game.state, 30.0, true)
+	Game._journal_result(out, Time.get_unix_time_from_system())
+	Game._fire_results(out)
+	await _frames(10)
+	CloseX.close_all(_main.get_tree())
+	for i in 3:
+		ok_button = _find_button(alert)
+		if alert.visible and ok_button != null:
+			ok_button.emit_signal("pressed")
+			await _frames(30)
+	await _seconds(1.2)
+	_check(Game.state.ruin_of("storage") == "burned" and Game.state.storage_level == 0, "PZ1: magazyn splonal")
+	_shot("pozar_spalony.png")
+	Game.state.money = 1000000.0
+	panel.open("storage")
+	await _frames(30)
+	var upgrades: Node = _main.get_node("Hud/Root/BuildingPanel/Sheet/Content/Scroll/Gutter/Scrollable")
+	var found := false
+	for b: Node in upgrades.find_children("*", "Button", true, false):
+		if (b as Button).is_visible_in_tree() and (b as Button).text.begins_with(tr("PANEL_REBUILD_NEW_SLIDE").split(" za ")[0]):
+			found = true
+	_check(found, "PZ1: w panelu magazynu suwak Zbuduj na nowo")
+	_shot("pozar_panel_odbudowa.png")
+	panel.close()
+	await _frames(30)
+	_check(_journal_has_text("Straż ugasiła") and _journal_has_text("spłonął"), "PZ1: dziennik fermy")
+	Game.state.fires.clear()
+	Game.state.ruins.clear()
+	Game.state.storage_level = int(kept[0])
+	Game.state.feed = float(kept[1])
+	Game.state.money = float(kept[2])
+	Daylight.force = day_force
+	Events.resources_changed.emit()
+	await _frames(30)
+
+
+func _journal_has_text(fragment: String) -> bool:
+	for item: Array in Game.state.journal:
+		if String(item[1]).contains(fragment):
+			return true
+	return false
 
 
 func _test_away_report() -> void:

@@ -114,6 +114,16 @@ OPISY = {
                               "na wybiegu - czas zegara, bez tempa (czas.json psucie."
                               "zwloki_leza_na_zegarku, doba). Lopata (Game.bury_corpses) chowa wszystkie.",
                               "core/model/corpse.gd"),
+    "fire.burn_seconds": ("s NATURY", "14.7.0 (PZ1): jak dlugo plonie budynek, zanim splonie calkiem "
+                          "(czas.json pozar.plonie, grupa tempa budowy).", "Simulation._advance_fire"),
+    "fire.truck_min": ("s NATURY", "14.7.0 (PZ1): najkrotszy dojazd strazy po telefonie 998 "
+                       "(pozar.straz_dojazd_min).", "Game.call_firefighters"),
+    "fire.truck_max": ("s NATURY", "14.7.0 (PZ1): najdluzszy dojazd strazy (pozar.straz_dojazd_max).",
+                       "Game.call_firefighters"),
+    "fire.extinguish_min": ("s NATURY", "14.7.0 (PZ1): najkrotsze gaszenie po przyjezdzie strazy "
+                            "(pozar.gaszenie_min).", "Simulation._advance_fire"),
+    "fire.extinguish_max": ("s NATURY", "14.7.0 (PZ1): najdluzsze gaszenie (pozar.gaszenie_max).",
+                            "Simulation._advance_fire"),
     "hunger.offline_max_share": ("0-1", "Przy nadrabianiu nieobecnosci stado moze stracic najwyzej taki "
                                  "ulamek (glod + choroba + lis RAZEM). Powrot do gry nie moze oznaczac "
                                  "pustego wybiegu.", "Simulation.advance (loss_budget)"),

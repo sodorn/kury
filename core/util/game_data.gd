@@ -11,7 +11,7 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "14.6.0"
+const VERSION := "14.7.0"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
@@ -140,6 +140,14 @@ static func apply_czas(bal: Dictionary, breeds_list: Array, cfg: Dictionary) -> 
 	var zwloki: Dictionary = cfg.get("zwloki", {})
 	disease["corpse_plague_seconds"] = _need(zwloki, "zaraza_po", "zwloki", problems, "zwloki")
 	disease["corpse_warn_seconds"] = _need(zwloki, "ostrzezenie_przed", "zwloki", problems, "zwloki")
+	# 14.7.0 (PZ1): pozar budynku - czasy w grupie "budowy".
+	var pozar: Dictionary = cfg.get("pozar", {})
+	var fire: Dictionary = bal.get_or_add("fire", {})
+	fire["burn_seconds"] = _need(pozar, "plonie", "pozar", problems, "budowy")
+	fire["truck_min"] = _need(pozar, "straz_dojazd_min", "pozar", problems, "budowy")
+	fire["truck_max"] = maxf(float(fire["truck_min"]), _need(pozar, "straz_dojazd_max", "pozar", problems, "budowy"))
+	fire["extinguish_min"] = _need(pozar, "gaszenie_min", "pozar", problems, "budowy")
+	fire["extinguish_max"] = maxf(float(fire["extinguish_min"]), _need(pozar, "gaszenie_max", "pozar", problems, "budowy"))
 	return problems
 
 

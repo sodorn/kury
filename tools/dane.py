@@ -103,6 +103,14 @@ def legacy_time_keys(bal: dict) -> dict:
     dis["spread_min_seconds"] = real("choroba", ch["zarazanie_najszybciej_co"])
     dis["calm_hours_min"] = parse(ch["spokoj_po_ognisku_min"]) / 3600.0
     dis["calm_hours_max"] = parse(ch["spokoj_po_ognisku_max"]) / 3600.0
+    poz = c.get("pozar", {})
+    if poz:
+        fire = bal.setdefault("fire", {})
+        fire["burn_seconds"] = real("budowy", poz["plonie"])
+        fire["truck_min"] = real("budowy", poz["straz_dojazd_min"])
+        fire["truck_max"] = max(fire["truck_min"], real("budowy", poz["straz_dojazd_max"]))
+        fire["extinguish_min"] = real("budowy", poz["gaszenie_min"])
+        fire["extinguish_max"] = max(fire["extinguish_min"], real("budowy", poz["gaszenie_max"]))
     return bal
 
 

@@ -746,12 +746,19 @@ func _new_slide() -> SlideButton:
 ## postepu z czasem do konca (czas ziemski). `effect_provider(upgrade)` mowi,
 ## co daje nastepny poziom ("55 miejsc dla ptakow").
 func _add_upgrade(building_id: String, effect_provider: Callable, kind: String = "rozbudowy") -> void:
+	if building_id in FarmState.FIRE_BUILDINGS:
+		_add_fire_info(building_id)
 	var next := _small_note()
 	_upgrades.add_child(next)
 	_refreshers.append(func() -> void:
 		var upgrade := Game.state.upgrade_entry(building_id)
 		next.visible = not upgrade.is_empty() and not Game.state.is_building(building_id)
 		if next.visible:
+			# 14.7.0 (PZ1): po pozarze - co sie stalo, zamiast "nastepny poziom".
+			var ruin := Game.state.ruin_of(building_id)
+			if not ruin.is_empty():
+				next.text = tr("PANEL_REBUILD_NOTE_BURNED" if ruin == "burned" else "PANEL_REBUILD_NOTE_DAMAGED")
+				return
 			next.text = tr("PANEL_UPGRADE_NEXT") % [String(upgrade.get("name", "")),
 					effect_provider.call(upgrade)])
 	var slide := _add_action(true,
@@ -766,7 +773,13 @@ func _add_upgrade(building_id: String, effect_provider: Callable, kind: String =
 				if not blocked.is_empty():
 					return blocked
 				# 14.0: plot ma wlasny napis, zeby nie mylil sie z rozbudowa kurnika.
-				return tr("PANEL_GUARD_SLIDE" if building_id == "guard" else "PANEL_UPGRADE_SLIDE") % [
+				var key := "PANEL_GUARD_SLIDE" if building_id == "guard" else "PANEL_UPGRADE_SLIDE"
+				match Game.state.ruin_of(building_id):
+					"damaged":
+						key = "PANEL_REBUILD_SLIDE"
+					"burned":
+						key = "PANEL_REBUILD_NEW_SLIDE"
+				return tr(key) % [
 						NumberFormat.money(float(Game.state.upgrade_entry(building_id).get("price", 0))),
 						_build_time_text(building_id)],
 			func() -> void: _on_upgrade(building_id),
@@ -800,10 +813,33 @@ func _add_upgrade(building_id: String, effect_provider: Callable, kind: String =
 		box.visible = Game.state.is_building(building_id)
 		if not box.visible:
 			return
-		label.text = tr("PANEL_BUILDING") % String(
-				Game.state.upgrade_entry(building_id).get("name", ""))
+		label.text = tr("PANEL_REBUILDING") if not Game.state.ruin_of(building_id).is_empty() \
+				else tr("PANEL_BUILDING") % String(Game.state.upgrade_entry(building_id).get("name", ""))
 		detail.text = NumberFormat.clock(Game.state.construction_left(building_id))
 		bar.value = Game.state.construction_progress(building_id))
+
+
+## 14.7.0 (PZ1): w panelu plonacego budynku - stan pozaru i przycisk 998.
+func _add_fire_info(building_id: String) -> void:
+	var status := Label.new()
+	status.name = "FireStatus"
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.add_theme_color_override("font_color", Color("#C0392B"))
+	_upgrades.add_child(status)
+	_refreshers.append(func() -> void:
+		status.visible = Game.state.is_burning(building_id)
+		if status.visible:
+			status.text = "%s: %s" % [tr("PANEL_FIRE_ROW"), Game.fire_status_line(building_id)])
+	var call := _add_action(true,
+			func() -> bool: return true,
+			func() -> String: return tr("FIRE_CALL"),
+			func() -> void:
+				Game.call_firefighters(building_id)
+				_refresh(),
+			func() -> bool: return Game.state.is_burning(building_id) \
+					and not Game.state.firefighters_called(building_id),
+			Callable(), _upgrades)
+	call.name = "Call998"
 
 
 ## Plot i pies: kupuje sie je od reki, bez budowy. Tak samo jak rozbudowa -

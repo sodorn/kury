@@ -24,6 +24,7 @@ func _ready() -> void:
 	# 14.1.2 (A12): pasek przyciskow admina na dole usuniety - wszystko
 	# w panelu admina (zloty heksagram obok zebatki).
 	_make_night_label()
+	_make_status_badges()
 	_make_options()
 	# 13.8.0 (A6): lopata do zakopania zwlok, pod panelami.
 	var shovel := ShovelButton.new()
@@ -61,6 +62,55 @@ func _make_night_label() -> void:
 	_night_label.offset_top = 150
 	_root.add_child(_night_label)
 	_night_label.visible = false
+
+
+## 14.7.0 (KL2, PZ1): znaczki stanu pod gwiazdka - klatwa (do konca zarazy)
+## i pozar (do ugaszenia / spalenia). Dotkniecie pokazuje szczegoly.
+var _badges: VBoxContainer
+
+
+func _make_status_badges() -> void:
+	_badges = VBoxContainer.new()
+	_badges.name = "StatusBadges"
+	_badges.add_theme_constant_override("separation", 8)
+	_badges.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_badges.offset_left = 24
+	_badges.offset_top = 300
+	_root.add_child(_badges)
+	_root.move_child(_badges, _root.get_node("AchievementsPanel").get_index())
+	for pair: Array in [["CurseBadge", Color("#7B3FA0")], ["FireBadge", Color("#D9481F")]]:
+		var badge := Button.new()
+		badge.name = pair[0]
+		badge.custom_minimum_size = Vector2(150, 64)
+		badge.add_theme_font_size_override("font_size", 26)
+		var style := StyleBoxFlat.new()
+		style.bg_color = pair[1]
+		style.set_corner_radius_all(32)
+		style.border_color = Color("#FFF3D6")
+		style.set_border_width_all(4)
+		for state_name in ["normal", "hover", "pressed", "focus"]:
+			badge.add_theme_stylebox_override(state_name, style)
+		badge.add_theme_color_override("font_color", Color.WHITE)
+		badge.visible = false
+		_badges.add_child(badge)
+	(_badges.get_node("CurseBadge") as Button).pressed.connect(func() -> void:
+		Events.alert.emit(tr("ALERT_CURSED_TITLE"), tr("CURSE_BADGE_INFO") % Game.state.cursed_by))
+	(_badges.get_node("FireBadge") as Button).pressed.connect(func() -> void:
+		Events.alert.emit(tr("ALERT_FIRE_TITLE"), Game.fire_status_text()))
+	Events.resources_changed.connect(_refresh_badges)
+	Events.farm_loaded.connect(_refresh_badges)
+	_refresh_badges()
+
+
+func _refresh_badges() -> void:
+	if _badges == null or Game.state == null:
+		return
+	var curse := _badges.get_node("CurseBadge") as Button
+	curse.visible = not Game.state.cursed_by.is_empty()
+	curse.text = tr("CURSE_BADGE")
+	var fire := _badges.get_node("FireBadge") as Button
+	fire.visible = Game.state.fire_active()
+	fire.text = tr("FIRE_BADGE")
 
 
 func _process(_delta: float) -> void:
@@ -220,6 +270,33 @@ func _ask_birthday(code: String, name: String = "") -> void:
 	var cancel := Button.new()
 	cancel.name = "Cancel"
 	cancel.text = tr("DIALOG_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
+
+
+## 14.7.0 (PZ1): pozar - wybor budynku, potem Tak / Anuluj. Wlasny kod =
+## pozar od razu na tej fermie (LOKALNIE, do testu).
+func _ask_fire(code: String, name: String = "") -> void:
+	var own := code == Cloud.player_id
+	var farm := tr("ADMIN_FIRE_HERE_FARM") if own else _farm_line(code, name)
+	var parts := _dialog(tr("ADMIN_FIRE_PICK_BUILDING") % farm)
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	for id: String in FarmState.FIRE_BUILDINGS:
+		var pick := Button.new()
+		pick.name = "Fire_" + id
+		pick.theme_type_variation = &"SellButton"
+		pick.text = Game.fire_building_name(id)
+		pick.custom_minimum_size = Vector2(0, 96)
+		pick.pressed.connect(func() -> void:
+			panel.queue_free()
+			_confirm(tr("ADMIN_FIRE_ASK") % [Game.fire_building_name(id), farm],
+					func() -> void: Game.admin_fire(code, id)))
+		box.add_child(pick)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.custom_minimum_size = Vector2(0, 90)
 	cancel.pressed.connect(panel.queue_free)
 	box.add_child(cancel)
 
