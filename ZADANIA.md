@@ -34,6 +34,32 @@ Teraz w grze: 14.5.1 (build 14.5.1.68).
 8. Testy (logika + dymny ze zrzutami), notatka, dokumentacja, wdrożenie.
 Osobno: BZ1 (konta, 15.0.0) - czeka na krok 0 właściciela.
 
+PZ1. [P3] (właściciel 9.12, 18:43) EVENT ADMINA: POŻAR BUDYNKU.
+    Uruchamianie: panel admina, INNA FERMA (i LOKALNIE do testu) „Pożar na
+    fermę…” -> wybór fermy z listy -> wybór budynku (kurnik / magazyn /
+    inkubator) -> Tak / Anuluj. Rozkaz jak urodziny (akcja admina działa zawsze).
+    Przebieg na fermie:
+    - Wybrany budynek płonie: grafika ognia i dymu. Pożar trwa 1 h zegara
+      (zależne od tempa, jak inne czasy).
+    - Nad budynkiem ikonka „998”. Kliknięcie = wezwanie straży: wóz strażacki
+      przyjeżdża po 1-5 min (losowo), potem gaszenie 1-5 min (leje się woda).
+    - Ugaszony przed upływem 1 h od początku pożaru: budynek stoi, ale jest
+      NIEFUNKCJONALNY, przycisk „Odbuduj po pożarze” - koszt i czas jak
+      rozbudowa do poziomu, który gracz ma. Do końca odbudowy nie działa.
+    - Nie zdążył (straż nie wezwana albo nie skończyła gasić przed 1 h):
+      budynek płonie doszczętnie. Przycisk „Zbuduj na nowo” - poziom 1, koszt
+      3× niższy niż rozbudowa do poziomu 2; potem wszystkie rozbudowy od
+      początku (budynek od zera).
+    Straty (w chwili pożaru):
+    - Kurnik: w NOCY giną wszystkie kury (są w kurniku), w dzień nie giną.
+    - Magazyn: ginie cała pasza i wszystkie jajka w magazynie.
+    - Inkubator: giną wszystkie inkubowane jaja / pisklęta w inkubatorze.
+    Do ustalenia przy wdrożeniu: co robią kury bez kurnika w nocy (śpią na
+    wybiegu, lis?), gdzie trafiają jaja bez magazynu, czy pożar trwa, gdy
+    gracz nie gra (czas w tle - tak, jak wszystko), dziennik (ważny wpis),
+    zapis stanu (pożar, straż w drodze, gaszenie, spalony, odbudowa).
+    Testy: każdy budynek x (ugaszony / spalony) x dzień / noc, odbudowa, zapis.
+
 AD1. [P2] (właściciel 9.12, 07:35) PRZEGLĄD PRZYCISKÓW ADMINA.
     Ujednolicić nazewnictwo (jeden styl, np. „Lis tutaj” / „Lis na fermę…” /
     „Lis na wszystkie fermy”), logiczniejszy układ w sekcjach LOKALNIE / INNA
