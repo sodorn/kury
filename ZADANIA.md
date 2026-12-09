@@ -564,6 +564,12 @@ G5. (właściciel 1.12, 18:50) Filtr brzydkich słów - ODRZUCONE (dopisek
 
 ---------------------------------------------------------------------------
 
+WS1. [P2] (właściciel 9.12, 23:57) WÓZ STRAŻACKI ZASŁONIĘTY.
+    Przy pożarze wóz bywa częściowo poza ekranem / zasłonięty (zrzut:
+    inkubator poz. 10, wóz ucięty przy lewej krawędzi). Wóz ma ZAWSZE
+    parkować na środku wybiegu dla kur, żeby był dobrze widoczny; strumień
+    wody stamtąd do płonącego budynku. Wjazd z boku planszy jak teraz.
+
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
