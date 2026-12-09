@@ -576,6 +576,11 @@ OP2. [P2] (właściciel 10.12, 00:00) ODBUDOWA PO POŻARZE TAKŻE W NOCY.
     nowo”) i zwykłe rozbudowy na kolejne poziomy - dalej tylko za dnia.
     (Game.upgrade_block_reason: pominąć regułę nocy, gdy ruin_of == "damaged".)
 
+OP3. [P2] (właściciel 10.12, 00:03) SZYBSZA ODBUDOWA UGASZONEGO BUDYNKU.
+    „Odbuduj po pożarze” (budynek ugaszony): czas = czas budowy jego
+    obecnego poziomu / 12 (teraz pełny czas). Cena bez zmian. Spalony
+    („Zbuduj na nowo”) bez zmian. (FarmState.rebuild_entry, build_seconds.)
+
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
