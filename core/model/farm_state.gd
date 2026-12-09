@@ -70,6 +70,8 @@ var fires: Dictionary = {}
 var ruins: Dictionary = {}
 ## Budynki, ktore moga sie palic.
 const FIRE_BUILDINGS := ["coop", "storage", "incubator"]
+## 14.7.1 (OP3): ile razy szybciej idzie odbudowa ugaszonego budynku.
+const REBUILD_SPEEDUP := 12.0
 
 ## Cale stado: kury i koguty razem. `Chicken.is_rooster` rozstrzyga, kto jest kim.
 var chickens: Array[Chicken] = []
@@ -1190,6 +1192,9 @@ func rebuild_entry(building_id: String) -> Dictionary:
 	var entry: Dictionary
 	if ruin_of(building_id) == "damaged" and level > 0:
 		entry = (ups[mini(level, ups.size()) - 1] as Dictionary).duplicate()
+		# 14.7.1 (OP3, wlasciciel 10.12): naprawa po ugaszeniu 12x szybciej
+		# niz budowa tego poziomu; cena bez zmian.
+		entry["build_seconds"] = float(entry.get("build_seconds", 0.0)) / REBUILD_SPEEDUP
 	else:
 		var first: Dictionary = ups[0]
 		var cfg: Dictionary = GameData.balance().get("incubator", {}) if building_id == "incubator" \

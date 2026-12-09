@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="112" viewBox="0 0 210 112">
+  <!-- KLATKA LOTU. Druga klatka susa: zadnie nogi wyrzucone w tyl, przednie
+       wyciagniete w przod, cien mniejszy, bo zwierzak jest w powietrzu.
+       Scena przelacza ta teksture ze zwykla w rytm skoku — dzieki temu
+       lapy pracuja, a zwierzak nie sunie jak sanie. Zmieniajac sylwetke
+       w pliku podstawowym, popraw tez te klatke. -->
+  <!-- Kundel podworzowy, zwrocony w prawo. Ten sam styl co lis i kury:
+       gruby jasny kontur, gradienty, zadnych filtrow SVG. Sylwetka celowo
+       inna niz lisia — krepszy tulow, klapniete ucho, zadarty ogon
+       i obroza, zeby na pierwszy rzut oka bylo widac, ze to swoj. -->
+  <defs>
+    <radialGradient id="dgBody" cx="92" cy="58" r="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6CB98"/>
+      <stop offset="0.6" stop-color="#CDA971"/>
+      <stop offset="1" stop-color="#A8864F"/>
+    </radialGradient>
+    <radialGradient id="dgHead" cx="166" cy="48" r="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#EBD3A6"/>
+      <stop offset="1" stop-color="#CDA971"/>
+    </radialGradient>
+  </defs>
+
+  <g stroke="#6E5240" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="104" cy="106" rx="52" ry="5" fill="#6B8F4E" fill-opacity="0.16" stroke="none"/>
+
+    <!-- ogon zadarty do gory, zakrecony -->
+    <path d="M54 66Q40 78 58 94Q64 88 60 80Q60 74 64 70Z" fill="#CDA971"/>
+
+    <!-- nogi -->
+    <path d="M66 78l-24 12M86 82l-18 14" stroke="#A8864F" stroke-width="10"/>
+    <path d="M132 82l20 10M152 78l26 7" stroke="#CDA971" stroke-width="10"/>
+
+    <!-- tulow krepy -->
+    <ellipse cx="106" cy="64" rx="56" ry="19" fill="url(#dgBody)"/>
+    <path d="M52 74Q104 88 158 72Q106 82 52 74Z" fill="#FBF3E4" stroke="none"/>
+
+    <!-- lata na boku, zeby byl wyraznie kundlem -->
+    <path d="M80 48q16-8 26 4q-12 12-26 6Z" fill="#B08A55" stroke="none"/>
+
+    <!-- glowa -->
+    <ellipse cx="168" cy="50" rx="27" ry="25" fill="url(#dgHead)"/>
+    <!-- jedno ucho klapniete, drugie postawione -->
+    <path d="M156 34q-18-4-24 6q8 8 22 4Z" fill="#A8864F"/>
+    <path d="M178 30q14-8 24-2q-8 8-22 6Z" fill="#A8864F"/>
+
+    <!-- pysk -->
+    <path d="M172 48q28 2 32 12q-7 12-32 9q-8-11 0-21Z" fill="#FBF3E4"/>
+    <ellipse cx="205" cy="57" rx="6" ry="5" fill="#4A3324" stroke="none"/>
+
+    <!-- oko, czujne -->
+    <circle cx="176" cy="43" r="7" fill="#FFFFFF" stroke="#6E5240" stroke-width="2"/>
+    <circle cx="177" cy="44" r="4.2" fill="#4A3324" stroke="none"/>
+    <path d="M168 33q8-5 15 1" fill="none" stroke="#6E5240" stroke-width="2.5"/>
+
+    <!-- obroza -->
+    <path d="M146 58q8 12 20 14" fill="none" stroke="#3E7CB1" stroke-width="8"/>
+    <circle cx="156" cy="70" r="4.5" fill="#F2C14E" stroke="#6E5240" stroke-width="2"/>
+  </g>
+</svg>

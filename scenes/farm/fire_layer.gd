@@ -171,26 +171,38 @@ func _draw_smoke(base: Vector2, height: float, alpha: float, puffs: int) -> void
 		draw_circle(Vector2(x, y), r, Color(shade, shade, shade, alpha * (1.0 - cycle)))
 
 
-## Woz strazacki: w drodze wjezdza z boku planszy, potem stoi i leje wode.
-func _draw_truck_for(id: String, base: Vector2, width: float, height: float, side: int, phase: String) -> void:
-	var park := base + Vector2(float(side) * (width * 0.5 + 130.0), 40.0)
+## Woz strazacki: wjezdza z boku planszy (od strony budynku) i staje na
+## SRODKU WYBIEGU (14.7.1, WS1 - przy krawedzi bywal zasloniety), stamtad
+## leje wode na plonacy budynek.
+func _draw_truck_for(id: String, base: Vector2, _width: float, height: float, _side: int, phase: String) -> void:
+	var park := truck_park()
+	var from_left := base.x < park.x
 	var pos := park
 	if phase == "truck":
 		var f: Array = Game.state.fires[id]
 		var total := maxf(1.0, float(f[3]) if f.size() >= 4 else 1.0)
 		var p := clampf(1.0 - float(f[1]) / total, 0.0, 1.0)
-		var start := Vector2(1300.0 if side > 0 else -220.0, park.y)
+		var start := Vector2(-220.0 if from_left else 1300.0, park.y)
 		pos = start.lerp(park, p)
-	_draw_truck(pos, -side)
+	# Kabina w strone jazdy.
+	_draw_truck(pos, 1 if from_left else -1)
 	if phase == "water":
 		# Strumien wody z dzialka na dachu do ognia.
-		var nozzle := pos + Vector2(-float(side) * 60.0, -120.0)
+		var toward := signf(base.x - pos.x) if absf(base.x - pos.x) > 1.0 else 0.0
+		var nozzle := pos + Vector2(toward * 60.0, -120.0)
 		var target := base + Vector2(0, -height * 0.55)
-		for i in 14:
-			var k := fmod(_t * 1.6 + float(i) / 14.0, 1.0)
-			var point := nozzle.lerp(target, k) + Vector2(0, -sin(k * PI) * 120.0)
+		var arc := 120.0 + absf(target.y - nozzle.y) * 0.15
+		for i in 18:
+			var k := fmod(_t * 1.4 + float(i) / 18.0, 1.0)
+			var point := nozzle.lerp(target, k) + Vector2(0, -sin(k * PI) * arc)
 			draw_circle(point, 9.0 + 5.0 * k, Color(0.45, 0.75, 1.0, 0.85))
 		draw_circle(target, 36.0, Color(0.85, 0.95, 1.0, 0.35))
+
+
+## Miejsce postoju wozu: srodek wybiegu dla kur (na kolach).
+func truck_park() -> Vector2:
+	var run := Simulation.run_area()
+	return run.get_center() + Vector2(0, 60)
 
 
 ## Czerwony woz z drabina i migajacym kogutem. `facing` +1 = kabina z prawej.

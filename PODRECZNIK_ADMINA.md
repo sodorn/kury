@@ -64,7 +64,8 @@ w nocy — wszystkie kury (w dzień nic), magazyn — cała pasza i jaja,
 inkubator — jaja i pisklęta. Czerwony przycisk „998” obok budynku (i w jego
 panelu) wzywa straż: dojazd 1-5 min, gaszenie 1-5 min (losowo). Zdążyli —
 budynek stoi, ale nie działa do „Odbuduj po pożarze” (cena i czas rozbudowy
-do posiadanego poziomu). Nie zdążyli — spłonął: poziom 1, „Zbuduj na nowo”
+do posiadanego poziomu; od 14.7.1 czas 12× krótszy i odbudowę wolno zacząć
+także w nocy). Wóz staje na środku wybiegu (14.7.1). Nie zdążyli — spłonął: poziom 1, „Zbuduj na nowo”
 3× taniej i 3× szybciej niż rozbudowa do poziomu 2. Niedziałający budynek:
 kurnik nie chroni w nocy przed lisem i nie przyjmuje nowych ptaków, magazyn
 nie przyjmuje jaj (przepadają) i trzyma paszę tylko jak poziom 1 (400 kg),
