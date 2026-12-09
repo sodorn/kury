@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.5.1 * format zapisu w wersji 13 * Godot 4.7.2
+gra w wersji 14.6.0 * format zapisu w wersji 13 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -295,7 +295,7 @@ magazynie. Magazyn ma limit (FarmState.egg_capacity): jajo, ktore sie nie
 miesci, przepada. FarmState.add_egg zwraca, ile faktycznie weszlo.
 
 Gnicie: FarmState.egg_ages trzyma wiek jaj kazdej rasy (ZEGAR). Jajo starsze
-niz economy.egg_spoil_hours (0.4167 h) znika. Sklep sprzedaje partiami po
+niz economy.egg_spoil_hours (4.1667 h) znika. Sklep sprzedaje partiami po
 economy.egg_sale_lot (100) - FarmState.oldest_eggs wybiera NAJSTARSZE jaja
 ze wszystkich ras, bo te zgnija najpierw.
 
@@ -322,9 +322,9 @@ Magazyn ceny NIE zmienia (od 12.26). W tekstach gry nie ma slow "rabat" ani
   zuzycie na sekunde GRY = (dorosle + pisklęta * chick_feed_multiplier)
                            * feed_per_hen_minute / 60
   brak paszy:
-    przez grace_minutes (0.9375 min GRY = 0.94 min zegara) nic sie nie dzieje
+    przez grace_minutes (120.0 min GRY = 120.0 min zegara) nic sie nie dzieje
     potem co  death_interval_seconds / max(1, stado / reference_hens)
-             = 15.625 s GRY / max(1, stado / 10)   pada jedna losowa kura
+             = 2000.0 s GRY / max(1, stado / 10)   pada jedna losowa kura
 ```
 
 Bez paszy stoi tez inkubator i odchow - inaczej stado odnawialoby sie
@@ -362,7 +362,7 @@ loss_budget - po powrocie gracza ognisko rusza dalej.
 ```
    [BRAK LISA]
        |  co klatke: fox_roll_timer += krok (ZEGAR)
-       |  karencja 6.25 min ZEGARA i stado >= 5, inaczej czekaj
+       |  karencja 18.75 min ZEGARA i stado >= 5, inaczej czekaj
        |  odstep = roll_minutes (1440.0 min), w grze i w tle
        |           * hand_return_factor (0.1), gdy ostatni lis przegoniony
        |             PALCEM i ferma nie ma ani psa, ani plotu
@@ -415,7 +415,7 @@ stary plot.
   +======+============+=========+========+=========+
   | poz. |       cena | rzut co | szansa | zagryza |
   +======+============+=========+========+=========+
-  |    1 |    80.0 zl |   9.0 s |    30% |      0% |
+  |    1 |    50.0 zl |   9.0 s |    30% |      0% |
   |    2 |   300.0 zl |   6.0 s |    40% |      0% |
   |    3 |   800.0 zl |   4.0 s |    55% |      0% |
   |    4 |  7000.0 zl |   2.0 s |    75% |    100% |
@@ -640,7 +640,7 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: Game.sell_eggs, Game.egg_sale_lot
 
   economy.feed_per_hen_minute
-      = 0.0384 [kg / min GRY]
+      = 0.0068 [kg / min GRY]
       Ile paszy zjada jeden dorosly ptak (kura albo kogut) na minute GRY. Na
       godzine zegara: wartosc * 60 * scale.
       uzycie: FarmState.feed_per_minute, Simulation._step
@@ -651,7 +651,7 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: FarmState.feed_per_minute
 
   economy.egg_spoil_hours
-      = 0.4167 [h ZEGARA]
+      = 4.1667 [h ZEGARA]
       Po tylu godzinach niesprzedane jajo w magazynie gnije i znika. 0 wylacza
       gnicie. Wiek jaj trzyma FarmState.egg_ages.
       uzycie: Simulation._advance_egg_spoilage, FarmState.age_eggs
@@ -753,20 +753,20 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: Simulation._advance_hunger
 
   hunger.grace_minutes
-      = 0.9375 [min GRY]
+      = 120.0 [min GRY]
       Po skonczeniu paszy przez tyle minut nic sie nie dzieje. Potem zaczynaja
       padac kury.
       uzycie: Simulation._advance_hunger
 
   hunger.death_interval_seconds
-      = 15.625 [s GRY]
+      = 2000.0 [s GRY]
       Odstep miedzy kolejnymi padnieciami z glodu przy stadzie o wielkosci
       reference_hens. Wieksze stado pada proporcjonalnie szybciej: odstep = ta
       liczba / max(1, stado / reference_hens).
       uzycie: Simulation._advance_hunger
 
   hunger.corpse_seconds
-      = 86400.0 [s ZEGARA]
+      = 43200.0 [s ZEGARA]
       13.8.0 (A6): jak dlugo zwloki (z glodu, choroby, lisa) leza na wybiegu -
       czas zegara, bez tempa (czas.json psucie.zwloki_leza_na_zegarku, doba).
       Lopata (Game.bury_corpses) chowa wszystkie.
@@ -1092,18 +1092,18 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: Simulation._advance_fox
 
   fox.grace_minutes
-      = 6.25 [min ZEGARA]
+      = 18.75 [min ZEGARA]
       Przez tyle minut od zalozenia fermy lis nie przychodzi.
       uzycie: Simulation._advance_fox
 
   fox.lurk_comeback_min_minutes
-      = 0.4167 [min]
+      = 1.25 [min]
       Lis wygoniony z krzakow wraca NA PEWNO (bez kostki) po losowym czasie
       min..max minut zegara.
       uzycie: Game.poke_lurking_fox, Simulation._advance_fox
 
   fox.lurk_comeback_max_minutes
-      = 1.25 [min]
+      = 3.75 [min]
       Najdluzszy czas powrotu lisa wygonionego z krzakow.
       uzycie: Game.poke_lurking_fox
 ```
@@ -1180,6 +1180,12 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
   kurnik[].miejsc   [szt.]
       Dorosle ptaki (kury i koguty), ktore mieszcza sie w kurniku.
       uzycie: FarmState.coop_capacity
+
+  magazyn[].pasza_kg   [kg]
+      14.6.0 (PA1): najwiecej paszy w magazynie = miejsca kurnika tego samego
+      poziomu x 20 kg (zapas na 3-4 dni pelnego kurnika). Ponad limit nie da
+      sie dokupic.
+      uzycie: FarmState.feed_capacity, Game.buy_feed
 
   magazyn[].poziom   [nr]
       Numer poziomu, 0 = start.
@@ -1347,76 +1353,75 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
 ```
   KURNIK:
     0. budka z palet po dziadku - 20 miejsc, 0 zl, 0.0 min
-    1. szopa kryta papą z dobudówką z desek - 35 miejsc, 300 zl, 5.0 min
-    2. stary kamper bez kół przerobiony na kurnik - 55 miejsc, 900 zl, 15.0
+    1. szopa kryta papą z dobudówką z desek - 35 miejsc, 150 zl, 5.0 min
+    2. stary kamper bez kół przerobiony na kurnik - 55 miejsc, 450 zl, 24.0
     min
-    3. ocieplony garaż blaszany 4×6 m - 80 miejsc, 2500 zl, 30.0 min
-    4. kurnik z płyty warstwowej 5×6 m - 110 miejsc, 7000 zl, 60.0 min
+    3. ocieplony garaż blaszany 4×6 m - 80 miejsc, 2500 zl, 72.0 min
+    4. kurnik z płyty warstwowej 5×6 m - 110 miejsc, 7000 zl, 192.0 min
     5. murowany kurnik 5×7 m stawiany ze szwagrem - 150 miejsc, 20000 zl,
-    180.0 min
-    6. murowany kurnik 8×8 m z wybiegiem - 200 miejsc, 55000 zl, 360.0 min
-    7. kurnik 10×10 m z automatycznym karmieniem - 270 miejsc, 150000 zl,
     720.0 min
+    6. murowany kurnik 8×8 m z wybiegiem - 200 miejsc, 55000 zl, 1440.0 min
+    7. kurnik 10×10 m z automatycznym karmieniem - 270 miejsc, 150000 zl,
+    2880.0 min
     8. nowoczesny kurnik 12×12 m z wolierą i wentylacją - 360 miejsc, 420000
-    zl, 1440.0 min
+    zl, 5760.0 min
     9. kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska - 500 miejsc,
-    1200000 zl, 2880.0 min
+    1200000 zl, 11520.0 min
 
   MAGAZYN:
     0. lodówka w piwnicy - 200 jaj, 0 zl, 0.0 min
-    1. zardzewiały Żuk bez kół - 1000 jaj, 200 zl, 5.0 min
-    2. garaż blaszany 3×5 m - 3000 jaj, 700 zl, 15.0 min
-    3. kontener z regałami - 10000 jaj, 2000 zl, 30.0 min
-    4. kontener-chłodnia i silos na paszę - 25000 jaj, 6000 zl, 60.0 min
+    1. zardzewiały Żuk bez kół - 1000 jaj, 100 zl, 5.0 min
+    2. garaż blaszany 3×5 m - 3000 jaj, 420 zl, 24.0 min
+    3. kontener z regałami - 10000 jaj, 2000 zl, 72.0 min
+    4. kontener-chłodnia i silos na paszę - 25000 jaj, 6000 zl, 192.0 min
     5. magazyn z płyty warstwowej 8×10 m i silos 10 t - 60000 jaj, 18000 zl,
-    180.0 min
-    6. hala stalowa 12×15 m z chłodnią - 150000 jaj, 55000 zl, 360.0 min
-    7. hala 20×20 m z chłodnią i silosami 2×30 t - 350000 jaj, 160000 zl,
     720.0 min
+    6. hala stalowa 12×15 m z chłodnią - 150000 jaj, 55000 zl, 1440.0 min
+    7. hala 20×20 m z chłodnią i silosami 2×30 t - 350000 jaj, 160000 zl,
+    2880.0 min
     8. centrum logistyczne 800 m² z sortownią jaj - 800000 jaj, 480000 zl,
-    1440.0 min
+    5760.0 min
     9. jajeczny pałac: hala 1500 m², silosy 2×150 t i waga - 2000000 jaj,
-    1400000 zl, 2880.0 min
+    1400000 zl, 11520.0 min
 
   INKUBATOR:
     0. pudło ze styropianu z żarówką po babci - 9 jaj, 0 zl, 0.0 min
-    1. inkubator na 18 jaj z obracaniem - 18 jaj, 150 zl, 3.0 min
-    2. inkubator na 30 jaj z wyświetlaczem - 30 jaj, 350 zl, 6.0 min
-    3. inkubator na 48 jaj z automatycznym nawilżaniem - 48 jaj, 800 zl, 12.0
+    1. inkubator na 18 jaj z obracaniem - 18 jaj, 90 zl, 3.0 min
+    2. inkubator na 30 jaj z wyświetlaczem - 30 jaj, 210 zl, 10.0 min
+    3. inkubator na 48 jaj z automatycznym nawilżaniem - 48 jaj, 800 zl, 29.0
     min
     4. inkubator na 72 jaja z alarmem i zasilaniem 12 V - 72 jaj, 1800 zl,
-    25.0 min
-    5. szafka lęgowa na 100 jaj z klujnikiem - 100 jaj, 4500 zl, 45.0 min
-    6. szafa lęgowa na 150 jaj z klujnikiem - 150 jaj, 10000 zl, 90.0 min
-    7. szafa lęgowa na 200 jaj z alarmem GSM - 200 jaj, 22000 zl, 180.0 min
+    80.0 min
+    5. szafka lęgowa na 100 jaj z klujnikiem - 100 jaj, 4500 zl, 180.0 min
+    6. szafa lęgowa na 150 jaj z klujnikiem - 150 jaj, 10000 zl, 360.0 min
+    7. szafa lęgowa na 200 jaj z alarmem GSM - 200 jaj, 22000 zl, 720.0 min
     8. wylęgarnia na 270 jaj z agregatem prądotwórczym - 270 jaj, 50000 zl,
-    360.0 min
+    1440.0 min
     9. profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat - 360
-    jaj, 110000 zl, 720.0 min
+    jaj, 110000 zl, 2880.0 min
 
   PLOT:
     0. płotek z palet od szwagra - 0 zl, lis zawraca w 10%, 0.0 min
-    1. płot z trzech desek i dobrych chęci - 100 zl, lis zawraca w 20%, 2.5
-    min
-    2. siatka na kury rozpięta na kijach od szczotki - 250 zl, lis zawraca w
-    30%, 7.5 min
-    3. sztachety z rozbiórki stodoły wujka - 600 zl, lis zawraca w 40%, 15.0
+    1. płot z trzech desek i dobrych chęci - 50 zl, lis zawraca w 20%, 2.5 min
+    2. siatka na kury rozpięta na kijach od szczotki - 125 zl, lis zawraca w
+    30%, 12.0 min
+    3. sztachety z rozbiórki stodoły wujka - 600 zl, lis zawraca w 40%, 36.0
     min
     4. sztachety pomalowane na zielono jak u sołtysa - 1400 zl, lis zawraca w
-    50%, 30.0 min
-    5. siatka leśna na dębowych słupkach - 3200 zl, lis zawraca w 60%, 90.0
+    50%, 96.0 min
+    5. siatka leśna na dębowych słupkach - 3200 zl, lis zawraca w 60%, 360.0
     min
     6. siatka z pastuchem na akumulator od Malucha - 7500 zl, lis zawraca w
-    70%, 180.0 min
+    70%, 720.0 min
     7. panele ogrodzeniowe na podmurówce, prosto z marketu - 18000 zl, lis
-    zawraca w 80%, 360.0 min
-    8. mur z siatką i drutem kolczastym - 45000 zl, lis zawraca w 90%, 720.0
+    zawraca w 80%, 1440.0 min
+    8. mur z siatką i drutem kolczastym - 45000 zl, lis zawraca w 90%, 2880.0
     min
     9. Fort Kurczakowo: mur, drut kolczasty i reflektory - 110000 zl, lis
-    zawraca w 95%, 1440.0 min
+    zawraca w 95%, 5760.0 min
 
   PIES:
-    1. stary głuchy kundel - 80 zl, co 9 s, przegania 30%, zagryza 0%
+    1. stary głuchy kundel - 50 zl, co 9 s, przegania 30%, zagryza 0%
     2. mały tchórzliwy kundel - 300 zl, co 6 s, przegania 40%, zagryza 0%
     3. duży agresywny kundel - 800 zl, co 4 s, przegania 55%, zagryza 0%
     4. owczarek niemiecki z rodowodem - 7000 zl, co 2 s, przegania 75%,
@@ -1515,24 +1520,24 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
   +=============+======+======+======+=======+=======+=======+=======+=====+
   | id          | cena | sprz | jajo | j/rok | j.min | wyl.h | ros.h | lvl |
   +=============+======+======+======+=======+=======+=======+=======+=====+
-  | leghorn     |   35 |   24 |  0.7 |   280 |   2.0 |   0.5 |   3.3 |   0 |
-  | rhode       |   45 |   31 |  0.8 |   249 |   2.3 |   0.5 |   3.6 |   0 |
-  | szabo       |   70 |   49 |  2.6 |    75 |   7.6 |   0.5 |   4.4 |   0 |
-  | nagoszyja   |   90 |   63 |  5.8 |   181 |   3.2 |   0.5 |   4.0 |   1 |
-  | marans      |  120 |   84 |  5.8 |   181 |   3.2 |   0.5 |   4.4 |   1 |
-  | araukana    |  150 |  105 |  5.9 |   200 |   2.9 |   0.5 |   4.4 |   2 |
-  | jedwabista  |  180 |  126 |   12 |   100 |   5.7 |   0.5 |   6.6 |   2 |
-  | serama      |  220 |  154 |   11 |   120 |   4.8 |   0.5 |   3.6 |   3 |
-  | brahma      |  250 |  175 |  8.5 |   149 |   3.8 |   0.5 |   5.1 |   3 |
-  | czubatka    |  280 |  196 |   15 |   100 |   5.7 |   0.5 |   4.4 |   4 |
-  | pavlovskaya |  400 |  280 |   19 |    75 |   7.6 |   0.5 |   4.7 |   4 |
-  | feniks      |  500 |  350 |   20 |    75 |   7.6 |   0.5 |   4.7 |   5 |
-  | deathlayer  |  600 |  420 |  6.7 |   224 |   2.5 |   0.5 |   4.0 |   5 |
-  | sultanka    |  800 |  560 |   19 |   100 |   5.7 |   0.5 |   4.7 |   6 |
-  | onagadori   | 1500 | 1050 |   39 |    70 |   8.2 |   0.5 |   4.7 |   7 |
-  | dongtao     | 2500 | 1750 |   58 |    60 |   9.5 |   0.5 |   5.5 |   8 |
-  | cemani      | 4000 | 2800 |   93 |    80 |   7.1 |   0.5 |   4.7 |   9 |
-  | sebright    | 5500 | 3850 |  170 |    60 |   9.5 |   0.5 |   4.0 |   9 |
+  | leghorn     |   35 |   24 |  0.7 |   280 |   2.0 |   0.5 |   2.8 |   0 |
+  | rhode       |   45 |   31 |  0.8 |   249 |   2.3 |   0.5 |   3.1 |   0 |
+  | szabo       |   70 |   49 |  2.6 |    75 |   7.6 |   0.5 |   3.7 |   0 |
+  | nagoszyja   |   90 |   63 |  5.8 |   181 |   3.2 |   0.5 |   3.4 |   1 |
+  | marans      |  120 |   84 |  5.8 |   181 |   3.2 |   0.5 |   3.7 |   1 |
+  | araukana    |  150 |  105 |  5.9 |   200 |   2.9 |   0.5 |   3.7 |   2 |
+  | jedwabista  |  180 |  126 |   12 |   100 |   5.7 |   0.5 |   5.6 |   2 |
+  | serama      |  220 |  154 |   11 |   120 |   4.8 |   0.5 |   3.1 |   3 |
+  | brahma      |  250 |  175 |  8.5 |   149 |   3.8 |   0.5 |   4.3 |   3 |
+  | czubatka    |  280 |  196 |   15 |   100 |   5.7 |   0.5 |   3.7 |   4 |
+  | pavlovskaya |  400 |  280 |   19 |    75 |   7.6 |   0.5 |   4.0 |   4 |
+  | feniks      |  500 |  350 |   20 |    75 |   7.6 |   0.5 |   4.0 |   5 |
+  | deathlayer  |  600 |  420 |  6.7 |   224 |   2.5 |   0.5 |   3.4 |   5 |
+  | sultanka    |  800 |  560 |   19 |   100 |   5.7 |   0.5 |   4.0 |   6 |
+  | onagadori   | 1500 | 1050 |   39 |    70 |   8.2 |   0.5 |   4.0 |   7 |
+  | dongtao     | 2500 | 1750 |   58 |    60 |   9.5 |   0.5 |   4.6 |   8 |
+  | cemani      | 4000 | 2800 |   93 |    80 |   7.1 |   0.5 |   4.0 |   9 |
+  | sebright    | 5500 | 3850 |  170 |    60 |   9.5 |   0.4 |   3.4 |   9 |
   +-------------+------+------+------+-------+-------+-------+-------+-----+
 ```
 
@@ -2155,4 +2160,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.5.1.
+Koniec dokumentu - wygenerowano z wersji 14.6.0.

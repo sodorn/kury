@@ -28,6 +28,8 @@ Na dole ekranu nie ma już paska przycisków. Od 14.2.0 panel ma trzy części:
 - 14.5.0: „Urodziny tutaj” (LOKALNIE) i „Urodziny na fermę…” (INNA FERMA) –
   dekoracje i paczka z 35 kurami i kogutem Sebright; GLOBALNIE przełącznik
   „Sebright w sklepie”. „Przerwa techniczna” = blokada logowania + stop czasu.
+- 14.6.0: „Zakończ urodziny na fermie…” (INNA FERMA) i „Wyłącz wszystkie
+  eventy” (GLOBALNIE). Ponowne urodziny nie dają drugiej paczki.
 - **INNA FERMA** (niebieskie) — jedna ferma WYBRANA Z LISTY, potem Tak /
   Anuluj: Lis na fermę…, Zaraza na fermę…, Przelew na fermę… (z polem
   „Tytułem”), Urok na fermę… (działa zawsze i przebija szczepienie), Reset

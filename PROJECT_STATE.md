@@ -6,6 +6,9 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.6.0** (9.12.2026, zapis v13): komunikaty na dole w kolejce,
+  poprawki Osiągnięć i sklepu, koniec urodzin (fermy / wszystkie), domyślne
+  tempo = ustawienia admina, łatwiejszy start, limit paszy w magazynie.
 - Wersja **14.5.1** (6.12.2026, hotfix): budowa płotu nie znika przy wczytaniu,
   nazwa „Płot” w kronice.
 - Wersja **14.5.0** (3.12.2026, zapis v13): event urodzinowy (dekoracje, paczka z

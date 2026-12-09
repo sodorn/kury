@@ -167,6 +167,8 @@ func _build_admin_sheet() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_PIN_RESET_TITLE", "ADMIN_PIN_RESET_ASK", Game.admin_reset_pin])],
 		["Message", "ADMIN_BTN_MESSAGE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_MESSAGE_TITLE", "_ask_message"])],
 		["BirthdayElsewhere", "ADMIN_BTN_BIRTHDAY", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_BIRTHDAY_TITLE", "_ask_birthday"])],
+		["BirthdayEnd", "ADMIN_BTN_BIRTHDAY_END", func() -> void:
+			_hud_dialog("_pick_and_confirm", ["ADMIN_PICK_BIRTHDAY_END_TITLE", "ADMIN_BIRTHDAY_END_ASK", Game.admin_birthday_end_elsewhere])],
 	])
 
 	_admin_header("ADMIN_GLOBAL_HEADER", "ADMIN_GLOBAL_NOTE")
@@ -191,6 +193,7 @@ func _build_admin_sheet() -> void:
 		["AllFox", "ADMIN_ALL_FOX", func() -> void: _ask_global_action("ADMIN_ALL_FOX", func() -> void: Game.admin_global_action("lis"))],
 		["AllPlague", "ADMIN_ALL_PLAGUE", func() -> void: _ask_global_action("ADMIN_ALL_PLAGUE", func() -> void: Game.admin_global_action("zaraza"))],
 		["AllMessage", "ADMIN_ALL_MESSAGE", func() -> void: _hud_dialog("_ask_message", [])],
+		["AllEventsOff", "ADMIN_ALL_EVENTS_OFF", func() -> void: _ask_global_action("ADMIN_ALL_EVENTS_OFF", func() -> void: Game.admin_all_events_off())],
 	])
 	# 14.2.0 (KL1, GO1): przelaczniki calej gry - dzialaja OD RAZU (Tak / Anuluj).
 	for key: String in Czas.SWITCH_DEFAULTS:

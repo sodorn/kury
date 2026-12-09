@@ -56,6 +56,9 @@ var egg_mode: String = ""
 var birthday_on: bool = false
 var birthday_opened: bool = false
 var birthday_name: String = ""
+## 14.6.0 (EV1): kiedy urodziny wlaczono (unix) - "Wylacz wszystkie eventy"
+## wylacza tylko te wlaczone przed kliknieciem.
+var birthday_since: float = 0.0
 
 ## Cale stado: kury i koguty razem. `Chicken.is_rooster` rozstrzyga, kto jest kim.
 var chickens: Array[Chicken] = []
@@ -764,6 +767,22 @@ func feed_per_day() -> float:
 ## Ile kg paszy stado zjada na GODZINE zegara przy obecnym tempie (dzien).
 func feed_per_real_hour() -> float:
 	return feed_per_day() * Czas.factor("pasza") / 24.0
+
+
+## 14.6.0 (PA1): najwiecej paszy w magazynie (kg) przy obecnym poziomie
+## magazynu; 0 = bez limitu (stare dane).
+func feed_capacity() -> float:
+	var store: Dictionary = GameData.balance().get("buildings", {}).get("storage", {})
+	var upgrade := current_building_upgrade("storage")
+	if upgrade.is_empty():
+		return float(store.get("feed_capacity", 0.0))
+	return float(upgrade.get("feed_capacity", store.get("feed_capacity", 0.0)))
+
+
+## Ile kg paszy jeszcze sie zmiesci (INF przy braku limitu).
+func feed_room() -> float:
+	var cap := feed_capacity()
+	return INF if cap <= 0.0 else maxf(0.0, cap - feed)
 
 
 ## Mnoznik predkosci inkubatora. Kury jedwabiste slyna z tego, ze chetnie

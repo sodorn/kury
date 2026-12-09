@@ -11,7 +11,7 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "14.5.1"
+const VERSION := "14.6.0"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
@@ -101,7 +101,10 @@ static func apply_czas(bal: Dictionary, breeds_list: Array, cfg: Dictionary) -> 
 		breed["grow_seconds"] = _need(entry, "dojrzewanie", "rasy.%s" % id, problems)
 	var pasza: Dictionary = cfg.get("pasza", {})
 	var economy: Dictionary = bal.get_or_add("economy", {})
-	economy["feed_per_hen_day"] = maxf(0.0, float(pasza.get("kura_dziennie_kg", 0.12)))
+	# 14.6.0 (PA1): mnoznik_zuzycia - kura je wiecej niz w naturze, zeby pelny
+	# kurnik zjadal pelny magazyn tego samego poziomu w 3-4 dni zegara.
+	economy["feed_per_hen_day"] = maxf(0.0, float(pasza.get("kura_dziennie_kg", 0.12))
+			* maxf(0.0, float(pasza.get("mnoznik_zuzycia", 1.0))))
 	economy["chick_feed_multiplier"] = maxf(0.0, float(pasza.get("piskle_czesc_porcji", 0.5)))
 	var hunger: Dictionary = bal.get_or_add("hunger", {})
 	hunger["grace_seconds"] = _need(pasza, "glod_karencja", "pasza", problems)
@@ -178,6 +181,8 @@ static func apply_upgrades(bal: Dictionary, file: Dictionary) -> Array[String]:
 		var cfg: Dictionary = buildings.get_or_add("storage", {})
 		cfg["name"] = String(store[0].get("nazwa", ""))
 		cfg["egg_capacity"] = int(store[0].get("jaj", 200))
+		# 14.6.0 (PA1): limit paszy w magazynie (kg); 0 = bez limitu.
+		cfg["feed_capacity"] = float(store[0].get("pasza_kg", 0))
 		# Pasza (wlasciciel 25.11): cena za kg zalezy od WIELKOSCI opakowania
 		# (znizka_proc), a nie od magazynu.
 		var base_kg := float(file.get("pasza_zl_kg", 2.0))
@@ -196,7 +201,8 @@ static func apply_upgrades(bal: Dictionary, file: Dictionary) -> Array[String]:
 		economy["feed_pack_size"] = float(options[0]["size"])
 		economy["feed_pack_price"] = float(options[0]["size"]) * float(options[0]["per_kg"])
 		cfg["upgrades"] = store.slice(1).map(func(lv: Dictionary) -> Dictionary:
-			return _common(lv).merged({"egg_capacity": int(lv.get("jaj", 0))}))
+			return _common(lv).merged({"egg_capacity": int(lv.get("jaj", 0)),
+					"feed_capacity": float(lv.get("pasza_kg", 0))}))
 
 	var incu: Array = _levels(file, "inkubator", 0, problems)
 	if not incu.is_empty():

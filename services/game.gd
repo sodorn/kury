@@ -574,6 +574,30 @@ func admin_birthday_elsewhere(code: String, name: String = "") -> void:
 	Cloud.send_order("urodziny", code, {"admin": true, "imie": name.strip_edges().left(30)})
 
 
+## 14.6.0 (UR2): koniec urodzin na innej fermie (kury z prezentu zostaja).
+func admin_birthday_end_elsewhere(code: String) -> void:
+	if not is_admin():
+		return
+	code = code.strip_edges()
+	if code == Cloud.player_id:
+		birthday_set(false)
+		return
+	if code.length() != Cloud.CODE_LENGTH or not code.is_valid_int():
+		Events.notice.emit(tr("HINT_ADMIN_FOX_BAD_CODE"))
+		return
+	Cloud.send_order("koniec_urodzin", code, {"admin": true})
+
+
+## 14.6.0 (EV1): "Wylacz wszystkie eventy" - na wszystkich fermach wylacza
+## eventy wlaczone przed kliknieciem (teraz: urodziny). Takze na fermach,
+## na ktorych nikt nie gra - przy najblizszym wejsciu (bez limitu wieku).
+func admin_all_events_off() -> void:
+	if not is_admin():
+		return
+	birthday_set(false)
+	admin_global_action("koniec_eventow")
+
+
 func _admin_order(kind: String, code: String) -> void:
 	if not is_admin():
 		return
@@ -603,7 +627,7 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 	# 14.4.0 (LK1): zapis PIN-u to tez "rozkaz" - ma wlasne komunikaty
 	# (HINT_PIN_SET / HINT_PIN_REMOVED), wiec tu nie mowimy nic (wczesniej
 	# wypadal domyslny tekst o lisie).
-	if kind not in ["lis", "zaraza", "prezent", "naprawa", "urodziny"]:
+	if kind not in ["lis", "zaraza", "prezent", "naprawa", "urodziny", "koniec_urodzin"]:
 		if not ok:
 			Events.notice.emit(tr("HINT_PIN_SAVE_FAILED") % code)
 		return
@@ -621,6 +645,8 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 			key = "HINT_ADMIN_REPAIR_SENT"
 		"urodziny":
 			key = "HINT_ADMIN_BIRTHDAY_SENT"
+		"koniec_urodzin":
+			key = "HINT_ADMIN_BIRTHDAY_END_SENT"
 	Events.notice.emit(tr(key) % code)
 
 
@@ -806,6 +832,12 @@ func _run_global_actions() -> void:
 			_summon_fox()
 		elif kind == "zaraza" and not state.outbreak_on and not state.chickens.is_empty():
 			_summon_outbreak(true)
+	# 14.6.0 (EV1): wylacz wszystkie eventy wlaczone przed kliknieciem admina.
+	var ev_at := float(Czas.global_actions.get("koniec_eventow", 0.0))
+	if ev_at > float(state.global_done.get("koniec_eventow", 0.0)) + 1.0:
+		state.global_done["koniec_eventow"] = ev_at
+		if state.birthday_on and state.birthday_since < ev_at:
+			birthday_set(false)
 	# 14.3.0 (WD1): wiadomosc admina do wszystkich ferm - kazda ferma raz.
 	var msg: Variant = Czas.global_actions.get("wiadomosc", {})
 	if msg is Dictionary:
@@ -827,14 +859,22 @@ const BIRTHDAY_HENS := 35
 const BIRTHDAY_ROOSTERS := 1
 
 
-func birthday_set(on: bool, name: String = "") -> void:
+## 14.6.0 (UR2): ponowne wlaczenie NIE daje drugiej paczki - chyba ze
+## reset_gift (tylko "Urodziny tutaj" admina, do podgladu na wlasnej fermie).
+func birthday_set(on: bool, name: String = "", reset_gift: bool = false) -> void:
 	if state == null:
 		return
+	var was_on := state.birthday_on
 	state.birthday_on = on
 	if on:
-		state.birthday_opened = false
+		if reset_gift:
+			state.birthday_opened = false
 		state.birthday_name = name.strip_edges().left(30)
-		journal(tr("JOURNAL_BIRTHDAY_ON"))
+		state.birthday_since = Time.get_unix_time_from_system()
+		if not was_on:
+			journal(tr("JOURNAL_BIRTHDAY_ON") if not state.birthday_opened else tr("JOURNAL_BIRTHDAY_ON_AGAIN"))
+	elif was_on:
+		journal(tr("JOURNAL_BIRTHDAY_OFF"), -1.0, false)
 	save()
 	Events.birthday_changed.emit()
 
@@ -885,7 +925,7 @@ func listed_breeds() -> Array:
 func admin_birthday_here() -> void:
 	if not is_admin() or state == null:
 		return
-	birthday_set(not state.birthday_on)
+	birthday_set(not state.birthday_on, "", true)
 	Events.notice.emit(tr("HINT_BIRTHDAY_ON" if state.birthday_on else "HINT_BIRTHDAY_OFF"))
 
 
@@ -1362,6 +1402,9 @@ func _on_order(kind: String, sent_at: float, payload: Dictionary = {}) -> void:
 		"urodziny":
 			if _take_order(kind, sent_at):
 				birthday_set(true, str(payload.get("imie", "")))
+		"koniec_urodzin":
+			if _take_order(kind, sent_at):
+				birthday_set(false)
 
 
 ## Prezent i naprawa waza 7 dni, kazdy dziala raz (state.orders_done).
@@ -2023,6 +2066,10 @@ func buy_feed(option: int = 0, packs: int = 1) -> bool:
 	packs = maxi(1, packs)
 	var price := float(pack["price"]) * packs
 	if state.money < price:
+		return false
+	# 14.6.0 (PA1): limit paszy w magazynie - nie da sie gromadzic na miesiace.
+	if float(pack["size"]) * packs > state.feed_room() + 0.001:
+		Events.notice.emit(tr("HINT_FEED_FULL") % NumberFormat.weight(state.feed_capacity()))
 		return false
 	state.money -= price
 	state.feed += float(pack["size"]) * packs
