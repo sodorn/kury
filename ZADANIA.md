@@ -570,6 +570,12 @@ WS1. [P2] (właściciel 9.12, 23:57) WÓZ STRAŻACKI ZASŁONIĘTY.
     parkować na środku wybiegu dla kur, żeby był dobrze widoczny; strumień
     wody stamtąd do płonącego budynku. Wjazd z boku planszy jak teraz.
 
+OP2. [P2] (właściciel 10.12, 00:00) ODBUDOWA PO POŻARZE TAKŻE W NOCY.
+    Wyjątek od zasady „budowy tylko za dnia”: „Odbuduj po pożarze”
+    (budynek UGASZONY) wolno zacząć też w nocy. Budynek SPALONY („Zbuduj na
+    nowo”) i zwykłe rozbudowy na kolejne poziomy - dalej tylko za dnia.
+    (Game.upgrade_block_reason: pominąć regułę nocy, gdy ruin_of == "damaged".)
+
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
