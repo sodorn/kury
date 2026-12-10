@@ -6,6 +6,7 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.8.6** (10.12.2026): choinka świąteczna z obrazka właściciela.
 - Wersja **14.8.5** (10.12.2026): Sebright na właściwym miejscu (po
   araukanie, „rzadsza”), sztywne nogi przy chodzie smoka i jednorożców.
 - Wersja **14.8.4** (10.12.2026): nowe portrety 5 ras (kura + kogut),

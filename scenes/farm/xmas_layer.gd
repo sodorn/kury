@@ -16,7 +16,9 @@ extends Node2D
 
 const RUN_TOP := 975.0
 const PARK := Vector2(330, 1330)
-const TREE_POS := Vector2(860, 1500)
+const TREE_POS := Vector2(855, 1515)
+const TREE_WIDTH := 240.0
+const TREE_TEX := preload("res://assets/sprites/world/xmas_tree.webp")
 const ARRIVE_SECONDS := 3.5
 const LEAVE_SECONDS := 3.2
 const EGG_SPOTS: Array[Vector2] = [Vector2(540, 1290), Vector2(410, 1240), Vector2(670, 1240),
@@ -525,28 +527,22 @@ func _draw_magic_egg(pos: Vector2, color: Color, size: float, kind: String = "")
 	draw_set_transform(Vector2.ZERO)
 
 
+## 14.8.6 (wlasciciel 10.12): choinka z obrazka wlasciciela (z prezentami),
+## gwiazda na czubku lekko pulsuje, po galeziach migaja swiatelka.
 func _draw_tree() -> void:
-	var p := TREE_POS
-	draw_rect(Rect2(p + Vector2(-16, -40), Vector2(32, 40)), Color("#7A4A2A"))
-	var greens := [Color("#1F7A3A"), Color("#2A9447"), Color("#36AD55")]
-	for i in 3:
-		var w := 150.0 - i * 38.0
-		var top := p.y - 40.0 - (i + 1) * 80.0 - 30.0
-		var base := p.y - 40.0 - i * 80.0
-		draw_colored_polygon(PackedVector2Array([Vector2(p.x - w / 2.0, base), Vector2(p.x + w / 2.0, base),
-				Vector2(p.x, top)]), greens[i])
-	for i in 14:
-		var row := i % 3
-		var y := p.y - 70.0 - row * 80.0 - float(i / 3) * 14.0
-		var x := p.x + sin(float(i) * 2.4) * (58.0 - row * 16.0)
-		var on := fmod(_t * 2.0 + i * 0.37, 1.0) < 0.6
-		draw_circle(Vector2(x, y), 8.0, COLORS[i % COLORS.size()] if on else COLORS[i % COLORS.size()].darkened(0.5))
-	_draw_star(Vector2(p.x, p.y - 40.0 - 3 * 80.0 - 40.0), 26.0, Color("#FFD34E"))
-	# Prezenty pod choinka.
-	draw_rect(Rect2(p + Vector2(-90, -34), Vector2(46, 34)), Color("#E63946"))
-	draw_rect(Rect2(p + Vector2(-72, -34), Vector2(10, 34)), Color("#F2C230"))
-	draw_rect(Rect2(p + Vector2(48, -28), Vector2(40, 28)), Color("#5BC0EB"))
-	draw_rect(Rect2(p + Vector2(63, -28), Vector2(10, 28)), Color("#FFFFFF"))
+	var size := Vector2(TREE_WIDTH, TREE_WIDTH * TREE_TEX.get_size().y / TREE_TEX.get_size().x)
+	var rect := Rect2(TREE_POS - Vector2(size.x / 2.0, size.y), size)
+	draw_texture_rect(TREE_TEX, rect, false)
+	var glow := 0.5 + 0.5 * sin(_t * 2.5)
+	var star := rect.position + Vector2(size.x * 0.48, size.y * 0.08)
+	draw_circle(star, size.x * 0.16, Color(1.0, 0.9, 0.5, 0.12 + 0.18 * glow))
+	for i in 12:
+		var on := fmod(_t * 1.3 + float(i) * 0.61, 1.0)
+		if on > 0.45:
+			continue
+		var p := rect.position + Vector2(size.x * (0.3 + 0.4 * fmod(float(i) * 0.37, 1.0)),
+				size.y * (0.25 + 0.5 * fmod(float(i) * 0.53, 1.0)))
+		draw_circle(p, 7.0, Color(1.0, 0.95, 0.6, 0.55 * (1.0 - on / 0.45)))
 
 
 ## Sanie z Mikolajem, paczka i 6 reniferow w parach (z prawej). `moving` =
