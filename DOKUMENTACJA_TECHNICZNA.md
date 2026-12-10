@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.7.1 * format zapisu w wersji 13 * Godot 4.7.2
+gra w wersji 14.8.0 * format zapisu w wersji 13 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -1147,6 +1147,16 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: Game.must_enter_code
 ```
 
+### balance.json -> magic
+
+```
+  magic.hatch_seconds
+      = 420.0 [s NATURY]
+      14.8.0 (SW1): jak dlugo tajemnicze jajo z paczki swiatecznej siedzi w
+      inkubatorze (czas.json swieta.wyklucie, grupa inkubacja).
+      uzycie: Simulation._advance_magic
+```
+
 ### balance.json -> fire
 
 ```
@@ -1666,6 +1676,9 @@ tego gra pokazuje stare teksty.
   farm_loaded()
   paruvex_arrived()
   birthday_changed()
+  xmas_changed()
+  xmas_gift_opened(count: int)
+  magic_hatched(kind: String)
   birthday_gift_opened(count: int)
   pin_required(code: String)
   game_over()
@@ -2192,4 +2205,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.7.1.
+Koniec dokumentu - wygenerowano z wersji 14.8.0.

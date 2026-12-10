@@ -86,6 +86,7 @@ func _run() -> void:
 	await _test_away_report()
 	await _test_birthday()
 	await _test_fire()
+	await _test_xmas()
 	await _test_game_over_screen()
 
 	SaveGame.clear()
@@ -486,7 +487,7 @@ func _test_options() -> void:
 	_check(publish.is_visible_in_tree() and publish.text == tr("OPTIONS_PUBLISH")
 			and admin_sheet.is_ancestor_of(publish), "admin: Wyslij na wszystkie fermy w panelu admina")
 	var local_grid := admin_sheet.find_child("Local", true, false) as GridContainer
-	_check(local_grid != null and local_grid.get_child_count() == 10 and admin_sheet.find_child("Other", true, false).get_child_count() == 9
+	_check(local_grid != null and local_grid.get_child_count() == 11 and admin_sheet.find_child("Other", true, false).get_child_count() == 10
 			and (local_grid.get_child(0) as Button).theme_type_variation == &"BuyButton"
 			and publish.theme_type_variation != &"" , "A12: LOKALNIE zielone, GLOBALNIE osobno")
 	_check(admin_sheet.find_child("Admin_Message", true, false) != null
@@ -2325,6 +2326,63 @@ func _test_fire() -> void:
 	Daylight.force = day_force
 	Events.resources_changed.emit()
 	await _frames(30)
+
+
+## 14.8.0 (SW1): Mikolaj z saniami, paczka, jaja, inkubator, stworzenia.
+func _test_xmas() -> void:
+	CloseX.close_all(_main.get_tree())
+	await _frames(10)
+	var layer := _main.find_child("Xmas", true, false) as XmasLayer
+	_check(layer != null and layer.sleigh_state() == "", "SW1: warstwa swiat jest, bez sani")
+	Game.xmas_set(true, true)
+	await _frames(20)
+	_check(layer.sleigh_state() == "arriving", "SW1: Mikolaj wjezdza")
+	_shot("swieta_przyjazd.png")
+	await _seconds(3.8)
+	_check(layer.sleigh_state() == "parked" and layer.gift_waiting(), "SW1: sanie stoja na wybiegu z paczka")
+	_shot("swieta_sanie.png")
+	layer.open_gift()
+	await _seconds(0.5)
+	_check(Game.state.magic_eggs.size() == 7 and layer.sleigh_state() == "leaving", "SW1: paczka wybucha, Mikolaj odjezdza")
+	_shot("swieta_wybuch.png")
+	await _seconds(3.5)
+	_check(layer.sleigh_state() == "", "SW1: Mikolaj odjechal")
+	var alert: Control = _main.get_node("Hud/Root/AlertPanel")
+	_shot("swieta_jaja.png")
+	layer.tap_egg()
+	await _frames(30)
+	var panel: Control = _main.get_node("Hud/Root/BuildingPanel")
+	var put := panel.find_child("MagicPut", true, false) as Button
+	_check(panel.visible and put != null and put.visible, "SW1: jajo otwiera inkubator z przyciskiem")
+	_shot("swieta_inkubator.png")
+	put.emit_signal("pressed")
+	await _frames(20)
+	_check(Game.state.magic_incubating.size() == 7, "SW1: jaja w inkubatorze")
+	panel.close()
+	await _frames(30)
+	_shot("swieta_inkubacja.png")
+	for item: Array in Game.state.magic_incubating:
+		item[1] = 0.5
+	var out := Simulation.advance(Game.state, 5.0, true)
+	Game._journal_result(out, Time.get_unix_time_from_system())
+	Game._magic_results(out)
+	await _frames(10)
+	CloseX.close_all(_main.get_tree())
+	for i in 8:
+		var ok_button := _find_button(alert)
+		if alert.visible and ok_button != null:
+			ok_button.emit_signal("pressed")
+			await _frames(20)
+	await _seconds(2.5)
+	_check(layer.walkers_count() == 7, "SW1: 7 stworzen chodzi po wybiegu")
+	_shot("swieta_stworzenia.png")
+	Game.xmas_set(false)
+	await _frames(10)
+	_check(layer.walkers_count() == 7, "SW1: stworzenia zostaja po swietach")
+	_shot("swieta_po.png")
+	Game.state.creatures.clear()
+	Events.xmas_changed.emit()
+	await _frames(10)
 
 
 func _journal_has_text(fragment: String) -> bool:

@@ -88,6 +88,7 @@ func _ready() -> void:
 	_test_z4_vaccinated()
 	_test_kl2_curse_info()
 	_test_fire()
+	_test_xmas()
 	_test_real_time_texts()
 	_test_fox_fence_odds()
 	_test_corpse_plague()
@@ -4718,6 +4719,92 @@ func _test_fire() -> void:
 	_check("pozar" in Cloud.ORDER_KINDS, "PZ1: rozkaz pozaru na liscie rozkazow")
 	Events.alert.disconnect(grab)
 	Daylight.force = day_force
+	Game.state = stary
+
+
+## 14.8.0 (SW1): swieta - paczka z 7 tajemniczymi jajami (3 smoki: zielony,
+## czerwony, zloty; 4 jednorozce), inkubacja 7 min zegara, stworzenia
+## (ozdoba), zapis, rozkaz, akcja na wszystkie fermy, koniec eventow.
+func _test_xmas() -> void:
+	var stary := Game.state
+	var acts := Czas.global_actions.duplicate(true)
+	var alerts: Array = []
+	var grab := func(title: String, body: String) -> void: alerts.append([title, body])
+	Events.alert.connect(grab)
+	Game.state = _fresh_state(["leghorn", "leghorn"], 100.0)
+	var st := Game.state
+	_check(Game.xmas_open() == 0, "SW1: bez swiat nie ma paczki")
+	Game.xmas_set(true)
+	_check(st.xmas_on and _journal_has("Mikołaj"), "SW1: swieta wlaczone, wpis w dzienniku")
+	_check(Game.xmas_open() == 7 and st.magic_eggs.size() == 7, "SW1: 7 tajemniczych jaj")
+	var counts := {}
+	for k: Variant in st.magic_eggs:
+		counts[k] = int(counts.get(k, 0)) + 1
+	_check(int(counts.get("jednorozec", 0)) == 4 and int(counts.get("smok_zielony", 0)) == 1
+			and int(counts.get("smok_czerwony", 0)) == 1 and int(counts.get("smok_zloty", 0)) == 1,
+			"SW1: 3 smoki (zielony, czerwony, zloty) i 4 jednorozce (%s)" % str(counts))
+	_check(Game.xmas_open() == 0, "SW1: paczka tylko raz")
+	Game.xmas_set(false)
+	Game.xmas_set(true)
+	_check(Game.xmas_open() == 0, "SW1: ponowne swieta nie daja drugiej paczki")
+	var hens := st.chickens.size()
+	_check(is_equal_approx(Czas.to_real("inkubacja", float(GameData.balance()["magic"]["hatch_seconds"])), 420.0)
+			or not is_equal_approx(Czas.factor("inkubacja"), Czas.default_factor("inkubacja")),
+			"SW1: wyklucie 7 min zegara przy domyslnym tempie")
+	var back: FarmState = SaveGame.from_dict(SaveGame.to_dict(st))["state"]
+	_check(back.xmas_on and back.xmas_opened and back.magic_eggs.size() == 7, "SW1: jaja przetrwaja zapis")
+	_check(Game.magic_incubate() == 7 and st.magic_eggs.is_empty() and st.magic_incubating.size() == 7,
+			"SW1: jaja w inkubatorze")
+	_check(st.incubating.is_empty(), "SW1: nie zajmuja miejsc zwyklych jaj")
+	back = SaveGame.from_dict(SaveGame.to_dict(st))["state"]
+	_check(back.magic_incubating.size() == 7, "SW1: inkubacja przetrwa zapis")
+	var out := Simulation.advance(st, Czas.to_real("inkubacja", float(GameData.balance()["magic"]["hatch_seconds"])) * 0.5, true)
+	_check(st.creatures.is_empty(), "SW1: w polowie czasu nic sie nie wyklulo")
+	alerts.clear()
+	out = Simulation.advance(st, Czas.to_real("inkubacja", float(GameData.balance()["magic"]["hatch_seconds"])) * 0.6, true)
+	Game._journal_result(out, Time.get_unix_time_from_system())
+	Game._magic_results(out)
+	_check(st.creatures.size() == 7 and st.magic_incubating.is_empty(), "SW1: wyklulo sie 7 stworzen")
+	_check(alerts.size() == 7 and _journal_has("smok") and _journal_has("jednorożec"),
+			"SW1: okienka i dziennik o wykluciu")
+	_check(st.chickens.size() <= hens and not st.chickens.any(func(c: Chicken) -> bool:
+			return c.breed_id in FarmState.MAGIC_KINDS), "SW1: stworzenia to nie kury (kurnik bez zmian)")
+	back = SaveGame.from_dict(SaveGame.to_dict(st))["state"]
+	_check(back.creatures.size() == 7, "SW1: stworzenia przetrwaja zapis")
+	# Inkubator po pozarze: jaja nie wchodza; pozar inkubatora zabiera te w srodku.
+	st.magic_eggs = ["jednorozec"]
+	st.ruins["incubator"] = "damaged"
+	_check(Game.magic_incubate() == 0, "SW1: zepsuty inkubator nie przyjmuje jaj")
+	st.ruins.clear()
+	Game.magic_incubate()
+	Game.start_fire("incubator")
+	_check(st.magic_incubating.is_empty(), "SW1: pozar inkubatora zabiera jaja w srodku")
+	st.fires.clear()
+	st.ruins.clear()
+	# Rozkaz na inna ferme.
+	Game.state = _fresh_state(["leghorn"], 50.0)
+	var now := Time.get_unix_time_from_system()
+	Game._on_order("swieta", now - 30.0, {"admin": true})
+	_check(Game.state.xmas_on and "swieta" in Cloud.ORDER_KINDS, "SW1: rozkaz 'swieta' wlacza swieta")
+	# Akcja na wszystkie fermy: raz, do 7 dni; koniec eventow wylacza.
+	Game.state = _fresh_state(["leghorn"], 50.0)
+	Czas.global_actions["swieta"] = now - 60.0
+	Game._run_global_actions()
+	_check(Game.state.xmas_on, "SW1: swieta wszedzie - ferma je dostaje")
+	Game.xmas_set(false)
+	Game._run_global_actions()
+	_check(not Game.state.xmas_on, "SW1: ta sama akcja tylko raz")
+	Game.state = _fresh_state(["leghorn"], 50.0)
+	Czas.global_actions["swieta"] = now - 8.0 * 24.0 * 3600.0
+	Game._run_global_actions()
+	_check(not Game.state.xmas_on, "SW1: po 7 dniach akcja juz nie dziala")
+	Czas.global_actions["swieta"] = now - 120.0
+	Czas.global_actions["koniec_eventow"] = now - 10.0
+	Game.state = _fresh_state(["leghorn"], 50.0)
+	Game._run_global_actions()
+	_check(not Game.state.xmas_on, "SW1: koniec eventow po swietach - swiat nie ma")
+	Czas.global_actions = acts
+	Events.alert.disconnect(grab)
 	Game.state = stary
 
 

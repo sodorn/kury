@@ -6,6 +6,8 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.8.0** (10.12.2026, zapis v13): event świąteczny - Mikołaj
+  z 6 reniferami, paczka z 7 tajemniczymi jajami, smoki i jednorożce.
 - Wersja **14.7.1** (10.12.2026, zapis v13): wóz strażacki na środku wybiegu,
   odbudowa ugaszonego budynku 12× szybciej i także w nocy, własne rysunki
   trzech kundli.

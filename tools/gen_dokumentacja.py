@@ -114,6 +114,9 @@ OPISY = {
                               "na wybiegu - czas zegara, bez tempa (czas.json psucie."
                               "zwloki_leza_na_zegarku, doba). Lopata (Game.bury_corpses) chowa wszystkie.",
                               "core/model/corpse.gd"),
+    "magic.hatch_seconds": ("s NATURY", "14.8.0 (SW1): jak dlugo tajemnicze jajo z paczki swiatecznej "
+                            "siedzi w inkubatorze (czas.json swieta.wyklucie, grupa inkubacja).",
+                            "Simulation._advance_magic"),
     "fire.burn_seconds": ("s NATURY", "14.7.0 (PZ1): jak dlugo plonie budynek, zanim splonie calkiem "
                           "(czas.json pozar.plonie, grupa tempa budowy).", "Simulation._advance_fire"),
     "fire.truck_min": ("s NATURY", "14.7.0 (PZ1): najkrotszy dojazd strazy po telefonie 998 "

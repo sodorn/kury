@@ -101,6 +101,13 @@ signal farm_loaded()
 signal paruvex_arrived()
 ## 14.5.0 (UR1): event urodzinowy wlaczony / wylaczony albo paczka otwarta.
 signal birthday_changed()
+## 14.8.0 (SW1): swieta wlaczone / wylaczone / paczka otwarta / jaja ruszyly.
+@warning_ignore("unused_signal")
+signal xmas_changed()
+@warning_ignore("unused_signal")
+signal xmas_gift_opened(count: int)
+@warning_ignore("unused_signal")
+signal magic_hatched(kind: String)
 ## 14.5.0 (UR1): paczka otwarta - z ilu ptakow (do animacji wyskakiwania).
 signal birthday_gift_opened(count: int)
 

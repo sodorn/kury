@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230" height="200" viewBox="0 0 230 200">
+  <!-- 14.8.0 (SW1): zielony smok. Zwrocony w prawo, skrzydla w gore. -->
+  <defs>
+    <radialGradient id="dBodysmok_zielony" cx="104" cy="112" r="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B7EB8F"/>
+      <stop offset="0.6" stop-color="#6CC24A"/>
+      <stop offset="1" stop-color="#3F8A2C"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#2D5A1E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="108" cy="190" rx="80" ry="7" fill="#6B8F4E" fill-opacity="0.26" stroke="none"/>
+    <!-- skrzydlo dalsze -->
+    <path d="M96 96Q70 40 40 26Q56 48 50 58Q66 60 64 74Q80 76 82 96Z" fill="#8ED6A0" fill-opacity="0.9"/>
+    <!-- ogon z kolcem -->
+    <path d="M52 128Q22 138 14 112Q10 100 22 96Q20 112 34 116Q46 118 56 112Z" fill="url(#dBodysmok_zielony)"/>
+    <path d="M20 98L4 86l22 2Z" fill="#F3E9A6"/>
+    <!-- nogi -->
+    <path d="M74 142v34M140 142v34" stroke="#3F8A2C" stroke-width="16"/>
+    <path d="M66 178l6-4l6 4l6-4M132 178l6-4l6 4l6-4" fill="none" stroke-width="3"/>
+    <!-- tulow -->
+    <ellipse cx="106" cy="122" rx="58" ry="36" fill="url(#dBodysmok_zielony)"/>
+    <path d="M70 140Q106 160 146 138Q140 120 106 124Q76 124 70 140Z" fill="#F3E9A6"/>
+    <path d="M80 134h50M78 144h56" fill="none" stroke-width="2" stroke-opacity="0.5"/>
+    <!-- kolce na grzbiecie -->
+    <path d="M64 96l6-14l8 10l6-16l8 12l8-14l6 14" fill="#F3E9A6"/>
+    <!-- szyja i glowa -->
+    <path d="M142 112Q150 82 168 68L188 80Q176 100 164 124Z" fill="url(#dBodysmok_zielony)"/>
+    <ellipse cx="184" cy="70" rx="30" ry="24" fill="url(#dBodysmok_zielony)"/>
+    <path d="M196 74q22-2 24 10q-6 12-26 10Z" fill="url(#dBodysmok_zielony)"/>
+    <circle cx="212" cy="80" r="2.5" fill="#2D5A1E" stroke="none"/>
+    <path d="M200 92q8 3 16 0" fill="none" stroke-width="2.5"/>
+    <!-- rogi -->
+    <path d="M168 50L160 26l16 20Z" fill="#F3E9A6"/>
+    <path d="M182 46L182 22l10 24Z" fill="#F3E9A6"/>
+    <!-- oko -->
+    <ellipse cx="188" cy="64" rx="7" ry="8" fill="#FFFFFF"/>
+    <ellipse cx="190" cy="65" rx="4" ry="5.5" fill="#6B3A1E" stroke="none"/>
+    <circle cx="191" cy="62" r="1.8" fill="#FFFFFF" stroke="none"/>
+    <!-- skrzydlo blizsze -->
+    <path d="M118 104Q118 50 150 22Q146 50 158 56Q148 64 160 76Q144 78 148 94Q132 92 130 108Z" fill="#8ED6A0"/>
+    <path d="M124 100Q130 66 150 30M136 100Q144 78 156 60" fill="none" stroke-width="2.5"/>
+    <!-- iskierki z nosa -->
+    <circle cx="224" cy="72" r="3" fill="#FFB020" stroke="none"/>
+    <circle cx="228" cy="64" r="2" fill="#FFE066" stroke="none"/>
+  </g>
+</svg>

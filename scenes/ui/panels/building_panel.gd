@@ -312,6 +312,26 @@ func _build_incubator() -> void:
 			func() -> String: return _level_name("incubator"))
 	_add_row("PANEL_INCUBATOR_SLOTS",
 			func() -> String: return "%d / %d" % [Game.state.incubating.size(), Game.incubator_slots()])
+	# 14.8.0 (SW1): tajemnicze jaja swiateczne - poza miejscami na zwykle jaja.
+	_add_dynamic_row(func() -> String:
+			return "" if Game.state.magic_eggs.is_empty() and Game.state.magic_incubating.is_empty() \
+					else tr("PANEL_MAGIC_ROW"),
+			func() -> String:
+				var parts: Array[String] = []
+				if not Game.state.magic_eggs.is_empty():
+					parts.append(tr("PANEL_MAGIC_WAITING") % Game.state.magic_eggs.size())
+				if not Game.state.magic_incubating.is_empty():
+					parts.append(tr("PANEL_MAGIC_INCUBATING") % [Game.state.magic_incubating.size(),
+							NumberFormat.duration(Game.magic_left())])
+				return " · ".join(parts))
+	var magic := _add_action(true,
+			func() -> bool: return not Game.state.building_broken("incubator"),
+			func() -> String: return tr("PANEL_MAGIC_PUT") % Game.state.magic_eggs.size(),
+			func() -> void:
+				Game.magic_incubate()
+				_refresh(),
+			func() -> bool: return not Game.state.magic_eggs.is_empty())
+	magic.name = "MagicPut"
 	_add_row("PANEL_EGGS_STORED", func() -> String: return "%s / %s" % [
 			NumberFormat.grouped(Game.state.egg_count()),
 			NumberFormat.grouped(Game.state.egg_capacity())])

@@ -98,6 +98,10 @@ func _ready() -> void:
 	var birthday := BirthdayLayer.new()
 	birthday.name = "Birthday"
 	add_child(birthday)
+	# 14.8.0 (SW1): swieta - Mikolaj, paczka, tajemnicze jaja, smoki i jednorozce.
+	var xmas := XmasLayer.new()
+	xmas.name = "Xmas"
+	add_child(xmas)
 	# 14.7.0 (PZ1): pozar budynku - ogien, dym, 998, woz strazacki.
 	var fire := FireLayer.new()
 	fire.name = "Fire"
