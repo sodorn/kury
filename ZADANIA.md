@@ -590,6 +590,19 @@ ZROBIONE 14.8.0 - SW1. (właściciel 10.12, 08:24) EVENT ŚWIĄTECZNY.
     (decyzja właściciela 10.12): nie jedzą, nie niosą, nie chorują, lis ich
     nie bierze, nie zajmują kurnika, nie do sprzedania.
 
+SW2. [P2] (właściciel 10.12, 11:11) STWORZENIA ŚWIĄTECZNE - POPRAWKI.
+    CZEKA NA OBRAZKI OD WŁAŚCICIELA (smoki zielony/czerwony/złoty, jednorożec)
+    - po ich dostaniu wdrożyć całość naraz:
+    1. Nowe obrazki właściciela zamiast rysunków z tools/gen_magic.py.
+    2. Rozmiar: jednorożec ok. 3× większy od kury, smok jeszcze 3× większy
+       od jednorożca (ok. 9× kura). Sprawdzić, czy mieszczą się na wybiegu.
+    3. Sklep: stworzenia widoczne jak pies - nie do kupienia, z przyciskiem
+       „Odeślij” (jak oddanie psa do schroniska; Tak / Anuluj).
+    4. „Koniec eventów wszędzie” (i wyłączenie świąt): stworzenia odbiegają
+       w prawo poza planszę i znikają z fermy (zmiana decyzji z 14.8.0, gdzie
+       zostawały na zawsze). Do ustalenia przy wdrożeniu: czy też jaja na
+       wybiegu / w inkubatorze znikają.
+
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
