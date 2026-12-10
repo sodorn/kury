@@ -6,6 +6,8 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.8.4** (10.12.2026): nowe portrety 5 ras (kura + kogut),
+  Sebright 150 zł od kurnika 2, chód smoka i jednorożców, Czerwony Smok.
 - Wersja **14.8.3** (10.12.2026): stworzenia świąteczne z obrazków
   właściciela (smok czerwono-złoty, jednorożec różowy i biały), 3 jaja,
   duże rozmiary, karta w sklepie z „Odeślij”, znikanie po końcu świąt.

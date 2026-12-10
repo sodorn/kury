@@ -31,6 +31,11 @@ const EGG_COLORS: Array[Color] = [Color("#9BE7FF"), Color("#FFD6F5"), Color("#FF
 ## wybieg ma 860 px - smok dostaje 760 px (najwiecej, ile sie miesci).
 const CREATURE_WIDTH := {"jednorozec_rozowy": 340.0, "jednorozec_bialy": 340.0, "smok": 760.0}
 ## Obrazki wlasciciela patrza w lewo.
+## 14.8.4: chod - linia nog (czesc wysokosci obrazka), czestotliwosc nog
+## w poprzek obrazka i wychylenie (shader creature_walk).
+const GAIT := {"jednorozec_rozowy": [0.6, 22.0, 0.035], "jednorozec_bialy": [0.6, 22.0, 0.035],
+		"smok": [0.72, 18.0, 0.03]}
+const WALK_SHADER := preload("res://scenes/farm/creature_walk.gdshader")
 ## 14.8.1 (wlasciciel 10.12): kolor jaja zdradza stworzenie - smoki ciemno-
 ## zielone, ciemnoczerwone, zlote; jednorozce pastelowe.
 ## 14.8.3: jajo smoka czerwone oplecione zlotym wezem; jednorozcow rozowe
@@ -184,8 +189,25 @@ func _random_run_point(kind: String = "") -> Vector2:
 
 
 func _add_walker(kind: String, pos: Vector2) -> void:
+	var sprite := Sprite2D.new()
+	sprite.name = "Creature_%s_%d" % [kind, _walkers.size()]
+	var tex: Texture2D = _textures.get(kind)
+	sprite.texture = tex
+	if tex != null:
+		var k := float(CREATURE_WIDTH.get(kind, 300.0)) / tex.get_size().x
+		sprite.scale = Vector2(k, k)
+		sprite.offset = Vector2(0, -tex.get_size().y / 2.0)
+	var mat := ShaderMaterial.new()
+	mat.shader = WALK_SHADER
+	var gait: Array = GAIT.get(kind, [0.65, 20.0, 0.03])
+	mat.set_shader_parameter("leg_line", float(gait[0]))
+	mat.set_shader_parameter("freq", float(gait[1]))
+	sprite.material = mat
+	sprite.position = pos
+	add_child(sprite)
 	_walkers.append({"kind": kind, "pos": pos, "target": _random_run_point(kind),
-			"wait": randf_range(0.5, 3.0), "flip": randf() < 0.5, "t": randf() * 10.0, "leaving": false})
+			"wait": randf_range(0.5, 3.0), "flip": randf() < 0.5, "t": randf() * 10.0, "leaving": false,
+			"sprite": sprite, "step": 0.0, "amp": 0.0})
 
 
 func _process(delta: float) -> void:
@@ -264,8 +286,13 @@ func _process(delta: float) -> void:
 		else:
 			w["flip"] = target.x < pos.x
 			w["pos"] = pos.move_toward(target, step)
-	_walkers = _walkers.filter(func(w: Dictionary) -> bool:
-			return not bool(w["leaving"]) or (w["pos"] as Vector2).x < 1080.0 + float(CREATURE_WIDTH.get(String(w["kind"]), 300.0)))
+	for w: Dictionary in _walkers:
+		_pose_walker(w, delta)
+	var gone: Array = _walkers.filter(func(w: Dictionary) -> bool:
+			return bool(w["leaving"]) and (w["pos"] as Vector2).x >= 1080.0 + float(CREATURE_WIDTH.get(String(w["kind"]), 300.0)))
+	for w: Dictionary in gone:
+		(w["sprite"] as Node).queue_free()
+		_walkers.erase(w)
 	queue_redraw()
 
 
@@ -600,23 +627,37 @@ func _draw_reindeer(pos: Vector2, leg: float, red_nose: bool, back: bool) -> voi
 	draw_line(pos + Vector2(22, -70), pos + Vector2(40, -86), Color("#C81D25"), 5.0)
 
 
+## Poswiata pod stworzeniem (sam rysunek to Sprite2D z chodem w shaderze).
 func _draw_walker(w: Dictionary) -> void:
-	var tex: Texture2D = _textures.get(String(w["kind"]))
-	if tex == null:
-		return
-	var pos: Vector2 = w["pos"]
-	var moving := float(w["wait"]) <= 0.0
-	var bob := absf(sin(float(w["t"]) * 8.0)) * 8.0 if moving else 0.0
-	if bool(w["leaving"]):
-		bob = absf(sin(float(w["t"]) * 12.0)) * 12.0
 	var width := float(CREATURE_WIDTH.get(String(w["kind"]), 300.0))
-	var size := tex.get_size() * (width / tex.get_size().x)
-	# Lekka poswiata - zeby bylo widac, ze to cos magicznego.
-	draw_circle(pos + Vector2(0, -size.y * 0.45), size.x * 0.4, Color(1.0, 0.95, 0.7, 0.1))
-	# Obrazki patrza w lewo: idac w prawo odbijamy.
-	draw_set_transform(pos + Vector2(0, -bob), 0.0, Vector2(1.0 if bool(w["flip"]) else -1.0, 1.0))
-	draw_texture_rect(tex, Rect2(-size.x / 2.0, -size.y, size.x, size.y), false)
+	var pos: Vector2 = w["pos"]
+	draw_set_transform(pos + Vector2(0, -6), 0.0, Vector2(1.0, 0.25))
+	draw_circle(Vector2.ZERO, width * 0.42, Color(0.2, 0.3, 0.1, 0.18))
 	draw_set_transform(Vector2.ZERO)
+
+
+## 14.8.4: chod - nogi (shader), kolysanie tulowia i lekkie podskoki.
+func _pose_walker(w: Dictionary, delta: float) -> void:
+	var sprite: Sprite2D = w.get("sprite")
+	if sprite == null:
+		return
+	var moving := bool(w["leaving"]) or float(w["wait"]) <= 0.0
+	var speed := 2.6 if bool(w["leaving"]) else 1.0
+	w["amp"] = move_toward(float(w["amp"]), 1.0 if moving else 0.0, delta * 3.0)
+	if moving:
+		w["step"] = float(w["step"]) + delta * 7.0 * speed
+	var amp := float(w["amp"])
+	var step := float(w["step"])
+	var gait: Array = GAIT.get(String(w["kind"]), [0.65, 20.0, 0.03])
+	var mat := sprite.material as ShaderMaterial
+	mat.set_shader_parameter("phase", step)
+	mat.set_shader_parameter("amp", float(gait[2]) * amp)
+	var big := String(w["kind"]) == "smok"
+	# Tulow: podskok w rytmie krokow (dwa na cykl) i lekkie kolysanie.
+	var bob := absf(sin(step)) * (6.0 if big else 9.0) * amp
+	sprite.position = (w["pos"] as Vector2) + Vector2(0, -bob)
+	sprite.rotation = sin(step) * deg_to_rad(1.6 if big else 2.2) * amp
+	sprite.flip_h = not bool(w["flip"])
 
 
 func _draw_confetti(c: Dictionary) -> void:

@@ -131,9 +131,14 @@ func _scale() -> float:
 
 func _legacy_time() -> void:
 	Czas.set_history([{"od": 0.0, "tempo_gry": LEGACY_SCALE, "tempo": _ones()}], false)
+	# 14.8.4: rasy spoza starej tabeli (sebright) w tej samej proporcji do
+	# leghorna co w prawdziwych danych (inaczej dostawalyby 4 s na jajo).
+	var real_leghorn := float(GameData.breed("leghorn").get("egg_seconds", 0.0))
+	var ratio := float(SaveGame.OLD_EGG_SECONDS["leghorn"]) / real_leghorn if real_leghorn > 100.0 else 0.0
 	for breed: Dictionary in GameData.breeds():
 		var id := String(breed.get("id", ""))
-		breed["egg_seconds"] = float(SaveGame.OLD_EGG_SECONDS.get(id, 4.0))
+		var fallback := float(breed.get("egg_seconds", 0.0)) * ratio if ratio > 0.0 else float(breed.get("egg_seconds", 4.0))
+		breed["egg_seconds"] = float(SaveGame.OLD_EGG_SECONDS.get(id, fallback))
 		breed["incubate_seconds"] = float(SaveGame.OLD_INCUBATE_SECONDS.get(id, 180.0))
 		breed["grow_seconds"] = float(SaveGame.OLD_GROW_SECONDS.get(id, 240.0))
 	var bal := GameData.balance()
@@ -2614,17 +2619,16 @@ func _test_night() -> void:
 	_advance(glodne, 7200.0 * _scale())
 	_check(glodne.hen_count() == 2, "w nocy glod stoi")
 	Daylight.force = 0
-	var poprzedni := 0.0
-	var dotad := 0.0
-	var poziom := -1
+	# 14.8.4: sebright (z urodzin) stoi na koncu listy, ale wymaga kurnika 2 -
+	# porownanie z rasami o NIZSZYM poziomie kurnika, nie z kolejnoscia listy.
 	for b: Dictionary in GameData.breeds():
 		var zarobek := float(b["egg_value"]) / float(b["egg_seconds"])
-		if int(b["coop_level"]) != poziom:
-			poprzedni = dotad
-			poziom = int(b["coop_level"])
+		var poprzedni := 0.0
+		for o: Dictionary in GameData.breeds():
+			if int(o["coop_level"]) < int(b["coop_level"]):
+				poprzedni = maxf(poprzedni, float(o["egg_value"]) / float(o["egg_seconds"]))
 		_check(zarobek > poprzedni, "%s zarabia wiecej niz rasy z nizszych kurnikow (%.2f > %.2f)"
 				% [b["id"], zarobek, poprzedni])
-		dotad = maxf(dotad, zarobek)
 
 
 func _with_dog() -> FarmState:
@@ -4776,7 +4780,7 @@ func _test_xmas() -> void:
 	Game._journal_result(out, Time.get_unix_time_from_system())
 	Game._magic_results(out)
 	_check(st.creatures.size() == 3 and st.magic_incubating.is_empty(), "SW1: wyklulo sie 3 stworzenia")
-	_check(alerts.size() == 3 and _journal_has("smok") and _journal_has("jednorożec"),
+	_check(alerts.size() == 3 and _journal_has("Smok") and _journal_has("jednorożec"),
 			"SW1: okienka i dziennik o wykluciu")
 	_check(st.chickens.size() <= hens and not st.chickens.any(func(c: Chicken) -> bool:
 			return c.breed_id in FarmState.MAGIC_KINDS), "SW1: stworzenia to nie kury (kurnik bez zmian)")
