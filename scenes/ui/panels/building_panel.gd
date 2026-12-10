@@ -314,16 +314,8 @@ func _build_incubator() -> void:
 			func() -> String: return "%d / %d" % [Game.state.incubating.size(), Game.incubator_slots()])
 	# 14.8.0 (SW1): tajemnicze jaja swiateczne - poza miejscami na zwykle jaja.
 	_add_dynamic_row(func() -> String:
-			return "" if Game.state.magic_eggs.is_empty() and Game.state.magic_incubating.is_empty() \
-					else tr("PANEL_MAGIC_ROW"),
-			func() -> String:
-				var parts: Array[String] = []
-				if not Game.state.magic_eggs.is_empty():
-					parts.append(tr("PANEL_MAGIC_WAITING") % Game.state.magic_eggs.size())
-				if not Game.state.magic_incubating.is_empty():
-					parts.append(tr("PANEL_MAGIC_INCUBATING") % [Game.state.magic_incubating.size(),
-							NumberFormat.duration(Game.magic_left())])
-				return " · ".join(parts))
+			return "" if Game.state.magic_eggs.is_empty() else tr("PANEL_MAGIC_ROW"),
+			func() -> String: return tr("PANEL_MAGIC_WAITING") % Game.state.magic_eggs.size())
 	var magic := _add_action(true,
 			func() -> bool: return not Game.state.building_broken("incubator"),
 			func() -> String: return tr("PANEL_MAGIC_PUT") % Game.state.magic_eggs.size(),
@@ -351,11 +343,34 @@ func _build_incubator() -> void:
 	empty_note.text = tr("PANEL_INCUBATOR_EMPTY")
 	_bars.add_child(empty_note)
 	_refreshers.append(func() -> void:
-		empty_note.visible = Game.state.incubating.is_empty() and Game.state.chicks.is_empty())
+		empty_note.visible = Game.state.incubating.is_empty() and Game.state.chicks.is_empty() \
+				and Game.state.magic_incubating.is_empty())
 
 	# Paski postepu: tyle, ile moze miec inkubator po pelnej rozbudowie —
 	# nadmiarowe same sie chowaja, wiec panel nie wymaga przebudowy po zakupie.
-	_add_group("PANEL_INCUBATOR_GROUP", func() -> bool: return not Game.state.incubating.is_empty())
+	_add_group("PANEL_INCUBATOR_GROUP", func() -> bool:
+		return not Game.state.incubating.is_empty() or not Game.state.magic_incubating.is_empty())
+	# 14.8.2 (wlasciciel 10.12): tajemnicze jaja maja pasek jak zwykle -
+	# "Wykluwa sie: nieznana kura" (dla zmylki).
+	for slot in 21:
+		var index := slot
+		_add_progress_dynamic(
+				func() -> String:
+					if index >= Game.state.magic_incubating.size():
+						return ""
+					return tr("PANEL_HATCHING") % tr("MAGIC_UNKNOWN_HEN"),
+				func() -> float:
+					if index >= Game.state.magic_incubating.size():
+						return 0.0
+					var total := maxf(1.0, float(GameData.balance().get("magic", {}).get("hatch_seconds", 1.0)))
+					return clampf(1.0 - float((Game.state.magic_incubating[index] as Array)[1]) / total, 0.0, 1.0),
+				func() -> String:
+					if index >= Game.state.magic_incubating.size():
+						return ""
+					var total := maxf(1.0, float(GameData.balance().get("magic", {}).get("hatch_seconds", 1.0)))
+					var left := float((Game.state.magic_incubating[index] as Array)[1])
+					return "%d%% · %s" % [int(clampf(1.0 - left / total, 0.0, 1.0) * 100.0),
+							_countdown(left, "inkubacja")])
 	for slot in _max_incubator_slots():
 		var index := slot
 		_add_progress_dynamic(
