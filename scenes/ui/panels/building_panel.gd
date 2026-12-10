@@ -631,6 +631,16 @@ func _build_shop() -> void:
 	for level in range(1, Game.dog_entries().size() + 1):
 		_add_dog_card(level)
 	_card_parent = null
+	# 14.8.3 (SW2, wlasciciel 10.12): magiczne stworzenia jak pies - nie do
+	# kupienia, "Odeslij" (Tak / Anuluj). Widac tylko te, ktore gracz ma.
+	var magic_head := Label.new()
+	magic_head.name = "CreaturesHeader"
+	magic_head.theme_type_variation = &"TitleLabel"
+	magic_head.text = tr("PANEL_CREATURES_GROUP")
+	dogs.add_child(magic_head)
+	_refreshers.append(func() -> void: magic_head.visible = not Game.state.creatures.is_empty())
+	for kind: String in FarmState.MAGIC_KINDS:
+		_add_creature_card(kind, dogs)
 
 
 ## Stan choroby w jednej linijce: ognisko w toku albo ryzyko wybuchu przy
@@ -1420,6 +1430,55 @@ func _add_dog_card(level: int) -> void:
 		buy.text = tr("PANEL_BUY_DOG_LEVEL") % NumberFormat.money(float(dog.get("price", 0)))
 		buy.disabled = not Game.dog_block_reason(level).is_empty()
 		shelter.visible = mine)
+
+
+func _add_creature_card(kind: String, parent: VBoxContainer) -> void:
+	var card := VBoxContainer.new()
+	card.name = "Creature_" + kind
+	card.add_theme_constant_override("separation", 10)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 20)
+	var picture := TextureRect.new()
+	picture.custom_minimum_size = Vector2(170, 170)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.texture = Game.creature_portrait(kind)
+	top.add_child(picture)
+	var texts := VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.add_theme_constant_override("separation", 4)
+	var title := Label.new()
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var name_text := Game.creature_name(kind)
+	title.text = name_text.left(1).to_upper() + name_text.substr(1)
+	texts.add_child(title)
+	var yours := Label.new()
+	yours.add_theme_color_override("font_color", Color("#2F5A1E"))
+	texts.add_child(yours)
+	var note := Label.new()
+	note.theme_type_variation = &"NoteLabel"
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.text = tr("PANEL_CREATURE_NOTE")
+	texts.add_child(note)
+	top.add_child(texts)
+	card.add_child(top)
+	var send := Button.new()
+	send.name = "SendAway"
+	send.theme_type_variation = &"CullButton"
+	send.custom_minimum_size = Vector2(0, 88)
+	send.text = tr("PANEL_CREATURE_SEND")
+	send.pressed.connect(func() -> void:
+		var hud := get_parent().get_parent()
+		if hud != null and hud.has_method("_confirm"):
+			hud.call("_confirm", tr("CREATURE_SEND_ASK") % Game.creature_name(kind), func() -> void:
+				Game.creature_send_away(kind)
+				_refresh()))
+	card.add_child(send)
+	parent.add_child(card)
+	_refreshers.append(func() -> void:
+		var n := Game.state.creatures.count(kind)
+		card.visible = n > 0
+		yours.text = tr("PANEL_CREATURE_YOURS") % n)
 
 
 ## Suwak do siatki kupna i sprzedazy na karcie rasy: pol szerokosci karty.

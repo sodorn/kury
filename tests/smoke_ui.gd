@@ -759,7 +759,9 @@ func _test_shop() -> void:
 			"NT1/NT2: 2 komunikaty w kolejce na dole ekranu (%d, %s)" % [notice.visible_count(), nstack.get_global_rect() if nstack else Rect2()])
 	_shot("komunikaty.png")
 	_shot("sklep_kury.png")
-	_check(tab_dogs.get_child_count() == 1 + Game.dog_entries().size() and tab_dogs.get_child(0).name == "DogsHeader",
+	# + naglowek i karty magicznych stworzen (14.8.3, SW2; ukryte, gdy brak).
+	_check(tab_dogs.get_child_count() == 2 + Game.dog_entries().size() + FarmState.MAGIC_KINDS.size()
+			and tab_dogs.get_child(0).name == "DogsHeader",
 			"SZ1: zakladka Psy - naglowek i %d kart psow" % Game.dog_entries().size())
 	_check(tab_hens.get_child_count() == 3 + Game.listed_breeds().size(),
 			"SZ1: zakladka Kury - 80%% kur, szczepienie, notka i karty ras (jest %d)" % tab_hens.get_child_count())
@@ -2343,8 +2345,8 @@ func _test_xmas() -> void:
 	_shot("swieta_sanie.png")
 	layer.open_gift()
 	await _seconds(0.5)
-	_check(Game.state.magic_ground.size() == 7 and layer.sleigh_state() == "leaving"
-			and layer.stars_flying() == 7, "SW1: paczka wybucha, gwiazdy leca, Mikolaj odjezdza")
+	_check(Game.state.magic_ground.size() == 3 and layer.sleigh_state() == "leaving"
+			and layer.stars_flying() == 3, "SW1: paczka wybucha, gwiazdy leca, Mikolaj odjezdza")
 	_shot("swieta_wybuch.png")
 	await _seconds(0.9)
 	_shot("swieta_gwiazdy.png")
@@ -2357,7 +2359,7 @@ func _test_xmas() -> void:
 	for item: Array in Game.state.magic_ground.duplicate():
 		layer.collect_egg(int(item[1]))
 	await _frames(20)
-	_check(Game.state.magic_ground.is_empty() and Game.state.magic_eggs.size() == 7 and not panel.visible,
+	_check(Game.state.magic_ground.is_empty() and Game.state.magic_eggs.size() == 3 and not panel.visible,
 			"SW1: jaja zebrane z ziemi, bez okienek")
 	panel.open("incubator")
 	await _frames(30)
@@ -2366,12 +2368,12 @@ func _test_xmas() -> void:
 	_shot("swieta_inkubator.png")
 	put.emit_signal("pressed")
 	await _frames(20)
-	_check(Game.state.magic_incubating.size() == 7, "SW1: jaja w inkubatorze")
+	_check(Game.state.magic_incubating.size() == 3, "SW1: jaja w inkubatorze")
 	var unknown := 0
 	for l: Node in panel.find_children("*", "Label", true, false):
 		if (l as Label).is_visible_in_tree() and (l as Label).text.contains(tr("MAGIC_UNKNOWN_HEN")):
 			unknown += 1
-	_check(unknown == 7, "SW1: 7 paskow 'Wykluwa sie: nieznana kura' (%d)" % unknown)
+	_check(unknown == 3, "SW1: 3 paski 'Wykluwa sie: nieznana kura' (%d)" % unknown)
 	_shot("swieta_inkubator_paski.png")
 	panel.close()
 	await _frames(30)
@@ -2389,15 +2391,31 @@ func _test_xmas() -> void:
 			ok_button.emit_signal("pressed")
 			await _frames(20)
 	await _seconds(2.5)
-	_check(layer.walkers_count() == 7, "SW1: 7 stworzen chodzi po wybiegu")
+	_check(layer.walkers_count() == 3, "SW1: 3 stworzenia chodza po wybiegu")
 	_shot("swieta_stworzenia.png")
+	# SW2: sklep - stworzenia jak pies, z "Odeslij".
+	panel.open("shop")
+	await _frames(30)
+	var card := panel.find_child("Creature_smok", true, false) as Control
+	_check(card != null and card.find_child("SendAway", true, false) != null, "SW2: smok w sklepie z Odeslij")
+	var dogs_tab := panel.find_child("TabButton_dogs", true, false) as Button
+	if dogs_tab != null:
+		dogs_tab.emit_signal("pressed")
+	await _frames(20)
+	var scroll := panel.find_child("Scroll", true, false) as ScrollContainer
+	if scroll != null and card != null:
+		scroll.ensure_control_visible(card)
+	await _frames(20)
+	_shot("swieta_sklep.png")
+	panel.close()
+	await _frames(30)
 	Game.xmas_set(false)
 	await _frames(10)
-	_check(layer.walkers_count() == 7, "SW1: stworzenia zostaja po swietach")
-	_shot("swieta_po.png")
-	Game.state.creatures.clear()
-	Events.xmas_changed.emit()
-	await _frames(10)
+	_check(layer.walkers_count() == 0 and layer.leaving_count() == 3, "SW2: po swietach stworzenia odbiegaja")
+	await _seconds(0.6)
+	_shot("swieta_odbiegaja.png")
+	await _seconds(3.0)
+	_check(layer.leaving_count() == 0, "SW2: stworzenia zniknely za plansza")
 
 
 func _journal_has_text(fragment: String) -> bool:

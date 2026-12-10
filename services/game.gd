@@ -941,10 +941,9 @@ func listed_breeds() -> Array:
 
 # --- swieta (14.8.0, SW1) ---------------------------------------------------
 ## Wlasciciel 10.12: paczke przywozi Mikolaj saniami z 6 reniferami; po
-## dotknieciu wybucha i wypadaja tajemnicze swiecace jaja (3 smoki, 4
-## jednorozce). W inkubatorze wykluwaja sie po czasie z czas.json swieta.
-const XMAS_GIFT := ["smok_zielony", "smok_czerwony", "smok_zloty",
-		"jednorozec", "jednorozec", "jednorozec", "jednorozec"]
+## dotknieciu wybucha i wypadaja tajemnicze swiecace jaja. 14.8.3 (SW2):
+## 3 jaja - smok czerwono-zloty, jednorozec rozowy i bialy.
+const XMAS_GIFT := ["smok", "jednorozec_rozowy", "jednorozec_bialy"]
 ## Akcja "Swieta wszedzie" dziala na fermach, ktore wejda do 7 dni.
 const XMAS_GLOBAL_KEEP := 7.0 * 24.0 * 3600.0
 
@@ -963,7 +962,13 @@ func xmas_set(on: bool, reset_gift: bool = false) -> void:
 		if not was_on:
 			journal(tr("JOURNAL_XMAS_ON") if not state.xmas_opened else tr("JOURNAL_XMAS_ON_AGAIN"))
 	elif was_on:
-		journal(tr("JOURNAL_XMAS_OFF"), -1.0, false)
+		# 14.8.3 (SW2): koniec swiat - stworzenia odbiegaja, jaja znikaja.
+		var gone := state.creatures.size()
+		state.creatures.clear()
+		state.magic_ground.clear()
+		state.magic_eggs.clear()
+		state.magic_incubating.clear()
+		journal(tr("JOURNAL_XMAS_OFF") if gone == 0 else tr("JOURNAL_XMAS_OFF_CREATURES"), -1.0, false)
 	save()
 	Events.xmas_changed.emit()
 
@@ -1037,6 +1042,23 @@ func magic_left() -> float:
 	for item: Array in state.magic_incubating:
 		best = minf(best, float(item[1]))
 	return 0.0 if best == INF else Czas.to_real("inkubacja", best)
+
+
+## 14.8.3 (SW2): "Odeslij" w sklepie (jak pies do schroniska).
+func creature_send_away(kind: String) -> bool:
+	if state == null or kind not in state.creatures:
+		return false
+	state.creatures.erase(kind)
+	journal(tr("JOURNAL_CREATURE_SENT") % creature_name(kind))
+	save()
+	Events.xmas_changed.emit()
+	Events.resources_changed.emit()
+	return true
+
+
+func creature_portrait(kind: String) -> Texture2D:
+	var path := "res://assets/sprites/animals/magic_%s.webp" % kind
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
 func creature_name(kind: String) -> String:

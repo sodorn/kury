@@ -590,7 +590,7 @@ ZROBIONE 14.8.0 - SW1. (właściciel 10.12, 08:24) EVENT ŚWIĄTECZNY.
     (decyzja właściciela 10.12): nie jedzą, nie niosą, nie chorują, lis ich
     nie bierze, nie zajmują kurnika, nie do sprzedania.
 
-SW2. [P2] (właściciel 10.12, 11:11) STWORZENIA ŚWIĄTECZNE - POPRAWKI.
+ZROBIONE 14.8.3 - SW2. [P2] (właściciel 10.12, 11:11) STWORZENIA ŚWIĄTECZNE - POPRAWKI.
     CZEKA NA OBRAZKI OD WŁAŚCICIELA (smoki zielony/czerwony/złoty, jednorożec)
     - po ich dostaniu wdrożyć całość naraz:
     1. Nowe obrazki właściciela zamiast rysunków z tools/gen_magic.py.
