@@ -617,6 +617,21 @@ OB1. [P2] (właściciel 10.12, 13:57) NOWE OBRAZKI DO NASTĘPNEGO WYDANIA.
       assets/portraits/serama_{kura,kogut}_portret.webp, 720x720.
     Właściciel doda wkrótce kolejne obrazki - dopisywać tutaj i na tę gałąź.
 
+PLAN 14.8.4 (właściciel 10.12, 14:05-14:09; do akceptacji całości):
+    1. OB1 portrety araukana, serama, feniks (gałąź do-wydania).
+    2. Sebright złocista: cena 150 zł / sprzedaż 105 zł (było 5500 / 3850,
+       drożej niż cemani) i wymagany poziom kurnika jak araukana (2, było 9)
+       - właściciel 14:09: „poziom adekwatny do ceny”.
+    3. Niestabilny test dymny (przycisk rozbudowy inkubatora, chore kury) -
+       dłuższe czekanie.
+    4. Jaja po końcu świąt znikają (bez zmian, chyba że właściciel zdecyduje).
+    5. SIM1: bot_24h istnieje (od 12.18, ostatnio zmieniany w 13.7.0), ale
+       jest NIEAKTUALNY - 10.12 uruchomiony: nie kupuje paszy (0 kg), kury
+       padają z głodu, wyniki bezwartościowe. Najpierw naprawić bota pod
+       obecną grę (pasza PA1, ceny ST1, czasy CZ1, pies, lis), potem raport.
+       Stary raport (25.11, wersja 12.18) jest w historii git:
+       docs/BOT_24H_12.18.txt - dotyczy starej ekonomii.
+
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
