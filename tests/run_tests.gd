@@ -4736,7 +4736,16 @@ func _test_xmas() -> void:
 	_check(Game.xmas_open() == 0, "SW1: bez swiat nie ma paczki")
 	Game.xmas_set(true)
 	_check(st.xmas_on and _journal_has("Mikołaj"), "SW1: swieta wlaczone, wpis w dzienniku")
-	_check(Game.xmas_open() == 7 and st.magic_eggs.size() == 7, "SW1: 7 tajemniczych jaj")
+	_check(Game.xmas_open() == 7 and st.magic_ground.size() == 7 and st.magic_eggs.is_empty(),
+			"SW1: 7 tajemniczych jaj lezy na wybiegu (nie zebrane)")
+	var spots := {}
+	for item: Array in st.magic_ground:
+		spots[int(item[1])] = true
+	_check(spots.size() == 7, "SW1: kazde jajo w innym miejscu")
+	_check(Game.magic_collect(99) == "", "SW1: tam nic nie lezy")
+	for item: Array in st.magic_ground.duplicate():
+		Game.magic_collect(int(item[1]))
+	_check(st.magic_ground.is_empty() and st.magic_eggs.size() == 7, "SW1: wszystkie zebrane dotknieciem")
 	var counts := {}
 	for k: Variant in st.magic_eggs:
 		counts[k] = int(counts.get(k, 0)) + 1

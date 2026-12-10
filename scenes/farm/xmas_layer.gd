@@ -27,13 +27,23 @@ const COLORS: Array[Color] = [Color("#E63946"), Color("#2A9D8F"), Color("#F2C230
 const EGG_COLORS: Array[Color] = [Color("#9BE7FF"), Color("#FFD6F5"), Color("#FFF3A8"),
 		Color("#C9F7C2"), Color("#E2C9FF"), Color("#FFD0B0"), Color("#B8F0E6")]
 const CREATURE_SCALE := 0.6
+## 14.8.1 (wlasciciel 10.12): kolor jaja zdradza stworzenie - smoki ciemno-
+## zielone, ciemnoczerwone, zlote; jednorozce pastelowe.
+const DRAGON_EGGS := {"smok_zielony": Color("#2E6B2E"), "smok_czerwony": Color("#8B1E24"),
+		"smok_zloty": Color("#E0B020")}
+## Gwiazda leci w gore, potem spada jak spadajaca gwiazda i staje sie jajem.
+const STAR_UP := 0.9
+const STAR_DOWN := 1.0
+const STAR_TOP := 120.0
 
 var _t := 0.0
 ## Sanie: "" (brak), "arriving", "parked", "leaving".
 var _sleigh := ""
 var _sleigh_t := 0.0
 var _confetti: Array = []   # {pos, vel, color, rot, spin, star, life}
-var _flying: Array = []     # {pos, vel, t, spot, color}
+var _flying: Array = []     # {from, peak, spot, kind, t} - gwiazdy z paczki
+var _debris: Array = []     # {pos, vel, life} - ozdobne gwiazdy z wybuchu
+var _last_tap := -10.0
 var _sparks: Array = []     # {pos, vel, life}
 var _walkers: Array = []    # {kind, pos, target, wait, flip, t}
 var _textures: Dictionary = {}
@@ -183,13 +193,26 @@ func _process(delta: float) -> void:
 		c["life"] = float(c["life"]) - delta
 	_confetti = _confetti.filter(func(c: Dictionary) -> bool: return float(c["life"]) > 0.0)
 	for e: Dictionary in _flying:
-		e["t"] = float(e["t"]) + delta
-	_flying = _flying.filter(func(e: Dictionary) -> bool: return float(e["t"]) < 1.2)
+		var before := float(e["t"])
+		e["t"] = before + delta
+		if before < STAR_UP + STAR_DOWN and float(e["t"]) >= STAR_UP + STAR_DOWN:
+			# Ladowanie: rozblysk gwiazdek, w tym miejscu lezy juz jajo.
+			for k in 14:
+				var a := randf() * TAU
+				_confetti.append({"pos": e["spot"], "vel": Vector2(cos(a), sin(a) - 0.6) * randf_range(120, 380),
+						"color": Color("#FFE066"), "rot": 0.0, "spin": 0.0, "star": true,
+						"life": randf_range(0.6, 1.1)})
+	_flying = _flying.filter(func(e: Dictionary) -> bool: return float(e["t"]) < STAR_UP + STAR_DOWN)
+	for d: Dictionary in _debris:
+		d["vel"] = (d["vel"] as Vector2) + Vector2(0, 260) * delta
+		d["pos"] = (d["pos"] as Vector2) + (d["vel"] as Vector2) * delta
+		d["life"] = float(d["life"]) - delta
+	_debris = _debris.filter(func(d: Dictionary) -> bool: return float(d["life"]) > 0.0)
 	# Zlote gwiazdki ulatujace z tajemniczych jaj (na wybiegu i w inkubatorze).
 	if randf() < delta * 6.0:
-		for i in state.magic_eggs.size():
-			if randf() < 0.35:
-				_spark(EGG_SPOTS[i % EGG_SPOTS.size()] + Vector2(randf_range(-14, 14), -40))
+		for item: Array in state.magic_ground:
+			if randf() < 0.35 and not _in_flight(int(item[1])):
+				_spark(egg_spot(int(item[1])) + Vector2(randf_range(-14, 14), -40))
 		for i in state.magic_incubating.size():
 			if randf() < 0.3:
 				_spark(_incubator_egg_pos(i) + Vector2(randf_range(-10, 10), -30))
@@ -245,12 +268,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	var world := get_global_transform_with_canvas().affine_inverse() * screen_pos
 	if gift_waiting() and Rect2(sleigh_pos() + Vector2(-140, -300), Vector2(320, 320)).has_point(world):
 		get_viewport().set_input_as_handled()
+		_last_tap = _t
 		open_gift()
 		return
-	for i in state.magic_eggs.size():
-		if EGG_SPOTS[i % EGG_SPOTS.size()].distance_to(world + Vector2(0, 30)) < 70.0:
+	# Jedno dotkniecie przychodzi czasem dwa razy (dotyk + mysz) - bez tego
+	# zebraloby dwa jaja albo zaraz po otwarciu paczki jajo spod palca.
+	if _t - _last_tap < 0.35:
+		return
+	for item: Array in state.magic_ground:
+		var spot := int(item[1])
+		if not _in_flight(spot) and egg_spot(spot).distance_to(world + Vector2(0, 34)) < 70.0:
 			get_viewport().set_input_as_handled()
-			tap_egg()
+			_last_tap = _t
+			collect_egg(spot)
 			return
 
 
@@ -260,11 +290,33 @@ func open_gift() -> void:
 		Game.xmas_open()
 
 
-## Dotkniecie tajemniczego jaja: podpowiedz i panel inkubatora.
-func tap_egg() -> void:
-	Events.notice.emit(tr("HINT_MAGIC_TAP"))
-	var sprite := get_parent().get_node_or_null("Objects/Incubator/Sprite") as Sprite2D
-	Events.building_tapped.emit("incubator", sprite.texture if sprite != null else null)
+## 14.8.1: dotkniecie jaja na wybiegu - zebrane (bez okienek; w inkubatorze
+## pojawia sie "Wloz tajemnicze jaja").
+func collect_egg(spot: int) -> void:
+	var pos := egg_spot(spot)
+	if Game.magic_collect(spot).is_empty():
+		return
+	for k in 12:
+		_spark(pos + Vector2(randf_range(-24, 24), randf_range(-60, -10)))
+
+
+func egg_spot(spot: int) -> Vector2:
+	return EGG_SPOTS[spot % EGG_SPOTS.size()] + Vector2(float(spot / EGG_SPOTS.size()) * 26.0, float(spot / EGG_SPOTS.size()) * 18.0)
+
+
+func egg_color(kind: String, spot: int) -> Color:
+	return DRAGON_EGGS.get(kind, EGG_COLORS[spot % EGG_COLORS.size()])
+
+
+func _in_flight(spot: int) -> bool:
+	for e: Dictionary in _flying:
+		if int(e["spot_i"]) == spot:
+			return true
+	return false
+
+
+func stars_flying() -> int:
+	return _flying.size()
 
 
 func _on_gift_opened(count: int) -> void:
@@ -277,10 +329,18 @@ func _on_gift_opened(count: int) -> void:
 				"vel": Vector2(cos(angle), sin(angle)) * speed,
 				"color": COLORS[randi() % COLORS.size()], "rot": randf() * TAU,
 				"spin": randf_range(-9.0, 9.0), "star": i % 4 == 0, "life": randf_range(2.2, 3.6)})
-	var first := maxi(0, Game.state.magic_eggs.size() - count)
-	for i in count:
-		_flying.append({"from": gift, "t": -float(i) * 0.08,
-				"spot": EGG_SPOTS[(first + i) % EGG_SPOTS.size()], "color": EGG_COLORS[i % EGG_COLORS.size()]})
+	# Ozdobne gwiazdy z wybuchu - wysoko w niebo i opadaja.
+	for i in 40:
+		_debris.append({"pos": gift, "vel": Vector2(randf_range(-420, 420), -randf_range(900, 1500)),
+				"life": randf_range(1.6, 2.6)})
+	# Gwiazdy, ktore spadna jako jaja (ostatnie `count` na ziemi).
+	var ground: Array = Game.state.magic_ground
+	for i in range(maxi(0, ground.size() - count), ground.size()):
+		var item: Array = ground[i]
+		var spot := int(item[1])
+		var k := i - (ground.size() - count)
+		_flying.append({"from": gift, "peak": Vector2(randf_range(160, 920), STAR_TOP + randf_range(0, 160)),
+				"spot": egg_spot(spot), "spot_i": spot, "kind": String(item[0]), "t": -float(k) * 0.12})
 	_sleigh = "leaving"
 	_sleigh_t = 0.0
 
@@ -307,24 +367,17 @@ func _draw() -> void:
 	if _sleigh != "":
 		_draw_sleigh(sleigh_pos(), _sleigh != "parked")
 	# Jaja na ziemi (te, ktore juz wyladowaly).
-	var landing := {}
+	for item: Array in state.magic_ground:
+		var spot := int(item[1])
+		if not _in_flight(spot):
+			_draw_magic_egg(egg_spot(spot), egg_color(String(item[0]), spot), 1.0)
+	for d: Dictionary in _debris:
+		_draw_star(d["pos"], 12.0, Color("#FFE066", clampf(float(d["life"]), 0.0, 1.0)))
 	for e: Dictionary in _flying:
-		landing[e["spot"]] = true
-	for i in state.magic_eggs.size():
-		var spot := EGG_SPOTS[i % EGG_SPOTS.size()]
-		if landing.has(spot):
-			continue
-		_draw_magic_egg(spot + Vector2(float(i / EGG_SPOTS.size()) * 16.0, 0), EGG_COLORS[i % EGG_COLORS.size()], 1.0)
-	for e: Dictionary in _flying:
-		var k := clampf(float(e["t"]) / 1.2, 0.0, 1.0)
-		if float(e["t"]) < 0.0:
-			continue
-		var from: Vector2 = e["from"]
-		var to: Vector2 = e["spot"]
-		var p := from.lerp(to, k) + Vector2(0, -sin(k * PI) * 320.0)
-		_draw_magic_egg(p, e["color"], 1.0)
+		_draw_shooting_star(e)
 	for i in state.magic_incubating.size():
-		_draw_magic_egg(_incubator_egg_pos(i), EGG_COLORS[i % EGG_COLORS.size()], 0.55)
+		_draw_magic_egg(_incubator_egg_pos(i),
+				egg_color(String((state.magic_incubating[i] as Array)[0]), i), 0.55)
 	for s: Dictionary in _sparks:
 		_draw_star(s["pos"], 9.0, Color("#FFD34E", clampf(float(s["life"]), 0.0, 1.0)))
 	for c: Dictionary in _confetti:
@@ -332,6 +385,35 @@ func _draw() -> void:
 	if state.xmas_on:
 		for f: Dictionary in _snow:
 			draw_circle(f["pos"], float(f["r"]), Color(1, 1, 1, 0.85))
+
+
+## Gwiazda z paczki: w gore wysoko w niebo, potem spada skosem z ogonem.
+func _star_pos(e: Dictionary, t: float) -> Vector2:
+	var from: Vector2 = e["from"]
+	var peak: Vector2 = e["peak"]
+	var to: Vector2 = e["spot"]
+	if t <= STAR_UP:
+		var k := clampf(t / STAR_UP, 0.0, 1.0)
+		return from.lerp(peak, 1.0 - pow(1.0 - k, 2.0))
+	var k2 := clampf((t - STAR_UP) / STAR_DOWN, 0.0, 1.0)
+	return peak.lerp(to, k2 * k2)
+
+
+func _draw_shooting_star(e: Dictionary) -> void:
+	var t := float(e["t"])
+	if t < 0.0:
+		return
+	var head := _star_pos(e, t)
+	var falling := t > STAR_UP
+	# Ogon: kilka punktow z przeszlosci, coraz cienszy i blady.
+	for k in range(1, 9):
+		var past := _star_pos(e, maxf(0.0, t - float(k) * 0.035))
+		var alpha := (0.75 if falling else 0.4) * (1.0 - float(k) / 9.0)
+		draw_line(head if k == 1 else _star_pos(e, maxf(0.0, t - float(k - 1) * 0.035)), past,
+				Color(1.0, 0.92, 0.55, alpha), (12.0 if falling else 7.0) * (1.0 - float(k) / 10.0))
+	draw_circle(head, 22.0, Color(1.0, 0.95, 0.6, 0.35))
+	_draw_star(head, 20.0, Color("#FFE066"))
+	draw_circle(head, 5.0, Color.WHITE)
 
 
 func _draw_star(center: Vector2, r: float, color: Color) -> void:
