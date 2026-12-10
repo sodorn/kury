@@ -2367,6 +2367,12 @@ func _test_xmas() -> void:
 	put.emit_signal("pressed")
 	await _frames(20)
 	_check(Game.state.magic_incubating.size() == 7, "SW1: jaja w inkubatorze")
+	var unknown := 0
+	for l: Node in panel.find_children("*", "Label", true, false):
+		if (l as Label).is_visible_in_tree() and (l as Label).text.contains(tr("MAGIC_UNKNOWN_HEN")):
+			unknown += 1
+	_check(unknown == 7, "SW1: 7 paskow 'Wykluwa sie: nieznana kura' (%d)" % unknown)
+	_shot("swieta_inkubator_paski.png")
 	panel.close()
 	await _frames(30)
 	_shot("swieta_inkubacja.png")

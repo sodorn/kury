@@ -6,6 +6,8 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.8.2** (10.12.2026): tajemnicze jaja w inkubatorze mają paski
+  „Wykluwa się: nieznana kura”.
 - Wersja **14.8.1** (10.12.2026): gwiazdy z paczki świątecznej spadają
   i zmieniają się w kolorowe jaja do zebrania; bez wyskakującego inkubatora.
 - Wersja **14.8.0** (10.12.2026, zapis v13): event świąteczny - Mikołaj
