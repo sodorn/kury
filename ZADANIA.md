@@ -607,7 +607,7 @@ ZROBIONE 14.8.3 - SW2. [P2] (właściciel 10.12, 11:11) STWORZENIA ŚWIĄTECZNE 
        jednorożców różowe z mieniącą się poświatą w kolorach tęczy. Jeden
        smok (kolor wg obrazka właściciela).
 
-OB1. [P2] (właściciel 10.12, 13:57) NOWE OBRAZKI DO NASTĘPNEGO WYDANIA.
+ZROBIONE 14.8.4 - OB1. [P2] (właściciel 10.12, 13:57) NOWE OBRAZKI DO NASTĘPNEGO WYDANIA.
     Przygotowane na gałęzi `do-wydania` (NIE na main - nie wdrażać osobno):
     przy następnym wydaniu scalić `git merge origin/do-wydania` i sprawdzić
     w osiągnięciach / sklepie.
@@ -617,7 +617,7 @@ OB1. [P2] (właściciel 10.12, 13:57) NOWE OBRAZKI DO NASTĘPNEGO WYDANIA.
       assets/portraits/serama_{kura,kogut}_portret.webp, 720x720.
     Właściciel doda wkrótce kolejne obrazki - dopisywać tutaj i na tę gałąź.
 
-PLAN 14.8.4 - WDROŻENIE 10.12 WIECZOREM (właściciel 14:20):
+ZROBIONE 14.8.4 - PLAN 14.8.4 - WDROŻENIE 10.12 (właściciel 14:20):
     1. OB1: portrety araukana, serama, feniks (kura + kogut) - gałąź do-wydania.
     2. Sebright złocista: 150 zł / sprzedaż 105 zł (było 5500 / 3850),
        wymagany kurnik poziom 2 (było 9).

@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.8.3 * format zapisu w wersji 13 * Godot 4.7.2
+gra w wersji 14.8.4 * format zapisu w wersji 13 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -1579,7 +1579,7 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
   | onagadori   | 1500 | 1050 |   39 |    70 |   8.2 |   0.5 |   4.0 |   7 |
   | dongtao     | 2500 | 1750 |   58 |    60 |   9.5 |   0.5 |   4.6 |   8 |
   | cemani      | 4000 | 2800 |   93 |    80 |   7.1 |   0.5 |   4.0 |   9 |
-  | sebright    | 5500 | 3850 |  170 |    60 |   9.5 |   0.4 |   3.4 |   9 |
+  | sebright    |  150 |  105 |   20 |    60 |   9.5 |   0.4 |   3.4 |   2 |
   +-------------+------+------+------+-------+-------+-------+-------+-----+
 ```
 
@@ -2205,4 +2205,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.8.3.
+Koniec dokumentu - wygenerowano z wersji 14.8.4.

@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 14.8.3
+  PODRECZNIK GRACZA *** gra w wersji 14.8.4
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -244,28 +244,28 @@
  8. TABELA RAS
 ==============================================================================
 
-  +===================+==========+==========+===========+=======+========+=====+
-  | rasa              |    kupno |  sprzed. |     jajko | znosi | odchow | lvl |
-  +===================+==========+==========+===========+=======+========+=====+
-  | Leghorn           |    35 zl |    24 zl |   0,70 zl |  2m02 |   3h14 |   0 |
-  | Rhode Island      |    45 zl |    31 zl |   0,80 zl |  2m18 |   3h33 |   0 |
-  | Kura szabo        |    70 zl |    49 zl |   2,60 zl |  7m37 |   4h10 |   0 |
-  | Kura nagoszyja    |    90 zl |    63 zl |   5,80 zl |  3m09 |   3h51 |   1 |
-  | Marans            |   120 zl |    84 zl |   5,80 zl |  3m09 |   4h10 |   1 |
-  | Araukana          |   150 zl |   105 zl |   5,90 zl |  2m51 |   4h10 |   2 |
-  | Kura jedwabista   |   180 zl |   126 zl |  12,00 zl |  5m42 |   6h01 |   2 |
-  | Serama            |   220 zl |   154 zl |  11,00 zl |  4m45 |   3h33 |   3 |
-  | Brahma olbrzymia  |   250 zl |   175 zl |   8,50 zl |  3m50 |   4h47 |   3 |
-  | Czubatka polska   |   280 zl |   196 zl |  15,00 zl |  5m42 |   4h10 |   4 |
-  | Kura pawłowska    |   400 zl |   280 zl |  19,00 zl |  7m37 |   4h28 |   4 |
-  | Feniks            |   500 zl |   350 zl |  20,00 zl |  7m37 |   4h28 |   5 |
-  | Totleger          |   600 zl |   420 zl |   6,70 zl |  2m33 |   3h51 |   5 |
-  | Sułtanka          |   800 zl |   560 zl |  19,00 zl |  5m42 |   4h28 |   6 |
-  | Onagadori         | 1 500 zl | 1 050 zl |  39,00 zl |  8m09 |   4h28 |   7 |
-  | Dong Tao          | 2 500 zl | 1 750 zl |  58,00 zl |  9m31 |   5h05 |   8 |
-  | Ayam Cemani       | 4 000 zl | 2 800 zl |  93,00 zl |  7m08 |   4h28 |   9 |
-  | Sebright złocista | 5 500 zl | 3 850 zl | 170,00 zl |  9m31 |   3h50 |   9 |
-  +-------------------+----------+----------+-----------+-------+--------+-----+
+  +===================+==========+==========+==========+=======+========+=====+
+  | rasa              |    kupno |  sprzed. |    jajko | znosi | odchow | lvl |
+  +===================+==========+==========+==========+=======+========+=====+
+  | Leghorn           |    35 zl |    24 zl |  0,70 zl |  2m02 |   3h14 |   0 |
+  | Rhode Island      |    45 zl |    31 zl |  0,80 zl |  2m18 |   3h33 |   0 |
+  | Kura szabo        |    70 zl |    49 zl |  2,60 zl |  7m37 |   4h10 |   0 |
+  | Kura nagoszyja    |    90 zl |    63 zl |  5,80 zl |  3m09 |   3h51 |   1 |
+  | Marans            |   120 zl |    84 zl |  5,80 zl |  3m09 |   4h10 |   1 |
+  | Araukana          |   150 zl |   105 zl |  5,90 zl |  2m51 |   4h10 |   2 |
+  | Kura jedwabista   |   180 zl |   126 zl | 12,00 zl |  5m42 |   6h01 |   2 |
+  | Serama            |   220 zl |   154 zl | 11,00 zl |  4m45 |   3h33 |   3 |
+  | Brahma olbrzymia  |   250 zl |   175 zl |  8,50 zl |  3m50 |   4h47 |   3 |
+  | Czubatka polska   |   280 zl |   196 zl | 15,00 zl |  5m42 |   4h10 |   4 |
+  | Kura pawłowska    |   400 zl |   280 zl | 19,00 zl |  7m37 |   4h28 |   4 |
+  | Feniks            |   500 zl |   350 zl | 20,00 zl |  7m37 |   4h28 |   5 |
+  | Totleger          |   600 zl |   420 zl |  6,70 zl |  2m33 |   3h51 |   5 |
+  | Sułtanka          |   800 zl |   560 zl | 19,00 zl |  5m42 |   4h28 |   6 |
+  | Onagadori         | 1 500 zl | 1 050 zl | 39,00 zl |  8m09 |   4h28 |   7 |
+  | Dong Tao          | 2 500 zl | 1 750 zl | 58,00 zl |  9m31 |   5h05 |   8 |
+  | Ayam Cemani       | 4 000 zl | 2 800 zl | 93,00 zl |  7m08 |   4h28 |   9 |
+  | Sebright złocista |   150 zl |   105 zl | 20,00 zl |  9m31 |   3h50 |   2 |
+  +-------------------+----------+----------+----------+-------+--------+-----+
 
   "lvl" to poziom kurnika, od ktorego rasa jest w ogole dostepna w sklepie.
   "znosi" to odstep miedzy jajami jednej kury, "odchow" to pelny czas od
