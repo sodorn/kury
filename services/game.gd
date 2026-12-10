@@ -975,13 +975,39 @@ func xmas_open() -> int:
 	state.xmas_opened = true
 	var gift: Array = XMAS_GIFT.duplicate()
 	gift.shuffle()
-	state.magic_eggs.append_array(gift)
+	# 14.8.1: jaja spadaja na wybieg (jako gwiazdy) - gracz je zbiera.
+	var used := {}
+	for item: Array in state.magic_ground:
+		used[int(item[1])] = true
+	var spot := 0
+	for kind: Variant in gift:
+		while used.has(spot):
+			spot += 1
+		state.magic_ground.append([String(kind), spot])
+		used[spot] = true
 	journal(tr("JOURNAL_XMAS_GIFT") % gift.size())
 	save()
 	Events.xmas_gift_opened.emit(gift.size())
 	Events.xmas_changed.emit()
 	Events.resources_changed.emit()
 	return gift.size()
+
+
+## 14.8.1: zbiera jajo lezace na wybiegu (miejsce `spot`). Zwraca rodzaj
+## albo "" (nic tam nie lezy).
+func magic_collect(spot: int) -> String:
+	if state == null:
+		return ""
+	for i in state.magic_ground.size():
+		var item: Array = state.magic_ground[i]
+		if int(item[1]) == spot:
+			state.magic_ground.remove_at(i)
+			state.magic_eggs.append(String(item[0]))
+			save()
+			Events.xmas_changed.emit()
+			Events.resources_changed.emit()
+			return String(item[0])
+	return ""
 
 
 ## Wklada wszystkie tajemnicze jaja do inkubatora (bez zajmowania miejsc

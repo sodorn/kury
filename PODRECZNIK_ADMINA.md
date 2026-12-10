@@ -60,9 +60,12 @@ okienko i wpis, bez znaczka.
 nowa - do podglądu), Święta na fermę… (wybór farmy, Tak / Anuluj), Święta
 wszędzie (każda ferma raz, gdy ktoś na niej zagra w ciągu 7 dni; Twoja od
 razu). Mikołaj saniami z 6 reniferami wjeżdża i staje na środku wybiegu
-z paczką; gracz dotyka paczki → wybuch, 7 tajemniczych świecących jaj spada
-na wybieg, Mikołaj odlatuje. Dotknięcie jaja otwiera inkubator: „Włóż
-tajemnicze jaja” (nie zajmują miejsc zwykłych jaj). Po 7 min zegara
+z paczką; gracz dotyka paczki → wybuch, gwiazdy lecą wysoko w niebo
+i spadają jak spadające gwiazdy, na ziemi zmieniają się w 7 świecących jaj
+(smoki: ciemnozielone, ciemnoczerwone, złote; jednorożce: pastelowe),
+Mikołaj odlatuje. Gracz zbiera jaja dotknięciem (bez podpowiedzi, od 14.8.1);
+w inkubatorze pojawia się „Włóż tajemnicze jaja” (nie zajmują miejsc
+zwykłych jaj). Po 7 min zegara
 (czas.json swieta.wyklucie, tempo inkubacji) wykluwają się 3 smoki (zielony,
 czerwony, złoty) i 4 różowe jednorożce - chodzą po wybiegu na zawsze, jako
 ozdoba (nie jedzą, nie niosą, nie chorują, lis ich nie bierze). Ponowne

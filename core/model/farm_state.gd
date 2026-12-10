@@ -72,8 +72,11 @@ var ruins: Dictionary = {}
 var xmas_on: bool = false
 var xmas_opened: bool = false
 var xmas_since: float = 0.0
-## Tajemnicze jaja czekajace na inkubator (rodzaj stworzenia - ukryty).
+## Tajemnicze jaja ZEBRANE z wybiegu, czekaja na inkubator.
 var magic_eggs: Array = []
+## 14.8.1: jaja lezace na wybiegu po wybuchu paczki: [rodzaj, miejsce 0..6].
+## Gracz zbiera je dotknieciem (bez podpowiedzi - ma sie domyslic).
+var magic_ground: Array = []
 ## Jaja w inkubatorze: [rodzaj, zostalo CZASU NATURY (grupa inkubacja)].
 var magic_incubating: Array = []
 ## Wyklute stworzenia (ozdoba: nie jedza, nie niosa, nie choruja).

@@ -71,6 +71,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"xmas_opened": state.xmas_opened,
 		"xmas_since": state.xmas_since,
 		"magic_eggs": state.magic_eggs,
+		"magic_ground": state.magic_ground,
 		"magic_incubating": state.magic_incubating,
 		"creatures": state.creatures,
 		"ruins": state.ruins,
@@ -180,6 +181,12 @@ static func from_dict(data: Dictionary) -> Dictionary:
 		for k: Variant in m_eggs:
 			if str(k) in FarmState.MAGIC_KINDS:
 				state.magic_eggs.append(str(k))
+	state.magic_ground = []
+	var m_ground: Variant = data.get("magic_ground", [])
+	if m_ground is Array:
+		for item: Variant in m_ground:
+			if item is Array and (item as Array).size() >= 2 and str(item[0]) in FarmState.MAGIC_KINDS:
+				state.magic_ground.append([str(item[0]), clampi(int(item[1]), 0, 63)])
 	var m_inc: Variant = data.get("magic_incubating", [])
 	if m_inc is Array:
 		for item: Variant in m_inc:
