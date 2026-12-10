@@ -613,6 +613,8 @@ OB1. [P2] (właściciel 10.12, 13:57) NOWE OBRAZKI DO NASTĘPNEGO WYDANIA.
     w osiągnięciach / sklepie.
     - araukana: nowy portret kury (zastępuje stary) i portret koguta (nowy),
       assets/portraits/araukana_{kura,kogut}_portret.webp, 720x720.
+    - serama: nowy portret kury (zastępuje stary) i portret koguta (nowy),
+      assets/portraits/serama_{kura,kogut}_portret.webp, 720x720.
     Właściciel doda wkrótce kolejne obrazki - dopisywać tutaj i na tę gałąź.
 
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
