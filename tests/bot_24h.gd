@@ -324,19 +324,26 @@ func _keep_feed(minutes_real: float) -> void:
 	var need := _feed_need(minutes_real) - _state.feed
 	if need <= 0.0:
 		return
-	var opt := FarmState.feed_option_count() - 1
-	var pack := _state.feed_pack(opt)
-	var packs := int(ceil(need / float(pack["size"])))
+	# 14.8.4: od 14.6.0 (PA1) magazyn ma limit paszy - bot bral zawsze
+	# najwieksze opakowanie (10 t), ktore sie nie miescilo, i nie kupowal
+	# nic. Teraz najwieksze, ktore sie miesci i na ktore go stac.
 	var spent := 0.0
-	while packs > 0:
-		var n := mini(packs, 10)
-		if not Game.buy_feed(opt, n):
-			if not Game.buy_feed(opt, 1):
+	var guard := 200
+	while need > 0.0 and guard > 0:
+		guard -= 1
+		var bought := false
+		for opt in range(FarmState.feed_option_count() - 1, -1, -1):
+			var pack := _state.feed_pack(opt)
+			if float(pack["size"]) > _state.feed_room() + 0.001 or float(pack["price"]) > _state.money:
+				continue
+			if Game.buy_feed(opt, 1):
+				spent += float(pack["price"])
+				need -= float(pack["size"])
+				_log["pasza_kg"] = float(_log.get("pasza_kg", 0.0)) + float(pack["size"])
+				bought = true
 				break
-			n = 1
-		packs -= n
-		spent += float(pack["price"]) * n
-		_log["pasza_kg"] = float(_log.get("pasza_kg", 0.0)) + float(pack["size"]) * n
+		if not bought:
+			break
 	_log["pasza_zl"] = float(_log.get("pasza_zl", 0.0)) + spent
 
 
