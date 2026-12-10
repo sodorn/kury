@@ -31,10 +31,13 @@ const EGG_COLORS: Array[Color] = [Color("#9BE7FF"), Color("#FFD6F5"), Color("#FF
 ## wybieg ma 860 px - smok dostaje 760 px (najwiecej, ile sie miesci).
 const CREATURE_WIDTH := {"jednorozec_rozowy": 340.0, "jednorozec_bialy": 340.0, "smok": 760.0}
 ## Obrazki wlasciciela patrza w lewo.
-## 14.8.4: chod - linia nog (czesc wysokosci obrazka), czestotliwosc nog
-## w poprzek obrazka i wychylenie (shader creature_walk).
-const GAIT := {"jednorozec_rozowy": [0.6, 22.0, 0.035], "jednorozec_bialy": [0.6, 22.0, 0.035],
-		"smok": [0.72, 18.0, 0.03]}
+## 14.8.5: chod - linia brzucha, pas przednich i tylnych nog (x od-do
+## w obrazku) i najwiekszy kat wychylenia nog (stopnie). Shader creature_walk.
+const GAIT := {
+	"jednorozec_rozowy": [0.63, Vector2(0.2, 0.42), Vector2(0.53, 0.73), 9.0],
+	"jednorozec_bialy": [0.63, Vector2(0.2, 0.42), Vector2(0.53, 0.73), 9.0],
+	"smok": [0.74, Vector2(0.05, 0.35), Vector2(0.37, 0.65), 8.0],
+}
 const WALK_SHADER := preload("res://scenes/farm/creature_walk.gdshader")
 ## 14.8.1 (wlasciciel 10.12): kolor jaja zdradza stworzenie - smoki ciemno-
 ## zielone, ciemnoczerwone, zlote; jednorozce pastelowe.
@@ -199,9 +202,12 @@ func _add_walker(kind: String, pos: Vector2) -> void:
 		sprite.offset = Vector2(0, -tex.get_size().y / 2.0)
 	var mat := ShaderMaterial.new()
 	mat.shader = WALK_SHADER
-	var gait: Array = GAIT.get(kind, [0.65, 20.0, 0.03])
+	var gait: Array = GAIT.get(kind, GAIT["jednorozec_rozowy"])
 	mat.set_shader_parameter("leg_line", float(gait[0]))
-	mat.set_shader_parameter("freq", float(gait[1]))
+	mat.set_shader_parameter("front", gait[1])
+	mat.set_shader_parameter("hind", gait[2])
+	if tex != null:
+		mat.set_shader_parameter("aspect", tex.get_size().x / tex.get_size().y)
 	sprite.material = mat
 	sprite.position = pos
 	add_child(sprite)
@@ -636,7 +642,7 @@ func _draw_walker(w: Dictionary) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## 14.8.4: chod - nogi (shader), kolysanie tulowia i lekkie podskoki.
+## 14.8.5: chod - sztywne nogi (shader), kolysanie tulowia i lekkie podskoki.
 func _pose_walker(w: Dictionary, delta: float) -> void:
 	var sprite: Sprite2D = w.get("sprite")
 	if sprite == null:
@@ -648,10 +654,9 @@ func _pose_walker(w: Dictionary, delta: float) -> void:
 		w["step"] = float(w["step"]) + delta * 7.0 * speed
 	var amp := float(w["amp"])
 	var step := float(w["step"])
-	var gait: Array = GAIT.get(String(w["kind"]), [0.65, 20.0, 0.03])
+	var gait: Array = GAIT.get(String(w["kind"]), GAIT["jednorozec_rozowy"])
 	var mat := sprite.material as ShaderMaterial
-	mat.set_shader_parameter("phase", step)
-	mat.set_shader_parameter("amp", float(gait[2]) * amp)
+	mat.set_shader_parameter("angle", sin(step) * deg_to_rad(float(gait[3])) * amp)
 	var big := String(w["kind"]) == "smok"
 	# Tulow: podskok w rytmie krokow (dwa na cykl) i lekkie kolysanie.
 	var bob := absf(sin(step)) * (6.0 if big else 9.0) * amp
