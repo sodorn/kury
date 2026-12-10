@@ -122,6 +122,7 @@ static func _step(state: FarmState, step: float, out: Dictionary, loss_budget: i
 	out["rotted"] = int(out["rotted"]) + _advance_corpses(state, step * float(f.get("zwloki", 1.0)))
 	_corpses_spread(state, step * float(f.get("zwloki", 1.0)), out, loss_budget)
 	_advance_fire(state, step * float(f["budowy"]), out)
+	_advance_magic(state, step * float(f["inkubacja"]), out)
 	_advance_construction(state, step * float(f["budowy"]), out)
 	# 14.2.6: zycie psa w czasie natury (tempo gry x grupa "pies").
 	_advance_dog(state, step * float(f["pies"]), out)
@@ -231,6 +232,25 @@ static func _advance_fire(state: FarmState, nat: float, out: Dictionary) -> void
 					f[2] = maxf(0.0, float(f[2]) + truck)
 					truck = 0.0
 				f[1] = truck
+
+
+## 14.8.0 (SW1): tajemnicze jaja w inkubatorze - po czasie wykluwa sie
+## stworzenie (ozdoba na wybiegu). Zepsuty inkubator (pozar) stoi.
+static func _advance_magic(state: FarmState, nat: float, out: Dictionary) -> void:
+	if state.magic_incubating.is_empty() or nat <= 0.0 or state.building_broken("incubator"):
+		return
+	var still: Array = []
+	for item: Array in state.magic_incubating:
+		var left := float(item[1]) - nat
+		if left <= 0.0:
+			state.creatures.append(String(item[0]))
+			var hatched: Array = out.get("magic_hatched", [])
+			hatched.append(String(item[0]))
+			out["magic_hatched"] = hatched
+			_log(out, "magic_hatched", {"id": String(item[0])})
+		else:
+			still.append([item[0], left])
+	state.magic_incubating = still
 
 
 static func _fire_out(out: Dictionary, kind: String, id: String) -> void:

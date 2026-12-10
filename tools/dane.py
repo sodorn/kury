@@ -103,6 +103,9 @@ def legacy_time_keys(bal: dict) -> dict:
     dis["spread_min_seconds"] = real("choroba", ch["zarazanie_najszybciej_co"])
     dis["calm_hours_min"] = parse(ch["spokoj_po_ognisku_min"]) / 3600.0
     dis["calm_hours_max"] = parse(ch["spokoj_po_ognisku_max"]) / 3600.0
+    sw = c.get("swieta", {})
+    if sw:
+        bal.setdefault("magic", {})["hatch_seconds"] = real("inkubacja", sw["wyklucie"])
     poz = c.get("pozar", {})
     if poz:
         fire = bal.setdefault("fire", {})

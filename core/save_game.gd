@@ -67,6 +67,12 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"birthday_since": state.birthday_since,
 		"cursed_by": state.cursed_by,
 		"fires": state.fires,
+		"xmas_on": state.xmas_on,
+		"xmas_opened": state.xmas_opened,
+		"xmas_since": state.xmas_since,
+		"magic_eggs": state.magic_eggs,
+		"magic_incubating": state.magic_incubating,
+		"creatures": state.creatures,
 		"ruins": state.ruins,
 		"unlocked": state.unlocked_breeds,
 		"chickens": hens,
@@ -162,6 +168,28 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.birthday_name = str(data.get("birthday_name", "")).left(30)
 	state.birthday_since = float(data.get("birthday_since", 0.0))
 	state.cursed_by = str(data.get("cursed_by", "")).left(40)
+	# 14.8.0 (SW1): swieta, tajemnicze jaja, stworzenia.
+	state.xmas_on = bool(data.get("xmas_on", false))
+	state.xmas_opened = bool(data.get("xmas_opened", false))
+	state.xmas_since = float(data.get("xmas_since", 0.0))
+	state.magic_eggs = []
+	state.magic_incubating = []
+	state.creatures = []
+	var m_eggs: Variant = data.get("magic_eggs", [])
+	if m_eggs is Array:
+		for k: Variant in m_eggs:
+			if str(k) in FarmState.MAGIC_KINDS:
+				state.magic_eggs.append(str(k))
+	var m_inc: Variant = data.get("magic_incubating", [])
+	if m_inc is Array:
+		for item: Variant in m_inc:
+			if item is Array and (item as Array).size() >= 2 and str(item[0]) in FarmState.MAGIC_KINDS:
+				state.magic_incubating.append([str(item[0]), maxf(0.0, float(item[1]))])
+	var crs: Variant = data.get("creatures", [])
+	if crs is Array:
+		for k: Variant in crs:
+			if str(k) in FarmState.MAGIC_KINDS:
+				state.creatures.append(str(k))
 	# 14.7.0 (PZ1): pozary i ruiny (starsze zapisy ich nie znaja).
 	state.fires = {}
 	state.ruins = {}

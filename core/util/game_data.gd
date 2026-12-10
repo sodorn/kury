@@ -11,7 +11,7 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "14.7.1"
+const VERSION := "14.8.0"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
@@ -140,6 +140,10 @@ static func apply_czas(bal: Dictionary, breeds_list: Array, cfg: Dictionary) -> 
 	var zwloki: Dictionary = cfg.get("zwloki", {})
 	disease["corpse_plague_seconds"] = _need(zwloki, "zaraza_po", "zwloki", problems, "zwloki")
 	disease["corpse_warn_seconds"] = _need(zwloki, "ostrzezenie_przed", "zwloki", problems, "zwloki")
+	# 14.8.0 (SW1): tajemnicze jaja swiateczne - grupa "inkubacja".
+	var swieta: Dictionary = cfg.get("swieta", {})
+	var magic: Dictionary = bal.get_or_add("magic", {})
+	magic["hatch_seconds"] = _need(swieta, "wyklucie", "swieta", problems, "inkubacja")
 	# 14.7.0 (PZ1): pozar budynku - czasy w grupie "budowy".
 	var pozar: Dictionary = cfg.get("pozar", {})
 	var fire: Dictionary = bal.get_or_add("fire", {})

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230" height="200" viewBox="0 0 230 200">
+  <!-- 14.8.0 (SW1): rozowy jednorozec z teczowym rogiem. Zwrocony w prawo. -->
+  <defs>
+    <radialGradient id="uBody" cx="100" cy="110" r="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE3F1"/>
+      <stop offset="0.65" stop-color="#FFB8DA"/>
+      <stop offset="1" stop-color="#F28DBF"/>
+    </radialGradient>
+    <linearGradient id="uHorn" x1="0" y1="1" x2="0.4" y2="0">
+      <stop offset="0" stop-color="#FF5D7A"/>
+      <stop offset="0.2" stop-color="#FF9F43"/>
+      <stop offset="0.4" stop-color="#FFE066"/>
+      <stop offset="0.6" stop-color="#7BD88F"/>
+      <stop offset="0.8" stop-color="#5BC0EB"/>
+      <stop offset="1" stop-color="#C77DFF"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#7A3B5C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="110" cy="190" rx="80" ry="7" fill="#6B8F4E" fill-opacity="0.26" stroke="none"/>
+    <!-- ogon teczowy -->
+    <path d="M44 104Q14 96 10 130Q22 120 26 140Q34 124 40 146Q46 126 54 118Z" fill="#C77DFF"/>
+    <path d="M44 106Q24 104 20 124Q32 116 36 132Q42 118 52 116Z" fill="#5BC0EB" stroke="none"/>
+    <!-- nogi -->
+    <path d="M66 138v42M86 142v38M134 142v38M154 138v42" stroke="#F28DBF" stroke-width="13"/>
+    <path d="M60 180h14M80 180h14M128 180h14M148 180h14" stroke="#B35C8A" stroke-width="8"/>
+    <!-- tulow -->
+    <ellipse cx="110" cy="118" rx="64" ry="34" fill="url(#uBody)"/>
+    <!-- szyja i glowa -->
+    <path d="M150 112Q154 74 170 56L194 62Q186 92 176 122Z" fill="url(#uBody)"/>
+    <ellipse cx="190" cy="62" rx="30" ry="22" fill="url(#uBody)" transform="rotate(18 190 62)"/>
+    <ellipse cx="212" cy="74" rx="11" ry="9" fill="#FFD1E6"/>
+    <circle cx="215" cy="72" r="2.5" fill="#7A3B5C" stroke="none"/>
+    <!-- grzywa teczowa -->
+    <path d="M168 42Q150 50 150 70Q142 86 152 104Q160 84 166 72Q172 58 180 48Z" fill="#FF5D7A"/>
+    <path d="M176 40Q160 52 160 66Q156 80 162 92Q168 74 176 62Q182 52 186 44Z" fill="#FFE066"/>
+    <path d="M184 40Q172 50 170 62Q170 72 172 80Q178 66 184 56Q190 48 192 44Z" fill="#5BC0EB"/>
+    <!-- ucho -->
+    <path d="M176 44L180 24l12 18Z" fill="#FFB8DA"/>
+    <!-- rog -->
+    <path d="M192 40L212 7L204 44Z" fill="url(#uHorn)"/>
+    <path d="M196 34l12-4M199 24l10-4M202 14l8-3" fill="none" stroke-width="2"/>
+    <!-- oko z rzesami -->
+    <ellipse cx="194" cy="58" rx="5" ry="6" fill="#3B1E2E" stroke="none"/>
+    <circle cx="196" cy="56" r="2" fill="#FFFFFF" stroke="none"/>
+    <path d="M188 52l-5-4M192 50l-2-5M197 50l1-5" fill="none" stroke-width="2.5"/>
+    <!-- rumieniec i gwiazdki na boku -->
+    <circle cx="206" cy="66" r="5" fill="#FF8FB8" stroke="none" fill-opacity="0.8"/>
+    <path d="M96 104l4 8l9 1l-7 6l2 9l-8-5l-8 5l2-9l-7-6l9-1Z" fill="#FFF3A8" stroke-width="2"/>
+    <path d="M122 124l2 5l5 1l-4 3l1 5l-4-3l-4 3l1-5l-4-3l5-1Z" fill="#FFF3A8" stroke-width="1.5"/>
+  </g>
+</svg>

@@ -24,18 +24,18 @@ Od 14.7.0 (AD1) jedno nazewnictwo: LOKALNIE „… tutaj”, INNA FERMA
 (dotknięcie pyta „Teraz / Po zmianie”, Tak / Anuluj).
 
 - **LOKALNIE** (zielone) — tylko Twoja ferma, w tej kolejności: Lis tutaj,
-  Zaraza tutaj, Urodziny tutaj, Pożar tutaj… (14.7.0: wybór budynku, Tak /
+  Zaraza tutaj, Urodziny tutaj, Święta tutaj, Pożar tutaj… (14.7.0: wybór budynku, Tak /
   Anuluj), +1000 zł, Reset PIN-u tutaj, Zabij psa, Dzień tutaj, Noc tutaj,
   Dzień i noc: auto.
 - **INNA FERMA** (niebieskie) — jedna ferma WYBRANA Z LISTY, potem Tak /
   Anuluj: Lis na fermę…, Zaraza na fermę…, Urok na fermę… (działa zawsze
   i przebija szczepienie), Urodziny na fermę…, Koniec urodzin na fermie…,
-  Pożar na fermę… (14.7.0), Przelew na fermę… (z polem „Tytułem”),
+  Święta na fermę…, Pożar na fermę… (14.7.0), Przelew na fermę… (z polem „Tytułem”),
   Wiadomość na fermę… (gracz dostaje okienko i wpis w dzienniku), Reset
   PIN-u na fermie….
 - **GLOBALNIE** (złote) — wszystkie fermy, bez wyjątków. Najpierw akcje: Lis
   wszędzie, Zaraza wszędzie (każda ferma raz; ferma, która wejdzie po ponad
-  6 h, już jej nie dostanie), Koniec eventów wszędzie, Wiadomość wszędzie
+  6 h, już jej nie dostanie), Święta wszędzie, Koniec eventów wszędzie, Wiadomość wszędzie
   (każda ferma pokazuje ją raz, do 7 dni), Dzień wszędzie, Noc wszędzie,
   Dzień i noc: auto wszędzie. Potem gra i serwis: tempo gry, godziny dnia
   i nocy, Wyślij na wszystkie fermy, Przerwa techniczna: WYŁ. / TRWA, Gra:
@@ -55,6 +55,20 @@ do gry), wpis w dzienniku z nazwą fermy, która rzuciła klątwę (Twój urok
 podpisany „Admin gry”), i fioletowy znaczek „Klątwa!” na ekranie do końca
 zarazy. Odbita klątwa (zaszczepione stado, przełącznik „przebija: NIE”) — też
 okienko i wpis, bez znaczka.
+
+**Święta (14.8.0, SW1).** Święta tutaj (włącz / wyłącz u siebie, paczka od
+nowa - do podglądu), Święta na fermę… (wybór farmy, Tak / Anuluj), Święta
+wszędzie (każda ferma raz, gdy ktoś na niej zagra w ciągu 7 dni; Twoja od
+razu). Mikołaj saniami z 6 reniferami wjeżdża i staje na środku wybiegu
+z paczką; gracz dotyka paczki → wybuch, 7 tajemniczych świecących jaj spada
+na wybieg, Mikołaj odlatuje. Dotknięcie jaja otwiera inkubator: „Włóż
+tajemnicze jaja” (nie zajmują miejsc zwykłych jaj). Po 7 min zegara
+(czas.json swieta.wyklucie, tempo inkubacji) wykluwają się 3 smoki (zielony,
+czerwony, złoty) i 4 różowe jednorożce - chodzą po wybiegu na zawsze, jako
+ozdoba (nie jedzą, nie niosą, nie chorują, lis ich nie bierze). Ponowne
+święta nie dają drugiej paczki. Koniec eventów wszędzie wyłącza też święta
+(choinka i śnieg znikają, stworzenia zostają). Pożar inkubatora zabiera
+tajemnicze jaja, które w nim są.
 
 **Pożar (14.7.0, PZ1).** Pożar tutaj… / Pożar na fermę… → budynek (kurnik,
 magazyn, inkubator) → Tak / Anuluj. Gracz NIE dowiaduje się, że to admin:

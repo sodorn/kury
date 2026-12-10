@@ -145,6 +145,7 @@ func _build_admin_sheet() -> void:
 		["Fox", "ADMIN_BTN_FOX", func() -> void: _admin_then(func() -> void: Game.admin_call_fox())],
 		["Plague", "ADMIN_BTN_PLAGUE", func() -> void: _admin_then(func() -> void: Game.admin_outbreak())],
 		["Birthday", "ADMIN_BTN_BIRTHDAY_HERE", func() -> void: _admin_then(func() -> void: Game.admin_birthday_here())],
+		["XmasHere", "ADMIN_BTN_XMAS_HERE", func() -> void: _admin_then(func() -> void: Game.admin_xmas_here())],
 		["FireHere", "ADMIN_BTN_FIRE_HERE", func() -> void: _hud_dialog("_ask_fire", [Cloud.player_id])],
 		["Money", "ADMIN_BTN_MONEY", func() -> void: Game.admin_add_money(1000.0)],
 		["PinReset", "ADMIN_BTN_PIN_RESET_OWN", func() -> void:
@@ -167,6 +168,8 @@ func _build_admin_sheet() -> void:
 		["BirthdayElsewhere", "ADMIN_BTN_BIRTHDAY", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_BIRTHDAY_TITLE", "_ask_birthday"])],
 		["BirthdayEnd", "ADMIN_BTN_BIRTHDAY_END", func() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_PICK_BIRTHDAY_END_TITLE", "ADMIN_BIRTHDAY_END_ASK", Game.admin_birthday_end_elsewhere])],
+		["XmasElsewhere", "ADMIN_BTN_XMAS", func() -> void:
+			_hud_dialog("_pick_and_confirm", ["ADMIN_PICK_XMAS_TITLE", "ADMIN_XMAS_ASK", Game.admin_xmas_elsewhere])],
 		["FireElsewhere", "ADMIN_BTN_FIRE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_FIRE_TITLE", "_ask_fire"])],
 		["Gift", "ADMIN_BTN_GIFT", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_GIFT_TITLE", "_ask_gift_amount"])],
 		["Message", "ADMIN_BTN_MESSAGE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_MESSAGE_TITLE", "_ask_message"])],
@@ -184,6 +187,7 @@ func _build_admin_sheet() -> void:
 	_admin_grid("GlobalActions", &"SellButton", [
 		["AllFox", "ADMIN_ALL_FOX", func() -> void: _ask_global_action("ADMIN_ALL_FOX", func() -> void: Game.admin_global_action("lis"))],
 		["AllPlague", "ADMIN_ALL_PLAGUE", func() -> void: _ask_global_action("ADMIN_ALL_PLAGUE", func() -> void: Game.admin_global_action("zaraza"))],
+		["AllXmas", "ADMIN_ALL_XMAS", func() -> void: _hud_dialog("_confirm", [tr("ADMIN_ALL_XMAS_ASK"), func() -> void: Game.admin_xmas_all()])],
 		["AllEventsOff", "ADMIN_ALL_EVENTS_OFF", func() -> void: _ask_global_action("ADMIN_ALL_EVENTS_OFF", func() -> void: Game.admin_all_events_off())],
 		["AllMessage", "ADMIN_ALL_MESSAGE", func() -> void: _hud_dialog("_ask_message", [])],
 		["AllDay", "ADMIN_ALL_DAY", func() -> void: _ask_global_action("ADMIN_ALL_DAY", func() -> void: Game.admin_global_day_night(0))],

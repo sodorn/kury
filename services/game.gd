@@ -237,6 +237,7 @@ func _report(result: Dictionary) -> void:
 		_announce_built(String(id))
 		Events.resources_changed.emit()
 	_fire_results(result)
+	_magic_results(result)
 	if int(result.get("fox_lurking", 0)) > 0:
 		Events.notice.emit(tr("HINT_FOX_LURKING"))
 		Events.fox_lurking.emit(state.fox_lurk_left)
@@ -597,6 +598,7 @@ func admin_all_events_off() -> void:
 	if not is_admin():
 		return
 	birthday_set(false)
+	xmas_set(false)
 	admin_global_action("koniec_eventow")
 
 
@@ -629,7 +631,7 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 	# 14.4.0 (LK1): zapis PIN-u to tez "rozkaz" - ma wlasne komunikaty
 	# (HINT_PIN_SET / HINT_PIN_REMOVED), wiec tu nie mowimy nic (wczesniej
 	# wypadal domyslny tekst o lisie).
-	if kind not in ["lis", "zaraza", "prezent", "naprawa", "urodziny", "koniec_urodzin", "pozar"]:
+	if kind not in ["lis", "zaraza", "prezent", "naprawa", "urodziny", "koniec_urodzin", "pozar", "swieta"]:
 		if not ok:
 			Events.notice.emit(tr("HINT_PIN_SAVE_FAILED") % code)
 		return
@@ -651,6 +653,8 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 			key = "HINT_ADMIN_BIRTHDAY_END_SENT"
 		"pozar":
 			key = "HINT_ADMIN_FIRE_SENT"
+		"swieta":
+			key = "HINT_ADMIN_XMAS_SENT"
 	Events.notice.emit(tr(key) % code)
 
 
@@ -842,6 +846,15 @@ func _run_global_actions() -> void:
 		state.global_done["koniec_eventow"] = ev_at
 		if state.birthday_on and state.birthday_since < ev_at:
 			birthday_set(false)
+		if state.xmas_on and state.xmas_since < ev_at:
+			xmas_set(false)
+	# 14.8.0 (SW1): swieta na wszystkich fermach - kazda raz, do 7 dni.
+	var x_at := float(Czas.global_actions.get("swieta", 0.0))
+	if x_at > float(state.global_done.get("swieta", 0.0)) + 1.0:
+		state.global_done["swieta"] = x_at
+		var ended := float(state.global_done.get("koniec_eventow", 0.0))
+		if now - x_at <= XMAS_GLOBAL_KEEP and x_at > ended:
+			xmas_set(true)
 	# 14.3.0 (WD1): wiadomosc admina do wszystkich ferm - kazda ferma raz.
 	var msg: Variant = Czas.global_actions.get("wiadomosc", {})
 	if msg is Dictionary:
@@ -926,6 +939,122 @@ func listed_breeds() -> Array:
 		return breed_listed(String(b.get("id", ""))))
 
 
+# --- swieta (14.8.0, SW1) ---------------------------------------------------
+## Wlasciciel 10.12: paczke przywozi Mikolaj saniami z 6 reniferami; po
+## dotknieciu wybucha i wypadaja tajemnicze swiecace jaja (3 smoki, 4
+## jednorozce). W inkubatorze wykluwaja sie po czasie z czas.json swieta.
+const XMAS_GIFT := ["smok_zielony", "smok_czerwony", "smok_zloty",
+		"jednorozec", "jednorozec", "jednorozec", "jednorozec"]
+## Akcja "Swieta wszedzie" dziala na fermach, ktore wejda do 7 dni.
+const XMAS_GLOBAL_KEEP := 7.0 * 24.0 * 3600.0
+
+
+## Jak urodziny: ponowne wlaczenie nie daje drugiej paczki, chyba ze
+## reset_gift ("Swieta tutaj" admina, do podgladu).
+func xmas_set(on: bool, reset_gift: bool = false) -> void:
+	if state == null:
+		return
+	var was_on := state.xmas_on
+	state.xmas_on = on
+	if on:
+		if reset_gift:
+			state.xmas_opened = false
+		state.xmas_since = Time.get_unix_time_from_system()
+		if not was_on:
+			journal(tr("JOURNAL_XMAS_ON") if not state.xmas_opened else tr("JOURNAL_XMAS_ON_AGAIN"))
+	elif was_on:
+		journal(tr("JOURNAL_XMAS_OFF"), -1.0, false)
+	save()
+	Events.xmas_changed.emit()
+
+
+## Otwiera paczke z sani. Zwraca liczbe jaj (0 = nic).
+func xmas_open() -> int:
+	if state == null or not state.xmas_on or state.xmas_opened:
+		return 0
+	state.xmas_opened = true
+	var gift: Array = XMAS_GIFT.duplicate()
+	gift.shuffle()
+	state.magic_eggs.append_array(gift)
+	journal(tr("JOURNAL_XMAS_GIFT") % gift.size())
+	save()
+	Events.xmas_gift_opened.emit(gift.size())
+	Events.xmas_changed.emit()
+	Events.resources_changed.emit()
+	return gift.size()
+
+
+## Wklada wszystkie tajemnicze jaja do inkubatora (bez zajmowania miejsc
+## na zwykle jaja). Zwraca ile weszlo.
+func magic_incubate() -> int:
+	if state == null or state.magic_eggs.is_empty():
+		return 0
+	if state.building_broken("incubator"):
+		Events.notice.emit(tr("HINT_MAGIC_INCUBATOR_BROKEN"))
+		return 0
+	var secs := float(GameData.balance().get("magic", {}).get("hatch_seconds", 420.0))
+	var n := state.magic_eggs.size()
+	for kind: Variant in state.magic_eggs:
+		state.magic_incubating.append([String(kind), secs])
+	state.magic_eggs.clear()
+	Events.notice.emit(tr("HINT_MAGIC_IN") % NumberFormat.duration(Czas.to_real("inkubacja", secs)))
+	journal(tr("JOURNAL_MAGIC_IN") % n)
+	save()
+	Events.xmas_changed.emit()
+	Events.resources_changed.emit()
+	return n
+
+
+## Ile zostalo (ZEGAR) do wyklucia najblizszego tajemniczego jaja.
+func magic_left() -> float:
+	var best := INF
+	for item: Array in state.magic_incubating:
+		best = minf(best, float(item[1]))
+	return 0.0 if best == INF else Czas.to_real("inkubacja", best)
+
+
+func creature_name(kind: String) -> String:
+	return tr("CREATURE_" + kind.to_upper())
+
+
+func _magic_results(result: Dictionary) -> void:
+	var hatched: Array = result.get("magic_hatched", [])
+	for kind: Variant in hatched:
+		Events.alert.emit(tr("ALERT_MAGIC_TITLE"), tr("ALERT_MAGIC_BODY") % creature_name(String(kind)))
+		Events.magic_hatched.emit(String(kind))
+	if not hatched.is_empty():
+		Events.xmas_changed.emit()
+		save()
+
+
+func admin_xmas_here() -> void:
+	if not is_admin() or state == null:
+		return
+	xmas_set(not state.xmas_on, true)
+	Events.notice.emit(tr("HINT_XMAS_ON" if state.xmas_on else "HINT_XMAS_OFF"))
+
+
+func admin_xmas_elsewhere(code: String) -> void:
+	if not is_admin():
+		return
+	code = code.strip_edges()
+	if code == Cloud.player_id:
+		xmas_set(true)
+		return
+	if code.length() != Cloud.CODE_LENGTH or not code.is_valid_int():
+		Events.notice.emit(tr("HINT_ADMIN_FOX_BAD_CODE"))
+		return
+	Cloud.send_order("swieta", code, {"admin": true})
+
+
+## "Swieta wszedzie": kazda ferma raz (wejscie do 7 dni); admin od razu u siebie.
+func admin_xmas_all() -> void:
+	if not is_admin():
+		return
+	xmas_set(true)
+	admin_global_action("swieta")
+
+
 # --- pozar budynku (14.7.0, PZ1) ------------------------------------------
 
 
@@ -962,9 +1091,10 @@ func start_fire(building_id: String) -> bool:
 			state.feed = 0.0
 			loss = tr("FIRE_LOSS_STORAGE") % [NumberFormat.weight(feed), eggs]
 		"incubator":
-			var lost := state.incubating.size() + state.chicks.size()
+			var lost := state.incubating.size() + state.chicks.size() + state.magic_incubating.size()
 			state.incubating.clear()
 			state.chicks.clear()
+			state.magic_incubating.clear()
 			loss = tr("FIRE_LOSS_INCUBATOR") % lost
 	var name := fire_building_name(building_id)
 	journal(tr("JOURNAL_FIRE_START") % [name, loss])
@@ -1533,6 +1663,9 @@ func _on_order(kind: String, sent_at: float, payload: Dictionary = {}) -> void:
 		"pozar":
 			if _take_order(kind, sent_at):
 				start_fire(str(payload.get("budynek", "")))
+		"swieta":
+			if _take_order(kind, sent_at):
+				xmas_set(true)
 
 
 ## Prezent i naprawa waza 7 dni, kazdy dziala raz (state.orders_done).
@@ -2004,6 +2137,7 @@ func _apply_elapsed(elapsed: float) -> void:
 	for id in result.get("built", []):
 		_announce_built(String(id))
 	_fire_results(result)
+	_magic_results(result)
 	# Dluga przerwa (np. noc): zamiast dymkow KRONIKA FERMY z godzinami.
 	var report_hours := float(offline.get("report_hours", 3.0))
 	if real_seconds >= report_hours * 3600.0:
@@ -2110,6 +2244,8 @@ func _log_text(entry: Dictionary) -> String:
 			return tr("LOG_FIRE_BURNED") % fire_building_name(String(entry.get("id", "")))
 		"rebuilt":
 			return tr("LOG_REBUILT") % fire_building_name(String(entry.get("id", "")))
+		"magic_hatched":
+			return tr("LOG_MAGIC_HATCHED") % creature_name(String(entry.get("id", "")))
 	return String(entry["kind"])
 
 

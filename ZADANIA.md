@@ -581,6 +581,15 @@ ZROBIONE 14.7.1 - OP3. [P2] (właściciel 10.12, 00:03) SZYBSZA ODBUDOWA UGASZON
     obecnego poziomu / 12 (teraz pełny czas). Cena bez zmian. Spalony
     („Zbuduj na nowo”) bez zmian. (FarmState.rebuild_entry, build_seconds.)
 
+ZROBIONE 14.8.0 - SW1. (właściciel 10.12, 08:24) EVENT ŚWIĄTECZNY.
+    Mikołaj saniami z 6 reniferami staje na środku wybiegu z paczką; po
+    dotknięciu paczka wybucha, wypada 7 tajemniczych świecących jaj (złote
+    gwiazdki), Mikołaj odlatuje. W inkubatorze 7 min zegara → 3 smoki
+    (zielony, czerwony, złoty) i 4 różowe jednorożce z tęczowym rogiem.
+    Admin: Święta tutaj / na fermę… / wszędzie. Stworzenia = ozdoba
+    (decyzja właściciela 10.12): nie jedzą, nie niosą, nie chorują, lis ich
+    nie bierze, nie zajmują kurnika, nie do sprzedania.
+
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym

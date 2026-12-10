@@ -68,6 +68,17 @@ var fires: Dictionary = {}
 ## 14.7.0 (PZ1): budynki po pozarze. id -> "damaged" (ugaszony, nie dziala
 ## do odbudowy) albo "burned" (splonal - poziom 1, buduje sie na nowo).
 var ruins: Dictionary = {}
+## 14.8.0 (SW1): event swiateczny (jak urodziny) i jego prezenty.
+var xmas_on: bool = false
+var xmas_opened: bool = false
+var xmas_since: float = 0.0
+## Tajemnicze jaja czekajace na inkubator (rodzaj stworzenia - ukryty).
+var magic_eggs: Array = []
+## Jaja w inkubatorze: [rodzaj, zostalo CZASU NATURY (grupa inkubacja)].
+var magic_incubating: Array = []
+## Wyklute stworzenia (ozdoba: nie jedza, nie niosa, nie choruja).
+var creatures: Array = []
+const MAGIC_KINDS := ["smok_zielony", "smok_czerwony", "smok_zloty", "jednorozec"]
 ## Budynki, ktore moga sie palic.
 const FIRE_BUILDINGS := ["coop", "storage", "incubator"]
 ## 14.7.1 (OP3): ile razy szybciej idzie odbudowa ugaszonego budynku.

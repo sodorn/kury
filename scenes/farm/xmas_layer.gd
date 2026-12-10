@@ -1,0 +1,488 @@
+class_name XmasLayer
+extends Node2D
+## 14.8.0 (SW1, wlasciciel 10.12): swieta na farmie.
+##
+## Wszystko rysowane w kodzie (_draw), bez nowych plikow graficznych (poza
+## stworzeniami z tools/gen_magic.py):
+## - Mikolaj w saniach z 6 reniferami wjezdza z lewej i staje na srodku
+##   wybiegu; na saniach paczka. Dotkniecie paczki -> wybuch (konfetti,
+##   gwiazdki), wylatuja tajemnicze jaja, Mikolaj odlatuje w prawo do gory.
+## - choinka z migajacymi lampkami, padajacy snieg, napis "Wesolych Swiat!",
+## - tajemnicze jaja na wybiegu: swieca, ulatuja z nich zlote gwiazdki;
+##   dotkniecie otwiera inkubator (tam "Wloz tajemnicze jaja"),
+## - jaja w inkubatorze swieca nad budynkiem,
+## - wyklute smoki i jednorozce chodza po wybiegu (zawsze, takze po swietach).
+## Wspolrzedne swiata farmy: 1080 x 2400, wybieg x 110-970, y 975-1525.
+
+const RUN_TOP := 975.0
+const PARK := Vector2(330, 1330)
+const TREE_POS := Vector2(860, 1500)
+const ARRIVE_SECONDS := 3.5
+const LEAVE_SECONDS := 3.2
+const EGG_SPOTS: Array[Vector2] = [Vector2(540, 1290), Vector2(410, 1240), Vector2(670, 1240),
+		Vector2(350, 1360), Vector2(730, 1360), Vector2(470, 1420), Vector2(610, 1420)]
+const INCUBATOR_EGGS := Vector2(790, 520)
+const COLORS: Array[Color] = [Color("#E63946"), Color("#2A9D8F"), Color("#F2C230"),
+		Color("#5BC0EB"), Color("#FF6FB5"), Color("#FF9F43")]
+const EGG_COLORS: Array[Color] = [Color("#9BE7FF"), Color("#FFD6F5"), Color("#FFF3A8"),
+		Color("#C9F7C2"), Color("#E2C9FF"), Color("#FFD0B0"), Color("#B8F0E6")]
+const CREATURE_SCALE := 0.6
+
+var _t := 0.0
+## Sanie: "" (brak), "arriving", "parked", "leaving".
+var _sleigh := ""
+var _sleigh_t := 0.0
+var _confetti: Array = []   # {pos, vel, color, rot, spin, star, life}
+var _flying: Array = []     # {pos, vel, t, spot, color}
+var _sparks: Array = []     # {pos, vel, life}
+var _walkers: Array = []    # {kind, pos, target, wait, flip, t}
+var _textures: Dictionary = {}
+var _banner: RichTextLabel
+var _tap_hint: Label
+var _snow: Array = []       # {pos, speed, r, drift}
+
+
+func _ready() -> void:
+	z_index = 30
+	for kind: String in FarmState.MAGIC_KINDS:
+		var path := "res://assets/sprites/animals/magic_%s.svg" % kind
+		if ResourceLoader.exists(path):
+			_textures[kind] = load(path)
+	_banner = RichTextLabel.new()
+	_banner.name = "XmasBanner"
+	_banner.bbcode_enabled = true
+	_banner.scroll_active = false
+	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.add_theme_font_size_override("normal_font_size", 92)
+	_banner.add_theme_color_override("font_outline_color", Color("#1E3A2A"))
+	_banner.add_theme_constant_override("outline_size", 22)
+	_banner.size = Vector2(1060, 160)
+	_banner.position = Vector2(10, RUN_TOP - 300)
+	add_child(_banner)
+	_tap_hint = Label.new()
+	_tap_hint.name = "XmasTapHint"
+	_tap_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tap_hint.add_theme_font_size_override("font_size", 40)
+	_tap_hint.add_theme_color_override("font_color", Color("#FFF6D5"))
+	_tap_hint.add_theme_color_override("font_outline_color", Color("#7A1E1E"))
+	_tap_hint.add_theme_constant_override("outline_size", 10)
+	_tap_hint.size = Vector2(500, 60)
+	_tap_hint.position = PARK + Vector2(-160, -330)
+	add_child(_tap_hint)
+	for i in 90:
+		_snow.append({"pos": Vector2(randf_range(0, 1080), randf_range(0, 2400)),
+				"speed": randf_range(40, 110), "r": randf_range(3.0, 7.5), "drift": randf() * TAU})
+	Events.xmas_changed.connect(_sync)
+	Events.farm_loaded.connect(_sync)
+	Events.xmas_gift_opened.connect(_on_gift_opened)
+	Events.magic_hatched.connect(_on_hatched)
+	_sync()
+
+
+func _sync() -> void:
+	var state := Game.state
+	if state == null:
+		return
+	_banner.visible = state.xmas_on
+	if state.xmas_on:
+		_banner.text = "[center]%s[/center]" % _festive(tr("XMAS_BANNER"))
+	# Sanie: przyjazd przy wlaczeniu swiat z nieotwarta paczka.
+	if state.xmas_on and not state.xmas_opened:
+		if _sleigh == "" or _sleigh == "leaving":
+			_sleigh = "arriving"
+			_sleigh_t = 0.0
+	elif _sleigh != "leaving":
+		_sleigh = ""
+	_tap_hint.text = tr("XMAS_TAP")
+	_tap_hint.visible = gift_waiting()
+	# Stworzenia: tyle chodzacych, ile w zapisie.
+	while _walkers.size() > state.creatures.size():
+		_walkers.pop_back()
+	for i in range(_walkers.size(), state.creatures.size()):
+		_add_walker(String(state.creatures[i]), _random_run_point())
+	queue_redraw()
+
+
+func _festive(text: String) -> String:
+	var out := ""
+	var k := 0
+	for ch in text:
+		if ch == " ":
+			out += ch
+			continue
+		out += "[color=#%s]%s[/color]" % [[Color("#E63946"), Color("#2FA84F"), Color("#F2C230")][k % 3].to_html(false), ch]
+		k += 1
+	return out
+
+
+## Paczka czeka na saniach (i sanie juz stoja albo dojezdzaja).
+func gift_waiting() -> bool:
+	return Game.state != null and Game.state.xmas_on and not Game.state.xmas_opened \
+			and (_sleigh == "parked" or _sleigh == "arriving")
+
+
+func sleigh_state() -> String:
+	return _sleigh
+
+
+func walkers_count() -> int:
+	return _walkers.size()
+
+
+## Pozycja sani (srodek plozy pod Mikolajem).
+func sleigh_pos() -> Vector2:
+	match _sleigh:
+		"arriving":
+			var k := clampf(_sleigh_t / ARRIVE_SECONDS, 0.0, 1.0)
+			k = 1.0 - pow(1.0 - k, 3.0)
+			return Vector2(lerpf(-700.0, PARK.x, k), PARK.y)
+		"leaving":
+			var k2 := clampf(_sleigh_t / LEAVE_SECONDS, 0.0, 1.0)
+			return PARK + Vector2(1500.0 * k2 * k2, -900.0 * k2 * k2)
+	return PARK
+
+
+func _random_run_point() -> Vector2:
+	var run := Simulation.run_area()
+	return Vector2(randf_range(run.position.x + 60, run.end.x - 60),
+			randf_range(run.position.y + 80, run.end.y - 20))
+
+
+func _add_walker(kind: String, pos: Vector2) -> void:
+	_walkers.append({"kind": kind, "pos": pos, "target": _random_run_point(),
+			"wait": randf_range(0.5, 3.0), "flip": randf() < 0.5, "t": randf() * 10.0})
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var state := Game.state
+	if state == null:
+		return
+	if _sleigh == "arriving":
+		_sleigh_t += delta
+		if _sleigh_t >= ARRIVE_SECONDS:
+			_sleigh = "parked"
+			_tap_hint.visible = gift_waiting()
+	elif _sleigh == "leaving":
+		_sleigh_t += delta
+		if _sleigh_t >= LEAVE_SECONDS:
+			_sleigh = ""
+	if state.xmas_on:
+		for f: Dictionary in _snow:
+			var p: Vector2 = f["pos"]
+			p.y += float(f["speed"]) * delta
+			p.x += sin(_t + float(f["drift"])) * 20.0 * delta
+			if p.y > 2400.0:
+				p = Vector2(randf_range(0, 1080), -10.0)
+			f["pos"] = p
+	for c: Dictionary in _confetti:
+		c["vel"] = (c["vel"] as Vector2) + Vector2(0, 520) * delta
+		c["vel"] = (c["vel"] as Vector2) * (1.0 - 0.9 * delta)
+		c["pos"] = (c["pos"] as Vector2) + (c["vel"] as Vector2) * delta
+		c["rot"] = float(c["rot"]) + float(c["spin"]) * delta
+		c["life"] = float(c["life"]) - delta
+	_confetti = _confetti.filter(func(c: Dictionary) -> bool: return float(c["life"]) > 0.0)
+	for e: Dictionary in _flying:
+		e["t"] = float(e["t"]) + delta
+	_flying = _flying.filter(func(e: Dictionary) -> bool: return float(e["t"]) < 1.2)
+	# Zlote gwiazdki ulatujace z tajemniczych jaj (na wybiegu i w inkubatorze).
+	if randf() < delta * 6.0:
+		for i in state.magic_eggs.size():
+			if randf() < 0.35:
+				_spark(EGG_SPOTS[i % EGG_SPOTS.size()] + Vector2(randf_range(-14, 14), -40))
+		for i in state.magic_incubating.size():
+			if randf() < 0.3:
+				_spark(_incubator_egg_pos(i) + Vector2(randf_range(-10, 10), -30))
+	for s: Dictionary in _sparks:
+		s["pos"] = (s["pos"] as Vector2) + (s["vel"] as Vector2) * delta
+		s["life"] = float(s["life"]) - delta
+	_sparks = _sparks.filter(func(s: Dictionary) -> bool: return float(s["life"]) > 0.0)
+	for w: Dictionary in _walkers:
+		w["t"] = float(w["t"]) + delta
+		if float(w["wait"]) > 0.0:
+			w["wait"] = float(w["wait"]) - delta
+			continue
+		var pos: Vector2 = w["pos"]
+		var target: Vector2 = w["target"]
+		var step := 70.0 * delta
+		if pos.distance_to(target) <= step:
+			w["pos"] = target
+			w["target"] = _random_run_point()
+			w["wait"] = randf_range(1.0, 4.0)
+		else:
+			w["flip"] = target.x < pos.x
+			w["pos"] = pos.move_toward(target, step)
+	queue_redraw()
+
+
+func _spark(pos: Vector2) -> void:
+	_sparks.append({"pos": pos, "vel": Vector2(randf_range(-15, 15), randf_range(-140, -80)),
+			"life": randf_range(1.0, 1.8)})
+
+
+## Jaja w inkubatorze swieca tuz nad dachem inkubatora (jego widoczny
+## prostokat liczy warstwa pozaru - kazdy poziom ma inny rysunek).
+func _incubator_egg_pos(i: int) -> Vector2:
+	var top := INCUBATOR_EGGS
+	var fire := get_parent().get_node_or_null("Fire") as FireLayer
+	if fire != null:
+		var rect := fire.building_rect("incubator")
+		top = Vector2(rect.get_center().x, rect.position.y - 6.0)
+	return top + Vector2(-90.0 + float(i % 7) * 30.0, -float(i / 7) * 34.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var state := Game.state
+	if state == null:
+		return
+	var released := (event is InputEventMouseButton and not (event as InputEventMouseButton).pressed
+			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT) \
+			or (event is InputEventScreenTouch and not (event as InputEventScreenTouch).pressed)
+	if not released:
+		return
+	var screen_pos: Vector2 = (event as InputEventMouseButton).position if event is InputEventMouseButton \
+			else (event as InputEventScreenTouch).position
+	var world := get_global_transform_with_canvas().affine_inverse() * screen_pos
+	if gift_waiting() and Rect2(sleigh_pos() + Vector2(-140, -300), Vector2(320, 320)).has_point(world):
+		get_viewport().set_input_as_handled()
+		open_gift()
+		return
+	for i in state.magic_eggs.size():
+		if EGG_SPOTS[i % EGG_SPOTS.size()].distance_to(world + Vector2(0, 30)) < 70.0:
+			get_viewport().set_input_as_handled()
+			tap_egg()
+			return
+
+
+## Otwiera paczke (tez z testow).
+func open_gift() -> void:
+	if gift_waiting():
+		Game.xmas_open()
+
+
+## Dotkniecie tajemniczego jaja: podpowiedz i panel inkubatora.
+func tap_egg() -> void:
+	Events.notice.emit(tr("HINT_MAGIC_TAP"))
+	var sprite := get_parent().get_node_or_null("Objects/Incubator/Sprite") as Sprite2D
+	Events.building_tapped.emit("incubator", sprite.texture if sprite != null else null)
+
+
+func _on_gift_opened(count: int) -> void:
+	_tap_hint.visible = false
+	var gift := sleigh_pos() + Vector2(40, -150)
+	for i in 160:
+		var angle := randf_range(-PI, 0.0)
+		var speed := randf_range(380.0, 1100.0)
+		_confetti.append({"pos": gift + Vector2(randf_range(-50, 50), 0),
+				"vel": Vector2(cos(angle), sin(angle)) * speed,
+				"color": COLORS[randi() % COLORS.size()], "rot": randf() * TAU,
+				"spin": randf_range(-9.0, 9.0), "star": i % 4 == 0, "life": randf_range(2.2, 3.6)})
+	var first := maxi(0, Game.state.magic_eggs.size() - count)
+	for i in count:
+		_flying.append({"from": gift, "t": -float(i) * 0.08,
+				"spot": EGG_SPOTS[(first + i) % EGG_SPOTS.size()], "color": EGG_COLORS[i % EGG_COLORS.size()]})
+	_sleigh = "leaving"
+	_sleigh_t = 0.0
+
+
+func _on_hatched(kind: String) -> void:
+	var at := Vector2(790, 1060)
+	for i in 40:
+		var angle := randf() * TAU
+		_confetti.append({"pos": at, "vel": Vector2(cos(angle), sin(angle)) * randf_range(200, 600),
+				"color": COLORS[randi() % COLORS.size()], "rot": 0.0, "spin": 4.0,
+				"star": true, "life": randf_range(1.2, 2.0)})
+	if Game.state != null and _walkers.size() < Game.state.creatures.size():
+		_add_walker(kind, at)
+
+
+func _draw() -> void:
+	var state := Game.state
+	if state == null:
+		return
+	if state.xmas_on:
+		_draw_tree()
+	for w: Dictionary in _walkers:
+		_draw_walker(w)
+	if _sleigh != "":
+		_draw_sleigh(sleigh_pos(), _sleigh != "parked")
+	# Jaja na ziemi (te, ktore juz wyladowaly).
+	var landing := {}
+	for e: Dictionary in _flying:
+		landing[e["spot"]] = true
+	for i in state.magic_eggs.size():
+		var spot := EGG_SPOTS[i % EGG_SPOTS.size()]
+		if landing.has(spot):
+			continue
+		_draw_magic_egg(spot + Vector2(float(i / EGG_SPOTS.size()) * 16.0, 0), EGG_COLORS[i % EGG_COLORS.size()], 1.0)
+	for e: Dictionary in _flying:
+		var k := clampf(float(e["t"]) / 1.2, 0.0, 1.0)
+		if float(e["t"]) < 0.0:
+			continue
+		var from: Vector2 = e["from"]
+		var to: Vector2 = e["spot"]
+		var p := from.lerp(to, k) + Vector2(0, -sin(k * PI) * 320.0)
+		_draw_magic_egg(p, e["color"], 1.0)
+	for i in state.magic_incubating.size():
+		_draw_magic_egg(_incubator_egg_pos(i), EGG_COLORS[i % EGG_COLORS.size()], 0.55)
+	for s: Dictionary in _sparks:
+		_draw_star(s["pos"], 9.0, Color("#FFD34E", clampf(float(s["life"]), 0.0, 1.0)))
+	for c: Dictionary in _confetti:
+		_draw_confetti(c)
+	if state.xmas_on:
+		for f: Dictionary in _snow:
+			draw_circle(f["pos"], float(f["r"]), Color(1, 1, 1, 0.85))
+
+
+func _draw_star(center: Vector2, r: float, color: Color) -> void:
+	var star := PackedVector2Array()
+	for k in 10:
+		star.append(center + Vector2.UP.rotated(TAU * k / 10.0) * (r if k % 2 == 0 else r * 0.45))
+	draw_colored_polygon(star, color)
+
+
+## Swiecace jajo: poswiata, jajo z polyskiem, kolorowe kropki.
+func _draw_magic_egg(pos: Vector2, color: Color, size: float) -> void:
+	var glow := 0.5 + 0.5 * sin(_t * 3.0 + pos.x)
+	draw_circle(pos + Vector2(0, -34 * size), 58.0 * size, Color(1.0, 0.95, 0.6, 0.18 + 0.14 * glow))
+	draw_set_transform(pos + Vector2(0, -34 * size), sin(_t * 2.0 + pos.y) * 0.08, Vector2(size, size * 1.3))
+	draw_circle(Vector2.ZERO, 27.0, color.lightened(0.2 * glow))
+	draw_arc(Vector2.ZERO, 27.0, 0.0, TAU, 32, color.darkened(0.45), 3.0, true)
+	draw_circle(Vector2(-9, -10), 7.0, Color(1, 1, 1, 0.7))
+	draw_circle(Vector2(10, 6), 4.0, COLORS[int(pos.x) % COLORS.size()])
+	draw_circle(Vector2(-4, 12), 3.0, COLORS[(int(pos.x) + 2) % COLORS.size()])
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_tree() -> void:
+	var p := TREE_POS
+	draw_rect(Rect2(p + Vector2(-16, -40), Vector2(32, 40)), Color("#7A4A2A"))
+	var greens := [Color("#1F7A3A"), Color("#2A9447"), Color("#36AD55")]
+	for i in 3:
+		var w := 150.0 - i * 38.0
+		var top := p.y - 40.0 - (i + 1) * 80.0 - 30.0
+		var base := p.y - 40.0 - i * 80.0
+		draw_colored_polygon(PackedVector2Array([Vector2(p.x - w / 2.0, base), Vector2(p.x + w / 2.0, base),
+				Vector2(p.x, top)]), greens[i])
+	for i in 14:
+		var row := i % 3
+		var y := p.y - 70.0 - row * 80.0 - float(i / 3) * 14.0
+		var x := p.x + sin(float(i) * 2.4) * (58.0 - row * 16.0)
+		var on := fmod(_t * 2.0 + i * 0.37, 1.0) < 0.6
+		draw_circle(Vector2(x, y), 8.0, COLORS[i % COLORS.size()] if on else COLORS[i % COLORS.size()].darkened(0.5))
+	_draw_star(Vector2(p.x, p.y - 40.0 - 3 * 80.0 - 40.0), 26.0, Color("#FFD34E"))
+	# Prezenty pod choinka.
+	draw_rect(Rect2(p + Vector2(-90, -34), Vector2(46, 34)), Color("#E63946"))
+	draw_rect(Rect2(p + Vector2(-72, -34), Vector2(10, 34)), Color("#F2C230"))
+	draw_rect(Rect2(p + Vector2(48, -28), Vector2(40, 28)), Color("#5BC0EB"))
+	draw_rect(Rect2(p + Vector2(63, -28), Vector2(10, 28)), Color("#FFFFFF"))
+
+
+## Sanie z Mikolajem, paczka i 6 reniferow w parach (z prawej). `moving` =
+## renifery galopuja.
+func _draw_sleigh(pos: Vector2, moving: bool) -> void:
+	var leg := sin(_t * 16.0) * 10.0 if moving else 0.0
+	# Uprzaz.
+	for pair in 3:
+		var rx := pos.x + 200.0 + pair * 115.0
+		draw_line(pos + Vector2(110, -60), Vector2(rx - 30, pos.y - 46), Color("#7A4A2A"), 4.0)
+	for pair in 3:
+		var rx := pos.x + 200.0 + pair * 115.0
+		_draw_reindeer(Vector2(rx + 12, pos.y - 16), leg, pair == 2, true)
+		_draw_reindeer(Vector2(rx, pos.y), -leg, false, false)
+	# Ploza.
+	draw_line(pos + Vector2(-130, 0), pos + Vector2(120, 0), Color("#D4A017"), 8.0)
+	draw_arc(pos + Vector2(128, -14), 16.0, -PI / 2.0, PI / 2.0, 12, Color("#D4A017"), 8.0)
+	draw_line(pos + Vector2(-80, 0), pos + Vector2(-80, -30), Color("#D4A017"), 6.0)
+	draw_line(pos + Vector2(70, 0), pos + Vector2(70, -30), Color("#D4A017"), 6.0)
+	# Pudlo sani.
+	var body := PackedVector2Array([pos + Vector2(-140, -150), pos + Vector2(-120, -30), pos + Vector2(110, -30),
+			pos + Vector2(140, -90), pos + Vector2(100, -100), pos + Vector2(-60, -100), pos + Vector2(-90, -150)])
+	draw_colored_polygon(body, Color("#C81D25"))
+	draw_polyline(body + PackedVector2Array([body[0]]), Color("#5E1A14"), 5.0)
+	draw_line(pos + Vector2(-125, -60), pos + Vector2(125, -60), Color("#F2C230"), 6.0)
+	# Mikolaj z tylu.
+	var santa := pos + Vector2(-60, -110)
+	draw_circle(santa, 46.0, Color("#E63946"))
+	draw_rect(Rect2(santa + Vector2(-46, 4), Vector2(92, 12)), Color("#3A2A1A"))
+	draw_circle(santa + Vector2(0, -62), 28.0, Color("#FFD9B8"))
+	draw_colored_polygon(PackedVector2Array([santa + Vector2(-30, -58), santa + Vector2(30, -58),
+			santa + Vector2(22, -24), santa + Vector2(0, -8), santa + Vector2(-22, -24)]), Color("#FFFFFF"))
+	draw_circle(santa + Vector2(-9, -68), 3.5, Color("#3A2A1A"))
+	draw_circle(santa + Vector2(9, -68), 3.5, Color("#3A2A1A"))
+	draw_circle(santa + Vector2(0, -58), 6.0, Color("#F28B82"))
+	draw_colored_polygon(PackedVector2Array([santa + Vector2(-30, -78), santa + Vector2(30, -78),
+			santa + Vector2(44, -124)]), Color("#E63946"))
+	draw_rect(Rect2(santa + Vector2(-32, -86), Vector2(64, 14)), Color("#FFFFFF"))
+	draw_circle(santa + Vector2(44, -124), 10.0, Color("#FFFFFF"))
+	# Reka machajaca.
+	var wave := sin(_t * 5.0) * 0.4
+	draw_line(santa + Vector2(30, -10), santa + Vector2(30, -10) + Vector2(36, -30).rotated(wave),
+			Color("#E63946"), 14.0)
+	draw_circle(santa + Vector2(30, -10) + Vector2(36, -30).rotated(wave), 9.0, Color("#3A2A1A"))
+	# Paczka na przodzie sani.
+	if Game.state != null and not Game.state.xmas_opened:
+		var wob := sin(_t * 3.0) * 0.05 + (sin(_t * 9.0) * 0.05 if fmod(_t, 3.0) < 0.6 else 0.0)
+		draw_set_transform(pos + Vector2(40, -100), wob, Vector2.ONE)
+		draw_rect(Rect2(-60, -110, 120, 110), Color("#2FA84F"))
+		draw_rect(Rect2(-60, -110, 120, 110), Color("#1E5A30"), false, 5.0)
+		draw_rect(Rect2(-70, -130, 140, 28), Color("#38C060"))
+		draw_rect(Rect2(-70, -130, 140, 28), Color("#1E5A30"), false, 5.0)
+		draw_rect(Rect2(-11, -130, 22, 130), Color("#E63946"))
+		draw_rect(Rect2(-60, -66, 120, 20), Color("#E63946"))
+		for side in [-1.0, 1.0]:
+			draw_set_transform(pos + Vector2(40, -100) + Vector2(side * 26, -140).rotated(wob),
+					wob + side * 0.35, Vector2(1.5, 1.0))
+			draw_circle(Vector2.ZERO, 18.0, Color("#E63946"))
+			draw_arc(Vector2.ZERO, 18.0, 0.0, TAU, 24, Color("#8A1E1E"), 3.0, true)
+		draw_set_transform(Vector2.ZERO)
+
+
+## Renifer zwrocony w prawo; `back` = dalszy w parze (ciemniejszy).
+func _draw_reindeer(pos: Vector2, leg: float, red_nose: bool, back: bool) -> void:
+	var fur := Color("#8B5A2B").darkened(0.25 if back else 0.0)
+	var dark := Color("#5A3A1A").darkened(0.2 if back else 0.0)
+	for x in [-26.0, -12.0, 18.0, 30.0]:
+		var swing := leg if x < 0.0 else -leg
+		draw_line(pos + Vector2(x, -40), pos + Vector2(x + swing, -4), dark, 7.0)
+	draw_set_transform(pos + Vector2(0, -52), 0.0, Vector2(1.0, 0.55))
+	draw_circle(Vector2.ZERO, 42.0, fur)
+	draw_set_transform(Vector2.ZERO)
+	draw_circle(pos + Vector2(-40, -58), 8.0, Color("#F3E3C8"))
+	draw_line(pos + Vector2(28, -60), pos + Vector2(44, -92), fur, 16.0)
+	draw_circle(pos + Vector2(50, -98), 16.0, fur)
+	draw_circle(pos + Vector2(64, -94), 9.0, fur)
+	draw_circle(pos + Vector2(72, -94), 6.0, Color("#E63946") if red_nose else Color("#2A1A0A"))
+	draw_circle(pos + Vector2(52, -102), 3.0, Color("#1A1008"))
+	var antler := Color("#C9A06A").darkened(0.2 if back else 0.0)
+	draw_polyline(PackedVector2Array([pos + Vector2(44, -110), pos + Vector2(36, -136), pos + Vector2(26, -146)]), antler, 4.0)
+	draw_line(pos + Vector2(38, -130), pos + Vector2(48, -144), antler, 4.0)
+	draw_polyline(PackedVector2Array([pos + Vector2(52, -112), pos + Vector2(56, -138), pos + Vector2(66, -148)]), antler, 4.0)
+	draw_line(pos + Vector2(55, -130), pos + Vector2(46, -144), antler, 4.0)
+	draw_line(pos + Vector2(22, -70), pos + Vector2(40, -86), Color("#C81D25"), 5.0)
+
+
+func _draw_walker(w: Dictionary) -> void:
+	var tex: Texture2D = _textures.get(String(w["kind"]))
+	if tex == null:
+		return
+	var pos: Vector2 = w["pos"]
+	var moving := float(w["wait"]) <= 0.0
+	var bob := absf(sin(float(w["t"]) * 8.0)) * 8.0 if moving else 0.0
+	var size := tex.get_size() * CREATURE_SCALE
+	# Lekka poswiata - zeby bylo widac, ze to cos magicznego.
+	draw_circle(pos + Vector2(0, -size.y * 0.45), size.x * 0.45, Color(1.0, 0.95, 0.7, 0.12))
+	draw_set_transform(pos + Vector2(0, -bob), 0.0, Vector2(-1.0 if bool(w["flip"]) else 1.0, 1.0))
+	draw_texture_rect(tex, Rect2(-size.x / 2.0, -size.y, size.x, size.y), false)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_confetti(c: Dictionary) -> void:
+	var alpha := clampf(float(c["life"]), 0.0, 1.0)
+	var color: Color = c["color"]
+	if bool(c["star"]):
+		_draw_star(c["pos"], 14.0, Color("#FFE066", alpha))
+		return
+	draw_set_transform(c["pos"], float(c["rot"]), Vector2.ONE)
+	draw_rect(Rect2(-7, -4, 14, 8), Color(color, alpha))
+	draw_set_transform(Vector2.ZERO)
