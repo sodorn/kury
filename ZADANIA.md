@@ -617,20 +617,17 @@ OB1. [P2] (właściciel 10.12, 13:57) NOWE OBRAZKI DO NASTĘPNEGO WYDANIA.
       assets/portraits/serama_{kura,kogut}_portret.webp, 720x720.
     Właściciel doda wkrótce kolejne obrazki - dopisywać tutaj i na tę gałąź.
 
-PLAN 14.8.4 (właściciel 10.12, 14:05-14:09; do akceptacji całości):
-    1. OB1 portrety araukana, serama, feniks (gałąź do-wydania).
-    2. Sebright złocista: cena 150 zł / sprzedaż 105 zł (było 5500 / 3850,
-       drożej niż cemani) i wymagany poziom kurnika jak araukana (2, było 9)
-       - właściciel 14:09: „poziom adekwatny do ceny”.
-    3. Niestabilny test dymny (przycisk rozbudowy inkubatora, chore kury) -
-       dłuższe czekanie.
-    4. Jaja po końcu świąt znikają (bez zmian, chyba że właściciel zdecyduje).
-    5. SIM1: bot_24h istnieje (od 12.18, ostatnio zmieniany w 13.7.0), ale
-       jest NIEAKTUALNY - 10.12 uruchomiony: nie kupuje paszy (0 kg), kury
-       padają z głodu, wyniki bezwartościowe. Najpierw naprawić bota pod
-       obecną grę (pasza PA1, ceny ST1, czasy CZ1, pies, lis), potem raport.
-       Stary raport (25.11, wersja 12.18) jest w historii git:
-       docs/BOT_24H_12.18.txt - dotyczy starej ekonomii.
+PLAN 14.8.4 - WDROŻENIE 10.12 WIECZOREM (właściciel 14:20):
+    1. OB1: portrety araukana, serama, feniks (kura + kogut) - gałąź do-wydania.
+    2. Sebright złocista: 150 zł / sprzedaż 105 zł (było 5500 / 3850),
+       wymagany kurnik poziom 2 (było 9).
+    3. Niestabilny test dymny (rozbudowa inkubatora, chore kury) - dłuższe
+       czekanie, żeby wdrożenie nie padało.
+    4. Bot 24 h naprawiony małym kosztem (kupuje paszę, która mieści się
+       w magazynie) - na gałęzi do-wydania; chodzi sam (~8 min), wyniki
+       10.12 w docs/BOT_24H_14.8.txt. Bez zmian w grze.
+    5. Wersja, notatka wydania, dokumentacja, test logiki i dymny, zrzuty.
+    Poza planem: jaja po końcu świąt dalej znikają (bez zmian).
 
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
