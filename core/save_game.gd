@@ -179,24 +179,24 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	var m_eggs: Variant = data.get("magic_eggs", [])
 	if m_eggs is Array:
 		for k: Variant in m_eggs:
-			if str(k) in FarmState.MAGIC_KINDS:
-				state.magic_eggs.append(str(k))
+			if not FarmState.magic_kind(k).is_empty():
+				state.magic_eggs.append(FarmState.magic_kind(k))
 	state.magic_ground = []
 	var m_ground: Variant = data.get("magic_ground", [])
 	if m_ground is Array:
 		for item: Variant in m_ground:
-			if item is Array and (item as Array).size() >= 2 and str(item[0]) in FarmState.MAGIC_KINDS:
-				state.magic_ground.append([str(item[0]), clampi(int(item[1]), 0, 63)])
+			if item is Array and (item as Array).size() >= 2 and not FarmState.magic_kind(item[0]).is_empty():
+				state.magic_ground.append([FarmState.magic_kind(item[0]), clampi(int(item[1]), 0, 63)])
 	var m_inc: Variant = data.get("magic_incubating", [])
 	if m_inc is Array:
 		for item: Variant in m_inc:
-			if item is Array and (item as Array).size() >= 2 and str(item[0]) in FarmState.MAGIC_KINDS:
-				state.magic_incubating.append([str(item[0]), maxf(0.0, float(item[1]))])
+			if item is Array and (item as Array).size() >= 2 and not FarmState.magic_kind(item[0]).is_empty():
+				state.magic_incubating.append([FarmState.magic_kind(item[0]), maxf(0.0, float(item[1]))])
 	var crs: Variant = data.get("creatures", [])
 	if crs is Array:
 		for k: Variant in crs:
-			if str(k) in FarmState.MAGIC_KINDS:
-				state.creatures.append(str(k))
+			if not FarmState.magic_kind(k).is_empty():
+				state.creatures.append(FarmState.magic_kind(k))
 	# 14.7.0 (PZ1): pozary i ruiny (starsze zapisy ich nie znaja).
 	state.fires = {}
 	state.ruins = {}

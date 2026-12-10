@@ -4736,50 +4736,62 @@ func _test_xmas() -> void:
 	_check(Game.xmas_open() == 0, "SW1: bez swiat nie ma paczki")
 	Game.xmas_set(true)
 	_check(st.xmas_on and _journal_has("Mikołaj"), "SW1: swieta wlaczone, wpis w dzienniku")
-	_check(Game.xmas_open() == 7 and st.magic_ground.size() == 7 and st.magic_eggs.is_empty(),
-			"SW1: 7 tajemniczych jaj lezy na wybiegu (nie zebrane)")
+	_check(Game.xmas_open() == 3 and st.magic_ground.size() == 3 and st.magic_eggs.is_empty(),
+			"SW2: 3 tajemnicze jaja leza na wybiegu (nie zebrane)")
 	var spots := {}
 	for item: Array in st.magic_ground:
 		spots[int(item[1])] = true
-	_check(spots.size() == 7, "SW1: kazde jajo w innym miejscu")
+	_check(spots.size() == 3, "SW1: kazde jajo w innym miejscu")
 	_check(Game.magic_collect(99) == "", "SW1: tam nic nie lezy")
 	for item: Array in st.magic_ground.duplicate():
 		Game.magic_collect(int(item[1]))
-	_check(st.magic_ground.is_empty() and st.magic_eggs.size() == 7, "SW1: wszystkie zebrane dotknieciem")
+	_check(st.magic_ground.is_empty() and st.magic_eggs.size() == 3, "SW1: wszystkie zebrane dotknieciem")
 	var counts := {}
 	for k: Variant in st.magic_eggs:
 		counts[k] = int(counts.get(k, 0)) + 1
-	_check(int(counts.get("jednorozec", 0)) == 4 and int(counts.get("smok_zielony", 0)) == 1
-			and int(counts.get("smok_czerwony", 0)) == 1 and int(counts.get("smok_zloty", 0)) == 1,
-			"SW1: 3 smoki (zielony, czerwony, zloty) i 4 jednorozce (%s)" % str(counts))
+	_check(int(counts.get("smok", 0)) == 1 and int(counts.get("jednorozec_rozowy", 0)) == 1
+			and int(counts.get("jednorozec_bialy", 0)) == 1,
+			"SW2: smok, jednorozec rozowy i bialy (%s)" % str(counts))
 	_check(Game.xmas_open() == 0, "SW1: paczka tylko raz")
 	Game.xmas_set(false)
 	Game.xmas_set(true)
 	_check(Game.xmas_open() == 0, "SW1: ponowne swieta nie daja drugiej paczki")
+	# SW2: wylaczenie swiat zabralo zebrane jaja - wracamy do stanu z paczki.
+	st.magic_eggs = Game.XMAS_GIFT.duplicate()
 	var hens := st.chickens.size()
 	_check(is_equal_approx(Czas.to_real("inkubacja", float(GameData.balance()["magic"]["hatch_seconds"])), 420.0)
 			or not is_equal_approx(Czas.factor("inkubacja"), Czas.default_factor("inkubacja")),
 			"SW1: wyklucie 7 min zegara przy domyslnym tempie")
 	var back: FarmState = SaveGame.from_dict(SaveGame.to_dict(st))["state"]
-	_check(back.xmas_on and back.xmas_opened and back.magic_eggs.size() == 7, "SW1: jaja przetrwaja zapis")
-	_check(Game.magic_incubate() == 7 and st.magic_eggs.is_empty() and st.magic_incubating.size() == 7,
+	_check(back.xmas_on and back.xmas_opened and back.magic_eggs.size() == 3, "SW1: jaja przetrwaja zapis")
+	_check(Game.magic_incubate() == 3 and st.magic_eggs.is_empty() and st.magic_incubating.size() == 3,
 			"SW1: jaja w inkubatorze")
 	_check(st.incubating.is_empty(), "SW1: nie zajmuja miejsc zwyklych jaj")
 	back = SaveGame.from_dict(SaveGame.to_dict(st))["state"]
-	_check(back.magic_incubating.size() == 7, "SW1: inkubacja przetrwa zapis")
+	_check(back.magic_incubating.size() == 3, "SW1: inkubacja przetrwa zapis")
 	var out := Simulation.advance(st, Czas.to_real("inkubacja", float(GameData.balance()["magic"]["hatch_seconds"])) * 0.5, true)
 	_check(st.creatures.is_empty(), "SW1: w polowie czasu nic sie nie wyklulo")
 	alerts.clear()
 	out = Simulation.advance(st, Czas.to_real("inkubacja", float(GameData.balance()["magic"]["hatch_seconds"])) * 0.6, true)
 	Game._journal_result(out, Time.get_unix_time_from_system())
 	Game._magic_results(out)
-	_check(st.creatures.size() == 7 and st.magic_incubating.is_empty(), "SW1: wyklulo sie 7 stworzen")
-	_check(alerts.size() == 7 and _journal_has("smok") and _journal_has("jednorożec"),
+	_check(st.creatures.size() == 3 and st.magic_incubating.is_empty(), "SW1: wyklulo sie 3 stworzenia")
+	_check(alerts.size() == 3 and _journal_has("smok") and _journal_has("jednorożec"),
 			"SW1: okienka i dziennik o wykluciu")
 	_check(st.chickens.size() <= hens and not st.chickens.any(func(c: Chicken) -> bool:
 			return c.breed_id in FarmState.MAGIC_KINDS), "SW1: stworzenia to nie kury (kurnik bez zmian)")
 	back = SaveGame.from_dict(SaveGame.to_dict(st))["state"]
-	_check(back.creatures.size() == 7, "SW1: stworzenia przetrwaja zapis")
+	_check(back.creatures.size() == 3, "SW1: stworzenia przetrwaja zapis")
+	# SW2: odeslanie (jak pies do schroniska).
+	_check(Game.creature_send_away("jednorozec_bialy") and st.creatures.size() == 2
+			and not Game.creature_send_away("jednorozec_bialy"), "SW2: odeslij - jedno stworzenie mniej")
+	# SW2: stare rodzaje z zapisow 14.8.0-14.8.2 -> nowe.
+	var old := SaveGame.to_dict(st)
+	old["creatures"] = ["smok_zielony", "jednorozec", "cos"]
+	old["magic_incubating"] = [["smok_zloty", 10.0]]
+	back = SaveGame.from_dict(old)["state"]
+	_check(back.creatures == ["smok", "jednorozec_rozowy"] and back.magic_incubating[0][0] == "smok",
+			"SW2: stare stworzenia przechodza na nowe (%s)" % str(back.creatures))
 	# Inkubator po pozarze: jaja nie wchodza; pozar inkubatora zabiera te w srodku.
 	st.magic_eggs = ["jednorozec"]
 	st.ruins["incubator"] = "damaged"
@@ -4812,6 +4824,18 @@ func _test_xmas() -> void:
 	Game.state = _fresh_state(["leghorn"], 50.0)
 	Game._run_global_actions()
 	_check(not Game.state.xmas_on, "SW1: koniec eventow po swietach - swiat nie ma")
+	# SW2: koniec swiat - stworzenia i jaja znikaja.
+	Game.state = _fresh_state(["leghorn"], 50.0)
+	Game.xmas_set(true)
+	Game.xmas_open()
+	Game.magic_collect(int((Game.state.magic_ground[0] as Array)[1]))
+	Game.state.creatures = ["smok", "jednorozec_rozowy"]
+	Game.state.magic_incubating = [["jednorozec_bialy", 5.0]]
+	Czas.global_actions["koniec_eventow"] = now + 5.0
+	Game._run_global_actions()
+	_check(not Game.state.xmas_on and Game.state.creatures.is_empty() and Game.state.magic_ground.is_empty()
+			and Game.state.magic_eggs.is_empty() and Game.state.magic_incubating.is_empty(),
+			"SW2: koniec eventow - stworzenia odbiegaja, jaja znikaja")
 	Czas.global_actions = acts
 	Events.alert.disconnect(grab)
 	Game.state = stary

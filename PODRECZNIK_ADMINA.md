@@ -56,22 +56,20 @@ podpisany „Admin gry”), i fioletowy znaczek „Klątwa!” na ekranie do ko�
 zarazy. Odbita klątwa (zaszczepione stado, przełącznik „przebija: NIE”) — też
 okienko i wpis, bez znaczka.
 
-**Święta (14.8.0, SW1).** Święta tutaj (włącz / wyłącz u siebie, paczka od
-nowa - do podglądu), Święta na fermę… (wybór farmy, Tak / Anuluj), Święta
-wszędzie (każda ferma raz, gdy ktoś na niej zagra w ciągu 7 dni; Twoja od
-razu). Mikołaj saniami z 6 reniferami wjeżdża i staje na środku wybiegu
-z paczką; gracz dotyka paczki → wybuch, gwiazdy lecą wysoko w niebo
-i spadają jak spadające gwiazdy, na ziemi zmieniają się w 7 świecących jaj
-(smoki: ciemnozielone, ciemnoczerwone, złote; jednorożce: pastelowe),
-Mikołaj odlatuje. Gracz zbiera jaja dotknięciem (bez podpowiedzi, od 14.8.1);
-w inkubatorze pojawia się „Włóż tajemnicze jaja” (nie zajmują miejsc
-zwykłych jaj). Po 7 min zegara
-(czas.json swieta.wyklucie, tempo inkubacji) wykluwają się 3 smoki (zielony,
-czerwony, złoty) i 4 różowe jednorożce - chodzą po wybiegu na zawsze, jako
-ozdoba (nie jedzą, nie niosą, nie chorują, lis ich nie bierze). Ponowne
-święta nie dają drugiej paczki. Koniec eventów wszędzie wyłącza też święta
-(choinka i śnieg znikają, stworzenia zostają). Pożar inkubatora zabiera
-tajemnicze jaja, które w nim są.
+**Święta (14.8.0, SW1; 14.8.3, SW2).** Święta tutaj (włącz / wyłącz u siebie,
+paczka od nowa - do podglądu), Święta na fermę… (wybór farmy, Tak / Anuluj),
+Święta wszędzie (każda ferma raz, gdy ktoś na niej zagra w ciągu 7 dni; Twoja
+od razu). Mikołaj saniami z 6 reniferami staje na środku wybiegu z paczką;
+dotknięcie → wybuch, gwiazdy lecą w niebo i spadają jako 3 jaja: czerwone
+oplecione złotym wężem (smok) oraz różowe i białe z tęczową aurą
+(jednorożce). Gracz zbiera je dotknięciem, w inkubatorze „Włóż tajemnicze
+jaja” → paski „Wykluwa się: nieznana kura” → po 7 min zegara (czas.json
+swieta.wyklucie) czerwono-złoty smok, różowy i biały jednorożec (obrazki
+właściciela). Jednorożec ok. 3× kura, smok największy, jaki mieści się na
+wybiegu. Ozdoba: nie jedzą, nie niosą, nie chorują, lis ich nie bierze.
+W sklepie, zakładka Psy, „Magiczne stworzenia” z przyciskiem „Odeślij”.
+Koniec eventów wszędzie / wyłączenie świąt: stworzenia odbiegają w prawo
+i znikają, jaja (na wybiegu, zebrane, w inkubatorze) też.
 
 **Pożar (14.7.0, PZ1).** Pożar tutaj… / Pożar na fermę… → budynek (kurnik,
 magazyn, inkubator) → Tak / Anuluj. Gracz NIE dowiaduje się, że to admin:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qn1jwttya67m"
-path="res://.godot/imported/magic_smok_czerwony.svg-f0468aedafab3a82f781120f98d3a64b.ctex"
+uid="uid://5wqq7jj71fkv"
+path="res://.godot/imported/magic_smok.webp-f717ba7a977fb86496b7c2c436e21681.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/animals/magic_smok_czerwony.svg"
-dest_files=["res://.godot/imported/magic_smok_czerwony.svg-f0468aedafab3a82f781120f98d3a64b.ctex"]
+source_file="res://assets/sprites/animals/magic_smok.webp"
+dest_files=["res://.godot/imported/magic_smok.webp-f717ba7a977fb86496b7c2c436e21681.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

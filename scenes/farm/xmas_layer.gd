@@ -26,11 +26,19 @@ const COLORS: Array[Color] = [Color("#E63946"), Color("#2A9D8F"), Color("#F2C230
 		Color("#5BC0EB"), Color("#FF6FB5"), Color("#FF9F43")]
 const EGG_COLORS: Array[Color] = [Color("#9BE7FF"), Color("#FFD6F5"), Color("#FFF3A8"),
 		Color("#C9F7C2"), Color("#E2C9FF"), Color("#FFD0B0"), Color("#B8F0E6")]
-const CREATURE_SCALE := 0.6
+## 14.8.3 (SW2, wlasciciel 10.12): szerokosc na farmie (kura ~110 px).
+## Jednorozec ~3x kura. Smok mial byc jeszcze 3x wiekszy (~1000 px), ale
+## wybieg ma 860 px - smok dostaje 760 px (najwiecej, ile sie miesci).
+const CREATURE_WIDTH := {"jednorozec_rozowy": 340.0, "jednorozec_bialy": 340.0, "smok": 760.0}
+## Obrazki wlasciciela patrza w lewo.
 ## 14.8.1 (wlasciciel 10.12): kolor jaja zdradza stworzenie - smoki ciemno-
 ## zielone, ciemnoczerwone, zlote; jednorozce pastelowe.
-const DRAGON_EGGS := {"smok_zielony": Color("#2E6B2E"), "smok_czerwony": Color("#8B1E24"),
-		"smok_zloty": Color("#E0B020")}
+## 14.8.3: jajo smoka czerwone oplecione zlotym wezem; jednorozcow rozowe
+## i biale z tecza wokol (aura).
+const EGG_BASE := {"smok": Color("#C0262D"), "jednorozec_rozowy": Color("#FFB3D1"),
+		"jednorozec_bialy": Color("#FFFDF7")}
+const RAINBOW: Array[Color] = [Color("#FF5D7A"), Color("#FF9F43"), Color("#FFE066"),
+		Color("#7BD88F"), Color("#5BC0EB"), Color("#C77DFF")]
 ## Gwiazda leci w gore, potem spada jak spadajaca gwiazda i staje sie jajem.
 const STAR_UP := 0.9
 const STAR_DOWN := 1.0
@@ -45,7 +53,7 @@ var _flying: Array = []     # {from, peak, spot, kind, t} - gwiazdy z paczki
 var _debris: Array = []     # {pos, vel, life} - ozdobne gwiazdy z wybuchu
 var _last_tap := -10.0
 var _sparks: Array = []     # {pos, vel, life}
-var _walkers: Array = []    # {kind, pos, target, wait, flip, t}
+var _walkers: Array = []    # {kind, pos, target, wait, flip, t, leaving}
 var _textures: Dictionary = {}
 var _banner: RichTextLabel
 var _tap_hint: Label
@@ -55,7 +63,7 @@ var _snow: Array = []       # {pos, speed, r, drift}
 func _ready() -> void:
 	z_index = 30
 	for kind: String in FarmState.MAGIC_KINDS:
-		var path := "res://assets/sprites/animals/magic_%s.svg" % kind
+		var path := "res://assets/sprites/animals/magic_%s.webp" % kind
 		if ResourceLoader.exists(path):
 			_textures[kind] = load(path)
 	_banner = RichTextLabel.new()
@@ -105,11 +113,19 @@ func _sync() -> void:
 		_sleigh = ""
 	_tap_hint.text = tr("XMAS_TAP")
 	_tap_hint.visible = gift_waiting()
-	# Stworzenia: tyle chodzacych, ile w zapisie.
-	while _walkers.size() > state.creatures.size():
-		_walkers.pop_back()
-	for i in range(_walkers.size(), state.creatures.size()):
-		_add_walker(String(state.creatures[i]), _random_run_point())
+	# Stworzenia: tyle chodzacych kazdego rodzaju, ile w zapisie. Nadmiarowe
+	# (koniec swiat, odeslane) odbiegaja w prawo poza plansze (SW2).
+	for kind: String in FarmState.MAGIC_KINDS:
+		var want := state.creatures.count(kind)
+		var have: Array = _walkers.filter(func(w: Dictionary) -> bool:
+				return String(w["kind"]) == kind and not bool(w["leaving"]))
+		for i in range(want, have.size()):
+			var w: Dictionary = have[i]
+			w["leaving"] = true
+			w["wait"] = 0.0
+			w["flip"] = false
+		for i in range(have.size(), want):
+			_add_walker(kind, _random_run_point(kind))
 	queue_redraw()
 
 
@@ -136,7 +152,11 @@ func sleigh_state() -> String:
 
 
 func walkers_count() -> int:
-	return _walkers.size()
+	return _walkers.filter(func(w: Dictionary) -> bool: return not bool(w["leaving"])).size()
+
+
+func leaving_count() -> int:
+	return _walkers.filter(func(w: Dictionary) -> bool: return bool(w["leaving"])).size()
 
 
 ## Pozycja sani (srodek plozy pod Mikolajem).
@@ -152,15 +172,20 @@ func sleigh_pos() -> Vector2:
 	return PARK
 
 
-func _random_run_point() -> Vector2:
+## Punkt na wybiegu, na ktorym stworzenie miesci sie cale (duze stoja nizej
+## i blizej srodka).
+func _random_run_point(kind: String = "") -> Vector2:
 	var run := Simulation.run_area()
-	return Vector2(randf_range(run.position.x + 60, run.end.x - 60),
-			randf_range(run.position.y + 80, run.end.y - 20))
+	var half := float(CREATURE_WIDTH.get(kind, 0.0)) * 0.5
+	var x_min := run.position.x + maxf(60.0, half - 60.0)
+	var x_max := maxf(x_min, run.end.x - maxf(60.0, half - 60.0))
+	var y_min := run.position.y + 80.0 + half * 0.45
+	return Vector2(randf_range(x_min, x_max), randf_range(minf(y_min, run.end.y - 20.0), run.end.y - 20.0))
 
 
 func _add_walker(kind: String, pos: Vector2) -> void:
-	_walkers.append({"kind": kind, "pos": pos, "target": _random_run_point(),
-			"wait": randf_range(0.5, 3.0), "flip": randf() < 0.5, "t": randf() * 10.0})
+	_walkers.append({"kind": kind, "pos": pos, "target": _random_run_point(kind),
+			"wait": randf_range(0.5, 3.0), "flip": randf() < 0.5, "t": randf() * 10.0, "leaving": false})
 
 
 func _process(delta: float) -> void:
@@ -222,6 +247,10 @@ func _process(delta: float) -> void:
 	_sparks = _sparks.filter(func(s: Dictionary) -> bool: return float(s["life"]) > 0.0)
 	for w: Dictionary in _walkers:
 		w["t"] = float(w["t"]) + delta
+		if bool(w["leaving"]):
+			# Odbiega w prawo, coraz szybciej, i znika za plansza.
+			w["pos"] = (w["pos"] as Vector2) + Vector2(260.0 + 260.0 * minf(float(w["t"]), 2.0), 0) * delta
+			continue
 		if float(w["wait"]) > 0.0:
 			w["wait"] = float(w["wait"]) - delta
 			continue
@@ -230,11 +259,13 @@ func _process(delta: float) -> void:
 		var step := 70.0 * delta
 		if pos.distance_to(target) <= step:
 			w["pos"] = target
-			w["target"] = _random_run_point()
+			w["target"] = _random_run_point(String(w["kind"]))
 			w["wait"] = randf_range(1.0, 4.0)
 		else:
 			w["flip"] = target.x < pos.x
 			w["pos"] = pos.move_toward(target, step)
+	_walkers = _walkers.filter(func(w: Dictionary) -> bool:
+			return not bool(w["leaving"]) or (w["pos"] as Vector2).x < 1080.0 + float(CREATURE_WIDTH.get(String(w["kind"]), 300.0)))
 	queue_redraw()
 
 
@@ -305,7 +336,7 @@ func egg_spot(spot: int) -> Vector2:
 
 
 func egg_color(kind: String, spot: int) -> Color:
-	return DRAGON_EGGS.get(kind, EGG_COLORS[spot % EGG_COLORS.size()])
+	return EGG_BASE.get(kind, EGG_COLORS[spot % EGG_COLORS.size()])
 
 
 func _in_flight(spot: int) -> bool:
@@ -352,7 +383,7 @@ func _on_hatched(kind: String) -> void:
 		_confetti.append({"pos": at, "vel": Vector2(cos(angle), sin(angle)) * randf_range(200, 600),
 				"color": COLORS[randi() % COLORS.size()], "rot": 0.0, "spin": 4.0,
 				"star": true, "life": randf_range(1.2, 2.0)})
-	if Game.state != null and _walkers.size() < Game.state.creatures.size():
+	if Game.state != null and walkers_count() < Game.state.creatures.size():
 		_add_walker(kind, at)
 
 
@@ -370,14 +401,14 @@ func _draw() -> void:
 	for item: Array in state.magic_ground:
 		var spot := int(item[1])
 		if not _in_flight(spot):
-			_draw_magic_egg(egg_spot(spot), egg_color(String(item[0]), spot), 1.0)
+			_draw_magic_egg(egg_spot(spot), egg_color(String(item[0]), spot), 1.0, String(item[0]))
 	for d: Dictionary in _debris:
 		_draw_star(d["pos"], 12.0, Color("#FFE066", clampf(float(d["life"]), 0.0, 1.0)))
 	for e: Dictionary in _flying:
 		_draw_shooting_star(e)
 	for i in state.magic_incubating.size():
-		_draw_magic_egg(_incubator_egg_pos(i),
-				egg_color(String((state.magic_incubating[i] as Array)[0]), i), 0.55)
+		var kind := String((state.magic_incubating[i] as Array)[0])
+		_draw_magic_egg(_incubator_egg_pos(i), egg_color(kind, i), 0.55, kind)
 	for s: Dictionary in _sparks:
 		_draw_star(s["pos"], 9.0, Color("#FFD34E", clampf(float(s["life"]), 0.0, 1.0)))
 	for c: Dictionary in _confetti:
@@ -423,16 +454,41 @@ func _draw_star(center: Vector2, r: float, color: Color) -> void:
 	draw_colored_polygon(star, color)
 
 
-## Swiecace jajo: poswiata, jajo z polyskiem, kolorowe kropki.
-func _draw_magic_egg(pos: Vector2, color: Color, size: float) -> void:
+## Swiecace jajo. Smok: czerwone, oplecione zlotym wezem (wstega spirala).
+## Jednorozce: rozowe / biale, wokol mieniaca sie aura w kolorach teczy.
+func _draw_magic_egg(pos: Vector2, color: Color, size: float, kind: String = "") -> void:
 	var glow := 0.5 + 0.5 * sin(_t * 3.0 + pos.x)
-	draw_circle(pos + Vector2(0, -34 * size), 58.0 * size, Color(1.0, 0.95, 0.6, 0.18 + 0.14 * glow))
-	draw_set_transform(pos + Vector2(0, -34 * size), sin(_t * 2.0 + pos.y) * 0.08, Vector2(size, size * 1.3))
-	draw_circle(Vector2.ZERO, 27.0, color.lightened(0.2 * glow))
+	var center := pos + Vector2(0, -34 * size)
+	var dragon := kind == "smok"
+	if dragon:
+		draw_circle(center, 58.0 * size, Color(1.0, 0.7, 0.2, 0.18 + 0.14 * glow))
+	else:
+		# Tecza wokol jaja: kolorowe pierscienie, kolory wedruja po obwodzie.
+		for ring in RAINBOW.size():
+			var c := RAINBOW[(ring + int(_t * 4.0)) % RAINBOW.size()]
+			c.a = 0.16 + 0.12 * glow
+			draw_arc(center, (64.0 - float(ring) * 5.0) * size, 0.0, TAU, 48, c, 5.0 * size, true)
+		draw_circle(center, 42.0 * size, Color(1, 1, 1, 0.12 + 0.1 * glow))
+	draw_set_transform(center, sin(_t * 2.0 + pos.y) * 0.08, Vector2(size, size * 1.3))
+	draw_circle(Vector2.ZERO, 27.0, color.lightened(0.15 * glow))
 	draw_arc(Vector2.ZERO, 27.0, 0.0, TAU, 32, color.darkened(0.45), 3.0, true)
+	if dragon:
+		# Zloty waz: wstega owinieta wokol jaja, przesuwa sie powoli.
+		var snake := PackedVector2Array()
+		for k in 41:
+			var u := float(k) / 40.0
+			var y := lerpf(-24.0, 24.0, u)
+			var half := sqrt(maxf(0.0, 1.0 - pow(y / 27.0, 2.0))) * 26.0
+			snake.append(Vector2(sin(u * TAU * 1.6 + _t * 1.5) * half, y))
+		draw_polyline(snake, Color("#7A5408"), 7.0, true)
+		draw_polyline(snake, Color("#F2C230"), 4.5, true)
+		draw_circle(snake[snake.size() - 1], 5.0, Color("#F2C230"))
+		draw_circle(snake[snake.size() - 1], 1.6, Color("#3A1A08"))
+	else:
+		var shimmer := RAINBOW[int(_t * 3.0 + pos.x) % RAINBOW.size()]
+		draw_circle(Vector2(8, 8), 5.0, Color(shimmer, 0.6))
+		draw_circle(Vector2(-6, 14), 3.5, Color(RAINBOW[(int(_t * 3.0 + pos.x) + 2) % RAINBOW.size()], 0.6))
 	draw_circle(Vector2(-9, -10), 7.0, Color(1, 1, 1, 0.7))
-	draw_circle(Vector2(10, 6), 4.0, COLORS[int(pos.x) % COLORS.size()])
-	draw_circle(Vector2(-4, 12), 3.0, COLORS[(int(pos.x) + 2) % COLORS.size()])
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -551,10 +607,14 @@ func _draw_walker(w: Dictionary) -> void:
 	var pos: Vector2 = w["pos"]
 	var moving := float(w["wait"]) <= 0.0
 	var bob := absf(sin(float(w["t"]) * 8.0)) * 8.0 if moving else 0.0
-	var size := tex.get_size() * CREATURE_SCALE
+	if bool(w["leaving"]):
+		bob = absf(sin(float(w["t"]) * 12.0)) * 12.0
+	var width := float(CREATURE_WIDTH.get(String(w["kind"]), 300.0))
+	var size := tex.get_size() * (width / tex.get_size().x)
 	# Lekka poswiata - zeby bylo widac, ze to cos magicznego.
-	draw_circle(pos + Vector2(0, -size.y * 0.45), size.x * 0.45, Color(1.0, 0.95, 0.7, 0.12))
-	draw_set_transform(pos + Vector2(0, -bob), 0.0, Vector2(-1.0 if bool(w["flip"]) else 1.0, 1.0))
+	draw_circle(pos + Vector2(0, -size.y * 0.45), size.x * 0.4, Color(1.0, 0.95, 0.7, 0.1))
+	# Obrazki patrza w lewo: idac w prawo odbijamy.
+	draw_set_transform(pos + Vector2(0, -bob), 0.0, Vector2(1.0 if bool(w["flip"]) else -1.0, 1.0))
 	draw_texture_rect(tex, Rect2(-size.x / 2.0, -size.y, size.x, size.y), false)
 	draw_set_transform(Vector2.ZERO)
 

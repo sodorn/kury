@@ -6,6 +6,9 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.8.3** (10.12.2026): stworzenia świąteczne z obrazków
+  właściciela (smok czerwono-złoty, jednorożec różowy i biały), 3 jaja,
+  duże rozmiary, karta w sklepie z „Odeślij”, znikanie po końcu świąt.
 - Wersja **14.8.2** (10.12.2026): tajemnicze jaja w inkubatorze mają paski
   „Wykluwa się: nieznana kura”.
 - Wersja **14.8.1** (10.12.2026): gwiazdy z paczki świątecznej spadają

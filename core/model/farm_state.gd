@@ -81,7 +81,18 @@ var magic_ground: Array = []
 var magic_incubating: Array = []
 ## Wyklute stworzenia (ozdoba: nie jedza, nie niosa, nie choruja).
 var creatures: Array = []
-const MAGIC_KINDS := ["smok_zielony", "smok_czerwony", "smok_zloty", "jednorozec"]
+## 14.8.3 (SW2, wlasciciel 10.12): jeden smok czerwono-zloty i dwa
+## jednorozce - rozowy i bialy (obrazki wlasciciela).
+const MAGIC_KINDS := ["smok", "jednorozec_rozowy", "jednorozec_bialy"]
+## Stare rodzaje z 14.8.0-14.8.2 (zapisy) -> nowe.
+const MAGIC_LEGACY := {"smok_zielony": "smok", "smok_czerwony": "smok", "smok_zloty": "smok",
+		"jednorozec": "jednorozec_rozowy"}
+
+
+static func magic_kind(raw: Variant) -> String:
+	var k := str(raw)
+	k = String(MAGIC_LEGACY.get(k, k))
+	return k if k in MAGIC_KINDS else ""
 ## Budynki, ktore moga sie palic.
 const FIRE_BUILDINGS := ["coop", "storage", "incubator"]
 ## 14.7.1 (OP3): ile razy szybciej idzie odbudowa ugaszonego budynku.
