@@ -602,6 +602,10 @@ SW2. [P2] (właściciel 10.12, 11:11) STWORZENIA ŚWIĄTECZNE - POPRAWKI.
        w prawo poza planszę i znikają z fermy (zmiana decyzji z 14.8.0, gdzie
        zostawały na zawsze). Do ustalenia przy wdrożeniu: czy też jaja na
        wybiegu / w inkubatorze znikają.
+    5. (właściciel 10.12, 11:13) Paczka: tylko 3 jaja - 1 smok i 2 jednorożce
+       (zamiast 3 smoków i 4 jednorożców). Jajo smoka czerwono-złote; jaja
+       jednorożców różowe z mieniącą się poświatą w kolorach tęczy. Jeden
+       smok (kolor wg obrazka właściciela).
 
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
