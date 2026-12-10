@@ -1,0 +1,149 @@
+BOT 24 H - wyniki z 10.12.2026 (wersja 14.8.3 + poprawka paszy w bocie)
+Uruchomienie: godot --headless --path . tests/bot_24h.tscn
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+BOT 24 H  -  8 prob na profil, dane: res://data
+
+=== zaangazowany (sesja 20 min co 1,5 h, 4 h gry) ===
+godz        gotowka      wartosc   ptaki   kurn  magaz  inkub   plot  pies
+09:00         95 zł       227 zł       4      0      0      1      0     0
+10:00         95 zł       288 zł       4      0      0      1      0     0
+11:00         25 zł       188 zł       4      1      0      1      0     0
+12:00        363 zł       639 zł      10      1      1      1      0     0
+14:00        242 zł     1 148 zł      17      1      1      1      0     0
+16:00        444 zł     1 847 zł      17      2      1      1      0     0
+18:00        676 zł     2 237 zł      25      2      2      1      0     0
+20:00        380 zł     4 460 zł      31      2      2      2      0     0
+00:00      4 723 zł     9 305 zł      21      3      2      3      0     0
+04:00      4 723 zł    23 410 zł      47      3      2      3      0     0
+08:00      4 439 zł    26 198 zł      40      2      2      3      0     0
+
+  sesje_min            mediana          239   (min 239, max 239)
+  jaja_sprzedane       mediana        4 692   (min 3 795, max 5 477)
+  przychod_jaja        mediana     9 317 zł   (min 6 365 zł, max 13 060 zł)
+  przychod_ptaki       mediana     3 270 zł   (min 2 268 zł, max 3 990 zł)
+  pasza_kg             mediana          580   (min 540, max 620)
+  pasza_zl             mediana       960 zł   (min 880 zł, max 1 040 zł)
+  jaja_przepadly       mediana            0   (min 0, max 0)
+  jaja_zgnily          mediana          728   (min 435, max 1 046)
+  lisy                 mediana            0   (min 0, max 0)
+  lisy_plot            mediana            0   (min 0, max 0)
+  lisy_przegonione     mediana            0   (min 0, max 0)
+  kury_lis             mediana            0   (min 0, max 0)
+  kury_glod            mediana            0   (min 0, max 0)
+  kury_choroba         mediana           38   (min 5, max 48)
+  wyklute              mediana           89   (min 84, max 92)
+  koguty_sprzedane     mediana           23   (min 18, max 27)
+  kupione_kury         mediana           16   (min 9, max 21)
+  wydane_ulepszenia    mediana     2 220 zł   (min 2 220 zł, max 6 720 zł)
+  wygrana_godz         mediana            -   (min -, max -)
+
+  pierwszy zakup (mediana godziny od startu):
+    inkubator 0                0.0 h   (8/8 prob)
+    pierwszy wyleg             0.1 h   (8/8 prob)
+    kurnik 0                   2.2 h   (8/8 prob)
+    magazyn 0                  3.7 h   (8/8 prob)
+    kurnik 1                   6.7 h   (8/8 prob)
+    szczepienie                6.7 h   (8/8 prob)
+    magazyn 1                  8.2 h   (8/8 prob)
+    inkubator 1               11.4 h   (8/8 prob)
+    inkubator 2               14.4 h   (8/8 prob)
+    kurnik 2                  99.0 h   (3/8 prob)
+    rasa: marans              99.0 h   (2/8 prob)
+    rasa: jedwabista          99.0 h   (1/8 prob)
+    rasa: brahma              99.0 h   (1/8 prob)
+    magazyn 2                 99.0 h   (1/8 prob)
+
+=== niedzielny (5 sesji, 1,5 h gry) ===
+godz        gotowka      wartosc   ptaki   kurn  magaz  inkub   plot  pies
+09:00         76 zł       240 zł       4      0      0      1      0     0
+10:00         76 zł       301 zł       4      0      0      1      0     0
+11:00         76 zł       348 zł       4      0      0      1      0     0
+12:00         76 zł       600 zł      10      0      0      1      0     0
+14:00        275 zł       695 zł       7      0      1      1      0     0
+16:00        275 zł     1 242 zł      13      0      1      1      0     0
+18:00        419 zł       962 zł       8      0      2      1      0     0
+20:00         38 zł     1 664 zł      17      1      2      1      0     0
+00:00        492 zł     3 444 zł      17      2      2      1      0     0
+04:00        492 zł     8 604 zł      23      2      2      1      0     0
+08:00        497 zł     9 205 zł      24      2      2      1      0     0
+
+  sesje_min            mediana           89   (min 89, max 89)
+  jaja_sprzedane       mediana        2 361   (min 1 802, max 2 398)
+  przychod_jaja        mediana     3 246 zł   (min 2 210 zł, max 3 999 zł)
+  przychod_ptaki       mediana       708 zł   (min 528 zł, max 970 zł)
+  pasza_kg             mediana          540   (min 160, max 560)
+  pasza_zl             mediana       880 zł   (min 320 zł, max 920 zł)
+  jaja_przepadly       mediana          160   (min 128, max 195)
+  jaja_zgnily          mediana        1 470   (min 1 188, max 1 806)
+  lisy                 mediana            0   (min 0, max 0)
+  lisy_plot            mediana            0   (min 0, max 0)
+  lisy_przegonione     mediana            0   (min 0, max 0)
+  kury_lis             mediana            0   (min 0, max 0)
+  kury_glod            mediana            0   (min 0, max 0)
+  kury_choroba         mediana            6   (min 3, max 7)
+  wyklute              mediana           30   (min 30, max 30)
+  koguty_sprzedane     mediana            9   (min 6, max 14)
+  kupione_kury         mediana            8   (min 5, max 11)
+  wydane_ulepszenia    mediana     1 210 zł   (min 1 210 zł, max 3 210 zł)
+  wygrana_godz         mediana            -   (min -, max -)
+
+  pierwszy zakup (mediana godziny od startu):
+    inkubator 0                0.0 h   (8/8 prob)
+    pierwszy wyleg             0.1 h   (8/8 prob)
+    magazyn 0                  4.0 h   (8/8 prob)
+    magazyn 1                  8.0 h   (8/8 prob)
+    rasa: szabo                8.0 h   (8/8 prob)
+    kurnik 0                  11.0 h   (8/8 prob)
+    rasa: marans              14.0 h   (7/8 prob)
+    kurnik 1                  14.0 h   (8/8 prob)
+    szczepienie               14.0 h   (8/8 prob)
+    magazyn 2                 99.0 h   (1/8 prob)
+
+=== maniak (16 h bez przerwy) ===
+godz        gotowka      wartosc   ptaki   kurn  magaz  inkub   plot  pies
+09:00         95 zł       227 zł       4      0      0      1      0     0
+10:00        148 zł       280 zł       4      0      0      1      0     0
+11:00        211 zł       343 zł       4      0      0      1      0     0
+12:00        404 zł       680 zł      10      1      1      1      0     0
+14:00        184 zł       575 zł       6      2      1      1      0     0
+16:00        885 zł     1 089 zł       7      2      2      1      0     0
+18:00        913 zł     1 384 zł       6      2      2      1      0     0
+20:00        478 zł     2 263 zł      14      2      2      3      0     0
+00:00      7 239 zł     9 710 zł      20      2      2      3      0     0
+04:00      9 461 zł    21 368 zł      20      2      2      3      0     0
+08:00      6 623 zł    28 604 zł      39      2      2      3      0     0
+
+  sesje_min            mediana          959   (min 959, max 959)
+  jaja_sprzedane       mediana        2 207   (min 1 975, max 2 529)
+  przychod_jaja        mediana    10 293 zł   (min 5 100 zł, max 12 042 zł)
+  przychod_ptaki       mediana     5 436 zł   (min 4 044 zł, max 6 219 zł)
+  pasza_kg             mediana          540   (min 540, max 580)
+  pasza_zl             mediana       880 zł   (min 880 zł, max 960 zł)
+  jaja_przepadly       mediana            0   (min 0, max 0)
+  jaja_zgnily          mediana          625   (min 339, max 697)
+  lisy                 mediana            0   (min 0, max 0)
+  lisy_plot            mediana            0   (min 0, max 0)
+  lisy_przegonione     mediana            0   (min 0, max 0)
+  kury_lis             mediana            0   (min 0, max 0)
+  kury_glod            mediana            0   (min 0, max 0)
+  kury_choroba         mediana            3   (min 0, max 21)
+  wyklute              mediana          128   (min 104, max 152)
+  koguty_sprzedane     mediana           53   (min 41, max 65)
+  kupione_kury         mediana           27   (min 11, max 45)
+  wydane_ulepszenia    mediana     2 220 zł   (min 2 220 zł, max 2 220 zł)
+  wygrana_godz         mediana            -   (min -, max -)
+
+  pierwszy zakup (mediana godziny od startu):
+    inkubator 0                0.0 h   (8/8 prob)
+    pierwszy wyleg             0.1 h   (8/8 prob)
+    kurnik 0                   3.3 h   (8/8 prob)
+    magazyn 0                  3.4 h   (8/8 prob)
+    kurnik 1                   4.8 h   (8/8 prob)
+    magazyn 1                  7.2 h   (8/8 prob)
+    rasa: jedwabista           9.8 h   (6/8 prob)
+    inkubator 1               10.3 h   (8/8 prob)
+    inkubator 2               11.4 h   (8/8 prob)
+    szczepienie               11.6 h   (8/8 prob)
