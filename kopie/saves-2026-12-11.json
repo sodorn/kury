@@ -5044,449 +5044,823 @@
     "pies_plot": false,
     "rozbudowy": false
    },
-   "chickens": [],
-   "chicks": [],
+   "chickens": [
+    {
+     "breed": "onagadori",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 149180.115987795,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 143534.394454593,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 143352.839229984,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 143169.440938968,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 142991.572066898,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 142830.292110843,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 142668.090401859,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 142526.164181156,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 142351.981661624,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 142184.250533695,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 142026.656930179,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 141858.00404932,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 141702.253731937,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 135055.674410647,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 134397.652022952,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 134208.724093265,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 134052.973775882,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 133886.164181155,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 133747.002560061,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 133602.311300295,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 133454.855221194,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 133295.418551272,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 133158.099996585,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 132986.682516116,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 132826.324093264,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 132696.378463381,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 132517.588058108,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 132353.543282718,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 132172.909591311,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "onagadori",
+     "egg": 132067.847335452,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    }
+   ],
+   "chicks": [
+    {
+     "breed": "onagadori",
+     "grown": 13759965.713949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 13759965.713949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 13759965.713949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 13759965.713949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 13753881.4603794,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 13753881.4603794,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 13747797.2068099,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 13747797.2068099,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 13747797.2068099,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 13747797.2068099,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10055565.6286606,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10055565.6286606,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10055565.6286606,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10055565.6286606,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10055565.6286606,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10055565.6286606,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10055565.6286606,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 10047007.834604,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4752674.40303866,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4752674.40303866,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4752674.40303866,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4752674.40303866,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4744710.16830949,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "onagadori",
+     "grown": 4736745.93358032,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    }
+   ],
    "construction": {
     "coop": [
-     37670224.0896024,
+     34166590.3871913,
      39813120.0
     ],
-    "guard": [
-     993593.318463294,
-     19906560.0
-    ],
-    "incubator": [
-     771551.078435154,
-     9953280.0
-    ],
     "storage": [
-     20901381.5808504,
+     17397747.8784579,
      39813120.0
     ]
    },
    "coop_level": 7,
-   "corpses": [
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 42195.4559326172,
-     "plague_age": 42195.4559326172,
-     "plague_done": false,
-     "warned": false,
-     "x": 200.430389404297,
-     "y": 1314.37158203125
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 42031.8720703125,
-     "plague_age": 42031.8720703125,
-     "plague_done": false,
-     "warned": false,
-     "x": 179.718765258789,
-     "y": 1092.73657226562
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 41862.1441040039,
-     "plague_age": 41862.1441040039,
-     "plague_done": false,
-     "warned": false,
-     "x": 728.328552246094,
-     "y": 1126.47814941406
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 41709.3120117188,
-     "plague_age": 41709.3120117188,
-     "plague_done": false,
-     "warned": false,
-     "x": 959.665649414062,
-     "y": 1101.89306640625
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 41381.3759765625,
-     "plague_age": 41381.3759765625,
-     "plague_done": false,
-     "warned": false,
-     "x": 615.891967773438,
-     "y": 1363.08276367188
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 41221.632019043,
-     "plague_age": 41221.632019043,
-     "plague_done": false,
-     "warned": false,
-     "x": 928.317749023438,
-     "y": 1158.42321777344
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 40894.4639282227,
-     "plague_age": 40894.4639282227,
-     "plague_done": false,
-     "warned": false,
-     "x": 318.390441894531,
-     "y": 1213.44506835938
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 40433.6640014648,
-     "plague_age": 40433.6640014648,
-     "plague_done": false,
-     "warned": false,
-     "x": 116.363868713379,
-     "y": 1316.93542480469
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 40101.119934082,
-     "plague_age": 40101.119934082,
-     "plague_done": false,
-     "warned": false,
-     "x": 566.446105957031,
-     "y": 1141.79089355469
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 39949.8240966797,
-     "plague_age": 39949.8240966797,
-     "plague_done": false,
-     "warned": false,
-     "x": 741.85302734375,
-     "y": 1329.04650878906
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 39623.4239501953,
-     "plague_age": 39623.4239501953,
-     "plague_done": false,
-     "warned": false,
-     "x": 227.946975708008,
-     "y": 1419.52978515625
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 38982.1441040039,
-     "plague_age": 38982.1441040039,
-     "plague_done": false,
-     "warned": false,
-     "x": 448.124877929688,
-     "y": 1512.74670410156
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 38820.864074707,
-     "plague_age": 38820.864074707,
-     "plague_done": false,
-     "warned": false,
-     "x": 895.108703613281,
-     "y": 1471.10400390625
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 38679.5520629883,
-     "plague_age": 38679.5520629883,
-     "plague_done": false,
-     "warned": false,
-     "x": 239.294158935547,
-     "y": 1100.52014160156
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 38508.2880249023,
-     "plague_age": 38508.2880249023,
-     "plague_done": false,
-     "warned": false,
-     "x": 613.200378417969,
-     "y": 1032.1005859375
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 37953.0239868164,
-     "plague_age": 37953.0239868164,
-     "plague_done": false,
-     "warned": false,
-     "x": 838.388610839844,
-     "y": 1451.19409179688
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 37877.7599487305,
-     "plague_age": 37877.7599487305,
-     "plague_done": false,
-     "warned": false,
-     "x": 208.792098999023,
-     "y": 1202.85070800781
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 37552.8960571289,
-     "plague_age": 37552.8960571289,
-     "plague_done": false,
-     "warned": false,
-     "x": 655.86865234375,
-     "y": 1270.02954101562
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 37390.0799560547,
-     "plague_age": 37390.0799560547,
-     "plague_done": false,
-     "warned": false,
-     "x": 613.82763671875,
-     "y": 1379.30798339844
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 37064.4479370117,
-     "plague_age": 37064.4479370117,
-     "plague_done": false,
-     "warned": false,
-     "x": 877.910400390625,
-     "y": 1281.29406738281
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 36582.9120483398,
-     "plague_age": 36582.9120483398,
-     "plague_done": false,
-     "warned": false,
-     "x": 469.414520263672,
-     "y": 1375.21435546875
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 36107.5200805664,
-     "plague_age": 36107.5200805664,
-     "plague_done": false,
-     "warned": false,
-     "x": 715.91455078125,
-     "y": 1466.22900390625
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 35937.7919311523,
-     "plague_age": 35937.7919311523,
-     "plague_done": false,
-     "warned": false,
-     "x": 499.566314697266,
-     "y": 1378.36682128906
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 34996.2240600586,
-     "plague_age": 34996.2240600586,
-     "plague_done": false,
-     "warned": false,
-     "x": 379.964599609375,
-     "y": 1108.55261230469
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 34684.4159545898,
-     "plague_age": 34684.4159545898,
-     "plague_done": false,
-     "warned": false,
-     "x": 602.112915039062,
-     "y": 1466.47082519531
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 33702.1441040039,
-     "plague_age": 33702.1441040039,
-     "plague_done": false,
-     "warned": false,
-     "x": 706.475402832031,
-     "y": 1251.6494140625
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 32909.5680541992,
-     "plague_age": 32909.5680541992,
-     "plague_done": false,
-     "warned": false,
-     "x": 170.307098388672,
-     "y": 1199.68591308594
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 32737.5360717773,
-     "plague_age": 32737.5360717773,
-     "plague_done": false,
-     "warned": false,
-     "x": 282.500946044922,
-     "y": 1419.51770019531
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 32269.8240966797,
-     "plague_age": 32269.8240966797,
-     "plague_done": false,
-     "warned": false,
-     "x": 662.625732421875,
-     "y": 1396.27746582031
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 31640.0639648438,
-     "plague_age": 31640.0639648438,
-     "plague_done": false,
-     "warned": false,
-     "x": 912.462768554688,
-     "y": 1202.80798339844
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 31470.3359985352,
-     "plague_age": 31470.3359985352,
-     "plague_done": false,
-     "warned": false,
-     "x": 795.543090820312,
-     "y": 1272.53405761719
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 31142.3999633789,
-     "plague_age": 31142.3999633789,
-     "plague_done": false,
-     "warned": false,
-     "x": 813.843139648438,
-     "y": 1246.8037109375
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 30997.248046875,
-     "plague_age": 30997.248046875,
-     "plague_done": false,
-     "warned": false,
-     "x": 500.566955566406,
-     "y": 1154.22521972656
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 30667.7759399414,
-     "plague_age": 30667.7759399414,
-     "plague_done": false,
-     "warned": false,
-     "x": 650.603515625,
-     "y": 1223.544921875
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 29993.4719238281,
-     "plague_age": 29993.4719238281,
-     "plague_done": false,
-     "warned": false,
-     "x": 950.093627929688,
-     "y": 1336.68041992188
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 29716.2240600586,
-     "plague_age": 29716.2240600586,
-     "plague_done": false,
-     "warned": false,
-     "x": 935.167419433594,
-     "y": 1488.26611328125
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 28422.1441040039,
-     "plague_age": 28422.1441040039,
-     "plague_done": false,
-     "warned": false,
-     "x": 320.938720703125,
-     "y": 1139.91711425781
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 27942.1441040039,
-     "plague_age": 27942.1441040039,
-     "plague_done": false,
-     "warned": false,
-     "x": 296.823852539062,
-     "y": 1300.10473632812
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 27638.0159912109,
-     "plague_age": 27638.0159912109,
-     "plague_done": false,
-     "warned": false,
-     "x": 465.002655029297,
-     "y": 1045.04125976562
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 27317.7599487305,
-     "plague_age": 27317.7599487305,
-     "plague_done": false,
-     "warned": false,
-     "x": 743.374816894531,
-     "y": 1159.69274902344
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 26671.8720703125,
-     "plague_age": 26671.8720703125,
-     "plague_done": false,
-     "warned": false,
-     "x": 314.471618652344,
-     "y": 1494.40478515625
-    },
-    {
-     "breed": "onagadori",
-     "cause": "disease",
-     "elapsed": 23152.1279296875,
-     "plague_age": 23152.1279296875,
-     "plague_done": false,
-     "warned": false,
-     "x": 208.981018066406,
-     "y": 1232.60009765625
-    }
-   ],
+   "corpses": [],
    "creatures": [],
    "curse_day": 20797,
    "cursed_by": "",
@@ -5494,11 +5868,11 @@
    "day_end_hour": 20,
    "day_start_hour": 7,
    "days": 8,
-   "disease_calm": 19899882.7776125,
+   "disease_calm": 12892615.3728135,
    "disease_timer": 0.0,
-   "dog_age": 138242145.023718,
-   "dog_level": 4,
-   "dog_life": 248116199.709029,
+   "dog_age": 0.0,
+   "dog_level": 0,
+   "dog_life": 0.0,
    "dogs_owned": [
     2,
     3,
@@ -5513,7 +5887,7 @@
     "fox": 0.0
    },
    "farm_name": "Bulbulator",
-   "feed": 9198.48424567566,
+   "feed": 9018.53477836652,
    "fires": {},
    "fixed_hours": false,
    "founded_day": 20790,
@@ -5521,10 +5895,10 @@
    "fox_comeback_streak": 0,
    "fox_hand_scared": false,
    "fox_night_at": 0.0,
-   "fox_night_key": 20796,
+   "fox_night_key": 20798,
    "fox_order_done": 0.0,
    "fox_pending": 0,
-   "fox_rest_left": 1858702.61761147,
+   "fox_rest_left": 0.0,
    "fox_roll_timer": 0.0,
    "fox_visit_left": 0.0,
    "global_done": {
@@ -5532,407 +5906,338 @@
     "lis": 1796924398.283,
     "wiadomosc": 1796909862.33
    },
-   "guard_level": 7,
+   "guard_level": 8,
    "hunger_seconds": 0.0,
-   "incubating": [],
-   "incubator_level": 7,
+   "incubating": [
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 60419.1122758849
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 60155.9901863703
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 59893.9555581773
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 59661.2774603345
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 59444.9084308071
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 59228.5396605078
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 58989.3378316476
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 58757.7469358984
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 58519.6325683597
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 58308.7000677563
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 58066.2363733874
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 57833.5582755446
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 57621.5385728476
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 57385.5986094961
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 57132.2621165076
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 56915.8930869802
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 56674.5168539329
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 56449.4496892011
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 56181.9785320842
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 55973.2206948959
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 55735.1060681293
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 55490.4679695733
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 55279.5354689698
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 55026.1989759813
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 54807.6555422668
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 54563.0171844829
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 54319.4662880204
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 54072.6535260493
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 53836.7135626978
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 53606.2101282702
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 53356.1355007903
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 53150.6395291106
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 52896.2155748006
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 52676.5849389925
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 52441.7321777347
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 52216.6650130028
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 51983.98691516
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 51721.952286967
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 51521.8925849831
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 51267.468889901
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 51039.1398596605
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 50830.3820224721
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 50566.172730864
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 50297.6143716536
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 50066.0234759043
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 49807.25071322
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 49575.6598174708
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 49325.5851899909
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 49076.5980238327
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 48851.5308591008
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 48599.2815682059
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 48347.0325365389
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 48127.4016415029
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 47866.4542154035
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 47645.7361182739
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 47354.3449597306
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 47086.8738026138
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 46840.0610406426
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 46612.8194717237
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 46379.0539125593
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 46135.5030160969
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 45871.2937244887
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 45653.8377520958
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 45420.0721929315
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 45189.5687585038
+    }
+   ],
+   "incubator_level": 8,
    "intro_seen": true,
    "journal": [
-    [
-     1796384785.094,
-     "Ferma wczytana z kodu na tym urządzeniu.",
-     1
-    ],
-    [
-     1796384785.108,
-     "Dopłata ARiMR: +10 zł (1 kur × 10 zł).",
-     0
-    ],
-    [
-     1796384817.552,
-     "Kupiono kury: 2 szt. za 80 zł (Leghorn ×1, Rhode Island ×1).",
-     0
-    ],
-    [
-     1796384824.034,
-     "Kupiono koguty: 1 szt. za 112 zł (Rhode Island ×1).",
-     0
-    ],
-    [
-     1796385020.246,
-     "Sprzedano jaja: 52 szt. za 36 zł.",
-     0
-    ],
-    [
-     1796385357.81,
-     "Sprzedano jaja: 6 szt. za 4 zł.",
-     0
-    ],
-    [
-     1796385599.0,
-     "W ciągu godziny: zniesione jaja: 25.",
-     0
-    ],
-    [
-     1796386331.88,
-     "Sprzedano jaja: 20 szt. za 14 zł.",
-     0
-    ],
-    [
-     1796386405.403,
-     "Kupiono kury: 1 szt. za 45 zł (Rhode Island ×1).",
-     0
-    ],
-    [
-     1796386789.685,
-     "Sprzedano jaja: 9 szt. za 6 zł.",
-     0
-    ],
-    [
-     1796387122.27,
-     "Sprzedano jaja: 9 szt. za 6 zł.",
-     0
-    ],
-    [
-     1796388005.032,
-     "Sprzedano jaja: 26 szt. za 19 zł.",
-     0
-    ],
-    [
-     1796388206.568,
-     "Ferma wczytana z kodu na tym urządzeniu.",
-     1
-    ],
-    [
-     1796389199.0,
-     "W ciągu godziny: zniesione jaja: 114, wyklute pisklęta: 5.",
-     0
-    ],
-    [
-     1796389857.24,
-     "Sprzedano jaja: 50 szt. za 37 zł.",
-     0
-    ],
-    [
-     1796390047.077,
-     "Przesyłka: 100 000 zł od fermy „Ferma Bez Nazwy” – 500+",
-     1
-    ],
-    [
-     1796390084.078,
-     "Rozpoczęto budowę: szopa kryta papą z dobudówką z desek (zapłacono 300 zł).",
-     0
-    ],
-    [
-     1796390086.561,
-     "Rozpoczęto budowę: płot z trzech desek i dobrych chęci (zapłacono 100 zł).",
-     0
-    ],
-    [
-     1796390095.273,
-     "Rozpoczęto budowę: zardzewiały Żuk bez kół (zapłacono 200 zł).",
-     0
-    ],
-    [
-     1796390406.505,
-     "Rozpoczęto budowę: inkubator na 18 jaj z obracaniem (zapłacono 150 zł).",
-     0
-    ],
-    [
-     1796390686.454,
-     "Koniec budowy: BUILDING_GUARD_NAME: płot z trzech desek i dobrych chęci.",
-     0
-    ],
-    [
-     1796391045.034,
-     "Ferma wczytana z kodu na tym urządzeniu.",
-     1
-    ],
-    [
-     1796391127.951,
-     "Koniec budowy: Inkubator: inkubator na 18 jaj z obracaniem.",
-     0
-    ],
-    [
-     1796391175.558,
-     "Kupiono koguty: 1 szt. za 175 zł (Kura szabo ×1).",
-     0
-    ],
-    [
-     1796391191.049,
-     "Kupiono kury: 5 szt. za 350 zł (Kura szabo ×5).",
-     0
-    ],
-    [
-     1796391284.61265,
-     "Koniec budowy: Kurnik: szopa kryta papą z dobudówką z desek.",
-     0
-    ],
-    [
-     1796391296.38191,
-     "Koniec budowy: Magazyn: zardzewiały Żuk bez kół.",
-     0
-    ],
-    [
-     1796392295.301,
-     "Rozpoczęto budowę: stary kamper bez kół przerobiony na kurnik (zapłacono 900 zł).",
-     0
-    ],
-    [
-     1796392296.522,
-     "Rozpoczęto budowę: siatka na kury rozpięta na kijach od szczotki (zapłacono 250 zł).",
-     0
-    ],
-    [
-     1796395893.79875,
-     "Koniec budowy: Kurnik: stary kamper bez kół przerobiony na kurnik.",
-     0
-    ],
-    [
-     1796396399.0,
-     "W ciągu godziny: zniesione jaja: 318, wyklute pisklęta: 8, pisklęta, które dorosły: 2.",
-     0
-    ],
-    [
-     1796397836.426,
-     "Sprzedano jaja: 296 szt. za 350 zł.",
-     0
-    ],
-    [
-     1796397848.046,
-     "Rozpoczęto budowę: inkubator na 30 jaj z wyświetlaczem (zapłacono 350 zł).",
-     0
-    ],
-    [
-     1796397866.056,
-     "Rozpoczęto budowę: garaż blaszany 3×5 m (zapłacono 700 zł).",
-     0
-    ],
-    [
-     1796397873.033,
-     "Rozpoczęto budowę: ocieplony garaż blaszany 4×6 m (zapłacono 2 500 zł).",
-     0
-    ],
-    [
-     1796397874.097,
-     "Rozpoczęto budowę: siatka na kury rozpięta na kijach od szczotki (zapłacono 250 zł).",
-     0
-    ],
-    [
-     1796397891.303,
-     "Masz psa: mały tchórzliwy kundel. Pilnuje kur w dzień, w nocy śpi.",
-     1
-    ],
-    [
-     1796397916.908,
-     "Kupiono kury: 8 szt. za 1 080 zł (Marans ×2, Araukana ×2, Kura nagoszyja ×2, Kura jedwabista ×2).",
-     0
-    ],
-    [
-     1796397922.195,
-     "Kupiono koguty: 4 szt. za 1 350 zł (Marans ×1, Araukana ×1, Kura nagoszyja ×1, Kura jedwabista ×1).",
-     0
-    ],
-    [
-     1796399287.01693,
-     "Koniec budowy: Inkubator: inkubator na 30 jaj z wyświetlaczem.",
-     0
-    ],
-    [
-     1796399999.0,
-     "W ciągu godziny: zniesione jaja: 195, pisklęta, które dorosły: 3.",
-     0
-    ],
-    [
-     1796400282.073,
-     "Rozpoczęto budowę: siatka na kury rozpięta na kijach od szczotki (zapłacono 250 zł).",
-     0
-    ],
-    [
-     1796400318.591,
-     "Sprzedano jaja: 173 szt. za 519 zł.",
-     0
-    ],
-    [
-     1796401464.1834,
-     "Koniec budowy: Magazyn: garaż blaszany 3×5 m.",
-     0
-    ],
-    [
-     1796402081.53078,
-     "Koniec budowy: BUILDING_GUARD_NAME: siatka na kury rozpięta na kijach od szczotki.",
-     0
-    ],
-    [
-     1796403485.07269,
-     "Wybuchła zaraza u rasy Rhode Island (zarazi do 11 ptaków, inne rasy są odporne).",
-     1
-    ],
-    [
-     1796403561.181,
-     "Sprzedano jaja: 338 szt. za 1 053 zł.",
-     0
-    ],
-    [
-     1796403580.651,
-     "Kupiono paszę: 500 kg za 800 zł.",
-     0
-    ],
-    [
-     1796403599.0,
-     "W ciągu godziny: zniesione jaja: 357, wyklute pisklęta: 10, pisklęta, które dorosły: 5.",
-     0
-    ],
-    [
-     1796403646.367,
-     "Zadzwoniono po Paruvex.",
-     0
-    ],
-    [
-     1796403677.489,
-     "Zaraza wygasła. Padło ptaków: 10, wyzdrowiało: 1.",
-     1
-    ],
-    [
-     1796403691.3,
-     "Rozpoczęto budowę: kontener z regałami (zapłacono 2 000 zł).",
-     0
-    ],
-    [
-     1796403698.549,
-     "Rozpoczęto budowę: inkubator na 48 jaj z automatycznym nawilżaniem (zapłacono 800 zł).",
-     0
-    ],
-    [
-     1796403779.251,
-     "Rozpoczęto budowę: sztachety z rozbiórki stodoły wujka (zapłacono 600 zł).",
-     0
-    ],
-    [
-     1796403793.993,
-     "Janusz z Paruvex przyjechał, ale wybieg był już czysty. Odjechał z niczym.",
-     1
-    ],
-    [
-     1796403957.806,
-     "Rozpoczęto budowę: sztachety z rozbiórki stodoły wujka (zapłacono 600 zł).",
-     0
-    ],
-    [
-     1796404687.723,
-     "Zaszczepiono 27 kur.",
-     0
-    ],
-    [
-     1796405073.107,
-     "Koniec budowy: Kurnik: ocieplony garaż blaszany 4×6 m.",
-     0
-    ],
-    [
-     1796406092.256,
-     "Kupiono koguty: 3 szt. za 1 725 zł (Serama ×2, Brahma olbrzymia ×1).",
-     0
-    ],
-    [
-     1796406151.251,
-     "Kupiono kury: 6 szt. za 1 410 zł (Serama ×3, Brahma olbrzymia ×3).",
-     0
-    ],
-    [
-     1796406167.847,
-     "Sprzedano koguty: 1 szt. za 385 zł (Serama ×1).",
-     0
-    ],
-    [
-     1796406220.141,
-     "Rozpoczęto budowę: sztachety z rozbiórki stodoły wujka (zapłacono 600 zł).",
-     0
-    ],
-    [
-     1796406277.898,
-     "Rozpoczęto budowę: kurnik z płyty warstwowej 5×6 m (zapłacono 7 000 zł).",
-     0
-    ],
-    [
-     1796406325.53,
-     "Zaszczepiono 8 kur.",
-     0
-    ],
-    [
-     1796406416.414,
-     "Ustawiono PIN fermy.",
-     1
-    ],
-    [
-     1796406578.595,
-     "Koniec budowy: Inkubator: inkubator na 48 jaj z automatycznym nawilżaniem.",
-     0
-    ],
-    [
-     1796406796.311,
-     "Sprzedano jaja: 286 szt. za 1 160 zł.",
-     0
-    ],
-    [
-     1796407199.0,
-     "W ciągu godziny: zniesione jaja: 323.",
-     0
-    ],
-    [
-     1796410612.379,
-     "Sprzedano jaja: 312 szt. za 1 219 zł.",
-     0
-    ],
-    [
-     1796410799.0,
-     "W ciągu godziny: zniesione jaja: 378, wyklute pisklęta: 15.",
-     0
-    ],
-    [
-     1796410892.3,
-     "Koniec budowy: Magazyn: kontener z regałami.",
-     0
-    ],
-    [
-     1796411083.771,
-     "Zaszczepiono 1 kur.",
-     0
-    ],
-    [
-     1796411126.42,
-     "Rozpoczęto budowę: kontener-chłodnia i silos na paszę (zapłacono 6 000 zł).",
-     0
-    ],
-    [
-     1796411131.431,
-     "Rozpoczęto budowę: sztachety z rozbiórki stodoły wujka (zapłacono 600 zł).",
-     0
-    ],
-    [
-     1796412248.657,
-     "Sprzedano koguty: 5 szt. za 300 zł (Leghorn ×5).",
-     0
-    ],
-    [
-     1796412261.062,
-     "Kupiono kury: 1 szt. za 45 zł (Rhode Island ×1).",
-     0
-    ],
-    [
-     1796413083.43,
-     "Sprzedano jaja: 236 szt. za 1 048 zł.",
-     0
-    ],
-    [
-     1796413087.779,
-     "Zaszczepiono 1 kur.",
-     0
-    ],
-    [
-     1796413915.129,
-     "Ferma wczytana z kodu na tym urządzeniu.",
-     1
-    ],
     [
      1796417999.0,
      "W ciągu godziny: zniesione jaja: 910, wyklute pisklęta: 24, pisklęta, które dorosły: 6.",
@@ -7459,6 +7764,21 @@
      1
     ],
     [
+     1796988992.479,
+     "Kupiono koguty: 1 szt. za 3 750 zł (Onagadori ×1).",
+     0
+    ],
+    [
+     1796988992.674,
+     "Kupiono kury: 1 szt. za 1 500 zł (Onagadori ×1).",
+     0
+    ],
+    [
+     1796988998.129,
+     "Sprzedano koguty: 1 szt. za 2 625 zł (Onagadori ×1).",
+     0
+    ],
+    [
      1796989009.227,
      "Zaraza wygasła. Padło ptaków: 251, wyzdrowiało: 19.",
      1
@@ -7474,55 +7794,121 @@
      0
     ],
     [
+     1796989026.058,
+     "Sprzedano kury: 20 szt. za 21 000 zł (Onagadori ×20).",
+     0
+    ],
+    [
      1796989029.292,
      "Pomoc interwencyjna ARiMR: +800 zł.",
      1
+    ],
+    [
+     1796995728.439,
+     "Koniec budowy: Inkubator: wylęgarnia na 270 jaj z agregatem prądotwórczym.",
+     0
+    ],
+    [
+     1796997658.439,
+     "Koniec budowy: Płot: mur z siatką i drutem kolczastym.",
+     0
+    ],
+    [
+     1796998773.887,
+     "Paruvex zabrał 42 kur, +42 zł.",
+     1
+    ],
+    [
+     1796998775.607,
+     "Janusz z Paruvex przyjechał, ale wybieg był już czysty. Odjechał z niczym.",
+     1
+    ],
+    [
+     1796998805.7,
+     "Wysłano 100 kg na fermę ?.",
+     1
+    ],
+    [
+     1796998813.988,
+     "Wysłano 1 000 zł na fermę ?.",
+     1
+    ],
+    [
+     1796999548.439,
+     "owczarek niemiecki z rodowodem trafił do schroniska. Możesz kupić innego psa w sklepie.",
+     1
+    ],
+    [
+     1797000000.782,
+     "Wysłano 10 000 zł na fermę ?.",
+     1
+    ],
+    [
+     1797004612.721,
+     "Kupiono koguty: 1 szt. za 3 750 zł (Onagadori ×1).",
+     0
+    ],
+    [
+     1797004614.664,
+     "Kupiono kury: 30 szt. za 45 000 zł (Onagadori ×30).",
+     0
+    ],
+    [
+     1797004625.957,
+     "Zaszczepiono 14 kur.",
+     0
+    ],
+    [
+     1797004635.677,
+     "Zaszczepiono 17 kur.",
+     0
+    ],
+    [
+     1797008399.0,
+     "W ciągu godziny: zniesione jaja: 210, wyklute pisklęta: 10.",
+     0
+    ],
+    [
+     1797008560.095,
+     "Sprzedano jaja: 149 szt. za 5 811 zł.",
+     0
+    ],
+    [
+     1797011999.0,
+     "W ciągu godziny: zniesione jaja: 300, wyklute pisklęta: 20.",
+     0
+    ],
+    [
+     1797013449.679,
+     "Sprzedano jaja: 123 szt. za 4 797 zł.",
+     0
+    ],
+    [
+     1797015599.0,
+     "W ciągu godziny: zniesione jaja: 300, wyklute pisklęta: 49.",
+     0
+    ],
+    [
+     1797019199.0,
+     "W ciągu godziny: zniesione jaja: 90.",
+     0
     ]
    ],
    "journal_batch": {
-    "bought_hen": {
+    "sold_eggs": {
      "amount": 0.0,
-     "count": 1,
-     "items": {
-      "Onagadori": 1
-     },
-     "money": 1500.0,
-     "t": 1796988992.674
-    },
-    "bought_rooster": {
-     "amount": 0.0,
-     "count": 1,
-     "items": {
-      "Onagadori": 1
-     },
-     "money": 3750.0,
-     "t": 1796988992.479
-    },
-    "sold_hen": {
-     "amount": 0.0,
-     "count": 20,
-     "items": {
-      "Onagadori": 20
-     },
-     "money": 21000.0,
-     "t": 1796989026.058
-    },
-    "sold_rooster": {
-     "amount": 0.0,
-     "count": 1,
-     "items": {
-      "Onagadori": 1
-     },
-     "money": 2625.0,
-     "t": 1796988998.129
+     "count": 196,
+     "items": {},
+     "money": 7644.0,
+     "t": 1797019416.018
     }
    },
    "journal_counts": {},
-   "journal_hour": 499163,
+   "journal_hour": 499172,
    "magic_eggs": [],
    "magic_ground": [],
    "magic_incubating": [],
-   "money": 2295331.2,
+   "money": 2253720.2,
    "orders_done": {
     "pozar": 1796929346.914
    },
@@ -7535,22 +7921,22 @@
    "outbreak_stage": 0,
    "outbreak_survive": 0.0,
    "outbreak_timer": 0.0,
-   "paruvex_eta": 1796989058.77347,
+   "paruvex_eta": 0.0,
    "plague_order_done": 1796984591.29,
-   "played_real": 629852.868999806,
-   "rescue_used": true,
+   "played_real": 660266.35599975,
+   "rescue_used": false,
    "rooster_hints": {
     "czubatka": 1.0,
     "deathlayer": 1.0,
     "jedwabista": 1.0,
     "leghorn": 1.0,
     "nagoszyja": 1.0,
-    "onagadori": 1,
+    "onagadori": 1.0,
     "pavlovskaya": 1.0,
     "sultanka": 2.0
    },
    "ruins": {},
-   "saved_at": 1796989038.213,
+   "saved_at": 1797019451.746,
    "storage_level": 7,
    "subsidy_day": 20798,
    "transfers_done": [
@@ -7586,7 +7972,7 @@
    "xmas_since": 0.0
   },
   "player_id": "387680",
-  "updated_at": 1796989038
+  "updated_at": 1797019451
  },
  {
   "payload": {
@@ -16585,7 +16971,7 @@
    "chickens": [
     {
      "breed": "serama",
-     "egg": 28372.0911003396,
+     "egg": 85279.2207390676,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16593,7 +16979,7 @@
     },
     {
      "breed": "serama",
-     "egg": 11100.2165402681,
+     "egg": 68007.3461790064,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16601,7 +16987,7 @@
     },
     {
      "breed": "araukana",
-     "egg": 68223.0811729664,
+     "egg": 72534.2108116714,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16609,7 +16995,7 @@
     },
     {
      "breed": "araukana",
-     "egg": 41405.5887450769,
+     "egg": 45716.7183837921,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16617,7 +17003,7 @@
     },
     {
      "breed": "marans",
-     "egg": 22393.9924646116,
+     "egg": 45883.7740370483,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16625,7 +17011,7 @@
     },
     {
      "breed": "marans",
-     "egg": 150651.053238108,
+     "egg": 174140.834810513,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16633,7 +17019,7 @@
     },
     {
      "breed": "serama",
-     "egg": 95592.327319493,
+     "egg": 152499.456958225,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16641,7 +17027,7 @@
     },
     {
      "breed": "serama",
-     "egg": 95592.327319493,
+     "egg": 152499.456958225,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16649,7 +17035,7 @@
     },
     {
      "breed": "serama",
-     "egg": 95592.327319493,
+     "egg": 152499.456958225,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16657,7 +17043,7 @@
     },
     {
      "breed": "marans",
-     "egg": 24169.7195844435,
+     "egg": 47659.5011568803,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16665,7 +17051,7 @@
     },
     {
      "breed": "araukana",
-     "egg": 100884.327319215,
+     "egg": 105195.456957893,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16673,7 +17059,7 @@
     },
     {
      "breed": "marans",
-     "egg": 24169.7195844435,
+     "egg": 47659.5011568803,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16681,7 +17067,7 @@
     },
     {
      "breed": "araukana",
-     "egg": 100884.327319215,
+     "egg": 105195.456957893,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16689,7 +17075,7 @@
     },
     {
      "breed": "araukana",
-     "egg": 100884.327319215,
+     "egg": 105195.456957893,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16697,7 +17083,7 @@
     },
     {
      "breed": "szabo",
-     "egg": 100884.327319348,
+     "egg": 210387.456958122,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16705,7 +17091,7 @@
     },
     {
      "breed": "jedwabista",
-     "egg": 256116.327319388,
+     "egg": 260427.456958145,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16713,7 +17099,7 @@
     },
     {
      "breed": "nagoszyja",
-     "egg": 85373.3379637642,
+     "egg": 108863.119536159,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16721,7 +17107,7 @@
     },
     {
      "breed": "jedwabista",
-     "egg": 164357.337963797,
+     "egg": 168668.467602497,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16729,7 +17115,7 @@
     },
     {
      "breed": "nagoszyja",
-     "egg": 118623.652558254,
+     "egg": 142113.43413063,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16737,7 +17123,7 @@
     },
     {
      "breed": "szabo",
-     "egg": 269613.619408934,
+     "egg": 379116.749047556,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16745,7 +17131,7 @@
     },
     {
      "breed": "marans",
-     "egg": 141755.939851087,
+     "egg": 165245.721423482,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16753,7 +17139,7 @@
     },
     {
      "breed": "brahma",
-     "egg": 64130.4516239487,
+     "egg": 108682.816161971,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16761,7 +17147,7 @@
     },
     {
      "breed": "brahma",
-     "egg": 54914.4516239475,
+     "egg": 99466.8161619707,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16769,7 +17155,7 @@
     },
     {
      "breed": "brahma",
-     "egg": 54914.4516239475,
+     "egg": 99466.8161619707,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16777,7 +17163,7 @@
     },
     {
      "breed": "jedwabista",
-     "egg": 4077.61940923294,
+     "egg": 8388.74904796374,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16785,7 +17171,7 @@
     },
     {
      "breed": "leghorn",
-     "egg": 68349.2707865705,
+     "egg": 50119.2575680992,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16793,7 +17179,7 @@
     },
     {
      "breed": "leghorn",
-     "egg": 68349.2707865705,
+     "egg": 50119.2575680992,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16801,7 +17187,7 @@
     },
     {
      "breed": "rhode",
-     "egg": 86864.8362761381,
+     "egg": 115256.062300355,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16809,7 +17195,7 @@
     },
     {
      "breed": "serama",
-     "egg": 26664.5953125016,
+     "egg": 83571.724951231,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16817,7 +17203,7 @@
     },
     {
      "breed": "rhode",
-     "egg": 86864.8362761381,
+     "egg": 115256.062300355,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16825,7 +17211,7 @@
     },
     {
      "breed": "nagoszyja",
-     "egg": 68684.9489035243,
+     "egg": 92174.7304759356,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16833,7 +17219,7 @@
     },
     {
      "breed": "araukana",
-     "egg": 137148.595312341,
+     "egg": 141459.724951022,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16841,7 +17227,7 @@
     },
     {
      "breed": "czubatka",
-     "egg": 137148.595312428,
+     "egg": 141459.72495113,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16849,7 +17235,7 @@
     },
     {
      "breed": "marans",
-     "egg": 91817.2361963603,
+     "egg": 115307.017768749,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16857,7 +17243,7 @@
     },
     {
      "breed": "brahma",
-     "egg": 85570.5013527864,
+     "egg": 130122.865890824,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16865,7 +17251,7 @@
     },
     {
      "breed": "jedwabista",
-     "egg": 287779.968457049,
+     "egg": 292091.098095799,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16873,7 +17259,7 @@
     },
     {
      "breed": "leghorn",
-     "egg": 44431.0110977172,
+     "egg": 26200.9978792412,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16881,7 +17267,7 @@
     },
     {
      "breed": "leghorn",
-     "egg": 44431.0110977172,
+     "egg": 26200.9978792412,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16889,7 +17275,7 @@
     },
     {
      "breed": "rhode",
-     "egg": 25919.2399576905,
+     "egg": 54310.4659819031,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16897,7 +17283,7 @@
     },
     {
      "breed": "serama",
-     "egg": 152656.589355528,
+     "egg": 209563.718994279,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16905,7 +17291,7 @@
     },
     {
      "breed": "szabo",
-     "egg": 201328.589355384,
+     "egg": 310831.718994098,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16913,7 +17299,7 @@
     },
     {
      "breed": "araukana",
-     "egg": 148732.589355342,
+     "egg": 153043.718994036,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16921,7 +17307,7 @@
     },
     {
      "breed": "marans",
-     "egg": 15353.7827255248,
+     "egg": 38843.5642979611,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16929,7 +17315,7 @@
     },
     {
      "breed": "brahma",
-     "egg": 75660.0792883569,
+     "egg": 120212.443826385,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16937,7 +17323,7 @@
     },
     {
      "breed": "jedwabista",
-     "egg": 150871.21962884,
+     "egg": 155182.349267536,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16945,7 +17331,7 @@
     },
     {
      "breed": "rhode",
-     "egg": 34163.0573066712,
+     "egg": 62554.2833308814,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16953,7 +17339,7 @@
     },
     {
      "breed": "nagoszyja",
-     "egg": 144821.138382458,
+     "egg": 168310.919954856,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16961,7 +17347,7 @@
     },
     {
      "breed": "brahma",
-     "egg": 1397.03159321711,
+     "egg": 45949.3961312668,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16969,7 +17355,7 @@
     },
     {
      "breed": "leghorn",
-     "egg": 76534.7987233273,
+     "egg": 58304.7855048561,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16977,7 +17363,7 @@
     },
     {
      "breed": "leghorn",
-     "egg": 76534.7987233273,
+     "egg": 58304.7855048561,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16985,7 +17371,7 @@
     },
     {
      "breed": "serama",
-     "egg": 58694.2272949596,
+     "egg": 115601.356933677,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -16993,7 +17379,7 @@
     },
     {
      "breed": "rhode",
-     "egg": 112557.60078877,
+     "egg": 14211.4774153978,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17001,7 +17387,7 @@
     },
     {
      "breed": "szabo",
-     "egg": 63986.2272948998,
+     "egg": 173489.356933648,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17009,7 +17395,7 @@
     },
     {
      "breed": "marans",
-     "egg": 161623.00077552,
+     "egg": 10761.401132464,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17017,7 +17403,7 @@
     },
     {
      "breed": "czubatka",
-     "egg": 63986.2272949281,
+     "egg": 68297.3569336188,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17033,7 +17419,7 @@
     },
     {
      "breed": "czubatka",
-     "egg": 63986.2272949281,
+     "egg": 68297.3569336188,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17041,7 +17427,7 @@
     },
     {
      "breed": "szabo",
-     "egg": 63986.2272948998,
+     "egg": 173489.356933648,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17049,7 +17435,7 @@
     },
     {
      "breed": "czubatka",
-     "egg": 63986.2272949281,
+     "egg": 68297.3569336188,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17057,7 +17443,7 @@
     },
     {
      "breed": "szabo",
-     "egg": 63986.2272948998,
+     "egg": 173489.356933648,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17065,7 +17451,7 @@
     },
     {
      "breed": "araukana",
-     "egg": 63986.2272948402,
+     "egg": 68297.3569335465,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17073,7 +17459,7 @@
     },
     {
      "breed": "czubatka",
-     "egg": 63986.2272949281,
+     "egg": 68297.3569336188,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17081,7 +17467,7 @@
     },
     {
      "breed": "brahma",
-     "egg": 177608.99239557,
+     "egg": 10365.3837792831,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17097,7 +17483,7 @@
     },
     {
      "breed": "leghorn",
-     "egg": 14979.94158047,
+     "egg": 109455.642647708,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17105,7 +17491,7 @@
     },
     {
      "breed": "leghorn",
-     "egg": 14979.94158047,
+     "egg": 109455.642647708,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17113,7 +17499,7 @@
     },
     {
      "breed": "rhode",
-     "egg": 57955.5766923689,
+     "egg": 86346.802716582,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17121,7 +17507,7 @@
     },
     {
      "breed": "serama",
-     "egg": 194198.227294927,
+     "egg": 251105.356933683,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17129,7 +17515,7 @@
     },
     {
      "breed": "rhode",
-     "egg": 57955.5766923689,
+     "egg": 86346.802716582,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17145,7 +17531,7 @@
     },
     {
      "breed": "rhode",
-     "egg": 57955.5766923689,
+     "egg": 86346.802716582,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17161,7 +17547,7 @@
     },
     {
      "breed": "nagoszyja",
-     "egg": 68642.9576472953,
+     "egg": 92132.7392197065,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17169,7 +17555,7 @@
     },
     {
      "breed": "szabo",
-     "egg": 407932.416210866,
+     "egg": 96667.545849539,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17177,7 +17563,7 @@
     },
     {
      "breed": "czubatka",
-     "egg": 302740.416210939,
+     "egg": 307051.545849684,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17185,7 +17571,7 @@
     },
     {
      "breed": "szabo",
-     "egg": 407932.416210866,
+     "egg": 96667.545849539,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17201,7 +17587,7 @@
     },
     {
      "breed": "czubatka",
-     "egg": 302740.416210939,
+     "egg": 307051.545849684,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17217,7 +17603,7 @@
     },
     {
      "breed": "jedwabista",
-     "egg": 226492.416210896,
+     "egg": 230803.545849631,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17225,7 +17611,7 @@
     },
     {
      "breed": "jedwabista",
-     "egg": 226492.416210896,
+     "egg": 230803.545849631,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17233,7 +17619,7 @@
     },
     {
      "breed": "brahma",
-     "egg": 134674.537016325,
+     "egg": 179226.901554402,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17241,7 +17627,7 @@
     },
     {
      "breed": "jedwabista",
-     "egg": 142396.416210877,
+     "egg": 146707.545849575,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17249,7 +17635,7 @@
     },
     {
      "breed": "jedwabista",
-     "egg": 142396.416210877,
+     "egg": 146707.545849575,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17257,7 +17643,7 @@
     },
     {
      "breed": "deathlayer",
-     "egg": 50784.130496508,
+     "egg": 117083.402992329,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17265,7 +17651,7 @@
     },
     {
      "breed": "czubatka",
-     "egg": 256300.416210918,
+     "egg": 260611.545849675,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17273,7 +17659,7 @@
     },
     {
      "breed": "czubatka",
-     "egg": 256300.416210918,
+     "egg": 260611.545849675,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17289,7 +17675,7 @@
     },
     {
      "breed": "feniks",
-     "egg": 276028.416210777,
+     "egg": 385531.545849396,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17297,7 +17683,7 @@
     },
     {
      "breed": "pavlovskaya",
-     "egg": 276028.416210777,
+     "egg": 385531.545849396,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17305,7 +17691,7 @@
     },
     {
      "breed": "brahma",
-     "egg": 60701.0605062125,
+     "egg": 105253.425044234,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17313,7 +17699,7 @@
     },
     {
      "breed": "brahma",
-     "egg": 60701.0605062125,
+     "egg": 105253.425044234,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17321,7 +17707,7 @@
     },
     {
      "breed": "deathlayer",
-     "egg": 59552.742856995,
+     "egg": 125852.015352812,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17329,7 +17715,7 @@
     },
     {
      "breed": "deathlayer",
-     "egg": 59552.742856995,
+     "egg": 125852.015352812,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17337,7 +17723,7 @@
     },
     {
      "breed": "deathlayer",
-     "egg": 50336.742856999,
+     "egg": 116636.015352821,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17345,7 +17731,7 @@
     },
     {
      "breed": "feniks",
-     "egg": 415641.599999918,
+     "egg": 104376.729638599,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17353,7 +17739,7 @@
     },
     {
      "breed": "pavlovskaya",
-     "egg": 59385.5999999597,
+     "egg": 168888.729638705,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17361,7 +17747,7 @@
     },
     {
      "breed": "pavlovskaya",
-     "egg": 59385.5999999597,
+     "egg": 168888.729638705,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17369,7 +17755,7 @@
     },
     {
      "breed": "pavlovskaya",
-     "egg": 59385.5999999597,
+     "egg": 168888.729638705,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17377,7 +17763,7 @@
     },
     {
      "breed": "pavlovskaya",
-     "egg": 59385.5999999597,
+     "egg": 168888.729638705,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17385,7 +17771,7 @@
     },
     {
      "breed": "pavlovskaya",
-     "egg": 59385.5999999597,
+     "egg": 168888.729638705,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17393,7 +17779,7 @@
     },
     {
      "breed": "pavlovskaya",
-     "egg": 59385.5999999597,
+     "egg": 168888.729638705,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17401,7 +17787,7 @@
     },
     {
      "breed": "leghorn",
-     "egg": 75003.305116334,
+     "egg": 56773.2918978626,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17417,7 +17803,7 @@
     },
     {
      "breed": "serama",
-     "egg": 179084.447973574,
+     "egg": 235991.577612331,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17425,7 +17811,7 @@
     },
     {
      "breed": "deathlayer",
-     "egg": 123323.019402048,
+     "egg": 48740.1490407321,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17433,7 +17819,7 @@
     },
     {
      "breed": "deathlayer",
-     "egg": 123323.019402048,
+     "egg": 48740.1490407321,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17441,7 +17827,7 @@
     },
     {
      "breed": "nagoszyja",
-     "egg": 171705.243553642,
+     "egg": 20843.6439105985,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17449,7 +17835,7 @@
     },
     {
      "breed": "szabo",
-     "egg": 385549.05607898,
+     "egg": 74284.1857176249,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17457,7 +17843,7 @@
     },
     {
      "breed": "marans",
-     "egg": 11274.7577364475,
+     "egg": 34764.5393088828,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17473,7 +17859,7 @@
     },
     {
      "breed": "czubatka",
-     "egg": 175165.056078988,
+     "egg": 179476.185717689,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17481,7 +17867,7 @@
     },
     {
      "breed": "sultanka",
-     "egg": 112041.561620992,
+     "egg": 116352.691259695,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17489,7 +17875,7 @@
     },
     {
      "breed": "sultanka",
-     "egg": 112041.561620992,
+     "egg": 116352.691259695,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17497,7 +17883,7 @@
     },
     {
      "breed": "feniks",
-     "egg": 217233.561620967,
+     "egg": 326736.691259656,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17505,7 +17891,7 @@
     },
     {
      "breed": "feniks",
-     "egg": 217233.561620967,
+     "egg": 326736.691259656,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17513,7 +17899,7 @@
     },
     {
      "breed": "feniks",
-     "egg": 208017.56162098,
+     "egg": 317520.691259682,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17521,7 +17907,7 @@
     },
     {
      "breed": "pavlovskaya",
-     "egg": 208017.56162098,
+     "egg": 317520.691259682,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17529,7 +17915,7 @@
     },
     {
      "breed": "pavlovskaya",
-     "egg": 208017.56162098,
+     "egg": 317520.691259682,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17545,7 +17931,7 @@
     },
     {
      "breed": "feniks",
-     "egg": 208017.56162098,
+     "egg": 317520.691259682,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17553,7 +17939,7 @@
     },
     {
      "breed": "feniks",
-     "egg": 208017.56162098,
+     "egg": 317520.691259682,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17561,7 +17947,7 @@
     },
     {
      "breed": "pavlovskaya",
-     "egg": 208017.56162098,
+     "egg": 317520.691259682,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17577,7 +17963,7 @@
     },
     {
      "breed": "jedwabista",
-     "egg": 27945.5616210209,
+     "egg": 32256.6912597301,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17585,7 +17971,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 210426.969286967,
+     "egg": 4354.09892555294,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17593,7 +17979,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 210426.969286967,
+     "egg": 4354.09892555294,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17601,7 +17987,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 210426.969286967,
+     "egg": 4354.09892555294,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17609,7 +17995,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 201210.96928697,
+     "egg": 521098.098925565,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17617,7 +18003,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 201210.96928697,
+     "egg": 521098.098925565,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17625,7 +18011,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 201210.96928697,
+     "egg": 521098.098925565,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17633,7 +18019,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 201210.96928697,
+     "egg": 521098.098925565,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17641,7 +18027,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 201210.96928697,
+     "egg": 521098.098925565,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17649,7 +18035,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 201210.96928697,
+     "egg": 521098.098925565,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17657,7 +18043,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 201210.96928697,
+     "egg": 521098.098925565,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17665,7 +18051,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 201210.96928697,
+     "egg": 521098.098925565,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17673,31 +18059,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 201210.96928697,
-     "rooster": false,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
-     "breed": "sebright",
-     "egg": 0.0,
-     "rooster": true,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
-     "breed": "sebright",
-     "egg": 201210.96928697,
-     "rooster": false,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
-     "breed": "sebright",
-     "egg": 201210.96928697,
+     "egg": 521098.098925565,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17713,7 +18075,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 201210.96928697,
+     "egg": 521098.098925565,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17721,7 +18083,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 201210.96928697,
+     "egg": 521098.098925565,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17729,7 +18091,15 @@
     },
     {
      "breed": "sebright",
-     "egg": 191994.969286977,
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sebright",
+     "egg": 521098.098925565,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17737,7 +18107,23 @@
     },
     {
      "breed": "sebright",
-     "egg": 191994.969286977,
+     "egg": 521098.098925565,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sebright",
+     "egg": 511882.098925578,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "sebright",
+     "egg": 511882.098925578,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17761,7 +18147,7 @@
     },
     {
      "breed": "deathlayer",
-     "egg": 13896.5407155248,
+     "egg": 80195.8132113525,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17769,7 +18155,7 @@
     },
     {
      "breed": "deathlayer",
-     "egg": 13896.5407155248,
+     "egg": 80195.8132113525,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17777,7 +18163,7 @@
     },
     {
      "breed": "deathlayer",
-     "egg": 13896.5407155248,
+     "egg": 80195.8132113525,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17785,7 +18171,7 @@
     },
     {
      "breed": "onagadori",
-     "egg": 306588.112144118,
+     "egg": 175652.38463999,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17793,7 +18179,7 @@
     },
     {
      "breed": "onagadori",
-     "egg": 306588.112144118,
+     "egg": 175652.38463999,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17801,7 +18187,7 @@
     },
     {
      "breed": "onagadori",
-     "egg": 306588.112144118,
+     "egg": 175652.38463999,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17809,7 +18195,7 @@
     },
     {
      "breed": "onagadori",
-     "egg": 306588.112144118,
+     "egg": 175652.38463999,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17817,7 +18203,7 @@
     },
     {
      "breed": "onagadori",
-     "egg": 306588.112144118,
+     "egg": 175652.38463999,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17825,7 +18211,7 @@
     },
     {
      "breed": "sultanka",
-     "egg": 126258.969287003,
+     "egg": 130570.098925704,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17833,7 +18219,7 @@
     },
     {
      "breed": "sultanka",
-     "egg": 126258.969287003,
+     "egg": 130570.098925704,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17841,7 +18227,7 @@
     },
     {
      "breed": "sultanka",
-     "egg": 126258.969287003,
+     "egg": 130570.098925704,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17849,7 +18235,7 @@
     },
     {
      "breed": "feniks",
-     "egg": 336642.969286974,
+     "egg": 25378.0989255897,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17865,7 +18251,7 @@
     },
     {
      "breed": "feniks",
-     "egg": 336642.969286974,
+     "egg": 25378.0989255897,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17873,7 +18259,7 @@
     },
     {
      "breed": "feniks",
-     "egg": 336642.969286974,
+     "egg": 25378.0989255897,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17881,7 +18267,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 292578.969286951,
+     "egg": 86506.0989255653,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17889,7 +18275,7 @@
     },
     {
      "breed": "sebright",
-     "egg": 292578.969286951,
+     "egg": 86506.0989255653,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17897,7 +18283,7 @@
     },
     {
      "breed": "deathlayer",
-     "egg": 30127.3978583915,
+     "egg": 96426.6703542172,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17913,7 +18299,7 @@
     },
     {
      "breed": "onagadori",
-     "egg": 313602.969286975,
+     "egg": 182667.241782849,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17921,7 +18307,7 @@
     },
     {
      "breed": "onagadori",
-     "egg": 313602.969286975,
+     "egg": 182667.241782849,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17929,7 +18315,7 @@
     },
     {
      "breed": "onagadori",
-     "egg": 313602.969286975,
+     "egg": 182667.241782849,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17937,7 +18323,7 @@
     },
     {
      "breed": "onagadori",
-     "egg": 313602.969286975,
+     "egg": 182667.241782849,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17945,7 +18331,7 @@
     },
     {
      "breed": "sultanka",
-     "egg": 313602.969287028,
+     "egg": 2338.09892576538,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17953,7 +18339,7 @@
     },
     {
      "breed": "sultanka",
-     "egg": 313602.969287028,
+     "egg": 2338.09892576538,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17961,7 +18347,7 @@
     },
     {
      "breed": "sultanka",
-     "egg": 313602.969287028,
+     "egg": 2338.09892576538,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17969,7 +18355,7 @@
     },
     {
      "breed": "sultanka",
-     "egg": 313602.969287028,
+     "egg": 2338.09892576538,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -17977,7 +18363,7 @@
     },
     {
      "breed": "sultanka",
-     "egg": 313602.969287028,
+     "egg": 2338.09892576538,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -18001,15 +18387,108 @@
     },
     {
      "breed": "onagadori",
-     "egg": 313602.969286975,
+     "egg": 182667.241782849,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "dongtao",
+     "egg": 53947.6991455056,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "dongtao",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "dongtao",
+     "egg": 52688.7936035136,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
      "vax": true
     }
    ],
-   "chicks": [],
-   "construction": {},
+   "chicks": [
+    {
+     "breed": "leghorn",
+     "grown": 8823015.93602205,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "rhode",
+     "grown": 8823015.93602205,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "nagoszyja",
+     "grown": 8823015.93602205,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "araukana",
+     "grown": 8823015.93602205,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 8823015.93602205,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "serama",
+     "grown": 8823015.93602205,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "brahma",
+     "grown": 8823015.93602205,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "deathlayer",
+     "grown": 8823015.93602205,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "deathlayer",
+     "grown": 8823015.93602205,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    }
+   ],
+   "construction": {
+    "storage": [
+     18892122.508812,
+     19906560.0
+    ]
+   },
    "coop_level": 8,
    "corpses": [],
    "creatures": [],
@@ -18019,65 +18498,75 @@
    "day_end_hour": 20,
    "day_start_hour": 7,
    "days": 61,
-   "disease_calm": 0.0,
-   "disease_timer": 911.692803955075,
-   "dog_age": 0.0,
-   "dog_level": 0,
-   "dog_life": 0.0,
+   "disease_calm": 19891340.4672191,
+   "disease_timer": 0.0,
+   "dog_age": 848896.819189509,
+   "dog_level": 5,
+   "dog_life": 360000827.572051,
    "dogs_owned": [
-    4
+    4,
+    5
    ],
-   "egg_ages": {},
+   "egg_ages": {
+    "sultanka": [
+     [
+      5,
+      50.0231312779018
+     ]
+    ]
+   },
    "egg_mode": "",
-   "eggs": {},
+   "eggs": {
+    "sultanka": 5
+   },
    "eggs_on_ground": [
-    "leghorn",
+    "deathlayer",
+    "deathlayer",
     "rhode",
-    "marans",
     "rhode",
-    "leghorn",
-    "leghorn",
-    "leghorn",
+    "rhode",
     "szabo",
-    "nagoszyja",
-    "leghorn",
-    "leghorn",
-    "araukana",
-    "marans",
-    "brahma",
-    "marans",
-    "brahma",
-    "deathlayer",
-    "deathlayer",
-    "marans",
+    "czubatka",
     "marans",
     "leghorn",
+    "marans",
     "leghorn",
-    "serama",
-    "rhode",
-    "rhode",
-    "rhode",
-    "nagoszyja",
-    "deathlayer",
-    "serama",
-    "brahma",
     "jedwabista",
+    "marans",
+    "leghorn",
+    "leghorn",
+    "rhode",
     "jedwabista",
     "araukana",
+    "serama",
+    "rhode",
+    "sultanka",
+    "feniks",
+    "feniks",
+    "brahma",
+    "rhode",
+    "sultanka",
+    "sultanka",
+    "leghorn",
+    "leghorn",
+    "feniks",
+    "feniks",
+    "feniks",
+    "nagoszyja",
+    "rhode",
     "marans",
-    "araukana",
-    "leghorn",
-    "leghorn",
-    "rhode",
-    "rhode",
-    "rhode"
+    "brahma",
+    "jedwabista",
+    "sebright",
+    "sebright",
+    "sebright"
    ],
    "event_dry": {
     "disease": 0.0,
     "fox": 0.0
    },
    "farm_name": "FermaKurzaTwarz",
-   "feed": 231.303477228654,
+   "feed": 3012.58492601491,
    "fires": {},
    "fixed_hours": false,
    "founded_day": 20737,
@@ -18089,7 +18578,7 @@
    "fox_order_done": 1795948483.381,
    "fox_pending": 0,
    "fox_rest_left": 0.0,
-   "fox_roll_timer": 2388576.53761571,
+   "fox_roll_timer": 3204173.79841829,
    "fox_visit_left": 0.0,
    "global_done": {
     "koniec_eventow": 1796924408.176,
@@ -18098,50 +18587,461 @@
    },
    "guard_level": 9,
    "hunger_seconds": 0.0,
-   "incubating": [],
+   "incubating": [
+    {
+     "breed": "leghorn",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "szabo",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "nagoszyja",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "sebright",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "jedwabista",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "serama",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "brahma",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "czubatka",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "pavlovskaya",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 55869.9287191668
+    },
+    {
+     "breed": "leghorn",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "szabo",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "nagoszyja",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "sebright",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "jedwabista",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "serama",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "brahma",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "czubatka",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "pavlovskaya",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 55326.2887881846
+    },
+    {
+     "breed": "leghorn",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "szabo",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "nagoszyja",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "sebright",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "jedwabista",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "serama",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "brahma",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "czubatka",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "pavlovskaya",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 54866.9122040136
+    },
+    {
+     "breed": "leghorn",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "szabo",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "nagoszyja",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "sebright",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "jedwabista",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "serama",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "brahma",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "czubatka",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "pavlovskaya",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 54418.4089369183
+    },
+    {
+     "breed": "leghorn",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "szabo",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "nagoszyja",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "sebright",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "jedwabista",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "serama",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "brahma",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "czubatka",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "pavlovskaya",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "feniks",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "deathlayer",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "sultanka",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "onagadori",
+     "count": 1,
+     "elapsed": 54054.1696647043
+    },
+    {
+     "breed": "leghorn",
+     "count": 1,
+     "elapsed": 53695.367051028
+    },
+    {
+     "breed": "rhode",
+     "count": 1,
+     "elapsed": 53695.367051028
+    },
+    {
+     "breed": "szabo",
+     "count": 1,
+     "elapsed": 53695.367051028
+    },
+    {
+     "breed": "nagoszyja",
+     "count": 1,
+     "elapsed": 53695.367051028
+    },
+    {
+     "breed": "marans",
+     "count": 1,
+     "elapsed": 53695.367051028
+    },
+    {
+     "breed": "araukana",
+     "count": 1,
+     "elapsed": 53695.367051028
+    },
+    {
+     "breed": "sebright",
+     "count": 1,
+     "elapsed": 53695.367051028
+    },
+    {
+     "breed": "jedwabista",
+     "count": 1,
+     "elapsed": 53695.367051028
+    },
+    {
+     "breed": "serama",
+     "count": 1,
+     "elapsed": 53695.367051028
+    },
+    {
+     "breed": "brahma",
+     "count": 1,
+     "elapsed": 53695.367051028
+    }
+   ],
    "incubator_level": 8,
    "intro_seen": true,
    "journal": [
-    [
-     1796999476.752,
-     "Skończyła się pasza. Kury przestały nieść.",
-     1
-    ],
-    [
-     1796999476.77,
-     "Skończyła się pasza. Kury przestały nieść.",
-     1
-    ],
-    [
-     1796999476.786,
-     "Skończyła się pasza. Kury przestały nieść.",
-     1
-    ],
-    [
-     1796999476.802,
-     "Skończyła się pasza. Kury przestały nieść.",
-     1
-    ],
-    [
-     1796999476.819,
-     "Skończyła się pasza. Kury przestały nieść.",
-     1
-    ],
-    [
-     1796999476.835,
-     "Skończyła się pasza. Kury przestały nieść.",
-     1
-    ],
-    [
-     1796999476.852,
-     "Skończyła się pasza. Kury przestały nieść.",
-     1
-    ],
-    [
-     1796999476.869,
-     "Skończyła się pasza. Kury przestały nieść.",
-     1
-    ],
     [
      1796999476.886,
      "Skończyła się pasza. Kury przestały nieść.",
@@ -20601,19 +21501,85 @@
      1796999914.002,
      "Magazyn się zapełnił — kolejne jaja przepadają.",
      1
+    ],
+    [
+     1796999915.822,
+     "Magazyn się zapełnił — kolejne jaja przepadają.",
+     1
+    ],
+    [
+     1797001685.75,
+     "Ferma wczytana z kodu na tym urządzeniu.",
+     1
+    ],
+    [
+     1797001688.474,
+     "Magazyn się zapełnił — kolejne jaja przepadają.",
+     1
+    ],
+    [
+     1797001689.69,
+     "Magazyn się zapełnił — kolejne jaja przepadają.",
+     1
+    ],
+    [
+     1797001690.982,
+     "Wolontariusze odbudowali budynki po pożarze: Magazyn. Wszystko znów działa.",
+     1
+    ],
+    [
+     1797008693.365,
+     "Masz psa: kangal — turecki pogromca wilków. Pilnuje kur w dzień, w nocy śpi.",
+     1
+    ],
+    [
+     1797010459.647,
+     "Wybuchła zaraza u rasy Dong Tao (zarazi do 2 ptaków, inne rasy są odporne).",
+     1
+    ],
+    [
+     1797010469.526,
+     "Zaraza wygasła. Padło ptaków: 2, wyzdrowiało: 0.",
+     1
     ]
    ],
-   "journal_batch": {},
-   "journal_counts": {
-    "eggs_laid": 33
+   "journal_batch": {
+    "bought_hen": {
+     "amount": 0.0,
+     "count": 3,
+     "items": {
+      "Dong Tao": 3
+     },
+     "money": 7500.0,
+     "t": 1797010453.675
+    },
+    "bought_rooster": {
+     "amount": 0.0,
+     "count": 2,
+     "items": {
+      "Dong Tao": 2
+     },
+     "money": 12500.0,
+     "t": 1797010457.731
+    },
+    "sold_eggs": {
+     "amount": 0.0,
+     "count": 5020,
+     "items": {},
+     "money": 47100.7,
+     "t": 1797010531.435
+    }
    },
-   "journal_hour": 499166,
+   "journal_counts": {
+    "eggs_laid": 1130
+   },
+   "journal_hour": 499169,
    "magic_eggs": [],
    "magic_ground": [],
    "magic_incubating": [],
-   "money": 7170364.4,
+   "money": 7010891.9,
    "orders_done": {
-    "naprawa": 1795952931.24446,
+    "naprawa": 1797000868.5164,
     "pozar": 1796936879.319,
     "prezent": 1796039214.786,
     "urodziny": 1796332385.78
@@ -20629,13 +21595,14 @@
    "outbreak_timer": 0.0,
    "paruvex_eta": 0.0,
    "plague_order_done": 0.0,
-   "played_real": 1062100.46899321,
+   "played_real": 1072720.22499322,
    "rescue_used": false,
    "rooster_hints": {
     "araukana": 1.0,
     "brahma": 2.0,
     "czubatka": 1.0,
     "deathlayer": 1.0,
+    "dongtao": 2,
     "jedwabista": 1.0,
     "leghorn": 2.0,
     "marans": 1.0,
@@ -20648,10 +21615,8 @@
     "sultanka": 1.0,
     "szabo": 3.0
    },
-   "ruins": {
-    "storage": "damaged"
-   },
-   "saved_at": 1796999915.519,
+   "ruins": {},
+   "saved_at": 1797010535.595,
    "storage_level": 6,
    "subsidy_day": -1,
    "transfers_done": [
@@ -20676,7 +21641,8 @@
     "deathlayer",
     "sultanka",
     "sebright",
-    "onagadori"
+    "onagadori",
+    "dongtao"
    ],
    "version": 13,
    "win_reason": "money",
@@ -20686,7 +21652,7 @@
    "xmas_since": 0.0
   },
   "player_id": "784697",
-  "updated_at": 1796999915
+  "updated_at": 1797010535
  },
  {
   "payload": {
@@ -25458,86 +26424,6 @@
    "button_modes": {},
    "chickens": [
     {
-     "breed": "leghorn",
-     "egg": 110588.947119137,
-     "rooster": false,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
-     "breed": "leghorn",
-     "egg": 107993.7215332,
-     "rooster": false,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
-     "breed": "szabo",
-     "egg": 0.0,
-     "rooster": true,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
-     "breed": "szabo",
-     "egg": 327546.777392599,
-     "rooster": false,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
-     "breed": "szabo",
-     "egg": 326502.604687521,
-     "rooster": false,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
-     "breed": "rhode",
-     "egg": 0.0,
-     "rooster": true,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
-     "breed": "rhode",
-     "egg": 105184.622781261,
-     "rooster": false,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
-     "breed": "rhode",
-     "egg": 104157.960525402,
-     "rooster": false,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
-     "breed": "leghorn",
-     "egg": 0.0,
-     "rooster": true,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
-     "breed": "szabo",
-     "egg": 279589.01748049,
-     "rooster": false,
-     "sick": false,
-     "sick_s": 0.0,
-     "vax": true
-    },
-    {
      "breed": "marans",
      "egg": 0.0,
      "rooster": true,
@@ -25547,7 +26433,7 @@
     },
     {
      "breed": "marans",
-     "egg": 38178.4026628902,
+     "egg": 20557.8100407515,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25555,7 +26441,7 @@
     },
     {
      "breed": "marans",
-     "egg": 36870.6521257814,
+     "egg": 19250.0595036446,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25563,7 +26449,7 @@
     },
     {
      "breed": "marans",
-     "egg": 35436.6425310553,
+     "egg": 17816.0499089189,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25571,7 +26457,7 @@
     },
     {
      "breed": "marans",
-     "egg": 34263.4457292978,
+     "egg": 16642.8531071614,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25579,7 +26465,7 @@
     },
     {
      "breed": "marans",
-     "egg": 31784.3416765644,
+     "egg": 14163.7490544306,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25587,7 +26473,7 @@
     },
     {
      "breed": "marans",
-     "egg": 30460.0026628929,
+     "egg": 12839.41004076,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25595,7 +26481,7 @@
     },
     {
      "breed": "marans",
-     "egg": 29449.0073503933,
+     "egg": 11828.4147282613,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25603,7 +26489,7 @@
     },
     {
      "breed": "marans",
-     "egg": 28477.6410417999,
+     "egg": 10857.0484196685,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25611,7 +26497,7 @@
     },
     {
      "breed": "marans",
-     "egg": 27569.8649187534,
+     "egg": 9949.27229662383,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25619,7 +26505,7 @@
     },
     {
      "breed": "marans",
-     "egg": 26658.402662894,
+     "egg": 9037.81004076424,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25627,7 +26513,7 @@
     },
     {
      "breed": "marans",
-     "egg": 25675.0553240271,
+     "egg": 8054.46270189687,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25635,7 +26521,7 @@
     },
     {
      "breed": "marans",
-     "egg": 24630.8826189492,
+     "egg": 7010.28999682003,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25643,7 +26529,7 @@
     },
     {
      "breed": "marans",
-     "egg": 14919.0617205111,
+     "egg": 171649.850313864,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25651,7 +26537,7 @@
     },
     {
      "breed": "marans",
-     "egg": 13719.1384783243,
+     "egg": 170449.927071678,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25659,7 +26545,7 @@
     },
     {
      "breed": "marans",
-     "egg": 12637.180055473,
+     "egg": 169367.968648828,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25667,7 +26553,7 @@
     },
     {
      "breed": "marans",
-     "egg": 11688.8538347704,
+     "egg": 168419.642428126,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25675,7 +26561,7 @@
     },
     {
      "breed": "marans",
-     "egg": 8701.02653985004,
+     "egg": 165431.815133207,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25683,7 +26569,7 @@
     },
     {
      "breed": "marans",
-     "egg": 7646.71609063166,
+     "egg": 164377.50468399,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25691,7 +26577,7 @@
     },
     {
      "breed": "marans",
-     "egg": 6585.95446953816,
+     "egg": 163316.743062898,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25699,7 +26585,7 @@
     },
     {
      "breed": "marans",
-     "egg": 5524.27131524142,
+     "egg": 162255.059908602,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25707,7 +26593,7 @@
     },
     {
      "breed": "marans",
-     "egg": 4481.02014336694,
+     "egg": 161211.808736728,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25715,7 +26601,7 @@
     },
     {
      "breed": "marans",
-     "egg": 3503.20266289864,
+     "egg": 160233.99125626,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25723,7 +26609,7 @@
     },
     {
      "breed": "marans",
-     "egg": 2535.52248711781,
+     "egg": 159266.311080479,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
@@ -25731,29 +26617,416 @@
     },
     {
      "breed": "marans",
-     "egg": 1537.42973809408,
+     "egg": 158268.218331456,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 242070.566088958,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 240962.80275888,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 239858.726001068,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 182824.588476676,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 181719.589965935,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 180728.869921991,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 178788.901904413,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 177798.182080194,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 176865.52280285,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 175931.941992304,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 174894.2204591,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 173698.905322381,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 172632.614062617,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "jedwabista",
+     "egg": 171593.049243281,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 0.0,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 107465.496507187,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 106256.357493515,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 105075.787766952,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 103815.038938827,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 102633.547898789,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0,
+     "vax": true
+    },
+    {
+     "breed": "brahma",
+     "egg": 100838.27092125,
      "rooster": false,
      "sick": false,
      "sick_s": 0.0,
      "vax": true
     }
    ],
-   "chicks": [],
+   "chicks": [
+    {
+     "breed": "jedwabista",
+     "grown": 15584006.9089276,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 15583264.2959782,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 15583046.8400058,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 15582865.2640356,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 15582681.5136611,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 15582484.7155654,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 14844326.2340659,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 14838078.5005651,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 14838078.5005651,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 14838078.5005651,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 14838078.5005651,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 14831830.7670644,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 11000273.2261176,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 11000273.2261176,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 11000273.2261176,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 11000273.2261176,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 11000273.2261176,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 11000273.2261176,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "marans",
+     "grown": 5691396.87237314,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 5691396.87237314,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "marans",
+     "grown": 5691396.87237314,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 5691396.87237314,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "marans",
+     "grown": 5691396.87237314,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "jedwabista",
+     "grown": 5691396.87237314,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "brahma",
+     "grown": 4895019.06540034,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "brahma",
+     "grown": 4894825.52942938,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "brahma",
+     "grown": 960318.782088314,
+     "rooster": false,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "brahma",
+     "grown": 960318.782088314,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "brahma",
+     "grown": 960318.782088314,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    },
+    {
+     "breed": "brahma",
+     "grown": 960318.782088314,
+     "rooster": true,
+     "sick": false,
+     "sick_s": 0.0
+    }
+   ],
    "construction": {
     "coop": [
-     49853.7216156037,
-     165888.0
+     89538.8544251569,
+     1327104.0
     ],
     "guard": [
-     221137.920016472,
-     248832.0
+     21203.9424042586,
+     663552.0
     ],
     "storage": [
-     48850.4448303245,
-     165888.0
+     297112.550399762,
+     497664.0
     ]
    },
-   "coop_level": 1,
+   "coop_level": 3,
    "corpses": [],
    "creatures": [],
    "curse_day": -1,
@@ -25763,46 +27036,26 @@
    "day_start_hour": 7,
    "days": 8,
    "disease_calm": 0.0,
-   "disease_timer": 2271.05277100137,
-   "dog_age": 0.0,
-   "dog_level": 0,
-   "dog_life": 0.0,
-   "dogs_owned": [],
+   "disease_timer": 2088.48958017605,
+   "dog_age": 8187876.40297793,
+   "dog_level": 2,
+   "dog_life": 510335249.722409,
+   "dogs_owned": [
+    2
+   ],
    "egg_ages": {
-    "leghorn": [
-     [
-      2,
-      4503.25597112481
-     ]
-    ],
     "marans": [
      [
-      26,
-      6956.43787053891
-     ]
-    ],
-    "rhode": [
-     [
-      2,
-      4277.0450620339
+      12,
+      711.404306171117
      ]
     ]
    },
    "egg_mode": "",
    "eggs": {
-    "leghorn": 2,
-    "marans": 26,
-    "rhode": 2
+    "marans": 12
    },
    "eggs_on_ground": [
-    "marans",
-    "marans",
-    "marans",
-    "marans",
-    "marans",
-    "marans",
-    "marans",
-    "marans",
     "marans",
     "marans",
     "marans",
@@ -25814,7 +27067,7 @@
     "fox": 0.0
    },
    "farm_name": "BulbuIator",
-   "feed": 94.8283721602279,
+   "feed": 993.134792352344,
    "fires": {},
    "fixed_hours": false,
    "founded_day": 20790,
@@ -25822,28 +27075,39 @@
    "fox_comeback_streak": 0,
    "fox_hand_scared": false,
    "fox_night_at": 0.0,
-   "fox_night_key": -1,
+   "fox_night_key": 20798,
    "fox_order_done": 0.0,
    "fox_pending": 0,
    "fox_rest_left": 0.0,
-   "fox_roll_timer": 167464.55039064,
+   "fox_roll_timer": 0.0,
    "fox_visit_left": 0.0,
    "global_done": {
     "koniec_eventow": 1796924408.176,
     "lis": 1796924398.283,
     "wiadomosc": 1796909862.33
    },
-   "guard_level": 2,
+   "guard_level": 3,
    "hunger_seconds": 0.0,
-   "incubating": [],
+   "incubating": [
+    {
+     "breed": "brahma",
+     "count": 1,
+     "elapsed": 106537.218891959
+    },
+    {
+     "breed": "brahma",
+     "count": 1,
+     "elapsed": 104963.379801204
+    },
+    {
+     "breed": "brahma",
+     "count": 1,
+     "elapsed": 104294.701908412
+    }
+   ],
    "incubator_level": 1,
    "intro_seen": true,
    "journal": [
-    [
-     1796998750.428,
-     "Skończyła się pasza. Kury przestały nieść.",
-     1
-    ],
     [
      1796998750.448,
      "Skończyła się pasza. Kury przestały nieść.",
@@ -28338,25 +29602,30 @@
      1797000019.908,
      "Przesyłka: 10 000 zł od fermy „Bulbulator”",
      1
+    ],
+    [
+     1797001609.014,
+     "Masz psa: mały tchórzliwy kundel. Pilnuje kur w dzień, w nocy śpi.",
+     1
     ]
    ],
    "journal_batch": {
     "sold_eggs": {
      "amount": 0.0,
-     "count": 115,
+     "count": 208,
      "items": {},
-     "money": 506.4,
-     "t": 1797000797.974
+     "money": 1523.5,
+     "t": 1797019349.353
     }
    },
    "journal_counts": {
-    "eggs_laid": 195
+    "eggs_laid": 12
    },
-   "journal_hour": 499166,
+   "journal_hour": 499172,
    "magic_eggs": [],
    "magic_ground": [],
    "magic_incubating": [],
-   "money": 5532.7,
+   "money": 8332.9,
    "orders_done": {},
    "outbreak_breed": "",
    "outbreak_dead": 0,
@@ -28369,14 +29638,16 @@
    "outbreak_timer": 0.0,
    "paruvex_eta": 0.0,
    "plague_order_done": 0.0,
-   "played_real": 267140.078000066,
+   "played_real": 285471.74399972,
    "rescue_used": false,
    "rooster_hints": {
-    "leghorn": 1.0
+    "leghorn": 2.0,
+    "rhode": 1.0,
+    "sebright": 1.0
    },
    "ruins": {},
-   "saved_at": 1797001046.174,
-   "storage_level": 1,
+   "saved_at": 1797019377.925,
+   "storage_level": 2,
    "subsidy_day": 20790,
    "transfers_done": [
     "pasza_996833_387680_1796998805255",
@@ -28388,7 +29659,11 @@
     "leghorn",
     "szabo",
     "rhode",
-    "marans"
+    "marans",
+    "jedwabista",
+    "nagoszyja",
+    "sebright",
+    "brahma"
    ],
    "version": 13,
    "win_reason": "",
@@ -28398,7 +29673,7 @@
    "xmas_since": 0.0
   },
   "player_id": "996833",
-  "updated_at": 1797001046
+  "updated_at": 1797019377
  },
  {
   "payload": {
