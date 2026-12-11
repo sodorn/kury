@@ -634,6 +634,12 @@ PS1. [P2] (właściciel 11.12, 11:22) WILCZUR SŁABSZY OD KANGALA.
     Zmiana: owczarek zagryza_proc 75 (było 100), kangal bez zmian (100).
     Plik data/rozbudowy.json, lista „pies”, poziom 4. Do następnego wdrożenia.
 
+PV4. [P3] (właściciel 11.12, 15:28) PARUVEX STOI DŁUŻEJ.
+    Po przyjeździe auto Paruvexu ma stać na miejscu i ładować padłe kurczaki
+    co najmniej 5 min zegara (przy domyślnym tempie), żeby gracz je zauważył
+    i nie przegapił; potem odjeżdża. Do ustalenia przy wdrożeniu: czy kury
+    znikają od razu, czy stopniowo w trakcie ładowania (np. po jednej).
+
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
