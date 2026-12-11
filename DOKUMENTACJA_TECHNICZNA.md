@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.8.6 * format zapisu w wersji 13 * Godot 4.7.2
+gra w wersji 14.8.7 * format zapisu w wersji 13 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -418,7 +418,7 @@ stary plot.
   |    1 |    50.0 zl |   9.0 s |    30% |      0% |
   |    2 |   300.0 zl |   6.0 s |    40% |      0% |
   |    3 |   800.0 zl |   4.0 s |    55% |      0% |
-  |    4 |  7000.0 zl |   2.0 s |    75% |    100% |
+  |    4 |  7000.0 zl |   2.0 s |    75% |     75% |
   |    5 | 22000.0 zl |   1.0 s |   100% |    100% |
   +------+------------+---------+--------+---------+
 ```
@@ -1467,7 +1467,7 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
     2. mały tchórzliwy kundel - 300 zl, co 6 s, przegania 40%, zagryza 0%
     3. duży agresywny kundel - 800 zl, co 4 s, przegania 55%, zagryza 0%
     4. owczarek niemiecki z rodowodem - 7000 zl, co 2 s, przegania 75%,
-    zagryza 100%
+    zagryza 75%
     5. kangal — turecki pogromca wilków - 22000 zl, co 1 s, przegania 100%,
     zagryza 100%
 ```
@@ -2205,4 +2205,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.8.6.
+Koniec dokumentu - wygenerowano z wersji 14.8.7.

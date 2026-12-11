@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 14.8.6
+  PODRECZNIK GRACZA *** gra w wersji 14.8.7
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -433,7 +433,7 @@
    3. duży agresywny kundel
       800 zl - co 4 s rzuca sie na lisa, gryzie w 55% prob za 8-14 pkt zycia, przy zerze lis ucieka
    4. owczarek niemiecki z rodowodem
-      7 000 zl - co 2 s rzuca sie na lisa, gryzie w 75% prob za 12-22 pkt zycia, przy zerze zagryza
+      7 000 zl - co 2 s rzuca sie na lisa, gryzie w 75% prob za 12-22 pkt zycia, przy zerze lis ucieka
    5. kangal — turecki pogromca wilków
       22 000 zl - co 1 s rzuca sie na lisa, gryzie w 100% prob za 40-50 pkt zycia, przy zerze zagryza
 
