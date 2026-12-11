@@ -629,6 +629,11 @@ ZROBIONE 14.8.4 - PLAN 14.8.4 - WDROŻENIE 10.12 (właściciel 14:20):
     5. Wersja, notatka wydania, dokumentacja, test logiki i dymny, zrzuty.
     Poza planem: jaja po końcu świąt dalej znikają (bez zmian).
 
+PS1. [P2] (właściciel 11.12, 11:22) WILCZUR SŁABSZY OD KANGALA.
+    Teraz owczarek niemiecki (wilczur) i kangal zagryzają lisa w 100%.
+    Zmiana: owczarek zagryza_proc 75 (było 100), kangal bez zmian (100).
+    Plik data/rozbudowy.json, lista „pies”, poziom 4. Do następnego wdrożenia.
+
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
