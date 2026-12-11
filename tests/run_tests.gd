@@ -2511,7 +2511,7 @@ func _test_v13_basics() -> void:
 		hp_kmin = mini(hp_kmin, hp_d)
 		hp_kmax = maxi(hp_kmax, hp_d)
 	_check(hp_kmin == 12 and hp_kmax == 22, "owczarek gryzie za 12..22 (%d..%d)" % [hp_kmin, hp_kmax])
-	_check(hp_stan.dog_kill_chance() == 1.0, "owczarek przy zerze zagryza lisa")
+	_check(is_equal_approx(hp_stan.dog_kill_chance(), 0.75), "PS1 (14.8.7): owczarek przy zerze zagryza lisa w 75%%")
 	# 13.0.6: rozkaz lisa od admina z innej fermy.
 	var przed_rozkazem := Game.state
 	Game.state = _fresh_state(["leghorn", "leghorn", "leghorn", "leghorn", "leghorn", "leghorn"], 1000.0)
@@ -4711,6 +4711,17 @@ func _test_fire() -> void:
 					_check(not st.building_broken(id) and st.building_level(id) == (3 if in_time else 0),
 							"PZ1 %s: po odbudowie dziala, poziom %d" % [opis, st.building_level(id)])
 					_check(not st.upgrade_entry(id).has("rebuild"), "PZ1 %s: dalej zwykla rozbudowa" % opis)
+	# 14.8.7: rozkaz "naprawa" z odbudowa - gasi, odbudowuje, wolontariusze.
+	Daylight.force = 0
+	Game.state = _fresh_state(["leghorn"], 50.0)
+	Game.state.storage_level = 6
+	Game.start_fire("storage")
+	Game.state.ruins["incubator"] = "burned"
+	Game.state.incubator_level = 0
+	Game.apply_repair({"odbudowa": true, "storage_level": 6, "incubator_level": 8})
+	_check(not Game.state.fire_active() and Game.state.ruins.is_empty()
+			and Game.state.storage_level == 6 and Game.state.incubator_level == 8
+			and _journal_has("Wolontariusze"), "14.8.7: naprawa z odbudowa - po pozarze, poziomy wrocily")
 	# Rozkaz admina z innej fermy + przycisk lokalny.
 	Daylight.force = 0
 	Game.state = _fresh_state(["leghorn"], 50.0)

@@ -7,6 +7,9 @@
 #              {"coop_level": 2, "incubator_level": 2, "hens": {"leghorn": 7}}
 #              Poziomy tylko w gore, kury sa DOKLADANE, "money" dodaje zlote.
 #              Wazna 7 dni.
+#              14.8.7: "odbudowa": true - gasi pozary i usuwa ruiny po
+#              pozarze (kurnik, magazyn, inkubator); gracz widzi, ze
+#              odbudowali je wolontariusze. Poziomy podaj jak wyzej.
 #   prezent  - {"amount": 500, "from_name": "Ferma Admina"}. Wazny 7 dni.
 #   zaraza   - {} (to samo co "Rzuc urok"). Wazna 6 h.
 #   lis      - {} Wazny 6 h.

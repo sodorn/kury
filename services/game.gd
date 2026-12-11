@@ -1776,6 +1776,24 @@ func apply_repair(payload: Dictionary) -> void:
 				state.unlocked_breeds.append(str(breed_id))
 	var money := maxf(0.0, float(payload.get("money", 0)))
 	state.money += money
+	# 14.8.7 (wlasciciel 11.12): "odbudowa": true - gasi pozary i odbudowuje
+	# budynki po pozarze (poziomy z danych, tylko w gore); gracz dostaje
+	# informacje, ze odbudowali je wolontariusze.
+	if bool(payload.get("odbudowa", false)):
+		var fixed: Array[String] = []
+		for id: String in FarmState.FIRE_BUILDINGS:
+			if state.fires.has(id) or state.ruins.has(id):
+				state.fires.erase(id)
+				state.ruins.erase(id)
+				state.construction.erase(id)
+				fixed.append(fire_building_name(id))
+		if not fixed.is_empty():
+			var text := tr("JOURNAL_VOLUNTEERS_REBUILT") % ", ".join(fixed)
+			journal(text)
+			Events.alert.emit(tr("ALERT_VOLUNTEERS_TITLE"), text)
+			Events.resources_changed.emit()
+			save()
+			return
 	Events.alert.emit(tr("ALERT_REPAIR_TITLE"), tr("ALERT_REPAIR_BODY") % added)
 	Events.resources_changed.emit()
 	save()

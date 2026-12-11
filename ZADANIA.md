@@ -629,7 +629,7 @@ ZROBIONE 14.8.4 - PLAN 14.8.4 - WDROŻENIE 10.12 (właściciel 14:20):
     5. Wersja, notatka wydania, dokumentacja, test logiki i dymny, zrzuty.
     Poza planem: jaja po końcu świąt dalej znikają (bez zmian).
 
-PS1. [P2] (właściciel 11.12, 11:22) WILCZUR SŁABSZY OD KANGALA.
+ZROBIONE 14.8.7 - PS1. [P2] (właściciel 11.12, 11:22) WILCZUR SŁABSZY OD KANGALA.
     Teraz owczarek niemiecki (wilczur) i kangal zagryzają lisa w 100%.
     Zmiana: owczarek zagryza_proc 75 (było 100), kangal bez zmian (100).
     Plik data/rozbudowy.json, lista „pies”, poziom 4. Do następnego wdrożenia.
@@ -639,6 +639,25 @@ PV4. [P3] (właściciel 11.12, 15:28) PARUVEX STOI DŁUŻEJ.
     co najmniej 5 min zegara (przy domyślnym tempie), żeby gracz je zauważył
     i nie przegapił; potem odjeżdża. Do ustalenia przy wdrożeniu: czy kury
     znikają od razu, czy stopniowo w trakcie ładowania (np. po jednej).
+
+OD1. [P2] (właściciel 11.12, 15:35) PRZYCISK ADMINA „ODBUDUJ PO POŻARZE”.
+    Admin odbudowuje budynki po pożarze na fermie - także spalone do zera -
+    do poziomu SPRZED pożaru. Przy pożarze zapisywać poprzedni poziom
+    budynku (zostaje w pamięci także po spaleniu do poziomu 1). Gracz
+    dostaje informację (okienko + dziennik), że budynek odbudowali
+    wolontariusze. (14.8.7: rozkaz „naprawa” z "odbudowa": true już gasi
+    i odbudowuje, ale poziom trzeba podać ręcznie - brak pamięci poziomu.)
+
+AD2. [P2] (właściciel 11.12, 15:35) PORZĄDEK W PANELU ADMINA.
+    1. Zakładki (taby): LOKALNIE / INNA FERMA / GLOBALNIE.
+    2. W każdej zakładce przyciski w kategoriach, od najważniejszych:
+       prace administracyjne (przerwa techniczna itd.), eventy, ... -
+       przejrzyście, bez mieszania.
+    3. Dwa przyciski przerwy:
+       - „Przerwa techniczna” jak teraz (zatrzymuje czas gry),
+       - NOWY: blokada wejścia dla graczy BEZ zatrzymywania czasu (krótkie
+         prace - czas leci dalej). Krótka nazwa do ustalenia, np.
+         „Blokada wejścia”.
 
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
