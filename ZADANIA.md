@@ -683,3 +683,7 @@ AD2. [P2] (właściciel 11.12, 15:35) PORZĄDEK W PANELU ADMINA.
 - (13.0.2) Ceny KUR rzadkich ras bez zmian - do decyzji, czy podnieść.
 - (13.0.2) Tylny płot na poziomie 4 zasłania doły kurnika i inkubatora -
   jeśli będzie razić, obniżyć tylny płot albo przesunąć budynki.
+- (12.12, od kolegi) Zbieranie jajek po sztuce: sprawdzić, ilu graczy ma
+  to włączone. Jeśli nikt albo prawie nikt — usunąć opcję. Powód: gdy jest
+  wyłączona (domyślnie) i jajek jest dużo, kliknięcie robi freeze
+  (przynajmniej w przeglądarce).
