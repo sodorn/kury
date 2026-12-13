@@ -119,6 +119,11 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 - Zgodność zapisów (migracje w core/save_game.gd), PROJECT_STATE aktualny.
 - Każda wersja: gałąź `vX.Y.Z-...` (tagi są zablokowane), notatka
   `release_notes/<wersja>_<data>_<GG-MM>.md`.
+- Notatki wydania (właściciel 13.12): ZWYKŁYM, LUDZKIM JĘZYKIEM, dla
+  gracza / właściciela, nie dla programisty. Co się zmieniło i co to
+  znaczy w grze: „Przedtem … Teraz …”, krótkie zdania, bez nazw plików,
+  kluczy, grup tempa, migracji i skrótów technicznych (te - jeśli trzeba -
+  na końcu w osobnej sekcji „Dla admina”). Bez tabel pełnych liczb.
 - WERSJE (właściciel 2.12): MAJOR i MINOR tylko po uzgodnieniu z
   właścicielem; Claude sam podnosi wyłącznie PATCH (poprawki). Jeden wieczór
   wdrożeń = jedno wydanie. Każdy update = nowy numer wersji w project.godot
