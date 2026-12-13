@@ -667,6 +667,22 @@ LG1. [P2] (właściciel 13.12, 19:20) KOD FERMY BEZ WPISYWANIA PO ODŚWIEŻENIU.
     obecne zapamiętywanie nie działa (np. Brave czyści dane). Powiązane
     z BZ1 (konta i bezpieczeństwo).
 
+JZ2. [P2] (kolega właściciela 13.12, 19:23) ZAMRAŻANIE PRZY ZBIERANIU JAJEK.
+    Zgłoszenie: przy domyślnym trybie (zbieranie „ułatwione” - jedno
+    dotknięcie zgarnia jajka w promieniu) i dużej liczbie jajek kliknięcie
+    zamraża grę (przeglądarka).
+    Przyczyna (sprawdzone w kodzie 13.12): każde zebrane jajko osobno woła
+    Game.collect_egg_of_breed -> Events.resources_changed, czyli odświeżenie
+    całego HUD i paneli PO KAŻDYM JAJKU; przy setkach jajek - setki
+    odświeżeń w jednej klatce (przy pełnym magazynie dodatkowo dymek
+    „magazyn pełny” na każde jajko).
+    Naprawa (łatwa): zbieranie partią - jedno resources_changed i jeden
+    dymek na całe dotknięcie (ground_egg._collect_around).
+    Tryb „pojedynczo”: wg kopii z 12.12 używa go 0 ferm (domyślny 32,
+    ułatwiony 5) - po naprawie USUNĄĆ opcję „Pojedyncze” z Opcji gracza
+    (właściciel: jeśli nikt nie używa - wyrzucić). Przełącznik admina
+    „Zbieranie jajek UŁATWIONE / RĘCZNE” do decyzji przy wdrożeniu.
+
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
