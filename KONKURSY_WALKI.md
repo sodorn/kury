@@ -30,6 +30,15 @@ stada i zapisu — MAJOR/MINOR do uzgodnienia z właścicielem).
    Udział **płatny: 1000 zł** (wpisowe).
 Walki kogutów - później (osobne wydanie).
 
+Dopowiedzenia (13.12, 20:07):
+6. Kolejność: najpierw 14.9.0 (poprawki), potem SAME CECHY PTAKÓW (osobniki,
+   cechy, para rozpłodowa, wiek, UI stada) jako osobne wydanie - bez
+   konkursu, żeby sprawdzić, czy działa; konkurs dopiero potem.
+7. Para rozpłodowa znosi TYLKO jaja do inkubacji (zapłodnione); pozostałe
+   kury znoszą jaja tylko na sprzedaż. Bez koguta kury znoszą (na sprzedaż).
+8. Konkursy osobno: **kury - środa**, **koguty - niedziela** (10:00-20:00,
+   wyniki 20:00), osobne medale i nagrody w każdej kategorii.
+
 ## 1. Cel
 
 - Danie graczom celu po rozbudowie fermy (end-game) i kontaktu z innymi
