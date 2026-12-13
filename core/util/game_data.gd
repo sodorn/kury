@@ -11,7 +11,7 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "14.8.7"
+const VERSION := "14.9.0"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
@@ -131,6 +131,11 @@ static func apply_czas(bal: Dictionary, breeds_list: Array, cfg: Dictionary) -> 
 	disease["death_seconds"] = _need(choroba, "smierc_chorej_po", "choroba", problems)
 	disease["spread_seconds"] = _need(choroba, "zarazanie_co", "choroba", problems)
 	disease["spread_min_seconds"] = _need(choroba, "zarazanie_najszybciej_co", "choroba", problems)
+	# 14.9.0 (ZR1, wlasciciel 13.12): kolejna kura zaraza sie po losowym
+	# czasie zarazanie_min..max (zegar przy domyslnym tempie, grupa choroba).
+	disease["spread_rand_min"] = _need(choroba, "zarazanie_min", "choroba", problems, "choroba")
+	disease["spread_rand_max"] = maxf(float(disease["spread_rand_min"]),
+			_need(choroba, "zarazanie_max", "choroba", problems, "choroba"))
 	# 14.2.0 (SZ1): spokoj po ognisku w CZASIE NATURY (grupa choroba);
 	# w pliku "1 d zegara" = doba zegara przy domyslnym tempie.
 	disease["calm_seconds_min"] = _need(choroba, "spokoj_po_ognisku_min", "choroba", problems, "choroba")

@@ -89,6 +89,7 @@ func _process(delta: float) -> void:
 	if state == null:
 		return
 	apply_day_hours()
+	_paruvex_loading_tick(delta)
 
 	# Symulacje prowadzi zegar scienny, a nie delta klatki. Przegladarka
 	# zwalnia petle gry w karcie w tle, a telefon potrafi zamrozic strone
@@ -388,7 +389,12 @@ func should_show_intro() -> bool:
 	# Wyjatek: strona przeladowala sie SAMA, bo przyszla nowa wersja gry.
 	# Stan zostal zapisany sekunde wczesniej, wiec pytanie o kod tylko
 	# wyrzucaloby gracza z gry w srodku zabawy.
-	return not Updater.just_updated
+	if Updater.just_updated:
+		return false
+	# 14.9.0 (LG1, wlasciciel 13.12): ekran z kodem tylko dla urzadzenia bez
+	# zapisu (nowe urzadzenie / wyczyszczone dane) albo gdy admin wlaczy
+	# wymog kodu w balansie. Zwykle przeladowanie strony - od razu gra.
+	return is_new_player or must_enter_code()
 
 
 ## Zamyka sprawe ekranu powitalnego, zeby wiecej nie wyskakiwal.
@@ -694,6 +700,13 @@ func _on_settings_fetched(payload: Dictionary, ok: bool) -> void:
 			# Gra staje (albo jest wylaczana) - zapis od razu, zeby byl swiezy.
 			if Czas.frozen_now() and not was_frozen and state != null:
 				save()
+		# 14.9.0 (AD2): blokada wejscia bez zatrzymania czasu.
+		var entry := bool(payload.get("blokada_wejscia", false))
+		if entry != Czas.entry_blocked:
+			Czas.entry_blocked = entry
+			changed = true
+			if entry and state != null:
+				save()
 		# 14.2.0 (KL1, GO1): przelaczniki calej gry.
 		var sw := Czas.normalize_switches(payload.get("przelaczniki", {}))
 		if sw != Czas.switches:
@@ -789,7 +802,8 @@ func _settings_payload(now: float) -> Dictionary:
 	return {"historia": Czas.history(), "godziny": Czas.hours, "wyslano": now,
 			"pauzy": Czas.pauses, "pauza": Czas.paused_flag, "blokada": Czas.blocked,
 			"wylaczona": Czas.shut_down, "przelaczniki": Czas.switches,
-			"akcje": Czas.global_actions, "dzien_noc": Czas.global_day_night}
+			"akcje": Czas.global_actions, "dzien_noc": Czas.global_day_night,
+			"blokada_wejscia": Czas.entry_blocked}
 
 
 ## 14.1.1 (wlasciciel 1.12): przyciski admina dzialajace OD RAZU na wszystkie
@@ -1120,6 +1134,9 @@ func start_fire(building_id: String) -> bool:
 	var cfg: Dictionary = GameData.balance().get("fire", {})
 	var burn := maxf(1.0, float(cfg.get("burn_seconds", 3600.0)))
 	state.fires[building_id] = [burn, -1.0, 0.0, 0.0, 0.0]
+	# 14.9.0 (OD1): zapamietaj poziom sprzed pozaru (najwyzszy znany).
+	state.fire_levels[building_id] = maxi(int(state.fire_levels.get(building_id, 0)),
+			state.building_level(building_id))
 	# Budowa w toku tez idzie z dymem.
 	state.construction.erase(building_id)
 	var loss := ""
@@ -1174,6 +1191,37 @@ func call_firefighters(building_id: String) -> bool:
 	Events.resources_changed.emit()
 	save()
 	return true
+
+
+## 14.9.0 (OD1): admin - odbudowa po pozarze (wolontariusze) tutaj.
+func admin_rebuild_here() -> void:
+	if not is_admin() or state == null:
+		return
+	if not _has_fire_damage():
+		Events.notice.emit(tr("HINT_REBUILD_NOTHING"))
+		return
+	apply_repair({"odbudowa": true})
+
+
+func admin_rebuild_elsewhere(code: String) -> void:
+	if not is_admin():
+		return
+	code = code.strip_edges()
+	if code == Cloud.player_id:
+		admin_rebuild_here()
+		return
+	if code.length() != Cloud.CODE_LENGTH or not code.is_valid_int():
+		Events.notice.emit(tr("HINT_ADMIN_FOX_BAD_CODE"))
+		return
+	Cloud.send_order("naprawa", code, {"admin": true, "odbudowa": true})
+
+
+func _has_fire_damage() -> bool:
+	for id: String in FarmState.FIRE_BUILDINGS:
+		if state.fires.has(id) or state.ruins.has(id) \
+				or int(state.fire_levels.get(id, -1)) > state.building_level(id):
+			return true
+	return false
 
 
 ## Admin: pozar na fermie `code` (wlasna = od razu, inna = rozkaz "pozar").
@@ -1235,6 +1283,9 @@ func admin_birthday_here() -> void:
 ## 14.4.0 (JZ1, wlasciciel 2.12): reczne zbieranie jajek (kazde osobno)?
 ## Wybor gracza wygrywa; "domyslne" = przelacznik admina "jajka_reczne".
 func egg_manual() -> bool:
+	# 14.9.0 (JZ2, wlasciciel 13.12): zbieranie pojedynczo usuniete.
+	if true:
+		return false
 	var mode := state.egg_mode if state != null else ""
 	if mode == "single":
 		return true
@@ -1312,13 +1363,22 @@ func admin_set_switch(key: String, on: bool) -> void:
 
 
 func admin_global_state() -> Dictionary:
-	return {"pauza": Czas.paused_flag, "blokada": Czas.blocked, "wylaczenie": Czas.shut_down}
+	return {"pauza": Czas.paused_flag, "blokada": Czas.blocked, "wylaczenie": Czas.shut_down,
+			"wejscie": Czas.entry_blocked}
 
 
 func admin_set_global(what: String, on: bool) -> void:
 	if not is_admin():
 		return
 	var now := Time.get_unix_time_from_system()
+	# 14.9.0 (AD2): blokada wejscia - bez pauz, czas leci.
+	if what == "wejscie":
+		Czas.entry_blocked = on
+		_settings_sent_at = now
+		_publishing_draft = false
+		Cloud.save_settings(_settings_payload(now))
+		Events.resources_changed.emit()
+		return
 	var st := admin_global_state()
 	st[what] = on
 	var freeze := bool(st["pauza"]) or bool(st["blokada"]) or bool(st["wylaczenie"])
@@ -1782,16 +1842,26 @@ func apply_repair(payload: Dictionary) -> void:
 	if bool(payload.get("odbudowa", false)):
 		var fixed: Array[String] = []
 		for id: String in FarmState.FIRE_BUILDINGS:
-			if state.fires.has(id) or state.ruins.has(id):
+			var remembered := int(state.fire_levels.get(id, -1))
+			var below := remembered > state.building_level(id)
+			if state.fires.has(id) or state.ruins.has(id) or below:
 				state.fires.erase(id)
 				state.ruins.erase(id)
 				state.construction.erase(id)
+				# 14.9.0 (OD1): do poziomu sprzed pozaru.
+				if below:
+					state.set_building_level(id, remembered)
 				fixed.append(fire_building_name(id))
+			state.fire_levels.erase(id)
 		if not fixed.is_empty():
 			var text := tr("JOURNAL_VOLUNTEERS_REBUILT") % ", ".join(fixed)
 			journal(text)
 			Events.alert.emit(tr("ALERT_VOLUNTEERS_TITLE"), text)
 			Events.resources_changed.emit()
+			save()
+			return
+		# Sama odbudowa, a nie bylo czego odbudowac - bez okienka.
+		if added == 0 and money <= 0.0:
 			save()
 			return
 	Events.alert.emit(tr("ALERT_REPAIR_TITLE"), tr("ALERT_REPAIR_BODY") % added)
@@ -2095,11 +2165,19 @@ func must_enter_code() -> bool:
 ## Wlasciciel slusznie zglosil, ze przy kazdym zakupie to juz tylko
 ## przeszkadza — raz zrozumiana zasada nie wymaga powtarzania w kolko.
 const ROOSTER_HINTS := 3
+## 14.9.0 (KG1, wlasciciel 13.12): najwyzej 5 razy W OGOLE na ferme (dla
+## wszystkich ras razem), potem okienko juz nie wyskakuje.
+const ROOSTER_HINTS_TOTAL := 5
 
 
 func _warn_no_rooster(breed_id: String, breed_name: String) -> void:
 	var shown := int(state.rooster_hints.get(breed_id, 0))
 	if shown >= ROOSTER_HINTS:
+		return
+	var total := 0
+	for k: Variant in state.rooster_hints:
+		total += int(state.rooster_hints[k])
+	if total >= ROOSTER_HINTS_TOTAL:
 		return
 	state.rooster_hints[breed_id] = shown + 1
 	Events.alert.emit(tr("ALERT_NO_ROOSTER_TITLE"),
@@ -2353,16 +2431,21 @@ func _report_fox_end(result: Dictionary) -> void:
 
 
 ## Zbiera z wybiegu jedno jajko danej rasy. Zwraca false, jesli go tam nie ma.
-func collect_egg_of_breed(breed_id: String) -> bool:
+## 14.9.0 (JZ2): `notify` = false przy zbieraniu partia - jedno
+## odswiezenie i jeden dymek na cale dotkniecie (inaczej setki jajek =
+## setki odswiezen calego ekranu w jednej klatce i gra sie zawieszala).
+func collect_egg_of_breed(breed_id: String, notify: bool = true) -> bool:
 	var index := state.eggs_on_ground.find(breed_id)
 	if index < 0:
 		return false
 	if state.egg_room() <= 0:
-		Events.notice.emit(tr("PANEL_EGGS_FULL") % NumberFormat.grouped(state.egg_capacity()))
+		if notify:
+			Events.notice.emit(tr("PANEL_EGGS_FULL") % NumberFormat.grouped(state.egg_capacity()))
 		return false
 	state.eggs_on_ground.remove_at(index)
 	state.add_egg(breed_id)
-	Events.resources_changed.emit()
+	if notify:
+		Events.resources_changed.emit()
 	return true
 
 
@@ -3204,17 +3287,71 @@ func _check_paruvex(live: bool) -> void:
 		paruvex_collect()
 		return
 	Events.paruvex_arrived.emit()
-	get_tree().create_timer(PARUVEX_DRIVE_SECONDS).timeout.connect(paruvex_collect)
+	# 14.9.0 (PV4, wlasciciel 11.12): auto stoi co najmniej stand_seconds
+	# (5 min) i laduje zwloki po jednej - gracz ma je zauwazyc.
+	var count := state.corpses.size()
+	_pv_left = paruvex_stand_seconds()
+	_pv_step = clampf((_pv_left - PARUVEX_DRIVE_SECONDS) * 0.8 / maxf(1.0, float(count)), 1.0, 20.0)
+	_pv_next = PARUVEX_DRIVE_SECONDS
+	_pv_taken = 0
+	_pv_pay = 0.0
+
+
+var _pv_left := 0.0
+var _pv_step := 1.0
+var _pv_next := 0.0
+var _pv_taken := 0
+var _pv_pay := 0.0
+
+
+## Ile sekund auto Paruvexu stoi na wybiegu (balance.json paruvex.stand_seconds).
+func paruvex_stand_seconds() -> float:
+	return maxf(PARUVEX_DRIVE_SECONDS + 1.0,
+			float(GameData.balance().get("paruvex", {}).get("stand_seconds", 300.0)))
+
+
+func paruvex_loading() -> bool:
+	return _pv_left > 0.0
+
+
+## Ladowanie po jednej kurze; po czasie postoju - reszta naraz i podsumowanie.
+func _paruvex_loading_tick(delta: float) -> void:
+	if _pv_left <= 0.0:
+		return
+	_pv_left -= delta
+	_pv_next -= delta
+	if _pv_next <= 0.0 and not state.corpses.is_empty():
+		_pv_next = _pv_step
+		state.corpses.pop_back()
+		var price := float(GameData.balance().get("paruvex", {}).get("price_per_corpse", 1.0))
+		state.money += price
+		_pv_taken += 1
+		_pv_pay += price
+		Events.resources_changed.emit()
+	if _pv_left <= 0.0:
+		_pv_left = 0.0
+		var rest := paruvex_collect(false)
+		var count := _pv_taken + rest
+		var pay := _pv_pay + float(GameData.balance().get("paruvex", {}).get("price_per_corpse", 1.0)) * rest
+		var text := tr("HINT_PARUVEX_DONE") % [count, NumberFormat.money(pay)] if count > 0 \
+				else tr("HINT_PARUVEX_EMPTY")
+		Events.notice.emit(text)
+		journal(text)
+		save()
 
 
 ## Janusz zabiera wszystkie zwloki z wybiegu: za kazda kure price_per_corpse zl.
-func paruvex_collect() -> int:
+## `announce` = false: bez dymka i wpisu (podsumowanie robi ladowanie, PV4).
+func paruvex_collect(announce: bool = true) -> int:
 	if state == null:
 		return 0
 	var count := state.corpses.size()
 	var pay := float(GameData.balance().get("paruvex", {}).get("price_per_corpse", 1.0)) * count
 	state.corpses.clear()
 	state.money += pay
+	if not announce:
+		Events.resources_changed.emit()
+		return count
 	var paruvex_text := tr("HINT_PARUVEX_DONE") % [count, NumberFormat.money(pay)] if count > 0 \
 			else tr("HINT_PARUVEX_EMPTY")
 	Events.notice.emit(paruvex_text)
@@ -3225,6 +3362,13 @@ func paruvex_collect() -> int:
 
 
 # --- psy w sklepie (14.2.0, PS1) -------------------------------------------
+
+## 14.9.0 (PZ2): ile psu zostalo zycia - sekundy ZEGARA przy obecnym tempie.
+func dog_life_left() -> float:
+	if state == null or state.dog_level <= 0 or state.dog_life <= 0.0:
+		return 0.0
+	return Czas.to_real("pies", maxf(0.0, state.dog_life - state.dog_age))
+
 
 ## Wszystkie psy z data/rozbudowy.json (poziom = indeks + 1).
 func dog_entries() -> Array:

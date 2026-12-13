@@ -204,7 +204,7 @@ za dorosla sztuke - ale tym dluzej trwa odchow i tym czesciej taka kura choruje.
 """)
 para("""
 Przeszkody sa trzy: PASZA (kosztuje i konczy sie sama), ZARAZA (przechodzi
-z kury na kure co minute i nie ma na nia leku) i LIS (wchodzi na wybieg
+z kury na kure i nie ma na nia leku - chronia tylko szczepienia) i LIS (wchodzi na wybieg
 i zabija kury jedna po drugiej, a bez psa potrafi wybic cale stado).
 """)
 para("CEL: uzbierac %s." % zl(BAL["win"]["money"]))
@@ -252,6 +252,7 @@ raw("""
     WCZYTAJ FERME Z KODU            - wpisujesz kod INNEJ fermy (np. swojej
                                       z innego telefonu) i przechodzisz na nia
     ? SAMOUCZEK                     - kilka okienek o grze, od jaj do nocy
+    PODRECZNIK GRACZA               - ten podrecznik, na caly ekran
     PRZYCISKI: SUWAK CZY KLIK       - osobno dla kazdego rodzaju przycisku
 """.rstrip("\n"))
 para("""
@@ -593,6 +594,10 @@ ugryzienie psa wiecej. Gdy zycie spadnie do zera, przy kundlach lis ucieka,
 a owczarek i kangal go ZAGRYZAJA - wtedy lis zostaje rozszarpany na wybiegu,
 a nastepny przychodzi %g razy pozniej niz zwykle. Z owczarkiem i kangalem
 pies sam wyrywa lisa z krzakow po jednym twoim kliknieciu.
+
+PIES NIE ZYJE WIECZNIE. Kazdy pies ma swoja dlugosc zycia (losowana przy
+zakupie). Ile mu zostalo, widac w panelu psa przy napisie "Twoj pies".
+Gdy pies umrze, trzeba kupic nowego.
 """ % (fox["hp_min"], fox["hp_max"], fox["hp_mean"], fox["killed_return_multiplier"]))
 gcfg = BAL["buildings"]["guard"]
 guard = gcfg["upgrades"]
@@ -612,6 +617,8 @@ Plot i pies chronia TYLKO W DZIEN. W nocy kury siedza w kurniku, pies spi
 
 title("14. ZARAZA")
 dis = BAL["disease"]
+_ch = dane.czas_cfg()["choroba"]
+CHOROBA_ZARAZANIE = "%s-%s" % (_ch["zarazanie_min"].replace(" zegara", ""), _ch["zarazanie_max"].replace(" zegara", ""))
 def ryzyko(n):
     pts = dis["rate_per_hour"]
     if n <= pts[0][0]:
@@ -641,8 +648,12 @@ raw("""
 
   JAK SIE SZERZY pierwszy ptak (zawsze DOROSLY) choruje od razu, potem
                  zaraza przechodzi na kolejnego zdrowego, NIEZASZCZEPIONEGO
-                 ptaka tej rasy co %g s - az przejdzie przez cala rase.
-                 Potem wygasa. SZCZEPIONE NIGDY NIE CHORUJA.
+                 ptaka tej rasy - jednego naraz, co %s (losowo, czas
+                 przy zegarku) - az przejdzie przez cala rase.
+                 SZCZEPIONE NIGDY NIE CHORUJA.
+
+  MUTACJA        gdy zaraza przejdzie przez cala rase, w %.0f%% przypadkow
+                 mutuje i atakuje kolejna rase. W pozostalych wygasa.
 
   PISKLĘTA       ognisko nie zaczyna sie od piskląt, ale pisklę moze
                  zlapac zaraze od chorej kury SWOJEJ rasy. Chore pisklę
@@ -671,11 +682,58 @@ raw("""
     dis["rate_per_hour"][1][0], co_ile(dis["rate_per_hour"][1][0]),
     dis["rate_per_hour"][2][0], co_ile(dis["rate_per_hour"][2][0]),
     dis["rate_per_hour"][-1][0], co_ile(dis["rate_per_hour"][-1][0]),
-    dis["grace_minutes"], dis["spread_seconds"], dis["death_minutes"],
+    dis["grace_minutes"], CHOROBA_ZARAZANIE, dis.get("mutation_chance", 1.0) * 100, dis["death_minutes"],
     dis["survive_share_min"] * 100, dis["survive_share_max"] * 100, dis["survive_share_step"] * 100,
     zl(dis["mcdonalds_price"]), zl(dis["vaccine_price_per_hen"])))
 
-title("15. CZAS W GRZE")
+title("15. POZAR I ODBUDOWA")
+_pz = dane.czas_cfg()["pozar"]
+para("""
+Czasem na fermie wybucha POZAR - w kurniku, magazynie albo inkubatorze. Nad
+budynkiem widac ogien i dym. Straty sa od razu: kurnik w nocy - wszystkie
+kury, magazyn - cala pasza i jaja, inkubator - jaja i pisklęta. Czerwony
+przycisk 998 obok budynku (i w jego panelu) WZYWA STRAZ: dojazd %s-%s,
+gaszenie %s-%s. Ugaszony na czas budynek stoi, ale NIE DZIALA, dopoki go
+nie odbudujesz. Jesli ogien plonie dluzej niz %s, budynek SPLONIE.
+""" % (_pz["straz_dojazd_min"].replace(" zegara", ""), _pz["straz_dojazd_max"].replace(" zegara", ""),
+       _pz["gaszenie_min"].replace(" zegara", ""), _pz["gaszenie_max"].replace(" zegara", ""),
+       _pz["plonie"].replace(" zegara", "")))
+para("""
+ODBUDOWA. Uszkodzony budynek odbudujesz w jego panelu ("Odbuduj po
+pozarze") - %d razy szybciej niz zwykla budowa, takze w nocy. Splonony
+spada do poziomu 1 ("Zbuduj na nowo", taniej i szybciej). Czasem
+pomagaja WOLONTARIUSZE: odbudowuja wszystko do poziomu sprzed pozaru,
+a gra mowi o tym osobnym okienkiem.
+""" % 12)
+
+title("16. PARUVEX - ODBIOR PADLYCH KUR")
+_pv = BAL["paruvex"]
+para("""
+Gdy na wybiegu leza padle kury, obok LOPATY pojawia sie okragly przycisk
+PARUVEX (furgonetka z parowka). Dotknij go i zadzwon do Janusza.
+Niebieski samochod przyjezdza po %d-%d s, staje na wybiegu na %s
+i laduje zwloki po jednej. Za kazda zabrana kure dostajesz %s.
+Na koniec gra mowi, ile kur zabral i ile zaplacil. Zwloki, ktore padna
+w czasie postoju, tez zabiera.
+""" % (_pv["arrive_min"], _pv["arrive_max"], czas(float(_pv["stand_seconds"])),
+       zl(_pv["price_per_corpse"])))
+
+title("17. SWIETA I MAGICZNE STWORZENIA")
+para("""
+W czasie swiat nad ferma przelatuja sanie Mikolaja. Z nieba spadaja
+GWIAZDY, ktore na trawie zamieniaja sie w KOLOROWE JAJA. Dotknij jajka
+palcem, zeby je podniesc. Takie jaja wkladasz w panelu INKUBATORA (nie
+zajmuja miejsc na zwykle jaja) - przez
+%s widac "Wykluwa sie: nieznana kura", a potem wychodzi z niego
+MAGICZNE STWORZENIE: Czerwony Smok albo jednorozec (rozowy lub bialy).
+""" % dane.czas_cfg()["swieta"]["wyklucie"].replace(" zegara", ""))
+para("""
+Stworzenia chodza po wybiegu. W sklepie, w dziale
+MAGICZNE STWORZENIA, mozesz je ODESLAC. Po koncu swiat stworzenia
+uciekaja z fermy, a magiczne jaja znikaja. Na wybiegu stoi tez choinka.
+""")
+
+title("18. CZAS W GRZE")
 para("""
 Czasy w grze sa wziete z natury: kura znosi tyle jaj rocznie co prawdziwa,
 jaja wysiaduje sie 21 dni, pisklę dorasta tyle tygodni co w zyciu. Gra
@@ -702,7 +760,7 @@ Stan zapisuje sie sam co kilka sekund i trafia na serwer. Zapis idzie takze
 w chwili, gdy przelaczasz sie na inna karte albo zamykasz gre.
 """)
 
-title("16. CEL")
+title("19. CEL")
 para("""
 Uzbieraj %s. Droga najkrotsza: zbuduj stado jednej z drozszych ras, trzymaj
 inkubator caly czas pelny i sprzedawaj odchowane sztuki. Jaja sprzedawaj na
@@ -729,7 +787,7 @@ wybuchla zaraza, co sie zbudowalo - i dziennik z godzinami ("02:14 Lis
 wszedl na wybieg. Zabral ptakow: 6.").
 """ % BAL["offline"].get("report_hours", 3))
 
-title("17. SCIAGAWKA")
+title("20. SCIAGAWKA")
 raw("""
   Kury nie znosza jaj          -> brakuje KOGUTA tej rasy
   Rasa wyszarzona w sklepie    -> za niski poziom kurnika (patrz tabela ras)
@@ -742,6 +800,8 @@ raw("""
   Padle ptaki na wybiegu       -> LOPATA w lewym dolnym rogu
   Ferma bez kur i bez kasy     -> poczekaj na DOPLATE Z ARiMR (raz na dobe)
   Nie moge wrocic do fermy     -> potrzebny KOD: Opcje -> WCZYTAJ FERME Z KODU
+  Budynek sie pali             -> czekaj na straz; potem ODBUDUJ w panelu
+  Padle kury na wybiegu        -> LOPATA albo PARUVEX (w magazynie)
   Gra wyglada na cofnieta      -> odswiez z Ctrl+Shift+R
 """.rstrip() % (ECO["egg_spoil_hours"], fox["scare_taps"]))
 

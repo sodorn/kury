@@ -71,7 +71,8 @@ func _process(_delta: float) -> void:
 
 
 func refresh() -> void:
-	var frozen := Czas.frozen_now() and not Game.is_admin()
+	# 14.9.0 (AD2): blokada wejscia - ekran przerwy, choc czas leci.
+	var frozen := (Czas.frozen_now() or Czas.entry_blocked) and not Game.is_admin()
 	visible = frozen
 	if not frozen:
 		return
@@ -81,6 +82,8 @@ func refresh() -> void:
 		_label.text = tr("FROZEN_SHUTDOWN")
 	elif Czas.blocked:
 		_label.text = tr("FROZEN_BLOCKED")
+	elif Czas.entry_blocked and not Czas.frozen_now():
+		_label.text = tr("FROZEN_ENTRY")
 	else:
 		_label.text = tr("FROZEN_PAUSED")
 	_label.text = _label.text.replace("\\n", "\n")

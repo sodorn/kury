@@ -68,6 +68,9 @@ var fires: Dictionary = {}
 ## 14.7.0 (PZ1): budynki po pozarze. id -> "damaged" (ugaszony, nie dziala
 ## do odbudowy) albo "burned" (splonal - poziom 1, buduje sie na nowo).
 var ruins: Dictionary = {}
+## 14.9.0 (OD1, wlasciciel 11.12): poziom budynku sprzed pozaru (id -> poziom).
+## Zostaje takze po spaleniu do poziomu 1 - admin moze odbudowac do niego.
+var fire_levels: Dictionary = {}
 ## 14.8.0 (SW1): event swiateczny (jak urodziny) i jego prezenty.
 var xmas_on: bool = false
 var xmas_opened: bool = false

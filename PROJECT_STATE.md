@@ -6,6 +6,13 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **14.9.0** (13.12.2026, zapis v13): zaraza wolniejsza (30 min –
+  2 h zegara na kurę, mutacja 1/3), zbieranie jajek bez zawieszania (tryb
+  pojedynczy usunięty), kod fermy bez pytania przy każdym wejściu, max 5
+  przypomnień o koguće, odbudowa po pożarze przez admina (pamięć poziomu),
+  panel admina w zakładkach + blokada wejścia bez zatrzymania czasu, Paruvex
+  stoi 5 min i ładuje po jednej, panel psa „zostało ok. X życia”, podręcznik
+  gracza w Opcjach (czcionka DejaVu Sans Mono, include_filter w eksporcie).
 - Wersja **14.8.7** (11.12.2026): rozkaz „naprawa” z odbudową po pożarze
   (wolontariusze), owczarek zagryza lisa w 75%.
 - Wersja **14.8.6** (10.12.2026): choinka świąteczna z obrazka właściciela.

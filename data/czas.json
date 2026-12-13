@@ -187,6 +187,8 @@
 		"smierc_chorej_po": "4 h",
 		"zarazanie_co": "48 min",
 		"zarazanie_najszybciej_co": "48 s",
+		"zarazanie_min": "30 min zegara",
+		"zarazanie_max": "2 h zegara",
 		"spokoj_po_ognisku_min": "1 d zegara",
 		"spokoj_po_ognisku_max": "1 d zegara",
 		"_opis": "spokoj_po_ognisku_*: 14.2.0 (SZ1, wlasciciel 1.12) - 1 dzien zegara przy DOMYSLNYM tempie (tempo_gry i grupa choroba z tego pliku); zmiana tempa calej gry albo grupy choroba skraca / wydluza spokoj. Zapis \"X zegara\" = czas zegara przy domyslnym tempie, przeliczany na czas natury. szansa_na_dobe: pary [liczba ptakow, szansa wybuchu na dobe w naturze], miedzy punktami liniowo; powyzej 50 ptakow rosnie wykladniczo (balance.json disease.exp_*)."

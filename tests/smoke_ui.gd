@@ -340,6 +340,26 @@ func _test_egg_pickup() -> void:
 		for node in rest:
 			(node as GroundEgg).collect()
 		await _frames(30)
+	# 14.9.0 (JZ2): duzo jajek - jedno dotkniecie = jedno odswiezenie ekranu.
+	for i in 150:
+		Game.state.eggs_on_ground.append("leghorn")
+	Events.resources_changed.emit()
+	var many := await _wait_for_nodes("GroundEgg", 100)
+	if not many.is_empty():
+		var refreshes := [0]
+		var count_it := func() -> void: refreshes[0] += 1
+		Events.resources_changed.connect(count_it)
+		var before_many := Game.state.egg_count()
+		var t0 := Time.get_ticks_msec()
+		(many[0] as GroundEgg)._collect_around()
+		var took := Time.get_ticks_msec() - t0
+		Events.resources_changed.disconnect(count_it)
+		_check(refreshes[0] == 1 and Game.state.egg_count() > before_many,
+				"JZ2: dotkniecie przy 150 jajkach - jedno odswiezenie (%d), zebrane %d, %d ms"
+				% [refreshes[0], Game.state.egg_count() - before_many, took])
+		Game.state.eggs_on_ground.clear()
+		Events.resources_changed.emit()
+		await _frames(30)
 
 
 ## 13.1.0: zebatka z opcjami pokazuje wersje gry i kod fermy.
@@ -370,6 +390,24 @@ func _test_options() -> void:
 	var ver_idx := version.get_parent().get_index()
 	_check(o_box != null and load_idx < ver_idx and panel.find_child("EggMode", true, false) != null,
 			"OP1/JZ1: przyciski nad informacjami, jest wybor zbierania jajek")
+	# 14.9.0 (PG1): podrecznik gracza na caly ekran, przewijany.
+	(panel.find_child("Handbook", true, false) as Button).pressed.emit()
+	await _frames(8)
+	var hb := panel.find_child("HandbookSheet", true, false) as Control
+	var hb_text := panel.find_child("HandbookSheet", true, false).find_child("Text", true, false) as Label if hb != null else null
+	_check(hb != null and hb.visible and hb_text != null and hb_text.text.contains("PODRECZNIK GRACZA")
+			and hb_text.text.contains("POZAR") and hb.get_global_rect().size.y > vp.y * 0.9,
+			"PG1: podrecznik na caly ekran z aktualna trescia")
+	_shot("opcje_podrecznik.png")
+	var hb_scroll := hb.find_child("HandbookScroll", true, false) as ScrollContainer if hb != null else null
+	if hb_scroll != null:
+		hb_scroll.scroll_vertical = 2400
+		await _frames(3)
+		_shot("opcje_podrecznik_dalej.png")
+	if hb != null:
+		(hb.find_child("Close", true, false) as Button).pressed.emit()
+		await _frames(3)
+		_check(not hb.visible and panel.is_open(), "PG1: Zamknij wraca do opcji")
 	# 13.6.0: nazwa fermy.
 	var name_label := panel.find_child("OPTIONS_FARM_NAME", true, false) as Label
 	_check(name_label != null, "w opcjach jest nazwa fermy")
@@ -488,13 +526,32 @@ func _test_options() -> void:
 	await _frames(5)
 	var admin_sheet := panel.get_node("AdminSheet") as Control
 	_check(admin_sheet.visible and panel.is_admin_open(), "A12: heksagram otwiera panel admina")
+	# 14.9.0 (AD2): zakladki LOKALNIE / INNA FERMA / GLOBALNIE, kategorie.
+	var tab_local := admin_sheet.find_child("AdminTab_local", true, false) as Control
+	var tab_other := admin_sheet.find_child("AdminTab_other", true, false) as Control
+	var tab_global := admin_sheet.find_child("AdminTab_global", true, false) as Control
+	_check(tab_local != null and tab_local.visible and not tab_other.visible and not tab_global.visible,
+			"AD2: panel admina otwiera sie na zakladce Lokalnie")
+	var n_local := tab_local.find_children("Admin_*", "Button", true, false).size()
+	var n_other := tab_other.find_children("Admin_*", "Button", true, false).size()
+	_check(n_local == 12 and n_other == 11, "AD2: przyciski w zakladkach (lokalnie %d, inna ferma %d)" % [n_local, n_other])
+	_shot("admin_tab_lokalnie.png")
+	(admin_sheet.find_child("AdminTabButton_other", true, false) as Button).emit_signal("pressed")
+	await _frames(5)
+	_check(tab_other.visible and not tab_local.visible, "AD2: zakladka Inna ferma")
+	_shot("admin_tab_inna.png")
+	(admin_sheet.find_child("AdminTabButton_global", true, false) as Button).emit_signal("pressed")
+	await _frames(5)
 	var publish := panel.find_child("PublishAll", true, false) as Button
 	_check(publish.is_visible_in_tree() and publish.text == tr("OPTIONS_PUBLISH")
-			and admin_sheet.is_ancestor_of(publish), "admin: Wyslij na wszystkie fermy w panelu admina")
+			and tab_global.is_ancestor_of(publish), "admin: Wyslij na wszystkie fermy w zakladce Globalnie")
 	var local_grid := admin_sheet.find_child("Local", true, false) as GridContainer
-	_check(local_grid != null and local_grid.get_child_count() == 11 and admin_sheet.find_child("Other", true, false).get_child_count() == 10
-			and (local_grid.get_child(0) as Button).theme_type_variation == &"BuyButton"
+	_check(local_grid != null and (local_grid.get_child(0) as Button).theme_type_variation == &"BuyButton"
 			and publish.theme_type_variation != &"" , "A12: LOKALNIE zielone, GLOBALNIE osobno")
+	var g_entry := panel.find_child("Global_wejscie", true, false) as Button
+	_check(g_entry != null and g_entry.is_visible_in_tree() and tab_global.is_ancestor_of(g_entry),
+			"AD2: blokada wejscia (czas leci) w pracach administracyjnych")
+	_shot("admin_tab_globalnie.png")
 	_check(admin_sheet.find_child("Admin_Message", true, false) != null
 			and admin_sheet.find_child("Admin_AllMessage", true, false) != null
 			and admin_sheet.find_child("Switch_pies_dobieg", true, false) != null,

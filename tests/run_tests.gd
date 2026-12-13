@@ -89,6 +89,7 @@ func _ready() -> void:
 	_test_kl2_curse_info()
 	_test_fire()
 	_test_xmas()
+	_test_zr1_spread()
 	_test_real_time_texts()
 	_test_fox_fence_odds()
 	_test_corpse_plague()
@@ -169,6 +170,11 @@ func _legacy_time() -> void:
 	d["death_seconds"] = 300.0 * s
 	d["spread_seconds"] = 60.0 * s
 	d["spread_min_seconds"] = 1.0 * s
+	# 14.9.0 (ZR1): stare testy licza na dawne roznoszenie i pewna mutacje.
+	d["spread_rand_min"] = 0.0
+	d["spread_rand_max"] = 0.0
+	d["mutation_chance"] = 1.0
+	d["mutation_speedup"] = 2.0
 	d["calm_seconds_min"] = 3.0 * 3600.0 * s
 	d["calm_seconds_max"] = 12.0 * 3600.0 * s
 	d["grace_seconds"] = 1800.0 * s
@@ -2359,8 +2365,9 @@ func _test_v13_basics() -> void:
 	Game.state.egg_mode = ""
 	var domyslne := not Game.egg_manual()
 	Czas.set_switches(jz_sw, false)
-	_check(reczne_admin and gracz_latwe and gracz_reczne and domyslne,
-			"JZ1: admin ustawia domyslne, wybor gracza wygrywa")
+	# 14.9.0 (JZ2): tryb pojedynczy usuniety - zawsze ulatwione.
+	_check(not reczne_admin and gracz_latwe and not gracz_reczne and domyslne,
+			"JZ2: zbieranie zawsze ulatwione (bez trybu pojedynczego)")
 	Game.state = jz_stary
 	# 13.0.5 (wlasciciel 27.11): psy redukuja straty srednio o ok. 50, 65,
 	# 80, 90% i prawie calkiem. Stado 30, 600 wizyt na psa, bez rzezi.
@@ -2862,7 +2869,9 @@ func _test_vaccine_price() -> void:
 ## Po dluzszej przerwie ekran powitalny ma wymagac kodu zamiast "Graj dalej".
 func _test_require_code_after_break() -> void:
 	var session: Dictionary = GameData.balance().get("session", {})
-	_check(bool(session.get("require_code", false)), "wymog kodu jest wlaczony")
+	# 14.9.0 (LG1): w grze wymog kodu WYLACZONY - test wlacza go sam.
+	_check(not bool(session.get("require_code", true)), "LG1: wymog kodu wylaczony w grze")
+	session["require_code"] = true
 	_check(is_zero_approx(float(session.get("require_code_after_minutes", -1.0))),
 			"zero znaczy: pytaj ZAWSZE")
 
@@ -2885,6 +2894,13 @@ func _test_require_code_after_break() -> void:
 	zapis["saved_at"] = Time.get_unix_time_from_system() - 3600.0
 	Game.apply_loaded_for_test(SaveGame.from_dict(zapis))
 	_check(Game.must_enter_code(), "po godzinie przerwy trzeba wpisac kod")
+	session["require_code"] = false
+	Game.is_new_player = false
+	_check(not Game.must_enter_code() and (Updater.just_updated or not Game.should_show_intro()),
+			"LG1: gracz z farma - zwykle przeladowanie bez ekranu z kodem")
+	Game.is_new_player = true
+	_check(Updater.just_updated or Game.should_show_intro(), "LG1: nowe urzadzenie - ekran z kodem")
+	Game.is_new_player = false
 
 
 ## Nieudane wczytanie kodu NIE MOZE przestawic tozsamosci urzadzenia.
@@ -4027,7 +4043,10 @@ func _test_updater() -> void:
 	Updater.just_updated = true
 	_check(not Game.should_show_intro(), "po aktualizacji ekran powitalny nie wyskakuje")
 	Updater.just_updated = false
-	_check(Game.should_show_intro(), "przy zwyklym wejsciu ekran powitalny jest")
+	var byl_nowy := Game.is_new_player
+	Game.is_new_player = true
+	_check(Game.should_show_intro(), "przy wejsciu na nowym urzadzeniu ekran powitalny jest")
+	Game.is_new_player = byl_nowy
 	Updater.just_updated = bylo
 
 	# Znacznik: udana aktualizacja go kasuje, nieudana zostawia do liczenia prob.
@@ -4722,6 +4741,20 @@ func _test_fire() -> void:
 	_check(not Game.state.fire_active() and Game.state.ruins.is_empty()
 			and Game.state.storage_level == 6 and Game.state.incubator_level == 8
 			and _journal_has("Wolontariusze"), "14.8.7: naprawa z odbudowa - po pozarze, poziomy wrocily")
+	# 14.9.0 (OD1): spalony do zera wraca do poziomu sprzed pozaru.
+	Game.state = _fresh_state(["leghorn"], 50.0)
+	Game.state.incubator_level = 8
+	Game.start_fire("incubator")
+	(Game.state.fires["incubator"] as Array)[0] = 1.0
+	var od_out := Simulation.advance(Game.state, 30.0, true)
+	Game._fire_results(od_out)
+	_check(Game.state.ruin_of("incubator") == "burned" and Game.state.incubator_level == 0
+			and int(Game.state.fire_levels.get("incubator", 0)) == 8, "OD1: pamiec poziomu sprzed pozaru (8)")
+	var od_back: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
+	_check(int(od_back.fire_levels.get("incubator", 0)) == 8, "OD1: pamiec poziomu w zapisie")
+	Game.apply_repair({"odbudowa": true})
+	_check(Game.state.incubator_level == 8 and Game.state.ruins.is_empty() and Game.state.fire_levels.is_empty(),
+			"OD1: odbudowa wolontariuszy - poziom 8 z powrotem")
 	# Rozkaz admina z innej fermy + przycisk lokalny.
 	Daylight.force = 0
 	Game.state = _fresh_state(["leghorn"], 50.0)
@@ -4853,6 +4886,69 @@ func _test_xmas() -> void:
 			"SW2: koniec eventow - stworzenia odbiegaja, jaja znikaja")
 	Czas.global_actions = acts
 	Events.alert.disconnect(grab)
+	Game.state = stary
+
+
+## 14.9.0 (ZR1, wlasciciel 13.12): w ognisku kolejna kura zaraza sie po
+## losowym czasie (nie cala rasa naraz), mutacja tylko z szansa.
+func _test_zr1_spread() -> void:
+	var d: Dictionary = GameData.balance()["disease"]
+	var keep := d.duplicate(true)
+	d["spread_rand_min"] = 100.0
+	d["spread_rand_max"] = 200.0
+	d["death_seconds"] = 1.0e9
+	var st := _fresh_state([], 1000.0)
+	for i in 30:
+		st.chickens.append(Chicken.create("leghorn"))
+	Simulation._start_outbreak(st, _empty_out(), 1 << 30)
+	var sick_now := st.sick_count()
+	_check(sick_now <= 1, "ZR1: na starcie ogniska jedna chora kura (%d)" % sick_now)
+	for i in 10:
+		Simulation._advance_disease(st, 10.0, _empty_out(), 1 << 30, false)
+	_check(st.sick_count() <= 2, "ZR1: po 100 s najwyzej 2 chore (%d)" % st.sick_count())
+	for i in 100:
+		Simulation._advance_disease(st, 10.0, _empty_out(), 1 << 30, false)
+	_check(st.sick_count() >= 5 and st.sick_count() <= 12,
+			"ZR1: po 1100 s 6-11 chorych - co 100-200 s jedna (%d)" % st.sick_count())
+	# Mutacja: przy szansie 0 ognisko sie konczy, przy 1 przeskakuje.
+	for chance in [0.0, 1.0]:
+		d["mutation_chance"] = chance
+		var m := _fresh_state([], 1000.0)
+		m.chickens.append(Chicken.create("leghorn"))
+		for i in 5:
+			m.chickens.append(Chicken.create("rhode"))
+		Simulation._start_outbreak(m, _empty_out(), 1 << 30)
+		m.chickens = m.chickens.filter(func(c: Chicken) -> bool: return c.breed_id != m.outbreak_breed)
+		var first := m.outbreak_breed
+		Simulation._advance_disease(m, 1.0, _empty_out(), 1 << 30, false)
+		Simulation._advance_disease(m, 1.0, _empty_out(), 1 << 30, false)
+		_check((m.outbreak_breed != first and m.outbreak_on) == (chance > 0.5),
+				"ZR1: mutacja przy szansie %.0f - %s" % [chance, "przeskok" if chance > 0.5 else "koniec ogniska"])
+	for k: String in keep:
+		d[k] = keep[k]
+	# 14.9.0 (AD2): blokada wejscia - czas NIE staje (bez pauzy).
+	var real_id := Cloud.player_id
+	Cloud.player_id = Game.ADMIN_CODE
+	var pauses_before := Czas.pauses.size()
+	Game.admin_set_global("wejscie", true)
+	_check(Czas.entry_blocked and not Czas.frozen_now() and Czas.pauses.size() == pauses_before,
+			"AD2: blokada wejscia wlaczona, czas leci (bez pauzy)")
+	Game.admin_set_global("wejscie", false)
+	_check(not Czas.entry_blocked, "AD2: blokada wejscia zdjeta")
+	Cloud.player_id = real_id
+	# 14.9.0 (KG1): "Brakuje koguta" najwyzej 5 razy na ferme w ogole.
+	var stary := Game.state
+	Game.state = _fresh_state([], 0.0)
+	var shown := [0]
+	var grab := func(title: String, _body: String) -> void:
+		if title == tr("ALERT_NO_ROOSTER_TITLE"):
+			shown[0] += 1
+	Events.alert.connect(grab)
+	for breed_id: String in ["leghorn", "rhode", "marans", "araukana"]:
+		for i in 3:
+			Game._warn_no_rooster(breed_id, String(GameData.breed(breed_id).get("name", "")))
+	Events.alert.disconnect(grab)
+	_check(shown[0] == 5, "KG1: okienko o braku koguta najwyzej 5 razy (%d)" % shown[0])
 	Game.state = stary
 
 
@@ -5111,6 +5207,25 @@ func _test_corpse_plague() -> void:
 	Game._check_paruvex(false)
 	_check(Game.state.corpses.is_empty() and is_equal_approx(Game.state.money - kasa, 3.0)
 			and Game.state.paruvex_eta == 0.0, "A13: Janusz zabral 3 kury, +3 zl")
+	# 14.9.0 (PV4): na zywo auto stoi 5 min i laduje po jednej.
+	for i in 4:
+		Game.state.corpses.append(Corpse.create("leghorn", Vector2(500, 1200), "disease"))
+	Game.state.paruvex_eta = Time.get_unix_time_from_system() - 1.0
+	var pv_money := Game.state.money
+	Game._check_paruvex(true)
+	_check(Game.paruvex_loading() and Game.state.corpses.size() == 4, "PV4: auto przyjechalo, jeszcze nic nie zabralo")
+	Game._paruvex_loading_tick(Game.PARUVEX_DRIVE_SECONDS + 0.1)
+	_check(Game.state.corpses.size() == 3, "PV4: pierwsza kura zaladowana (%d)" % Game.state.corpses.size())
+	_check(is_equal_approx(Game.paruvex_stand_seconds(), 300.0), "PV4: postoj 5 min")
+	Game._paruvex_loading_tick(400.0)
+	_check(not Game.paruvex_loading() and Game.state.corpses.is_empty()
+			and is_equal_approx(Game.state.money - pv_money, 4.0), "PV4: po postoju wszystko zabrane, +4 zl")
+	# 14.9.0 (PZ2): pies - ile zostalo zycia.
+	Game.state.dog_level = 5
+	Game.state.dog_life = 1000.0
+	Game.state.dog_age = 400.0
+	_check(is_equal_approx(Game.dog_life_left(), Czas.to_real("pies", 600.0)), "PZ2: psu zostalo 600 s natury")
+	Game.state.dog_level = 0
 	_check(not Game.state.journal.is_empty() and str(Game.state.journal[-1][1]).contains("Paruvex"),
 			"C3: odbior Paruvex w dzienniku")
 	# --- C3: dziennik - 7 dni, limit, zapis ---

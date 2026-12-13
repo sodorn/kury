@@ -454,7 +454,13 @@ static func _advance_disease(state: FarmState, step: float, out: Dictionary, bud
 	if state.outbreak_on and state.outbreak_stage < 2 \
 			and state.sick_count() + state.sick_chick_count() == 0 \
 			and state.outbreak_breed != "" and not state.owns_breed(state.outbreak_breed):
-		_mutate_outbreak(state, out, budget)
+		# 14.9.0 (ZR1, wlasciciel 13.12): mutacja tylko z szansa
+		# mutation_chance (1/3); inaczej ognisko sie konczy.
+		var chance := float(GameData.balance().get("disease", {}).get("mutation_chance", 1.0))
+		if randf() < chance:
+			_mutate_outbreak(state, out, budget)
+		else:
+			state.outbreak_left = 0
 
 	# 2. Ognisko w toku: co spread_seconds zaraza przechodzi na kolejna kure,
 	#    az zarazi zaplanowana liczbe albo zabraknie zdrowych bez szczepienia.
@@ -555,6 +561,10 @@ static func _spread_outbreak(state: FarmState, out: Dictionary, budget: int, rea
 			/ FarmState.disease_size_factor(state.chickens.size()) \
 			/ pow(maxf(1.0, float(disease.get("mutation_speedup", 2.0))), state.outbreak_stage)
 	gap = maxf(float(disease.get("spread_min_seconds", 1.0)), gap)
+	# 14.9.0 (ZR1, wlasciciel 13.12): kolejna kura po LOSOWYM czasie
+	# spread_rand_min..max - wielkosc stada i mutacja juz nie przyspieszaja.
+	var rand_min := float(disease.get("spread_rand_min", 0.0))
+	var rand_max := float(disease.get("spread_rand_max", rand_min))
 	state.outbreak_timer -= real
 	while state.outbreak_timer <= 0.0 and state.outbreak_left > 0:
 		if _losses(out) + state.sick_count() + state.sick_chick_count() >= budget:
@@ -588,7 +598,7 @@ static func _spread_outbreak(state: FarmState, out: Dictionary, budget: int, rea
 			state.outbreak_left = 0
 			return
 		state.outbreak_left -= 1
-		state.outbreak_timer += gap
+		state.outbreak_timer += randf_range(rand_min, rand_max) if rand_min > 0.0 else gap
 		out["got_sick"] = int(out["got_sick"]) + 1
 
 

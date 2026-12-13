@@ -75,6 +75,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"magic_incubating": state.magic_incubating,
 		"creatures": state.creatures,
 		"ruins": state.ruins,
+		"fire_levels": state.fire_levels,
 		"unlocked": state.unlocked_breeds,
 		"chickens": hens,
 		"incubating": batches,
@@ -197,6 +198,13 @@ static func from_dict(data: Dictionary) -> Dictionary:
 		for k: Variant in crs:
 			if not FarmState.magic_kind(k).is_empty():
 				state.creatures.append(FarmState.magic_kind(k))
+	# 14.9.0 (OD1): poziomy sprzed pozaru.
+	state.fire_levels = {}
+	var f_lv: Variant = data.get("fire_levels", {})
+	if f_lv is Dictionary:
+		for id: String in FarmState.FIRE_BUILDINGS:
+			if (f_lv as Dictionary).has(id):
+				state.fire_levels[id] = clampi(int((f_lv as Dictionary)[id]), 0, 20)
 	# 14.7.0 (PZ1): pozary i ruiny (starsze zapisy ich nie znaja).
 	state.fires = {}
 	state.ruins = {}

@@ -11,6 +11,7 @@ var _gear: Button
 var _hex: Button
 var _admin_sheet: PanelContainer
 var _admin_box: VBoxContainer
+var _admin_pages: Dictionary = {}
 var _switch_buttons := {}
 var _pin_button: Button
 var _dim: ColorRect
@@ -32,6 +33,7 @@ var _tempo_now: Label
 var _tempo_groups: Label
 var _new_farm_sheet: PanelContainer
 var _hours_sheet: PanelContainer
+var _handbook_sheet: PanelContainer
 var _hours_mode: Button
 var _hours_start: Label
 var _hours_end: Label
@@ -137,25 +139,66 @@ func _build_admin_sheet() -> void:
 	_admin_box.add_theme_constant_override("separation", 12)
 	scroll.add_child(_admin_box)
 
-	# 14.2.0 (PA1): LOKALNIE = tylko ferma admina; INNA FERMA = jedna wskazana
-	# (wybor z listy + Tak / Anuluj); GLOBALNIE = wszystkie fermy.
+	# 14.9.0 (AD2, wlasciciel 11.12): trzy zakladki - LOKALNIE / INNA FERMA /
+	# GLOBALNIE; w kazdej przyciski w kategoriach, od najwazniejszych.
+	var tabs_row := HBoxContainer.new()
+	tabs_row.name = "AdminTabs"
+	tabs_row.add_theme_constant_override("separation", 8)
+	outer.add_child(tabs_row)
+	outer.move_child(tabs_row, 1)
+	var pages := {}
+	for tab: Array in [["local", "ADMIN_TAB_LOCAL"], ["other", "ADMIN_TAB_OTHER"], ["global", "ADMIN_TAB_GLOBAL"]]:
+		var page := VBoxContainer.new()
+		page.name = "AdminTab_" + String(tab[0])
+		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		page.add_theme_constant_override("separation", 12)
+		_admin_box.add_child(page)
+		pages[tab[0]] = page
+		var tb := Button.new()
+		tb.name = "AdminTabButton_" + String(tab[0])
+		tb.text = tr(tab[1])
+		tb.toggle_mode = true
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.custom_minimum_size = Vector2(0, 84)
+		tabs_row.add_child(tb)
+		var key := String(tab[0])
+		tb.pressed.connect(func() -> void: _admin_show_tab(key))
+	_admin_pages = pages
+	var root_box := _admin_box
+
+	# --- LOKALNIE: tylko ferma admina ---
+	_admin_box = pages["local"]
 	_admin_header("ADMIN_LOCAL_HEADER", "ADMIN_LOCAL_NOTE")
-	# 14.7.0 (AD1): kolejnosc Zdarzenia -> Gracz -> Dzien / noc.
+	_admin_cat("ADMIN_CAT_DANGER")
 	_admin_grid("Local", &"BuyButton", [
 		["Fox", "ADMIN_BTN_FOX", func() -> void: _admin_then(func() -> void: Game.admin_call_fox())],
 		["Plague", "ADMIN_BTN_PLAGUE", func() -> void: _admin_then(func() -> void: Game.admin_outbreak())],
+		["FireHere", "ADMIN_BTN_FIRE_HERE", func() -> void: _hud_dialog("_ask_fire", [Cloud.player_id])],
+		["RebuildHere", "ADMIN_BTN_REBUILD_HERE", func() -> void: _admin_then(func() -> void: Game.admin_rebuild_here())],
+	])
+	_admin_cat("ADMIN_CAT_EVENTS")
+	_admin_grid("LocalEvents", &"BuyButton", [
 		["Birthday", "ADMIN_BTN_BIRTHDAY_HERE", func() -> void: _admin_then(func() -> void: Game.admin_birthday_here())],
 		["XmasHere", "ADMIN_BTN_XMAS_HERE", func() -> void: _admin_then(func() -> void: Game.admin_xmas_here())],
-		["FireHere", "ADMIN_BTN_FIRE_HERE", func() -> void: _hud_dialog("_ask_fire", [Cloud.player_id])],
+	])
+	_admin_cat("ADMIN_CAT_PLAYER")
+	_admin_grid("LocalPlayer", &"BuyButton", [
 		["Money", "ADMIN_BTN_MONEY", func() -> void: Game.admin_add_money(1000.0)],
 		["PinReset", "ADMIN_BTN_PIN_RESET_OWN", func() -> void:
 			_hud_dialog("_confirm", [tr("ADMIN_PIN_RESET_OWN_ASK"), func() -> void: Game.admin_reset_pin(Cloud.player_id)])],
 		["KillDog", "ADMIN_BTN_KILL_DOG", func() -> void: Game.admin_kill_dog()],
+	])
+	_admin_cat("ADMIN_CAT_DAYNIGHT")
+	_admin_grid("LocalDayNight", &"BuyButton", [
 		["Day", "ADMIN_BTN_DAY", func() -> void: Daylight.force = 0],
 		["Night", "ADMIN_BTN_NIGHT", func() -> void: Daylight.force = 1],
 		["Auto", "ADMIN_BTN_AUTO", func() -> void: Daylight.force = -1],
 	])
+
+	# --- INNA FERMA: jedna wskazana (lista + Tak / Anuluj) ---
+	_admin_box = pages["other"]
 	_admin_header("ADMIN_OTHER_HEADER", "ADMIN_OTHER_NOTE")
+	_admin_cat("ADMIN_CAT_DANGER")
 	_admin_grid("Other", &"OtherFarmButton", [
 		["FoxElsewhere", "ADMIN_BTN_FOX_ELSEWHERE", func() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_FOX_ELSEWHERE_TITLE", "ADMIN_FOX_ELSEWHERE_ASK",
@@ -165,45 +208,70 @@ func _build_admin_sheet() -> void:
 					Game.admin_plague_elsewhere])],
 		["Curse", "ADMIN_BTN_CURSE", func() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_PICK_CURSE_TITLE", "ADMIN_CURSE_ASK", Game.admin_curse])],
+		["FireElsewhere", "ADMIN_BTN_FIRE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_FIRE_TITLE", "_ask_fire"])],
+		["RebuildElsewhere", "ADMIN_BTN_REBUILD", func() -> void:
+			_hud_dialog("_pick_and_confirm", ["ADMIN_PICK_REBUILD_TITLE", "ADMIN_REBUILD_ASK", Game.admin_rebuild_elsewhere])],
+	])
+	_admin_cat("ADMIN_CAT_EVENTS")
+	_admin_grid("OtherEvents", &"OtherFarmButton", [
 		["BirthdayElsewhere", "ADMIN_BTN_BIRTHDAY", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_BIRTHDAY_TITLE", "_ask_birthday"])],
 		["BirthdayEnd", "ADMIN_BTN_BIRTHDAY_END", func() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_PICK_BIRTHDAY_END_TITLE", "ADMIN_BIRTHDAY_END_ASK", Game.admin_birthday_end_elsewhere])],
 		["XmasElsewhere", "ADMIN_BTN_XMAS", func() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_PICK_XMAS_TITLE", "ADMIN_XMAS_ASK", Game.admin_xmas_elsewhere])],
-		["FireElsewhere", "ADMIN_BTN_FIRE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_FIRE_TITLE", "_ask_fire"])],
+	])
+	_admin_cat("ADMIN_CAT_PLAYER")
+	_admin_grid("OtherPlayer", &"OtherFarmButton", [
 		["Gift", "ADMIN_BTN_GIFT", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_GIFT_TITLE", "_ask_gift_amount"])],
 		["Message", "ADMIN_BTN_MESSAGE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_MESSAGE_TITLE", "_ask_message"])],
 		["PinResetOther", "ADMIN_BTN_PIN_RESET", func() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_PIN_RESET_TITLE", "ADMIN_PIN_RESET_ASK", Game.admin_reset_pin])],
 	])
 
+	# --- GLOBALNIE: wszystkie fermy ---
+	_admin_box = pages["global"]
 	_admin_header("ADMIN_GLOBAL_HEADER", "ADMIN_GLOBAL_NOTE")
 	var close_button := Button.new()
 	close_button.name = "AdminClose"
 	close_button.text = tr("OPTIONS_CLOSE")
 	close_button.pressed.connect(close)
 	outer.add_child(close_button)
-	# 14.2.0 (A12b): dzien / noc / auto, lis i zaraza na WSZYSTKIE fermy.
+	# 1. Prace administracyjne - najwazniejsze, na gorze.
+	_admin_cat("ADMIN_CAT_SERVICE")
+	for node: Control in [_global_buttons["blokada"], _global_buttons["wejscie"],
+			_global_buttons["wylaczenie"], _global_buttons["pauza"]]:
+		_admin_move(node)
+	# 2. Ustawienia gry.
+	_admin_cat("ADMIN_CAT_GAME")
+	for node: Control in [_tempo_button, _hours_button, _publish_button]:
+		_admin_move(node)
+	# 3. Zdarzenia, eventy, wiadomosci, dzien i noc.
+	_admin_cat("ADMIN_CAT_DANGER")
 	_admin_grid("GlobalActions", &"SellButton", [
 		["AllFox", "ADMIN_ALL_FOX", func() -> void: _ask_global_action("ADMIN_ALL_FOX", func() -> void: Game.admin_global_action("lis"))],
 		["AllPlague", "ADMIN_ALL_PLAGUE", func() -> void: _ask_global_action("ADMIN_ALL_PLAGUE", func() -> void: Game.admin_global_action("zaraza"))],
+	])
+	_admin_cat("ADMIN_CAT_EVENTS")
+	_admin_grid("GlobalEvents", &"SellButton", [
 		["AllXmas", "ADMIN_ALL_XMAS", func() -> void: _hud_dialog("_confirm", [tr("ADMIN_ALL_XMAS_ASK"), func() -> void: Game.admin_xmas_all()])],
 		["AllEventsOff", "ADMIN_ALL_EVENTS_OFF", func() -> void: _ask_global_action("ADMIN_ALL_EVENTS_OFF", func() -> void: Game.admin_all_events_off())],
+	])
+	_admin_cat("ADMIN_CAT_MESSAGES")
+	_admin_grid("GlobalMessages", &"SellButton", [
 		["AllMessage", "ADMIN_ALL_MESSAGE", func() -> void: _hud_dialog("_ask_message", [])],
+	])
+	_admin_cat("ADMIN_CAT_DAYNIGHT")
+	_admin_grid("GlobalDayNight", &"SellButton", [
 		["AllDay", "ADMIN_ALL_DAY", func() -> void: _ask_global_action("ADMIN_ALL_DAY", func() -> void: Game.admin_global_day_night(0))],
 		["AllNight", "ADMIN_ALL_NIGHT", func() -> void: _ask_global_action("ADMIN_ALL_NIGHT", func() -> void: Game.admin_global_day_night(1))],
 		["AllAuto", "ADMIN_ALL_AUTO", func() -> void: _ask_global_action("ADMIN_ALL_AUTO", func() -> void: Game.admin_global_day_night(-1))],
 	])
-	# Przyciski calej gry przenosimy z Opcji tutaj (Opcje zostaja dla graczy).
-	for node: Control in [_tempo_button, _hours_button, _publish_button,
-			_global_buttons["pauza"], _global_buttons["blokada"], _global_buttons["wylaczenie"]]:
-		node.get_parent().remove_child(node)
-		node.theme_type_variation = &"SellButton"
-		node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		node.custom_minimum_size = Vector2(0, 92)
-		_admin_box.add_child(node)
-	# 14.2.0 (KL1, GO1): przelaczniki calej gry - dzialaja OD RAZU (Tak / Anuluj).
+	# 4. Przelaczniki calej gry - dzialaja OD RAZU (Tak / Anuluj).
+	_admin_cat("ADMIN_CAT_SWITCHES")
 	for key: String in Czas.SWITCH_DEFAULTS:
+		# 14.9.0 (JZ2): zbieranie pojedynczo usuniete - przelacznik tez.
+		if key == "jajka_reczne":
+			continue
 		var sw := Button.new()
 		sw.name = "Switch_" + key
 		sw.theme_type_variation = &"SellButton"
@@ -212,7 +280,39 @@ func _build_admin_sheet() -> void:
 		sw.pressed.connect(_ask_switch.bind(key, sw))
 		_admin_box.add_child(sw)
 		_switch_buttons[key] = sw
+	_admin_box = root_box
+	_admin_show_tab("local")
 	_admin_sheet.hide()
+
+
+## 14.9.0 (AD2): podtytul kategorii w zakladce panelu admina.
+func _admin_cat(title_key: String) -> void:
+	var cat := Label.new()
+	cat.name = "Cat_" + title_key
+	cat.text = tr(title_key)
+	cat.add_theme_font_size_override("font_size", 34)
+	cat.add_theme_color_override("font_color", Color("#7A4E2D"))
+	_admin_box.add_child(cat)
+
+
+## Przenosi przycisk z Opcji do biezacej zakladki admina.
+func _admin_move(node: Control) -> void:
+	node.get_parent().remove_child(node)
+	node.theme_type_variation = &"SellButton"
+	node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	node.custom_minimum_size = Vector2(0, 92)
+	_admin_box.add_child(node)
+
+
+## Pokazuje jedna zakladke panelu admina.
+func _admin_show_tab(key: String) -> void:
+	for k: String in _admin_pages:
+		(_admin_pages[k] as Control).visible = k == key
+	var row := _admin_sheet.find_child("AdminTabs", true, false)
+	if row != null:
+		for b: Node in row.get_children():
+			(b as Button).button_pressed = String(b.name) == "AdminTabButton_" + key
+			(b as Button).theme_type_variation = &"PrimaryButton" if (b as Button).button_pressed else &""
 
 
 func _admin_grid(grid_name: String, style: StringName, specs: Array) -> void:
@@ -379,6 +479,12 @@ func _build_sheet() -> void:
 		close()
 		Tutorial.start_from_options())
 	box.add_child(tutorial_button)
+	# 14.9.0 (PG1, wlasciciel 13.12): podrecznik gracza na caly ekran.
+	var handbook_button := Button.new()
+	handbook_button.name = "Handbook"
+	handbook_button.text = tr("OPTIONS_HANDBOOK")
+	handbook_button.pressed.connect(open_handbook)
+	box.add_child(handbook_button)
 	# 13.7.0: suwak czy klik - osobno dla kazdego rodzaju akcji.
 	var buttons_button := Button.new()
 	buttons_button.name = "ButtonModes"
@@ -393,6 +499,9 @@ func _build_sheet() -> void:
 		Game.cycle_egg_mode()
 		_refresh_values())
 	box.add_child(_egg_button)
+	# 14.9.0 (JZ2, wlasciciel 13.12): tryb "pojedynczo" usuniety (0 ferm go
+	# uzywalo) - zawsze jedno dotkniecie zbiera jajka w poblizu.
+	_egg_button.visible = false
 	# 13.7.0: tempo gry dla CALEJ gry - tylko ferma admina.
 	_tempo_button = Button.new()
 	_tempo_button.name = "Tempo"
@@ -411,7 +520,7 @@ func _build_sheet() -> void:
 	box.add_child(_publish_button)
 	# 14.1.1 (wlasciciel 1.12): zatrzymanie, blokada logowania i wylaczenie
 	# gry - dzialaja OD RAZU na wszystkie fermy (z potwierdzeniem).
-	for what: String in ["pauza", "blokada", "wylaczenie"]:
+	for what: String in ["pauza", "blokada", "wylaczenie", "wejscie"]:
 		var global := Button.new()
 		global.name = "Global_" + what
 		global.theme_type_variation = &"SellButton"
@@ -686,6 +795,75 @@ func _refresh_hours() -> void:
 			(row.get_node(name) as Button).disabled = not fixed
 
 
+const HANDBOOK_PATH := "res://PODRECZNIK_GRACZA.txt"
+const HANDBOOK_FONT := "res://assets/fonts/DejaVuSansMono.ttf"
+
+
+## 14.9.0 (PG1): tekst podrecznika (PODRECZNIK_GRACZA.txt, generowany przez
+## tools/gen_podrecznik.py, eksportowany przez include_filter).
+static func handbook_text() -> String:
+	var f := FileAccess.open(HANDBOOK_PATH, FileAccess.READ)
+	if f == null:
+		return ""
+	return f.get_as_text()
+
+
+## 14.9.0 (PG1): podrecznik gracza na caly ekran - przewijany, X / Zamknij.
+func open_handbook() -> void:
+	if _handbook_sheet == null:
+		_build_handbook_sheet()
+	# Okno Opcji (i jego X) chowa sie pod spodem - wraca po Zamknij.
+	_sheet.hide()
+	_handbook_sheet.show()
+
+
+func _build_handbook_sheet() -> void:
+	_handbook_sheet = PanelContainer.new()
+	_handbook_sheet.name = "HandbookSheet"
+	_handbook_sheet.theme_type_variation = &"SheetPanel"
+	_handbook_sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_handbook_sheet.offset_left = 16
+	_handbook_sheet.offset_right = -16
+	_handbook_sheet.offset_top = 16
+	_handbook_sheet.offset_bottom = -16
+	add_child(_handbook_sheet)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 16)
+	_handbook_sheet.add_child(box)
+	var title := Label.new()
+	title.theme_type_variation = &"TitleLabel"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = tr("HANDBOOK_TITLE")
+	box.add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.name = "HandbookScroll"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	box.add_child(scroll)
+	var text := Label.new()
+	text.name = "Text"
+	text.text = handbook_text()
+	if text.text.is_empty():
+		text.text = tr("HANDBOOK_MISSING")
+	var font := load(HANDBOOK_FONT) as Font
+	if font != null:
+		text.add_theme_font_override("font", font)
+	# 78 znakow w wierszu musi sie zmiescic na szerokosc ekranu.
+	text.add_theme_font_size_override("font_size", 18)
+	text.add_theme_constant_override("line_spacing", 6)
+	text.add_theme_color_override("font_color", Color(0.16, 0.12, 0.08))
+	scroll.add_child(text)
+	var back := Button.new()
+	back.name = "Close"
+	back.theme_type_variation = &"PrimaryButton"
+	back.text = tr("OPTIONS_CLOSE")
+	back.pressed.connect(func() -> void:
+		_handbook_sheet.hide()
+		_sheet.show())
+	box.add_child(back)
+	_handbook_sheet.hide()
+
+
 func open_hours() -> void:
 	if _hours_sheet == null:
 		_build_hours_sheet()
@@ -936,6 +1114,8 @@ func close() -> void:
 		_new_farm_sheet.hide()
 	if _hours_sheet != null:
 		_hours_sheet.hide()
+	if _handbook_sheet != null:
+		_handbook_sheet.hide()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
