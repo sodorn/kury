@@ -117,6 +117,8 @@ OPISY = {
     "magic.hatch_seconds": ("s NATURY", "14.8.0 (SW1): jak dlugo tajemnicze jajo z paczki swiatecznej "
                             "siedzi w inkubatorze (czas.json swieta.wyklucie, grupa inkubacja).",
                             "Simulation._advance_magic"),
+    "paruvex.stand_seconds": ("s", "14.9.0 (PV4): ile sekund auto Paruvexu stoi na wybiegu i laduje zwloki "
+                              "po jednej (5 min).", "Game._paruvex_loading_tick"),
     "fire.burn_seconds": ("s NATURY", "14.7.0 (PZ1): jak dlugo plonie budynek, zanim splonie calkiem "
                           "(czas.json pozar.plonie, grupa tempa budowy).", "Simulation._advance_fire"),
     "fire.truck_min": ("s NATURY", "14.7.0 (PZ1): najkrotszy dojazd strazy po telefonie 998 "
@@ -170,6 +172,14 @@ OPISY = {
     "disease.exp_double_hens": ("ptakow", "Co tyle ptakow ponad prog szansa i tempo zarazy sie "
                                 "podwajaja (15 -> 100 ptakow ok. 100x czesciej niz 20).",
                                 "FarmState.disease_size_factor"),
+    "disease.spread_rand_min": ("s NATURY", "14.9.0 (ZR1): w ognisku kolejna kura zaraza sie najwczesniej "
+                                "po tylu sekundach (czas.json choroba.zarazanie_min, 30 min zegara).",
+                                "Simulation._spread_outbreak"),
+    "disease.spread_rand_max": ("s NATURY", "14.9.0 (ZR1): najpozniej po tylu (choroba.zarazanie_max, 2 h zegara). "
+                                "Losowo z przedzialu; wielkosc stada i mutacja nie przyspieszaja.",
+                                "Simulation._spread_outbreak"),
+    "disease.mutation_chance": ("0-1", "14.9.0 (ZR1): szansa, ze gdy rasa ogniska wymrze, zaraza przeskoczy "
+                                "na inna rase (inaczej ognisko sie konczy).", "Simulation._advance_disease"),
     "disease.spread_min_seconds": ("s", "Najszybsze roznoszenie: zaraza nie przechodzi czesciej niz "
                                    "co tyle sekund.", "Simulation._spread_outbreak"),
     "disease.mutation_speedup": ("x", "Po kazdym przeskoku na inna rase (mutacji) zaraza roznosi sie "

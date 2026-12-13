@@ -952,7 +952,9 @@ func _on_paruvex_arrived() -> void:
 	var tween := create_tween()
 	tween.tween_property(van, "position", stop, Game.PARUVEX_DRIVE_SECONDS * 0.8) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(Game.PARUVEX_DRIVE_SECONDS * 0.2 + 0.8)
+	# 14.9.0 (PV4): stoi i laduje (Game.paruvex_stand_seconds, 5 min).
+	tween.tween_interval(maxf(Game.PARUVEX_DRIVE_SECONDS * 0.2 + 0.8,
+			Game.paruvex_stand_seconds() - Game.PARUVEX_DRIVE_SECONDS * 0.8))
 	tween.tween_property(van, "position", Vector2(_run.end.x + 400.0, y), 1.6) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(van.queue_free)

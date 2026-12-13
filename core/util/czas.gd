@@ -38,6 +38,9 @@ static var pauses: Array = []
 static var paused_flag := false
 static var blocked := false
 static var shut_down := false
+## 14.9.0 (AD2, wlasciciel 11.12): blokada wejscia BEZ zatrzymania czasu -
+## gracze widza ekran przerwy, ale czas gry leci dalej (krotkie prace).
+static var entry_blocked := false
 
 
 static func normalize_pauses(raw: Variant) -> Array:
@@ -343,6 +346,7 @@ static func load_cache() -> void:
 				bool((json.data as Dictionary).get("blokada", false)),
 				bool((json.data as Dictionary).get("wylaczona", false)), false)
 		set_switches((json.data as Dictionary).get("przelaczniki", {}), false)
+		entry_blocked = bool((json.data as Dictionary).get("blokada_wejscia", false))
 		var acts: Variant = (json.data as Dictionary).get("akcje", {})
 		global_actions = (acts as Dictionary).duplicate() if acts is Dictionary else {}
 		global_day_night = clampi(int((json.data as Dictionary).get("dzien_noc", -1)), -1, 1)
@@ -355,7 +359,7 @@ static func _save_cache() -> void:
 		return
 	file.store_string(JSON.stringify({"historia": _history, "godziny": hours, "pauzy": pauses, "pauza": paused_flag,
 			"blokada": blocked, "wylaczona": shut_down, "przelaczniki": switches,
-			"akcje": global_actions, "dzien_noc": global_day_night}))
+			"akcje": global_actions, "dzien_noc": global_day_night, "blokada_wejscia": entry_blocked}))
 	file.close()
 
 

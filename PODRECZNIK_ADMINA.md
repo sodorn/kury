@@ -45,6 +45,30 @@ Od 14.7.0 (AD1) jedno nazewnictwo: LOKALNIE „… tutaj”, INNA FERMA
   nadpisać w Opcjach), Sebright w sklepie PO URODZINACH / WSZĘDZIE.
   Przełączniki i akcje działają OD RAZU (bez „Wyślij na wszystkie fermy”).
 
+**Zakładki (14.9.0, AD2).** Panel admina ma trzy zakładki u góry:
+**Lokalnie**, **Inna ferma**, **Globalnie**. W każdej przyciski są
+pogrupowane w kategorie (Akcje, Zdarzenia, Gracz, Dzień i noc; w Globalnie
+najpierw „Prace administracyjne”, potem „Ustawienia gry”, Akcje, Zdarzenia,
+Wiadomości, Dzień i noc, Przełączniki). Nowe przyciski:
+- **Odbuduj po pożarze tutaj** / **Odbuduj po pożarze na fermie…** (OD1) —
+  przywraca spalone i uszkodzone budynki do poziomu sprzed pożaru (gra
+  pamięta najwyższy poziom), gasi ogień i kasuje ruiny. Gracz dostaje
+  okienko „wolontariusze odbudowali”. Gdy nie ma czego odbudować — nic się
+  nie dzieje.
+- **Blokada wejścia (czas leci)** (AD2) — gracze nie wejdą do gry, ale czas
+  na fermach płynie normalnie (bez pauzy). Inaczej niż „Przerwa techniczna
+  (czas stoi)”.
+- Przełącznik „Zbieranie jajek” zniknął (JZ2) — zawsze jedno dotknięcie
+  zbiera jajka w pobliżu.
+
+**Zmiany zasad gry w 14.9.0:** zaraza przechodzi na kolejną kurę co 30 min –
+2 h zegara (losowo, czas.json `choroba.zarazanie_min/max`), po przejściu przez
+rasę mutuje tylko w 1/3 przypadków (balance.json `disease.mutation_chance`);
+Paruvex stoi na wybiegu 5 min (`paruvex.stand_seconds`) i ładuje zwłoki po
+jednej; kod fermy nie jest już wymagany przy każdym wejściu
+(`session.require_code: false`); przypomnienie o koguće najwyżej 5 razy;
+panel psa pokazuje, ile mu zostało życia; w Opcjach gracza „Podręcznik gracza”.
+
 Zasady (od 14.4.0): każda akcja admina działa zawsze — lis wchodzi mimo płotu
 i przerwy po ataku, zaraza przebija szczepienie. Urodziny (14.5.0 / 14.6.0):
 dekoracje i paczka z 35 kurami i kogutem Sebright; ponowne urodziny nie dają

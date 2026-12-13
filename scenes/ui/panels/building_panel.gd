@@ -1422,6 +1422,12 @@ func _add_dog_card(level: int) -> void:
 	_refreshers.append(func() -> void:
 		var mine := Game.state.dog_level == level
 		yours.visible = mine
+		# 14.9.0 (PZ2, wlasciciel 13.12): ile psu zostalo zycia.
+		if mine:
+			yours.text = tr("PANEL_DOG_YOURS")
+			var left := Game.dog_life_left()
+			if left > 0.0:
+				yours.text += " · " + tr("PANEL_DOG_LIFE_LEFT") % NumberFormat.duration(left)
 		stats.text = Game.dog_stats_text(level)
 		var locked := not Game.dog_allowed(level)
 		locked_note.visible = locked

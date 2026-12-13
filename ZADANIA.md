@@ -634,13 +634,13 @@ ZROBIONE 14.8.7 - PS1. [P2] (właściciel 11.12, 11:22) WILCZUR SŁABSZY OD KANG
     Zmiana: owczarek zagryza_proc 75 (było 100), kangal bez zmian (100).
     Plik data/rozbudowy.json, lista „pies”, poziom 4. Do następnego wdrożenia.
 
-PV4. [P3] (właściciel 11.12, 15:28) PARUVEX STOI DŁUŻEJ.
+ZROBIONE 14.9.0 - PV4. [P3] (właściciel 11.12, 15:28) PARUVEX STOI DŁUŻEJ.
     Po przyjeździe auto Paruvexu ma stać na miejscu i ładować padłe kurczaki
     co najmniej 5 min zegara (przy domyślnym tempie), żeby gracz je zauważył
     i nie przegapił; potem odjeżdża. Do ustalenia przy wdrożeniu: czy kury
     znikają od razu, czy stopniowo w trakcie ładowania (np. po jednej).
 
-OD1. [P2] (właściciel 11.12, 15:35) PRZYCISK ADMINA „ODBUDUJ PO POŻARZE”.
+ZROBIONE 14.9.0 - OD1. [P2] (właściciel 11.12, 15:35) PRZYCISK ADMINA „ODBUDUJ PO POŻARZE”.
     Admin odbudowuje budynki po pożarze na fermie - także spalone do zera -
     do poziomu SPRZED pożaru. Przy pożarze zapisywać poprzedni poziom
     budynku (zostaje w pamięci także po spaleniu do poziomu 1). Gracz
@@ -648,7 +648,7 @@ OD1. [P2] (właściciel 11.12, 15:35) PRZYCISK ADMINA „ODBUDUJ PO POŻARZE”.
     wolontariusze. (14.8.7: rozkaz „naprawa” z "odbudowa": true już gasi
     i odbudowuje, ale poziom trzeba podać ręcznie - brak pamięci poziomu.)
 
-AD2. [P2] (właściciel 11.12, 15:35) PORZĄDEK W PANELU ADMINA.
+ZROBIONE 14.9.0 - AD2. [P2] (właściciel 11.12, 15:35) PORZĄDEK W PANELU ADMINA.
     1. Zakładki (taby): LOKALNIE / INNA FERMA / GLOBALNIE.
     2. W każdej zakładce przyciski w kategoriach, od najważniejszych:
        prace administracyjne (przerwa techniczna itd.), eventy, ... -
@@ -659,7 +659,7 @@ AD2. [P2] (właściciel 11.12, 15:35) PORZĄDEK W PANELU ADMINA.
          prace - czas leci dalej). Krótka nazwa do ustalenia, np.
          „Blokada wejścia”.
 
-LG1. [P2] (właściciel 13.12, 19:20) KOD FERMY BEZ WPISYWANIA PO ODŚWIEŻENIU.
+ZROBIONE 14.9.0 - LG1. [P2] (właściciel 13.12, 19:20) KOD FERMY BEZ WPISYWANIA PO ODŚWIEŻENIU.
     Teraz kod fermy trzeba wpisywać przy każdym wejściu, nawet po zwykłym
     przeładowaniu strony. Ma się zapamiętywać w przeglądarce (ciasteczko /
     pamięć strony): kod fermy + PIN pytane tylko na nowym urządzeniu albo
@@ -667,7 +667,7 @@ LG1. [P2] (właściciel 13.12, 19:20) KOD FERMY BEZ WPISYWANIA PO ODŚWIEŻENIU.
     obecne zapamiętywanie nie działa (np. Brave czyści dane). Powiązane
     z BZ1 (konta i bezpieczeństwo).
 
-JZ2. [P2] (kolega właściciela 13.12, 19:23) ZAMRAŻANIE PRZY ZBIERANIU JAJEK.
+ZROBIONE 14.9.0 - JZ2. [P2] (kolega właściciela 13.12, 19:23) ZAMRAŻANIE PRZY ZBIERANIU JAJEK.
     Zgłoszenie: przy domyślnym trybie (zbieranie „ułatwione” - jedno
     dotknięcie zgarnia jajka w promieniu) i dużej liczbie jajek kliknięcie
     zamraża grę (przeglądarka).
@@ -683,13 +683,13 @@ JZ2. [P2] (kolega właściciela 13.12, 19:23) ZAMRAŻANIE PRZY ZBIERANIU JAJEK.
     (właściciel: jeśli nikt nie używa - wyrzucić). Przełącznik admina
     „Zbieranie jajek UŁATWIONE / RĘCZNE” do decyzji przy wdrożeniu.
 
-KG1. [P3] (właściciel 13.12, 19:30) OKIENKO „BRAKUJE KOGUTA” MAX 5 RAZY.
+ZROBIONE 14.9.0 - KG1. [P3] (właściciel 13.12, 19:30) OKIENKO „BRAKUJE KOGUTA” MAX 5 RAZY.
     Okienko „Brakuje koguta” (ALERT_NO_ROOSTER_*) pokazuje się każdemu
     graczowi najwyżej 5 razy w ogóle (licznik w zapisie fermy, nowe pole
     z wartością domyślną 0), potem już nie wyskakuje. Informacja w panelu
     rasy / kurnika (PANEL_NO_ROOSTER) zostaje.
 
-ZR1. [P2] (właściciel 13.12, 19:32) ZARAZA WOLNIEJSZA, RZADSZA MUTACJA.
+ZROBIONE 14.9.0 - ZR1. [P2] (właściciel 13.12, 19:32) ZARAZA WOLNIEJSZA, RZADSZA MUTACJA.
     Problem: kury zarażają się za szybko (praktycznie od razu cała
     populacja rasy) i zaraza za często mutuje na inną rasę.
     Stan dziś (sprawdzone 13.12): kolejne zarażenie co czas.json
@@ -710,7 +710,7 @@ ZR1. [P2] (właściciel 13.12, 19:32) ZARAZA WOLNIEJSZA, RZADSZA MUTACJA.
     przyspiesza zarażania (mutation_speedup 1). Czasy w czas.json
     (np. zarazanie_min / zarazanie_max), balance.json mutation_chance 0.33.
 
-PZ2. [P2] (właściciel 13.12, 19:33) CZY PSY ZDYCHAJĄ NA CZAS - SPRAWDZONE.
+ZROBIONE 14.9.0 - PZ2. [P2] (właściciel 13.12, 19:33) CZY PSY ZDYCHAJĄ NA CZAS - SPRAWDZONE.
     Sprawdzone 13.12 na kopiach fermy 666478: kangal kupiony 9.12, wylosowane
     życie 276,7 mln s natury = ok. 10,4 dnia zegara (kangal: 6-12 d) -
     zgodnie z danymi. Wiek rośnie też w tle (Simulation, grupa pies), ale
@@ -725,14 +725,14 @@ KW1. [P3] (właściciel 13.12, 19:43) KONKURSY PIĘKNOŚCI I WALKI KOGUTÓW.
     (konkurs piękności). Analiza kodu i pełny plan: KONKURSY_WALKI.md
     (13.12) - czeka na odpowiedzi właściciela (pkt 11) i akceptację etapów.
 
-PG1. [P3] (właściciel 13.12, 19:43) PODRĘCZNIK GRACZA W GRZE.
+ZROBIONE 14.9.0 - PG1. [P3] (właściciel 13.12, 19:43) PODRĘCZNIK GRACZA W GRZE.
     W Opcjach przycisk „Podręcznik gracza” - otwiera ładnie sformatowany
     podręcznik na cały ekran, z X do zamknięcia, przewijany, wygodny do
     czytania na telefonie. Treść z aktualnego podręcznika (tools/
     gen_podrecznik.py) - przed wdrożeniem sprawdzić, że opisuje obecną grę
     (pożar, święta, psy, pasza, Paruvex, stworzenia...).
 
-DK1. [P3] (właściciel 13.12, 19:43) AKTUALIZACJA CAŁEJ DOKUMENTACJI.
+ZROBIONE 14.9.0 - DK1. [P3] (właściciel 13.12, 19:43) AKTUALIZACJA CAŁEJ DOKUMENTACJI.
     Dokumentacja techniczna i wszystkie inne dokumenty (PROJECT_STATE,
     PODRECZNIK_ADMINA, podręcznik gracza, opisy w danych, README, POMYSLY)
     zgodne z obecnym stanem gry; wyczyścić nieaktualne fragmenty.

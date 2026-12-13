@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.8.7 * format zapisu w wersji 13 * Godot 4.7.2
+gra w wersji 14.9.0 * format zapisu w wersji 13 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -823,10 +823,16 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: FarmState.disease_size_factor
 
   disease.mutation_speedup
-      = 2.0 [x]
+      = 1.0 [x]
       Po kazdym przeskoku na inna rase (mutacji) zaraza roznosi sie tyle razy
       szybciej; po pierwszym przezywa polowa mniej, po drugim nikt.
       uzycie: Simulation._mutate_outbreak
+
+  disease.mutation_chance
+      = 0.33 [0-1]
+      14.9.0 (ZR1): szansa, ze gdy rasa ogniska wymrze, zaraza przeskoczy na
+      inna rase (inaczej ognisko sie konczy).
+      uzycie: Simulation._advance_disease
 
   disease.roll_seconds
       = 12.5 [s ZEGARA]
@@ -864,6 +870,18 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       sekund.
       uzycie: Simulation._spread_outbreak
 
+  disease.spread_rand_min
+      = 1800.0 [s NATURY]
+      14.9.0 (ZR1): w ognisku kolejna kura zaraza sie najwczesniej po tylu
+      sekundach (czas.json choroba.zarazanie_min, 30 min zegara).
+      uzycie: Simulation._spread_outbreak
+
+  disease.spread_rand_max
+      = 7200.0 [s NATURY]
+      14.9.0 (ZR1): najpozniej po tylu (choroba.zarazanie_max, 2 h zegara).
+      Losowo z przedzialu; wielkosc stada i mutacja nie przyspieszaja.
+      uzycie: Simulation._spread_outbreak
+
   disease.calm_hours_min
       = 24.0 [h ZEGARA]
       Najkrotszy spokoj po wygasnieciu ogniska (kostka nie rzuca).
@@ -892,6 +910,12 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       = 1 [zl]
       Ile Paruvex placi za jedna padla kure.
       uzycie: Game.paruvex_collect
+
+  paruvex.stand_seconds
+      = 300 [s]
+      14.9.0 (PV4): ile sekund auto Paruvexu stoi na wybiegu i laduje zwloki
+      po jednej (5 min).
+      uzycie: Game._paruvex_loading_tick
 ```
 
 ### balance.json -> fox
@@ -1136,7 +1160,7 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
 
 ```
   session.require_code
-      = true [tak/nie]
+      = false [tak/nie]
       true = przy wejsciu do gry trzeba wpisac kod fermy, a stan przychodzi z
       serwera. Dziala tylko przy wlaczonym backendzie.
       uzycie: Game.must_enter_code
@@ -2205,4 +2229,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.8.7.
+Koniec dokumentu - wygenerowano z wersji 14.9.0.

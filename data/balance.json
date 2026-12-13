@@ -65,13 +65,15 @@
     "survive_share_step": 0.1,
     "exp_from_hens": 50,
     "exp_double_hens": 15,
-    "mutation_speedup": 2.0
+    "mutation_speedup": 1.0,
+    "mutation_chance": 0.33
   },
   "paruvex": {
-    "_opis": "14.2.0 (A13): PARUVEX SP. Z O.O. - Janusz odbiera padle kury. Przyjazd po arrive_min..max s ZEGARA przy domyslnym tempie (14.2.6: idzie z tempem; 14.4.0 PV2: 1-5 min; 14.7.0 PV3: 20-60 s) od telefonu, za kazda zabrana kure price_per_corpse zl.",
+    "_opis": "14.2.0 (A13): PARUVEX SP. Z O.O. - Janusz odbiera padle kury. Przyjazd po arrive_min..max s ZEGARA przy domyslnym tempie (14.2.6: idzie z tempem; 14.4.0 PV2: 1-5 min; 14.7.0 PV3: 20-60 s) od telefonu, za kazda zabrana kure price_per_corpse zl. 14.9.0 (PV4): auto stoi na wybiegu stand_seconds s (5 min) i laduje zwloki po jednej.",
     "arrive_min": 20,
     "arrive_max": 60,
-    "price_per_corpse": 1
+    "price_per_corpse": 1,
+    "stand_seconds": 300
   },
   "fox": {
     "_opis": "LIS. Co czas.json lis.losowanie_co (czas natury, tempo grupy 'lis') kostka z szansa chance - tak samo w grze i w tle. Akcja na zywo w zwyklym tempie: lis czai sie lurk_min..lurk_max s w krzakach, podchodzi pod plot (block_chance plotu), zabija kill_share_min..max procent stada co kill_interval_min..max s; massacre_chance - rzez calego stada (tylko bez psa). Wygoniony z krzakow wraca po czas.json lis.powrot_z_krzakow. NOC (13.8.0): najwyzej raz na noc, kostka k6 (night_chance 1/6). Pies spi, plot nie dziala - chroni kurnik: night_coop_block_per_level na poziom (1..9 = 10..90%), najwyzej night_coop_block_max (98% na 10. poziomie). Lis w kurniku zabija 30-100% kur: z szansa night_kill_edge_chance rowno 30%, z taka sama 100%, inaczej Gauss night_kill_mean / night_kill_sd. unguarded_visit_factor (13.8.0): ferma bez psa i bez plotu - wizyta lisa tyle razy dluzsza. min_roll_real_seconds / min_comeback_real_seconds (13.8.2; 14.2.6: sekundy zegara przy DOMYSLNYM tempie, zmiana tempa je przesuwa): czasy lisa ida z tempem gry, ale kostka nie czesciej niz co tyle sekund ZEGARA, a wyploszony lis nie wraca szybciej niz po tyle (do 3 x tyle) - przy tempie 48 prawie nic nie zmieniaja, przy 384 tak. max_comebacks (13.8.2): wygoniony z krzakow lis wraca na pewno najwyzej tyle razy z rzedu; przegnany przez owczarka nie wraca na pewno (czeka na kostke).",
@@ -131,8 +133,8 @@
     }
   },
   "session": {
-    "_opis": "require_code: czy ekran powitalny ma wymagac wpisania kodu fermy zamiast pozwalac kliknac 'Graj dalej'. require_code_after_minutes: 0 znaczy ZAWSZE, a liczba wieksza od zera — dopiero gdy od ostatniego zapisu minelo tyle minut realnych. Wlasciciel chce na razie 'zawsze': kazde wejscie ma pobierac caly stan z serwera, zeby bylo pewne, ze wczytywanie dziala i zeby dalo sie przeskakiwac miedzy fermami bez czyszczenia ciasteczek. Gracz, ktory nie ma jeszcze zadnej fermy, nie jest o nic pytany — nie ma czego wczytywac.",
-    "require_code": true,
+    "_opis": "require_code: czy ekran powitalny ma wymagac wpisania kodu fermy zamiast pozwalac kliknac 'Graj dalej'. require_code_after_minutes: 0 znaczy ZAWSZE, a liczba wieksza od zera — dopiero gdy od ostatniego zapisu minelo tyle minut realnych. Wlasciciel chce na razie 'zawsze': kazde wejscie ma pobierac caly stan z serwera, zeby bylo pewne, ze wczytywanie dziala i zeby dalo sie przeskakiwac miedzy fermami bez czyszczenia ciasteczek. Gracz, ktory nie ma jeszcze zadnej fermy, nie jest o nic pytany — nie ma czego wczytywac. 14.9.0 (LG1, wlasciciel 13.12): WYLACZONE - kod i PIN tylko na nowym urzadzeniu albo po wyczyszczeniu danych przegladarki; inna ferme wczytuje sie z Opcji.",
+    "require_code": false,
     "require_code_after_minutes": 0.0
   }
 }
