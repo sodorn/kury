@@ -716,8 +716,26 @@ PZ2. [P2] (właściciel 13.12, 19:33) CZY PSY ZDYCHAJĄ NA CZAS - SPRAWDZONE.
     zgodnie z danymi. Wiek rośnie też w tle (Simulation, grupa pies), ale
     zapis tej fermy stoi od 11.12 15:30 (ferma nieotwierana) - wiek dogoni
     przy wejściu. Przy obecnym tempie kangal padnie ok. 19-20.12 (licząc
-    czas od kupna). Do ewentualnego wdrożenia: pokazać w panelu psa „wiek /
+    czas od kupna). ZAAKCEPTOWANE 13.12, 19:43 (P2): pokazać w panelu psa „wiek /
     zostało ok. X dni”, żeby było widać.
+
+KW1. [P3] (właściciel 13.12, 19:43) KONKURSY PIĘKNOŚCI I WALKI KOGUTÓW.
+    End-game / multiplayer: cechy ptaków (siła, uroda, odporność 1-10),
+    dziedziczenie, selekcja, wiek ptaków, eventy sobota (walki) / niedziela
+    (konkurs piękności). Analiza kodu i pełny plan: KONKURSY_WALKI.md
+    (13.12) - czeka na odpowiedzi właściciela (pkt 11) i akceptację etapów.
+
+PG1. [P3] (właściciel 13.12, 19:43) PODRĘCZNIK GRACZA W GRZE.
+    W Opcjach przycisk „Podręcznik gracza” - otwiera ładnie sformatowany
+    podręcznik na cały ekran, z X do zamknięcia, przewijany, wygodny do
+    czytania na telefonie. Treść z aktualnego podręcznika (tools/
+    gen_podrecznik.py) - przed wdrożeniem sprawdzić, że opisuje obecną grę
+    (pożar, święta, psy, pasza, Paruvex, stworzenia...).
+
+DK1. [P3] (właściciel 13.12, 19:43) AKTUALIZACJA CAŁEJ DOKUMENTACJI.
+    Dokumentacja techniczna i wszystkie inne dokumenty (PROJECT_STATE,
+    PODRECZNIK_ADMINA, podręcznik gracza, opisy w danych, README, POMYSLY)
+    zgodne z obecnym stanem gry; wyczyścić nieaktualne fragmenty.
 
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
