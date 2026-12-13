@@ -1,8 +1,34 @@
 # KONKURSY I WALKI — plan end-game / multiplayer (KW1)
 
-Status: PLAN do akceptacji właściciela (pomysł 13.12.2026, 19:43). Nic z tego
+Status: PLAN - odpowiedzi właściciela z 13.12, 20:01 wpisane niżej
+(sekcja 0 - one WYGRYWAJĄ z resztą planu tam, gdzie się różnią). Nic z tego
 nie jest jeszcze w grze. Proponowana wersja: **15.x** (duża zmiana mechaniki
 stada i zapisu — MAJOR/MINOR do uzgodnienia z właścicielem).
+
+## 0. Decyzje właściciela (13.12, 20:01)
+
+1. Trzecia cecha: **odporność na zarazę** (mniejsza szansa zarażenia).
+2. Życie ptaków: **21-30 dni zegara, kury i koguty tak samo** (biologicznie
+   kury i koguty żyją podobnie - podział na płeć skreślony).
+3. Rozmnażanie: gracz **sam wybiera parę rozpłodową** w rasie - 1 kogut
+   i 1 kura. Tylko jaja tej kury od tej pary są zapłodnione i tylko takie
+   można włożyć do inkubatora. Bez wybranej pary - jaja niezapłodnione.
+   Gra rozróżnia osobniki i ich jaja. Brak automatu „najlepsza para”.
+4. Konkurs piękności - **niedziela 10:00-20:00** (w tych godzinach można
+   zgłosić ptaka). Przy zgłoszeniu przyjeżdża furgonetka - **niebieski
+   polski Żuk** - ptak dumnie kroczy i wsiada, auto odjeżdża; ptaka nie ma
+   na fermie do wyników. 20:00 - wyniki spośród wszystkich zgłoszonych.
+   - Ptak bez nagrody wraca Żukiem, wysiada, maszeruje wokół wybiegu
+     i wraca do kurnika.
+   - Zwycięzca wysiada i staje na środku wybiegu: stroszy ogon, rozkłada
+     skrzydła, złoty medal na szyi, krąg złotego światła; przy wysiadaniu
+     z kurnika strzelają fajerwerki (rozbłyski w powietrzu) - do północy
+     (4 h). Ptak zostaje na środku przez 3 dni zegara, w tym czasie
+     odporny na zarazę i lisa.
+   - 2. miejsce - tak samo ze srebrnym medalem, 3. - z brązowym.
+5. Nagrody: **60 000 zł** złoto, **10 000 zł** srebro, **3 000 zł** brąz.
+   Udział **płatny: 1000 zł** (wpisowe).
+Walki kogutów - później (osobne wydanie).
 
 ## 1. Cel
 
