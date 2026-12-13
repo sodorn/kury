@@ -683,6 +683,12 @@ JZ2. [P2] (kolega właściciela 13.12, 19:23) ZAMRAŻANIE PRZY ZBIERANIU JAJEK.
     (właściciel: jeśli nikt nie używa - wyrzucić). Przełącznik admina
     „Zbieranie jajek UŁATWIONE / RĘCZNE” do decyzji przy wdrożeniu.
 
+KG1. [P3] (właściciel 13.12, 19:30) OKIENKO „BRAKUJE KOGUTA” MAX 5 RAZY.
+    Okienko „Brakuje koguta” (ALERT_NO_ROOSTER_*) pokazuje się każdemu
+    graczowi najwyżej 5 razy w ogóle (licznik w zapisie fermy, nowe pole
+    z wartością domyślną 0), potem już nie wyskakuje. Informacja w panelu
+    rasy / kurnika (PANEL_NO_ROOSTER) zostaje.
+
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
