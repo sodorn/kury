@@ -659,6 +659,14 @@ AD2. [P2] (właściciel 11.12, 15:35) PORZĄDEK W PANELU ADMINA.
          prace - czas leci dalej). Krótka nazwa do ustalenia, np.
          „Blokada wejścia”.
 
+LG1. [P2] (właściciel 13.12, 19:20) KOD FERMY BEZ WPISYWANIA PO ODŚWIEŻENIU.
+    Teraz kod fermy trzeba wpisywać przy każdym wejściu, nawet po zwykłym
+    przeładowaniu strony. Ma się zapamiętywać w przeglądarce (ciasteczko /
+    pamięć strony): kod fermy + PIN pytane tylko na nowym urządzeniu albo
+    po wyczyszczeniu danych przeglądania. Sprawdzić przy okazji, czemu
+    obecne zapamiętywanie nie działa (np. Brave czyści dane). Powiązane
+    z BZ1 (konta i bezpieczeństwo).
+
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
