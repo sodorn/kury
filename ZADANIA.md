@@ -705,10 +705,19 @@ ZR1. [P2] (właściciel 13.12, 19:32) ZARAZA WOLNIEJSZA, RZADSZA MUTACJA.
     2. Mutacja na inną rasę tylko z szansą 1/3 (gdy rasa ogniska wymrze
        albo wyzdrowieje); inaczej ognisko się kończy (spokój jak teraz).
     3. Zarażają się tylko niezaszczepione (jak teraz).
-    Propozycja do akceptacji przy wdrożeniu: wielkość stada dalej podnosi
+    ZAAKCEPTOWANE 13.12, 19:33: wielkość stada dalej podnosi
     szansę WYBUCHU zarazy, ale już nie tempo zarażania; mutacja nie
     przyspiesza zarażania (mutation_speedup 1). Czasy w czas.json
     (np. zarazanie_min / zarazanie_max), balance.json mutation_chance 0.33.
+
+PZ2. [P2] (właściciel 13.12, 19:33) CZY PSY ZDYCHAJĄ NA CZAS - SPRAWDZONE.
+    Sprawdzone 13.12 na kopiach fermy 666478: kangal kupiony 9.12, wylosowane
+    życie 276,7 mln s natury = ok. 10,4 dnia zegara (kangal: 6-12 d) -
+    zgodnie z danymi. Wiek rośnie też w tle (Simulation, grupa pies), ale
+    zapis tej fermy stoi od 11.12 15:30 (ferma nieotwierana) - wiek dogoni
+    przy wejściu. Przy obecnym tempie kangal padnie ok. 19-20.12 (licząc
+    czas od kupna). Do ewentualnego wdrożenia: pokazać w panelu psa „wiek /
+    zostało ok. X dni”, żeby było widać.
 
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
