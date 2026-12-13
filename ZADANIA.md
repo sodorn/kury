@@ -689,6 +689,27 @@ KG1. [P3] (właściciel 13.12, 19:30) OKIENKO „BRAKUJE KOGUTA” MAX 5 RAZY.
     z wartością domyślną 0), potem już nie wyskakuje. Informacja w panelu
     rasy / kurnika (PANEL_NO_ROOSTER) zostaje.
 
+ZR1. [P2] (właściciel 13.12, 19:32) ZARAZA WOLNIEJSZA, RZADSZA MUTACJA.
+    Problem: kury zarażają się za szybko (praktycznie od razu cała
+    populacja rasy) i zaraza za często mutuje na inną rasę.
+    Stan dziś (sprawdzone 13.12): kolejne zarażenie co czas.json
+    choroba.zarazanie_co (48 min natury), ale dzielone przez współczynnik
+    wielkości stada (rośnie wykładniczo powyżej 50 ptaków) i przez
+    mutation_speedup^etap (x2 na każdą mutację), z dolnym limitem 48 s
+    natury - w dużych stadach zarażenia lecą co kilkadziesiąt sekund.
+    Mutacja: zawsze, gdy rasa ogniska wymrze (Simulation._mutate_outbreak).
+    Zmiana (właściciel):
+    1. Kolejne zarażenie: jedna kura, następna po 30-120 min zegara
+       (losowo, przy domyślnym tempie, grupa choroba), potem następna itd.
+       - nigdy cała populacja naraz.
+    2. Mutacja na inną rasę tylko z szansą 1/3 (gdy rasa ogniska wymrze
+       albo wyzdrowieje); inaczej ognisko się kończy (spokój jak teraz).
+    3. Zarażają się tylko niezaszczepione (jak teraz).
+    Propozycja do akceptacji przy wdrożeniu: wielkość stada dalej podnosi
+    szansę WYBUCHU zarazy, ale już nie tempo zarażania; mutacja nie
+    przyspiesza zarażania (mutation_speedup 1). Czasy w czas.json
+    (np. zarazanie_min / zarazanie_max), balance.json mutation_chance 0.33.
+
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
