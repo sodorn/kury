@@ -172,7 +172,7 @@
     "rooster_sprite": "res://assets/sprites/animals/sebright_kogut_miniaturka.svg",
     "photo": "res://assets/photos/sebright.jpg",
     "portrait": "res://assets/portraits/sebright_kura_portret.webp",
-    "egg_value": 20,
+    "egg_value": 8,
     "price": 150,
     "sell_price": 105,
     "egg_tint": "#F4ECDC",

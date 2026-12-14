@@ -2646,6 +2646,10 @@ func _test_night() -> void:
 	# 14.8.4: sebright (z urodzin) stoi na koncu listy, ale wymaga kurnika 2 -
 	# porownanie z rasami o NIZSZYM poziomie kurnika, nie z kolejnoscia listy.
 	for b: Dictionary in GameData.breeds():
+		# 15.0.2 (wlasciciel 14.12): jajo sebright ma cene rynkowa (8 zl), a ta
+		# kurka znosi malo - zarabia mniej z jaj niz tansze rasy. Swiadomy wyjatek.
+		if String(b["id"]) == "sebright":
+			continue
 		var zarobek := float(b["egg_value"]) / float(b["egg_seconds"])
 		var poprzedni := 0.0
 		for o: Dictionary in GameData.breeds():
@@ -5611,7 +5615,9 @@ func _test_kw1_birds() -> void:
 
 ## 15.0.0: CO NOWEGO - tresc, nowa ferma bez okienka, zapis.
 func _test_news() -> void:
-	_check(NewsPanel.news_version() == GameData.VERSION, "CO NOWEGO: wersja tekstu = wersja gry")
+	# Wersja okienka zmienia sie tylko przy nowym tekscie (inaczej gracze
+	# zobaczyliby to samo drugi raz) - nie musi byc rowna wersji gry.
+	_check(not NewsPanel.news_version().is_empty(), "CO NOWEGO: tekst ma wersje")
 	_check(NewsPanel.news_text().contains("PARA ROZPŁODOWA") and NewsPanel.news_text().contains("STAROŚĆ"),
 			"CO NOWEGO: opisuje pary i starosc")
 	var stary := Game.state
@@ -5621,6 +5627,6 @@ func _test_news() -> void:
 	_check(NewsPanel.should_show(), "CO NOWEGO: stara ferma dostaje okienko")
 	var back: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
 	_check(back.news_seen == "", "CO NOWEGO: news_seen w zapisie")
-	_check(FileAccess.get_file_as_string("res://PODRECZNIK_GRACZA.txt").contains("CO NOWEGO W WERSJI " + GameData.VERSION),
+	_check(FileAccess.get_file_as_string("res://PODRECZNIK_GRACZA.txt").contains("CO NOWEGO W WERSJI " + NewsPanel.news_version()),
 			"CO NOWEGO: rozdzial w podreczniku gracza")
 	Game.state = stary
