@@ -2218,6 +2218,8 @@ func new_game() -> void:
 	state = FarmState.from_start_config(GameData.balance().get("start", {}))
 	# 13.8.0 (B3): nowa ferma - samouczek pokaze sie sam.
 	state.tutorial_seen = false
+	# 15.0.0: nowa ferma nie dostaje okienka CO NOWEGO (zasady zna z samouczka).
+	state.news_seen = NewsPanel.news_version()
 	apply_day_hours()
 	_owned_code = Cloud.player_id
 	Events.resources_changed.emit()

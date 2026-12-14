@@ -6,6 +6,11 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **15.0.1** (14.12.2026): okienko CO NOWEGO po wejściu do gry
+  (data/nowosci.json, scenes/ui/panels/news_panel.gd) - raz na fermę
+  (`news_seen`), zamyka się tylko X-em, potem cały tekst w dzienniku; ten
+  sam tekst jako pierwszy rozdział podręcznika gracza. Nowa wersja okienka =
+  zmiana "version" w nowosci.json.
 - Wersja **15.0.0** (14.12.2026, zapis v14): cechy ptaków (siła, uroda,
   odporność 1-10), numery, wiek i życie 21-30 dni zegara (grupa tempa
   „starzenie”, śmierć ze starości = zwłoki „old”), para rozpłodowa wybierana

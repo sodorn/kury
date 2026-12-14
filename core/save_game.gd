@@ -57,6 +57,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"transfers_done": state.transfers_done,
 		"curse_day": state.curse_day,
 		"tutorial_seen": state.tutorial_seen,
+		"news_seen": state.news_seen,
 		"day_start_hour": state.day_start_hour,
 		"day_end_hour": state.day_end_hour,
 		"played_real": state.played_real,
@@ -165,6 +166,7 @@ static func from_dict(data: Dictionary) -> Dictionary:
 			state.transfers_done.append(str(id))
 	state.curse_day = int(data.get("curse_day", -1))
 	state.tutorial_seen = bool(data.get("tutorial_seen", true))
+	state.news_seen = String(data.get("news_seen", ""))
 	state.day_start_hour = clampi(int(data.get("day_start_hour", 7)), 0, 12)
 	state.day_end_hour = clampi(int(data.get("day_end_hour", 20)), 13, 24)
 	if state.founded_day < 0:

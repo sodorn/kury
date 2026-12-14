@@ -192,6 +192,13 @@ para("Gra dziala w przegladarce: https://sodorn.github.io/kury/")
 para("Plik generowany automatycznie przez tools/gen_podrecznik.py - nie poprawiaj go recznie, bo kolejne uruchomienie skryptu nadpisze zmiany.")
 raw("")
 
+# 15.0.0 (wlasciciel 14.12): ten sam tekst co okienko CO NOWEGO w grze.
+_news = json.loads((ROOT / "data" / "nowosci.json").read_text(encoding="utf-8"))
+title("CO NOWEGO W WERSJI %s" % _news["version"])
+para(_news["title"])
+for _p in _news["body"]:
+    para(_p)
+
 title("1. O CO CHODZI W TEJ GRZE")
 para("""
 Prowadzisz hodowle kur. Kury znosza jaja na sprzedaz. Wybrana PARA

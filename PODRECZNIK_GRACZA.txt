@@ -9,12 +9,62 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.0.0
+  PODRECZNIK GRACZA *** gra w wersji 15.0.1
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
   Plik generowany automatycznie przez tools/gen_podrecznik.py - nie poprawiaj
   go recznie, bo kolejne uruchomienie skryptu nadpisze zmiany.
+
+==============================================================================
+ CO NOWEGO W WERSJI 15.0.1
+==============================================================================
+
+  Wielka zmiana w hodowli - przeczytaj!
+
+  KAŻDY PTAK JEST INNY. Każda kura i każdy kogut ma teraz swój numer i trzy
+  cechy: SIŁĘ, URODĘ i ODPORNOŚĆ, od 1 do 10. Kupione ptaki mają cechy od 1 do
+  3. Twoje obecne ptaki dostały losowe cechy od 1 do 3.
+
+  STADO. W panelu KURNIKA jest nowy przycisk STADO. Widzisz w nim każdego
+  ptaka: cechy, ile mu zostało życia i czy jest chory. Możesz sortować po
+  urodzie, sile, odporności i wieku, a strzałkami < > zmieniasz rasę.
+
+  PARA ROZPŁODOWA - NAJWAŻNIEJSZE. Pisklęta są teraz TYLKO z pary, którą
+  wybierasz sam: JEDEN kogut i JEDNA kura tej samej rasy. Jedna para na rasę.
+  Wybierasz ją w STADZIE przyciskiem PARA na karcie koguta i na karcie kury.
+  Bez pary NIE BĘDZIE piskląt tej rasy. Twoja ferma nie ma jeszcze par -
+  wybierz je od razu!
+
+  JAJA ZAPŁODNIONE. Tylko kura z pary znosi jaja zapłodnione - na wybiegu mają
+  ZŁOTĄ GWIAZDKĘ. Zbierasz je palcem jak zwykłe. Tylko je da się włożyć do
+  inkubatora i nie da się ich sprzedać. Z jednego takiego jaja wykluwa się
+  jedno pisklę, więc inkubator mieści 3 razy więcej piskląt niż dawniej.
+
+  POZOSTAŁE KURY. Wszystkie inne kury znoszą jaja na sprzedaż - także wtedy,
+  gdy na fermie nie ma koguta ich rasy.
+
+  DZIEDZICZENIE. Pisklę dostaje cechy po rodzicach: mniej więcej ich średnią,
+  czasem o 1 lepiej, czasem o 1 gorzej. Im lepsza para, tym lepsze pisklęta.
+  Wymieniaj parę na coraz lepsze ptaki - tak wyhodujesz najpiękniejsze i
+  najsilniejsze kury. Najwyższe poziomy (8-10) rosną najtrudniej.
+
+  ODPORNOŚĆ. Kura z wysoką odpornością często nie łapie zarazy - i potem już
+  jej nie złapie.
+
+  STAROŚĆ. Dorosła kura i kogut żyją od 21 do 30 dni. Potem padają ze starości
+  i zostawiają zwłoki na wybiegu. Stado trzeba odnawiać pisklętami. Gdy ktoś z
+  pary odejdzie, wybierz nową parę.
+
+  ULUBIONE I SPRZEDAŻ. Serduszkiem na karcie oznaczasz ulubione ptaki.
+  Sprzedaż w sklepie bierze teraz zawsze NAJSŁABSZEGO ptaka i pomija ulubione
+  oraz parę. Konkretnego ptaka sprzedasz na jego karcie w STADZIE.
+
+  PO CO TO WSZYSTKO. Siła i uroda przydadzą się wkrótce w KONKURSACH:
+  najładniejsze kury i koguty będą wygrywać nagrody. Już teraz warto wybrać
+  dobrą parę.
+
+  Wszystko to znajdziesz też w DZIENNIKU GRY i w PODRĘCZNIKU GRACZA (Opcje).
 
 ==============================================================================
  1. O CO CHODZI W TEJ GRZE
