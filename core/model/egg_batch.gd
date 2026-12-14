@@ -7,6 +7,8 @@ var breed_id: String = ""
 var count: int = 1
 ## Sekundy w inkubatorze.
 var elapsed: float = 0.0
+## 15.0.0 (KW1): cechy pisklęcia z zaplodnionego jajka (1 jajo = 1 piskle).
+var traits: Array = []
 
 
 static func create(breed_id: String, count: int = 1, elapsed: float = 0.0) -> EggBatch:

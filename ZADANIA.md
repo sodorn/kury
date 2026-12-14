@@ -719,11 +719,16 @@ ZROBIONE 14.9.0 - PZ2. [P2] (właściciel 13.12, 19:33) CZY PSY ZDYCHAJĄ NA CZA
     czas od kupna). ZAAKCEPTOWANE 13.12, 19:43 (P2): pokazać w panelu psa „wiek /
     zostało ok. X dni”, żeby było widać.
 
-KW1. [P3] (właściciel 13.12, 19:43) KONKURSY PIĘKNOŚCI I WALKI KOGUTÓW.
+KW1. [P2] (właściciel 13.12, 19:43) KONKURSY PIĘKNOŚCI I WALKI KOGUTÓW.
     End-game / multiplayer: cechy ptaków (siła, uroda, odporność 1-10),
     dziedziczenie, selekcja, wiek ptaków, eventy sobota (walki) / niedziela
     (konkurs piękności). Analiza kodu i pełny plan: KONKURSY_WALKI.md
-    (13.12) - czeka na odpowiedzi właściciela (pkt 11) i akceptację etapów.
+    (decyzje właściciela w sekcji 0).
+    ZROBIONE 15.0.0 (14.12): etapy 1-4 - cechy, Stado, para rozpłodowa,
+    jaja zapłodnione (1 jajo = 1 pisklę), dziedziczenie, odporność, starość.
+    DALEJ: konkurs piękności (kury środa, koguty niedziela, Żuk, medale,
+    nagrody 60 000 / 10 000 / 3 000 zł, wpisowe 1000 zł) - osobne wydanie;
+    walki kogutów - później.
 
 ZROBIONE 14.9.0 - PG1. [P3] (właściciel 13.12, 19:43) PODRĘCZNIK GRACZA W GRZE.
     W Opcjach przycisk „Podręcznik gracza” - otwiera ładnie sformatowany

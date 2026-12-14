@@ -30,6 +30,7 @@ static func advance(state: FarmState, delta: float, offline: bool = false) -> Di
 		"out_of_feed": false,
 		"died_hunger": 0,
 		"died_disease": 0,
+		"died_old": 0,
 		"got_sick": 0,
 		"fox_took": 0,
 		"fox_arrived": 0,
@@ -126,6 +127,8 @@ static func _step(state: FarmState, step: float, out: Dictionary, loss_budget: i
 	_advance_construction(state, step * float(f["budowy"]), out)
 	# 14.2.6: zycie psa w czasie natury (tempo gry x grupa "pies").
 	_advance_dog(state, step * float(f["pies"]), out)
+	# 15.0.0 (KW1): starzenie sie kur i kogutow (grupa "starzenie").
+	_advance_birds(state, step * float(f.get("starzenie", 1.0)), out)
 	# Jaja starzeja sie niezaleznie od tego, czy stado jeszcze zyje — stad
 	# miejsce PRZED wyjsciem dla pustej farmy nizej.
 	_advance_egg_spoilage(state, step * float(f["psucie"]), out)
@@ -277,7 +280,11 @@ static func _advance_incubator(state: FarmState, step: float) -> int:
 			still_warming.append(batch)
 			continue
 		for i in batch.count:
-			state.chicks.append(Chick.create(batch.breed_id, 0.0, Chick.roll_rooster()))
+			var chick := Chick.create(batch.breed_id, 0.0, Chick.roll_rooster())
+			# 15.0.0: cechy z zaplodnionego jajka (partie sprzed v14 - losowe).
+			if batch.traits.size() >= BirdTraits.COUNT:
+				chick.traits = batch.traits.duplicate()
+			state.chicks.append(chick)
 			hatched += 1
 	state.incubating = still_warming
 	return hatched
@@ -305,8 +312,12 @@ static func _advance_chicks(state: FarmState, step: float) -> int:
 			chick.grown = chick.total_seconds()
 			still_small.append(chick)
 			continue
-		state.chickens.append(Chicken.create_rooster(chick.breed_id) if chick.rooster
-				else Chicken.create(chick.breed_id))
+		var adult := Chicken.create_rooster(chick.breed_id) if chick.rooster \
+				else Chicken.create(chick.breed_id)
+		adult.traits = chick.traits.duplicate()
+		adult.id = state.next_bird_id
+		state.next_bird_id += 1
+		state.chickens.append(adult)
 		grown += 1
 	state.chicks = still_small
 	return grown
@@ -583,6 +594,16 @@ static func _spread_outbreak(state: FarmState, out: Dictionary, budget: int, rea
 				hen = null
 			else:
 				chick = null
+		# Pierwsza chora ogniska (nikt jeszcze nie choruje) - zawsze zachoruje.
+		if hen != null and not state.outbreak_pierce and state.sick_count() > 0 \
+				and randf() < BirdTraits.resist_chance(hen.traits):
+			# 15.0.0 (KW1): odporna kura nie lapie zarazy - i juz nie zlapie
+			# (jak ozdrowiala). Zaraza z klatwy / admina (pierce) przebija.
+			hen.vaccinated = true
+			out["resisted"] = int(out.get("resisted", 0)) + 1
+			state.outbreak_left -= 1
+			state.outbreak_timer += randf_range(rand_min, rand_max) if rand_min > 0.0 else gap
+			continue
 		if hen != null:
 			# Z1: szczepiona kura NIGDY nie choruje (straznik na wszelki wypadek).
 			# 14.2.0: chyba ze zaraza przebija szczepienie (zwloki, klatwa).
@@ -1120,27 +1141,41 @@ static func _lay_eggs(state: FarmState, step: float, out: Dictionary, offline: b
 	var capacity := int(GameData.balance().get("run", {}).get("max_eggs_on_ground", 30))
 	if state.chickens.is_empty():
 		return
-	# Rasy z kogutem zbieramy raz na krok. Pytanie `has_rooster` osobno dla
-	# kazdej kury dawaloby koszt kwadratowy — przy 260 ptakach to odczuwalne.
-	var with_rooster := {}
-	for bird: Chicken in state.chickens:
-		if bird.is_rooster:
-			with_rooster[bird.breed_id] = true
-	if with_rooster.is_empty():
-		return
+	# 15.0.0 (KW1, wlasciciel 13.12): kury znosza takze BEZ koguta (jaja na
+	# sprzedaz). Tylko kura z pary rozplodowej znosi jaja ZAPLODNIONE - z cechami
+	# pisklęcia wylosowanymi od razu (dziedziczenie po kogucie i kurze pary).
+	var pair_cock := {}
+	for breed_id: String in state.breed_pairs.keys():
+		var pair := state.pair_birds(breed_id)
+		if pair.size() == 2:
+			pair_cock[(pair[1] as Chicken).id] = pair[0]
 	for hen: Chicken in state.chickens:
-		if hen.is_rooster or hen.sick or not with_rooster.has(hen.breed_id):
+		if hen.is_rooster or hen.sick:
 			continue
 		var seconds := float(GameData.breed(hen.breed_id).get("egg_seconds", 0.0))
 		if seconds <= 0.0:
 			continue
 		hen.since_last_egg += step
+		var cock: Chicken = pair_cock.get(hen.id, null) if hen.id > 0 else null
 		# Jedna kura moze w dlugim kroku zniesc wiecej niz jedno jajko —
 		# przy odstepie 4 s i kroku 10 s zdarza sie to stale.
 		while hen.since_last_egg >= seconds:
 			hen.since_last_egg -= seconds
+			var night_or_away := offline or bool(out.get("_night", false)) \
+					or state.eggs_on_ground.size() >= capacity
+			if cock != null:
+				var child := BirdTraits.inherit(cock.traits, hen.traits)
+				if night_or_away:
+					if not state.add_fert(hen.breed_id, child):
+						out["fert_lost"] = int(out.get("fert_lost", 0)) + 1
+						continue
+				else:
+					state.eggs_on_ground.append(FarmState.FERT_PREFIX + hen.breed_id)
+					(state.fert_ground.get_or_add(hen.breed_id, []) as Array).append(child)
+				out["fert_laid"] = int(out.get("fert_laid", 0)) + 1
+				continue
 			# 13.0: w nocy kury siedza w kurniku - jajko trafia od razu do magazynu.
-			if offline or bool(out.get("_night", false)) or state.eggs_on_ground.size() >= capacity:
+			if night_or_away:
 				# Pod nieobecnosc gracza i przy zapelnionym wybiegu jajko idzie
 				# prosto do magazynu. Gdy magazyn jest pelny, jajko przepada —
 				# to jest wlasnie hamulec, dzieki ktoremu gra nie przechodzi
@@ -1153,6 +1188,26 @@ static func _lay_eggs(state: FarmState, step: float, out: Dictionary, offline: b
 			else:
 				state.eggs_on_ground.append(hen.breed_id)
 			out["eggs_laid"] = int(out["eggs_laid"]) + 1
+
+
+## 15.0.0 (KW1): dorosle ptaki sie starzeja (czas natury, grupa "starzenie")
+## i po wylosowanym zyciu padaja ze starosci - zwloki na wybiegu
+## (wlasciciel 14.12). Przy okazji nadaje numery nowym ptakom.
+static func _advance_birds(state: FarmState, nat: float, out: Dictionary) -> void:
+	if state.chickens.is_empty():
+		return
+	state.ensure_bird_ids()
+	var index := state.chickens.size() - 1
+	while index >= 0:
+		var bird: Chicken = state.chickens[index]
+		if bird.life <= 0.0:
+			bird.life = BirdTraits.roll_life()
+		if bird.life > 0.0:
+			bird.age += nat
+			if bird.age >= bird.life:
+				_kill_hen(state, index, "old")
+				out["died_old"] = int(out.get("died_old", 0)) + 1
+		index -= 1
 
 
 ## Usuwa kure ze stada i kladzie zwloki na wybiegu.
@@ -1198,10 +1253,9 @@ static func check_unlocks(_state: FarmState) -> Array[String]:
 static func check_bankrupt(state: FarmState) -> bool:
 	if not state.chicks.is_empty() or not state.incubating.is_empty():
 		return false
-	var per_chick := int(GameData.balance().get("incubator", {}).get("eggs_per_chick", 6))
-	for breed_id: String in state.eggs:
-		if int(state.eggs[breed_id]) >= per_chick:
-			return false
+	# 15.0.0 (KW1): do wylegu sa tylko jaja ZAPLODNIONE (magazyn i wybieg).
+	if state.fert_total() > 0 or not state.fert_ground.is_empty():
+		return false
 	var hens := {}
 	var cocks := {}
 	var bird_value := {}

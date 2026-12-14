@@ -184,6 +184,15 @@ func _build_coop() -> void:
 
 	_add_level_row(func() -> int: return Game.state.coop_level, _building_levels("coop"),
 			func() -> String: return _level_name("coop"))
+	# 15.0.0 (KW1): STADO - ptaki z cechami, para rozplodowa, ulubione.
+	var flock := _add_action(true,
+			func() -> bool: return not Game.state.chickens.is_empty(),
+			func() -> String: return tr("PANEL_FLOCK_OPEN"),
+			func() -> void:
+				close()
+				FlockPanel.open_in(get_tree()),
+			func() -> bool: return true)
+	flock.name = "OpenFlock"
 	_add_row("PANEL_HENS", func() -> String: return str(Game.state.laying_hen_count()))
 	_add_row("PANEL_ROOSTERS", func() -> String: return str(Game.state.rooster_count()))
 	# Jaja w inkubatorze i pisklęta rezerwuja miejsca w kurniku, wiec musza byc
@@ -225,9 +234,8 @@ func _build_coop() -> void:
 		_add_dynamic_row(
 				func() -> String: return breed_name if _owned(breed_id) > 0 else "",
 				func() -> String:
-					# Bez koguta rasa stoi bezproduktywnie — widac to od razu
-					# w spisie stada, a nie dopiero po braku jaj w magazynie.
-					if not Game.state.has_rooster(breed_id):
+					# 15.0.0: bez pary rozplodowej nie ma jaj do inkubatora.
+					if Game.state.pair_birds(breed_id).is_empty():
 						return tr("PANEL_FLOCK_LINE_NO_ROOSTER") % _owned(breed_id)
 					return tr("PANEL_FLOCK_LINE") % [
 						_owned(breed_id), NumberFormat.small_money(FarmState.egg_value(breed_id))])
@@ -256,6 +264,8 @@ func _build_storage() -> void:
 			NumberFormat.grouped(Game.state.egg_count()),
 			NumberFormat.grouped(Game.state.egg_capacity())])
 	_add_row("PANEL_EGGS_WORTH", func() -> String: return NumberFormat.money(Game.state.eggs_value()))
+	# 15.0.0 (KW1): zaplodnione jaja (tylko do inkubatora, nie na sprzedaz).
+	_add_row("PANEL_FERT_STORED", func() -> String: return NumberFormat.grouped(Game.state.fert_total()))
 	_add_row("PANEL_FEED_LEFT", func() -> String: return _feed_text())
 	_add_feed_time_rows()
 
@@ -441,13 +451,13 @@ func _build_incubator() -> void:
 						return tr("PANEL_INCUBATE_NO_ROOM") % [
 							breed_name, Game.state.coop_occupied(), Game.state.coop_reserved()]
 					return tr("PANEL_INCUBATE") % [
-						cost, breed_name, int(Game.state.eggs.get(breed_id, 0))],
+						cost, breed_name, Game.state.fert_count(breed_id)],
 				func() -> void: _on_incubate(breed_id),
 				# Wiersz widac, gdy gracz ma kury tej rasy ALBO same jaja. Po
 				# sprzedaniu calego stada jaja zostaja w magazynie i nadal
 				# wolno je wylec — przycisk nie moze wtedy znikac.
-				func() -> bool: return _owned(breed_id) > 0 \
-						or int(Game.state.eggs.get(breed_id, 0)) > 0)
+				func() -> bool: return Game.state.fert_count(breed_id) > 0 \
+						or not Game.state.pair_birds(breed_id).is_empty())
 
 
 	# Padlo pytanie, czy rozbudowa przyspiesza wykluwanie. Nie — i teraz

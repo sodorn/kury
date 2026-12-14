@@ -11,7 +11,7 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "14.9.0"
+const VERSION := "15.0.0"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
@@ -157,6 +157,12 @@ static func apply_czas(bal: Dictionary, breeds_list: Array, cfg: Dictionary) -> 
 	fire["truck_max"] = maxf(float(fire["truck_min"]), _need(pozar, "straz_dojazd_max", "pozar", problems, "budowy"))
 	fire["extinguish_min"] = _need(pozar, "gaszenie_min", "pozar", problems, "budowy")
 	fire["extinguish_max"] = maxf(float(fire["extinguish_min"]), _need(pozar, "gaszenie_max", "pozar", problems, "budowy"))
+	# 15.0.0 (KW1): zycie doroslej kury i koguta - grupa "starzenie".
+	var ptaki: Dictionary = cfg.get("ptaki", {})
+	var birds: Dictionary = bal.get_or_add("birds", {})
+	birds["life_seconds_min"] = _need(ptaki, "zycie_min", "ptaki", problems, "starzenie")
+	birds["life_seconds_max"] = maxf(float(birds["life_seconds_min"]),
+			_need(ptaki, "zycie_max", "ptaki", problems, "starzenie"))
 	return problems
 
 

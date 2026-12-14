@@ -151,6 +151,8 @@ func _fill() -> void:
 		lines.append(tr("REPORT_NO_FEED"))
 	if int(r.get("died_hunger", 0)) > 0:
 		lines.append(tr("REPORT_HUNGER") % int(r["died_hunger"]))
+	if int(r.get("died_old", 0)) > 0:
+		lines.append(tr("REPORT_OLD") % int(r["died_old"]))
 	for id: Variant in r.get("built", []):
 		lines.append(tr("REPORT_BUILT") % Game.building_title(String(id)))
 	if lines.is_empty():

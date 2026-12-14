@@ -20,15 +20,17 @@ var breed_id: String = ""
 func setup(egg_breed_id: String, spot: Vector2) -> void:
 	breed_id = egg_breed_id
 	position = spot
-	var tint := String(GameData.breed(breed_id).get("egg_tint", ""))
+	var tint := String(GameData.breed(FarmState.breed_of_key(breed_id)).get("egg_tint", ""))
 	if not tint.is_empty() and _sprite != null:
 		_sprite.modulate = Color(tint)
+	_add_fert_star()
 
 
 func _ready() -> void:
-	var tint := String(GameData.breed(breed_id).get("egg_tint", ""))
+	var tint := String(GameData.breed(FarmState.breed_of_key(breed_id)).get("egg_tint", ""))
 	if not tint.is_empty():
 		_sprite.modulate = Color(tint)
+	_add_fert_star()
 	# Pojawienie sie: jajko "wyskakuje" z ziemi.
 	_sprite.scale = Vector2(0.2, 0.2)
 	var tween := create_tween()
@@ -89,10 +91,14 @@ func collect(notify: bool = true) -> bool:
 		return false
 	if not Game.collect_egg_of_breed(breed_id, notify):
 		# Magazyn pelny - jajko zostaje na ziemi; nie ma go juz na liscie - znika.
-		if Game.state == null or Game.state.eggs_on_ground.find(breed_id) < 0 or Game.state.egg_room() > 0:
+		if Game.state == null or Game.state.eggs_on_ground.find(breed_id) < 0 \
+				or (not FarmState.is_fert_key(breed_id) and Game.state.egg_room() > 0):
 			queue_free()
 		return false
 	collected = true
+	var star := get_node_or_null("FertStar") as CanvasItem
+	if star != null:
+		star.hide()
 	set_deferred("monitorable", false)
 	input_pickable = false
 	var tween := create_tween().set_parallel()
@@ -101,3 +107,22 @@ func collect(notify: bool = true) -> bool:
 	tween.tween_property(_sprite, "modulate:a", 0.0, 0.35)
 	tween.chain().tween_callback(queue_free)
 	return true
+
+
+## 15.0.0 (KW1): jajo ZAPLODNIONE (od pary rozplodowej) - zlota gwiazdka
+## nad skorupka, zeby od razu bylo widac, ze to jajo do inkubatora.
+func _add_fert_star() -> void:
+	if not FarmState.is_fert_key(breed_id) or get_node_or_null("FertStar") != null:
+		return
+	var star := Polygon2D.new()
+	star.name = "FertStar"
+	var pts := PackedVector2Array()
+	for i in 10:
+		var r := 26.0 if i % 2 == 0 else 11.0
+		var a := -PI / 2.0 + i * PI / 5.0
+		pts.append(Vector2(cos(a), sin(a)) * r)
+	star.polygon = pts
+	star.color = Color(1.0, 0.82, 0.15)
+	star.position = Vector2(0, -38)
+	star.z_index = 1
+	add_child(star)

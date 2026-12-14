@@ -87,6 +87,7 @@ func _run() -> void:
 	await _test_birthday()
 	await _test_fire()
 	await _test_xmas()
+	await _test_flock()
 	await _test_game_over_screen()
 
 	SaveGame.clear()
@@ -170,7 +171,8 @@ func _check_dog_offer(panel: Control) -> void:
 	await _frames(4)
 	for node in _controls_of_type(actions, "Button"):
 		var b := node as Button
-		if b.visible:
+		# 15.0.0 (KW1): "Stado" to przejscie do panelu, nie transakcja.
+		if b.visible and b.name != "OpenFlock":
 			_check(b is SlideButton and (b as SlideButton).compact and b.size.y <= 80.0,
 					"suwak na jedna linijke: '%s' (%.0f px)" % [b.text, b.size.y])
 	var opisy: Array[String] = []
@@ -995,7 +997,10 @@ func _test_incubator_panel() -> void:
 	if panel.visible:
 		panel.close()
 		await _frames(30)
-	Game.state.eggs = {"leghorn": Game.eggs_per_chick() * 2}
+	# 15.0.0 (KW1): do inkubatora ida jaja zaplodnione.
+	Game.state.fert_eggs.clear()
+	Game.state.add_fert("leghorn", [2, 2, 2])
+	Game.state.add_fert("leghorn", [2, 2, 2])
 	var incubator: Node2D = _main.get_node("Farm/Objects/Incubator")
 	await _tap(_canvas_point(incubator, Vector2(0, -150)))
 	await _frames(30)
@@ -1011,11 +1016,11 @@ func _test_incubator_panel() -> void:
 	_check(put != null, "inkubator pokazuje przycisk wlozenia jaj")
 	if put == null:
 		return
-	var eggs_before := Game.state.egg_count()
+	var eggs_before := Game.state.fert_total()
 	put.emit_signal("pressed")
 	await _frames(20)
-	_check(Game.state.incubating.size() == 1, "jaja trafily do inkubatora")
-	_check(Game.state.egg_count() < eggs_before, "jaja znikly z magazynu")
+	_check(Game.state.incubating.size() >= 1, "jaja trafily do inkubatora")
+	_check(Game.state.fert_total() < eggs_before, "jaja znikly z magazynu")
 
 	# Koledzy zglosili, ze pasek postepu byl goly: nie bylo ani procentow,
 	# ani czasu. Szukamy ich w panelu po wlozeniu jaj.
@@ -2521,3 +2526,96 @@ func _test_away_report() -> void:
 	await _seconds(0.5)
 	_check(not panel.visible, "kronika sie zamyka")
 
+
+
+## 15.0.0 (KW1): Stado - lista ptakow z cechami, para, ulubiony, sprzedaz.
+func _test_flock() -> void:
+	var bp := _main.get_node("Hud/Root/BuildingPanel")
+	if bp.has_method("close"):
+		bp.call("close")
+	Game.state.chickens.clear()
+	Game.state.breed_pairs.clear()
+	for i in 4:
+		Game.state.chickens.append(Chicken.create("leghorn"))
+	Game.state.chickens.append(Chicken.create_rooster("leghorn"))
+	Game.state.chickens.append(Chicken.create("rhode"))
+	Game.state.ensure_bird_ids()
+	Game.state.chickens[0].traits = [2, 9, 3]
+	Game.state.chickens[1].traits = [8, 1, 1]
+	Events.resources_changed.emit()
+	await _frames(5)
+	Events.building_tapped.emit("coop", null)
+	await _frames(8)
+	var open_btn := bp.find_child("OpenFlock", true, false) as Button
+	_check(open_btn != null and open_btn.visible, "KW1: w kurniku jest przycisk Stado")
+	if open_btn == null:
+		return
+	open_btn.pressed.emit()
+	await _frames(8)
+	var fp := _main.get_node_or_null("Hud/Root/FlockPanel") as FlockPanel
+	_check(fp != null and fp.visible, "KW1: Stado sie otwiera")
+	if fp == null:
+		return
+	var fvp := _main.get_viewport().get_visible_rect().size
+	var frect := (fp.get_node("Sheet") as Control).get_global_rect()
+	_check(frect.position.x >= -1.0 and frect.end.x <= fvp.x + 1.0 and frect.end.y <= fvp.y + 1.0,
+			"KW1: Stado miesci sie w ekranie (%s)" % str(frect))
+	var list := fp.find_child("List", true, false)
+	_check(list.get_child_count() == 5, "KW1: lista leghornow - 5 ptakow (%d)" % list.get_child_count())
+	var first := list.get_child(0)
+	_check(first.name == "Bird_%d" % Game.state.chickens[0].id, "KW1: sortowanie po urodzie - najladniejsza na gorze")
+	var traits_label := first.find_child("Traits", true, false) as Label
+	_check(traits_label != null and traits_label.text.contains("Uroda 9"), "KW1: karta pokazuje cechy (%s)" % (traits_label.text if traits_label else ""))
+	(fp.find_child("Sort_strength", true, false) as Button).pressed.emit()
+	await _frames(3)
+	_check(list.get_child(0).name == "Bird_%d" % Game.state.chickens[1].id, "KW1: sortowanie po sile")
+	_shot("stado.png")
+	# Para: kogut + kura.
+	var cock_id := Game.state.chickens[4].id
+	var hen_id := Game.state.chickens[0].id
+	(list.find_child("Bird_%d" % hen_id, true, false).find_child("Pair", true, false) as Button).pressed.emit()
+	await _frames(3)
+	(list.find_child("Bird_%d" % cock_id, true, false).find_child("Pair", true, false) as Button).pressed.emit()
+	await _frames(3)
+	_check(Game.state.pair_birds("leghorn").size() == 2, "KW1: para ustawiona z kart")
+	_check((fp.find_child("Pair", true, false) is Label) and (fp.find_child("Pair", true, false) as Label).text.contains("#%d" % cock_id),
+			"KW1: naglowek pokazuje pare")
+	_shot("stado_para.png")
+	# Ulubiony.
+	(list.find_child("Bird_%d" % Game.state.chickens[2].id, true, false).find_child("Fav", true, false) as Button).pressed.emit()
+	await _frames(3)
+	_check(Game.state.chickens[2].fav, "KW1: serduszko - ulubiony")
+	# Sprzedaz konkretnego ptaka: Tak / Anuluj.
+	var sell_id := Game.state.chickens[3].id
+	(list.find_child("Bird_%d" % sell_id, true, false).find_child("Sell", true, false) as Button).pressed.emit()
+	await _frames(3)
+	var ask := fp.get_node_or_null("SellAsk")
+	_check(ask != null and ask.find_child("Yes", true, false) != null and ask.find_child("Cancel", true, false) != null,
+			"KW1: sprzedaz pyta Tak / Anuluj")
+	_shot("stado_sprzedaz.png")
+	(ask.find_child("Yes", true, false) as Button).pressed.emit()
+	await _frames(5)
+	_check(Game.state.bird_by_id(sell_id) == null, "KW1: Tak sprzedaje tego ptaka")
+	# Nastepna rasa.
+	(fp.find_child("NextBreed", true, false) as Button).pressed.emit()
+	await _frames(3)
+	_check(fp.current_breed() == "rhode", "KW1: strzalka przechodzi do nastepnej rasy")
+	(fp.find_child("Close", true, false) as Button).pressed.emit()
+	await _frames(3)
+	_check(not fp.visible, "KW1: Zamknij chowa Stado")
+	# Jajo zaplodnione na wybiegu ma zlota gwiazdke.
+	Game.state.eggs_on_ground.append(FarmState.FERT_PREFIX + "leghorn")
+	(Game.state.fert_ground.get_or_add("leghorn", []) as Array).append([3, 3, 3])
+	Events.resources_changed.emit()
+	await _seconds(1.5)
+	var star_found := false
+	for node in _main.find_children("*", "Area2D", true, false):
+		var egg := node as GroundEgg
+		if egg != null and egg.breed_id == FarmState.FERT_PREFIX + "leghorn" and egg.get_node_or_null("FertStar") != null:
+			star_found = true
+	_check(star_found, "KW1: jajo zaplodnione na wybiegu ma gwiazdke")
+	_shot("jajo_zaplodnione.png")
+	Game.state.eggs_on_ground.clear()
+	Game.state.fert_ground.clear()
+	Game.state.fert_eggs.clear()
+	Game.state.breed_pairs.clear()

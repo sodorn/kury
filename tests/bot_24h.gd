@@ -281,8 +281,10 @@ func _decide(dt: float) -> void:
 		_taps_carry = 0.0
 	# 2. Jaja z wybiegu i choroby.
 	for breed_id: String in _state.eggs_on_ground.duplicate():
-		if not game.collect_egg_of_breed(breed_id):
+		if not game.collect_egg_of_breed(breed_id) and not FarmState.is_fert_key(breed_id):
 			break
+	# 15.0.0 (KW1): para rozplodowa - bot bierze najlepszego koguta i kure.
+	_choose_pairs()
 	_doctor()
 	# 3. Pasza na zapas.
 	_keep_feed(ZAPAS_PASZY_MIN)
@@ -364,11 +366,37 @@ func _breed_value(breed_id: String) -> float:
 	return price * 0.7 * (1.0 - share) + FarmState.hen_sell_price(breed_id, false, true) * share
 
 
+## 15.0.0: inkubator liczy miejsca w jajach (1 jajo = 1 pisklę), czyli
+## 3x wiecej niz przed 15.0.0 - bot rezerwuje w kurniku tyle co dawniej.
+func _reserve() -> int:
+	return maxi(1, Game.incubator_slots() / 3)
+
+
+func _choose_pairs() -> void:
+	_state.ensure_bird_ids()
+	var best := {}
+	for b: Chicken in _state.chickens:
+		if b.sick:
+			continue
+		var key := "%s|%s" % [b.breed_id, "r" if b.is_rooster else "h"]
+		var cur: Chicken = best.get(key, null)
+		if cur == null or BirdTraits.total(b.traits) > BirdTraits.total(cur.traits):
+			best[key] = b
+	for key: String in best:
+		var breed_id := key.split("|")[0]
+		if not _state.pair_birds(breed_id).is_empty():
+			continue
+		if best.has(breed_id + "|r") and best.has(breed_id + "|h"):
+			_state.set_pair_member(best[breed_id + "|r"])
+			_state.set_pair_member(best[breed_id + "|h"])
+			_mark("para %s" % breed_id)
+
+
 func _incubate() -> void:
 	var best := ""
 	var best_v := -1.0
-	for breed_id: String in _state.eggs.keys():
-		if int(_state.eggs[breed_id]) < Game.eggs_per_chick():
+	for breed_id: String in _state.fert_eggs.keys():
+		if _state.fert_count(breed_id) < 1:
 			continue
 		var v := _breed_value(breed_id)
 		if v > best_v:
@@ -437,13 +465,13 @@ func _sell_surplus_birds() -> void:
 		else:
 			seen[hen.breed_id] = true
 	# Miejsce w kurniku na wyleg: tyle, ile slotow inkubatora.
-	var reserve := Game.incubator_slots()
+	var reserve := _reserve()
 	while _state.coop_free() < reserve and _state.hen_count() > 6:
 		var cheapest := ""
 		var cheapest_p := INF
 		var breeding := _breeding_breed()
 		for hen: Chicken in _state.chickens:
-			if hen.is_rooster or hen.sick:
+			if hen.is_rooster or hen.sick or hen.fav or _state.in_pair(hen):
 				continue
 			# Nie sprzedajemy ostatnich kur rasy hodowlanej.
 			if hen.breed_id == breeding and _state.hens_of_breed(breeding, true) <= 4:
@@ -454,7 +482,11 @@ func _sell_surplus_birds() -> void:
 				cheapest = hen.breed_id
 		if cheapest.is_empty():
 			break
-		_sold(Game.sell_hen(cheapest, false))
+		# 15.0.0: para i ulubione nie ida - wtedy koniec sprzedazy.
+		var got := Game.sell_hen(cheapest, false)
+		if got <= 0.0:
+			break
+		_sold(got)
 
 
 func _sold(amount: float) -> void:
@@ -501,7 +533,7 @@ func _shop() -> void:
 			if Game.buy_hen(breeding, true):
 				_mark("rasa: " + breeding)
 	while _state.has_rooster(breeding) and _state.hens_of_breed(breeding) < 4 \
-			and _state.coop_free() > Game.incubator_slots() \
+			and _state.coop_free() > _reserve() \
 			and _spend_ok(FarmState.hen_buy_price(breeding)):
 		if not Game.buy_hen(breeding):
 			break
@@ -509,9 +541,9 @@ func _shop() -> void:
 	# e) reszta kurnika - najlepsze nioski (z kogutem)
 	var layer := _best_layer()
 	if not _state.has_rooster(layer) and _spend_ok(FarmState.hen_buy_price(layer, true) * 2.0) \
-			and _state.coop_free() > Game.incubator_slots() + 2:
+			and _state.coop_free() > _reserve() + 2:
 		Game.buy_hen(layer, true)
-	while _state.has_rooster(layer) and _state.coop_free() > Game.incubator_slots() \
+	while _state.has_rooster(layer) and _state.coop_free() > _reserve() \
 			and _spend_ok(FarmState.hen_buy_price(layer)):
 		if not Game.buy_hen(layer):
 			break

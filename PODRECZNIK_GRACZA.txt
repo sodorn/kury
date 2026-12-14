@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 14.9.0
+  PODRECZNIK GRACZA *** gra w wersji 15.0.0
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -20,10 +20,12 @@
  1. O CO CHODZI W TEJ GRZE
 ==============================================================================
 
-  Prowadzisz hodowle kur. Kury znosza jaja, jaja sprzedajesz albo wkladasz do
-  inkubatora. Z jaj wykluwaja sie pisklęta, pisklęta rosna i staja sie
+  Prowadzisz hodowle kur. Kury znosza jaja na sprzedaz. Wybrana PARA
+  ROZPLODOWA (kogut + kura tej samej rasy) daje jaja ZAPLODNIONE - te wkladasz
+  do inkubatora. Z jaj wykluwaja sie pisklęta, pisklęta rosna i staja sie
   doroslymi kurami, ktore mozesz sprzedac drozej, niz kosztowalo ich
-  wyhodowanie.
+  wyhodowanie. Kazdy ptak ma CECHY (sile, urode, odpornosc), ktore pisklę
+  dziedziczy po parze, i zyje kilka tygodni.
 
   Jest siedemnascie ras. Im drozsza rasa, tym drozsze jaja i tym wiecej
   dostaniesz za dorosla sztuke - ale tym dluzej trwa odchow i tym czesciej
@@ -176,8 +178,8 @@
   3. KUPUJ PASZE, zanim sie skonczy. Pusty magazyn = stado zaczyna padac
      po 120 minutach.
 
-  4. WKLADAJ JAJA DO INKUBATORA. 3 jaja jednej rasy = jedno pisklę tej rasy.
-     Pisklę rosnie i zmienia sie w dorosla kure.
+  4. WYBIERZ PARE i WKLADAJ JAJA ZAPLODNIONE DO INKUBATORA. 1 jajo
+     = jedno pisklę. Pisklę rosnie i zmienia sie w dorosla kure albo koguta.
 
   5. SPRZEDAWAJ WYHODOWANE KURY. Za dorosla sztuke dostajesz 70% jej ceny
      zakupu - a wyhodowana z wlasnych jaj nie kosztowala cie nic poza pasza.
@@ -186,9 +188,9 @@
      piskląt naraz, wiekszy magazyn to wiecej jaj i tanszy worek paszy.
 
 
-  WAZNE: kura znosi jaja tylko wtedy, gdy na fermie stoi KOGUT JEJ RASY.
-  Kupienie samych kur nic nie da. Kogut kosztuje 250% ceny kury tej samej rasy
-  (kura za 35 zl to kogut za 87,50 zl), ale wystarczy jeden na cala rase. Przy
+  WAZNE: kury znosza jaja na sprzedaz takze bez koguta. PISKLETA sa tylko z
+  PARY ROZPLODOWEJ (rozdzial STADO). Kogut kosztuje 250% ceny kury tej samej
+  rasy (kura za 35 zl to kogut za 87,50 zl); do pary wystarczy jeden. Przy
   sprzedazy dziala ten sam mnoznik: kogut idzie za 250% ceny skupu kury (kura
   24 zl, kogut 60 zl).
 
@@ -227,9 +229,9 @@
  7. ROZMNAZANIE - TU SA PIENIADZE
 ==============================================================================
 
-  3 jaja jednej rasy wlozone do inkubatora daja jedno pisklę tej rasy.
-  Inkubator ma miejsca - kazde miejsce grzeje jedna partie naraz. Na starcie
-  masz 3 miejsca.
+  Do inkubatora wkladasz tylko jaja ZAPLODNIONE od pary rozplodowej (rozdzial
+  STADO): 1 jajo = jedno pisklę. Inkubator ma miejsca - kazde miejsce grzeje
+  jedno jajo. Na starcie masz 9 miejsc.
 
   Pelny cykl to WYLEG (inkubator) plus ODCHOW (pisklę rosnie na wybiegu).
   Czasy dla kazdej rasy sa w tabeli nizej, w czasie przy zegarku.
@@ -340,28 +342,29 @@
  11. INKUBATOR
 ==============================================================================
    1. pudło ze styropianu z żarówką po babci
-      9 jaj naraz (3 pisklat) - na start
+      9 jaj naraz (9 pisklat) - na start
    2. inkubator na 18 jaj z obracaniem
-      18 jaj naraz (6 pisklat) - 90 zl, budowa 3 min
+      18 jaj naraz (18 pisklat) - 90 zl, budowa 3 min
    3. inkubator na 30 jaj z wyświetlaczem
-      30 jaj naraz (10 pisklat) - 210 zl, budowa 10 min
+      30 jaj naraz (30 pisklat) - 210 zl, budowa 10 min
    4. inkubator na 48 jaj z automatycznym nawilżaniem
-      48 jaj naraz (16 pisklat) - 800 zl, budowa 29 min
+      48 jaj naraz (48 pisklat) - 800 zl, budowa 29 min
    5. inkubator na 72 jaja z alarmem i zasilaniem 12 V
-      72 jaj naraz (24 pisklat) - 1 800 zl, budowa 1.33333 h
+      72 jaj naraz (72 pisklat) - 1 800 zl, budowa 1.33333 h
    6. szafka lęgowa na 100 jaj z klujnikiem
-      100 jaj naraz (33 pisklat) - 4 500 zl, budowa 3 h
+      100 jaj naraz (100 pisklat) - 4 500 zl, budowa 3 h
    7. szafa lęgowa na 150 jaj z klujnikiem
-      150 jaj naraz (50 pisklat) - 10 000 zl, budowa 6 h
+      150 jaj naraz (150 pisklat) - 10 000 zl, budowa 6 h
    8. szafa lęgowa na 200 jaj z alarmem GSM
-      200 jaj naraz (66 pisklat) - 22 000 zl, budowa 12 h
+      200 jaj naraz (200 pisklat) - 22 000 zl, budowa 12 h
    9. wylęgarnia na 270 jaj z agregatem prądotwórczym
-      270 jaj naraz (90 pisklat) - 50 000 zl, budowa 24 h
+      270 jaj naraz (270 pisklat) - 50 000 zl, budowa 24 h
   10. profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat
-      360 jaj naraz (120 pisklat) - 110 000 zl, budowa 48 h
+      360 jaj naraz (360 pisklat) - 110 000 zl, budowa 48 h
 
-  Z 3 jaj wykluwa sie jedno pisklę, wiec inkubator na 48 jaj grzeje naraz 16
-  pisklat. Inkubatory sa tanie jak w sklepie rolniczym - drogie sa kurniki.
+  Z 1 jaja zaplodnionego wykluwa sie jedno pisklę, wiec inkubator na 48 jaj
+  grzeje naraz 48 pisklat. Inkubatory sa tanie jak w sklepie rolniczym -
+  drogie sa kurniki.
 
 ==============================================================================
  12. LIS
@@ -498,7 +501,8 @@
                  zaraza przechodzi na kolejnego zdrowego, NIEZASZCZEPIONEGO
                  ptaka tej rasy - jednego naraz, co 30 min-2 h (losowo, czas
                  przy zegarku) - az przejdzie przez cala rase.
-                 SZCZEPIONE NIGDY NIE CHORUJA.
+                 SZCZEPIONE NIGDY NIE CHORUJA. Kury z wysoka ODPORNOSCIA
+                 czesto sie nie zarazaja (rozdzial STADO).
 
   MUTACJA        gdy zaraza przejdzie przez cala rase, w 33% przypadkow
                  mutuje i atakuje kolejna rase. W pozostalych wygasa.
@@ -527,7 +531,44 @@
                  albo ryzyko wybuchu przy obecnym stadzie.
 
 ==============================================================================
- 15. POZAR I ODBUDOWA
+ 15. STADO, CECHY I PARA ROZPLODOWA
+==============================================================================
+
+  W panelu KURNIKA jest przycisk STADO. Pokazuje kazdego ptaka wybranej rasy
+  (strzalki < > zmieniaja rase): numer, cechy, ile zostalo mu zycia i stan.
+  Liste sortujesz po urodzie, sile, odpornosci albo wieku, a filtrujesz na
+  kury i koguty.
+
+  CECHY        SILA, URODA i ODPORNOSC, poziomy 1-10. Kupione ptaki maja
+               losowo 1-3. Sila i uroda przydadza sie w konkursach (wkrotce).
+               ODPORNOSC dziala juz teraz: kazdy poziom ponad 1 to 5% szansy,
+               ze kura nie zlapie zarazy (i juz jej nie zlapie).
+
+  PARA         przycisk PARA na karcie koguta i karcie kury tej samej rasy.
+               TYLKO KURA Z PARY znosi jaja zaplodnione (ze zlota gwiazdka na
+               wybiegu); pozostale kury - jaja na sprzedaz. Jedna para na
+               rase. Bez pary nie ma pisklat. Para rozpada sie, gdy ktos z niej
+               odejdzie - wtedy wybierz nowa.
+
+  DZIEDZICZENIE  kazda cecha pisklęcia to srednia rodzicow, czasem o 1 nizej
+               (20%), czasem o 1 wyzej (20%). Z koguta 3 i kury 3:
+               najczesciej 3, czasem 2 albo 4. Wysokie poziomy (8-10) rosna
+               trudniej - na 10 trzeba pracowac tygodniami.
+
+  JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno
+               (najwyzej 60 jednej rasy), nie sprzedaja sie, ida tylko do
+               inkubatora.
+
+  ULUBIONY     serduszko na karcie: zwykla sprzedaz w sklepie ("Sprzedaj
+               kure") bierze zawsze NAJSLABSZEGO ptaka i pomija ulubione
+               i pare. Konkretnego ptaka sprzedasz na jego karcie (Tak / Anuluj).
+
+  STAROSC      dorosly ptak zyje 21 d-30 d (najczesciej srodek), kura i kogut
+               tak samo. Potem pada ze starosci - zwloki zostaja na wybiegu.
+               Stado trzeba odnawiac pisklętami.
+
+==============================================================================
+ 16. POZAR I ODBUDOWA
 ==============================================================================
 
   Czasem na fermie wybucha POZAR - w kurniku, magazynie albo inkubatorze. Nad
@@ -544,7 +585,7 @@
   tym osobnym okienkiem.
 
 ==============================================================================
- 16. PARUVEX - ODBIOR PADLYCH KUR
+ 17. PARUVEX - ODBIOR PADLYCH KUR
 ==============================================================================
 
   Gdy na wybiegu leza padle kury, obok LOPATY pojawia sie okragly przycisk
@@ -555,7 +596,7 @@
   zabiera.
 
 ==============================================================================
- 17. SWIETA I MAGICZNE STWORZENIA
+ 18. SWIETA I MAGICZNE STWORZENIA
 ==============================================================================
 
   W czasie swiat nad ferma przelatuja sanie Mikolaja. Z nieba spadaja GWIAZDY,
@@ -570,7 +611,7 @@
   jaja znikaja. Na wybiegu stoi tez choinka.
 
 ==============================================================================
- 18. CZAS W GRZE
+ 19. CZAS W GRZE
 ==============================================================================
 
   Czasy w grze sa wziete z natury: kura znosi tyle jaj rocznie co prawdziwa,
@@ -594,7 +635,7 @@
   w chwili, gdy przelaczasz sie na inna karte albo zamykasz gre.
 
 ==============================================================================
- 19. CEL
+ 20. CEL
 ==============================================================================
 
   Uzbieraj 2 500 000 zl. Droga najkrotsza: zbuduj stado jednej z drozszych
@@ -619,10 +660,10 @@
   wszedl na wybieg. Zabral ptakow: 6.").
 
 ==============================================================================
- 20. SCIAGAWKA
+ 21. SCIAGAWKA
 ==============================================================================
 
-  Kury nie znosza jaj          -> brakuje KOGUTA tej rasy
+  Nie ma jaj do inkubatora     -> wybierz PARE: Kurnik -> Stado -> Para
   Rasa wyszarzona w sklepie    -> za niski poziom kurnika (patrz tabela ras)
   Jaja znikaja z magazynu      -> gnija po 4.16667 h, albo magazyn jest pelny
   Kury padaja bez ostrzezenia  -> skonczyla sie pasza

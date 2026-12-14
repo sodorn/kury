@@ -6,6 +6,15 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- Wersja **15.0.0** (14.12.2026, zapis v14): cechy ptaków (siła, uroda,
+  odporność 1-10), numery, wiek i życie 21-30 dni zegara (grupa tempa
+  „starzenie”, śmierć ze starości = zwłoki „old”), para rozpłodowa wybierana
+  ręcznie (Kurnik → Stado → Para), tylko kura z pary znosi jaja zapłodnione
+  („z:<rasa>” na wybiegu, `fert_eggs` w magazynie, nie sprzedają się),
+  1 jajo = 1 pisklę (inkubator: miejsca = jaja), dziedziczenie cech,
+  odporność w zarazie, ulubione, sprzedaż najsłabszych, panel Stado
+  (scenes/ui/panels/flock_panel.gd), BirdTraits (core/model/bird_traits.gd).
+  Konkurs (KW1, etap 5) - następne wydanie.
 - Wersja **14.9.0** (13.12.2026, zapis v13): zaraza wolniejsza (30 min –
   2 h zegara na kurę, mutacja 1/3), zbieranie jajek bez zawieszania (tryb
   pojedynczy usunięty), kod fermy bez pytania przy każdym wejściu, max 5

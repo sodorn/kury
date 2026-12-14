@@ -234,6 +234,11 @@ func _report(result: Dictionary) -> void:
 	if died_hunger > 0:
 		Events.notice.emit(tr("HINT_DIED_HUNGER") % died_hunger)
 		Events.resources_changed.emit()
+	# 15.0.0 (KW1): smierc ze starosci - dymek i odswiezenie (zwloki na wybiegu).
+	var died_old := int(result.get("died_old", 0))
+	if died_old > 0:
+		Events.notice.emit(tr("HINT_DIED_OLD") % died_old)
+		Events.resources_changed.emit()
 	for id in result.get("built", []):
 		_announce_built(String(id))
 		Events.resources_changed.emit()
@@ -2170,6 +2175,25 @@ const ROOSTER_HINTS := 3
 const ROOSTER_HINTS_TOTAL := 5
 
 
+## 15.0.0 (KW1): kury znosza takze bez koguta (jaja na sprzedaz). Okienko
+## mowi teraz o PARZE ROZPLODOWEJ: gdy rasa ma kure i koguta, a para nie jest
+## wybrana - bez niej nie ma jaj do inkubatora. Te same limity (KG1).
+func _warn_no_pair(breed_id: String) -> void:
+	if state == null or not state.pair_birds(breed_id).is_empty():
+		return
+	if not state.has_rooster(breed_id) or state.hens_of_breed(breed_id, false, false) <= 0:
+		return
+	# Dymek, nie okienko - nie zaslania gry przy kazdym zakupie (KG1: limity).
+	var shown := int(state.rooster_hints.get(breed_id, 0))
+	var total := 0
+	for k: Variant in state.rooster_hints:
+		total += int(state.rooster_hints[k])
+	if shown >= ROOSTER_HINTS or total >= ROOSTER_HINTS_TOTAL:
+		return
+	state.rooster_hints[breed_id] = shown + 1
+	Events.notice.emit(tr("HINT_NO_PAIR") % tr(String(GameData.breed(breed_id).get("name", ""))))
+
+
 func _warn_no_rooster(breed_id: String, breed_name: String) -> void:
 	var shown := int(state.rooster_hints.get(breed_id, 0))
 	if shown >= ROOSTER_HINTS:
@@ -2343,6 +2367,7 @@ func build_away_report(result: Dictionary, real_seconds: float, flock_before: in
 		"got_sick": int(result["got_sick"]),
 		"died_disease": int(result["died_disease"]),
 		"died_hunger": int(result["died_hunger"]),
+		"died_old": int(result.get("died_old", 0)),
 		"out_of_feed": bool(result["out_of_feed"]),
 		"built": result.get("built", []).duplicate(),
 		"flock_before": flock_before,
@@ -2438,6 +2463,22 @@ func collect_egg_of_breed(breed_id: String, notify: bool = true) -> bool:
 	var index := state.eggs_on_ground.find(breed_id)
 	if index < 0:
 		return false
+	# 15.0.0 (KW1): zaplodnione jajo ("z:<rasa>") idzie do osobnej przegrodki.
+	if FarmState.is_fert_key(breed_id):
+		var breed := FarmState.breed_of_key(breed_id)
+		var list: Array = state.fert_ground.get(breed, [])
+		if state.fert_count(breed) >= state.fert_cap():
+			if notify:
+				Events.notice.emit(tr("HINT_FERT_FULL") % state.fert_cap())
+			return false
+		state.eggs_on_ground.remove_at(index)
+		var traits: Array = list.pop_front() if not list.is_empty() else BirdTraits.roll_start()
+		if list.is_empty():
+			state.fert_ground.erase(breed)
+		state.add_fert(breed, traits)
+		if notify:
+			Events.resources_changed.emit()
+		return true
 	if state.egg_room() <= 0:
 		if notify:
 			Events.notice.emit(tr("PANEL_EGGS_FULL") % NumberFormat.grouped(state.egg_capacity()))
@@ -2558,10 +2599,9 @@ func buy_hen(breed_id: String, rooster: bool = false) -> bool:
 	state.chickens.append(hen)
 	journal_batch("bought_rooster" if rooster else "bought_hen", tr(String(def.get("name", ""))), 1, price)
 	Events.hen_added.emit(hen)
-	# Kura bez koguta swojej rasy nie zniesie ani jednego jajka. Lepiej
-	# powiedziec to od razu, niz pozwolic graczowi myslec, ze gra jest zepsuta.
-	if not rooster and not state.has_rooster(breed_id):
-		_warn_no_rooster(breed_id, String(def.get("name", "")))
+	# 15.0.0: bez pary rozplodowej nie ma jaj do inkubatora - powiedz o tym.
+	state.ensure_bird_ids()
+	_warn_no_pair(breed_id)
 	# Pierwsza sztuka danej rasy to wydarzenie: pokazujemy jej historie.
 	if not state.has_ever_owned(breed_id):
 		state.mark_owned(breed_id)
@@ -2584,7 +2624,7 @@ func sell_flock_share_plan() -> Dictionary:
 	for breed_id: String in _breeds_owned():
 		for rooster: bool in [false, true]:
 			var total := state.hens_of_breed(breed_id, false, rooster)
-			var healthy := state.hens_of_breed(breed_id, true, rooster)
+			var healthy := sellable_count(breed_id, rooster)
 			var keep := 1 if rooster else 3
 			var n := mini(mini(int(floor(total * 0.8)), total - keep), healthy)
 			if n > 0:
@@ -2627,8 +2667,12 @@ func _breeds_owned() -> Array[String]:
 
 
 func sell_hen(breed_id: String, rooster: bool = false) -> float:
-	var index := _find_hen(breed_id, false, rooster)
+	# 15.0.0 (KW1): najpierw NAJSLABSZY ptak (najmniejsza suma cech); ulubione
+	# i para rozplodowa nie ida - te sprzedaje sie tylko z karty w Stadzie.
+	var index := _weakest_for_sale(breed_id, rooster)
 	if index < 0:
+		if _find_hen(breed_id, false, rooster) >= 0:
+			Events.notice.emit(tr("HINT_ONLY_PROTECTED"))
 		return 0.0
 	var price := FarmState.hen_sell_price(breed_id, false, rooster)
 	state.chickens.remove_at(index)
@@ -2636,11 +2680,105 @@ func sell_hen(breed_id: String, rooster: bool = false) -> float:
 	journal_batch("sold_rooster" if rooster else "sold_hen", tr(String(GameData.breed(breed_id).get("name", ""))), 1, price)
 	Events.hen_removed.emit(breed_id)
 	Events.resources_changed.emit()
-	# Sprzedany kogut moze byc ostatnim kogutem swojej rasy — wtedy cala
-	# reszta tej rasy przestaje niesc i gracz musi o tym wiedziec.
-	if rooster and state.hens_of_breed(breed_id) > 0 and not state.has_rooster(breed_id):
-		_warn_no_rooster(breed_id, String(GameData.breed(breed_id).get("name", "")))
 	return price
+
+
+## 15.0.0: indeks najslabszego zdrowego ptaka do sprzedazy (bez ulubionych
+## i pary rozplodowej); -1 gdy nie ma.
+func _weakest_for_sale(breed_id: String, rooster: bool) -> int:
+	var best := -1
+	var best_score := 1 << 30
+	for i in state.chickens.size():
+		var b: Chicken = state.chickens[i]
+		if b.breed_id != breed_id or b.sick or b.is_rooster != rooster or b.fav or state.in_pair(b):
+			continue
+		var score := BirdTraits.total(b.traits)
+		if score < best_score:
+			best_score = score
+			best = i
+	return best
+
+
+## 15.0.0: ile ptakow rasy i plci mozna sprzedac hurtowo (zdrowe, bez
+## ulubionych i pary).
+func sellable_count(breed_id: String, rooster: bool) -> int:
+	var n := 0
+	for b: Chicken in state.chickens:
+		if b.breed_id == breed_id and not b.sick and b.is_rooster == rooster and not b.fav \
+				and not state.in_pair(b):
+			n += 1
+	return n
+
+
+# --- 15.0.0 (KW1): stado - konkretne ptaki, para rozplodowa, ulubione ------
+
+## Ptaki rasy (kury, koguty albo wszystkie) do panelu Stado.
+func birds_of(breed_id: String) -> Array[Chicken]:
+	var out: Array[Chicken] = []
+	if state == null:
+		return out
+	state.ensure_bird_ids()
+	for b: Chicken in state.chickens:
+		if b.breed_id == breed_id:
+			out.append(b)
+	return out
+
+
+## Sprzedaje KONKRETNEGO ptaka (tez ulubionego i z pary). Chorego - do
+## McDonalda. Zwraca kwote.
+func sell_bird(bird_id: int) -> float:
+	var bird := state.bird_by_id(bird_id)
+	if bird == null:
+		return 0.0
+	var price := mcdonalds_price() if bird.sick else FarmState.hen_sell_price(bird.breed_id, false, bird.is_rooster)
+	state.clear_pair_member(bird)
+	state.chickens.erase(bird)
+	state.money += price
+	if bird.sick and state.outbreak_on:
+		state.outbreak_dead += 1
+	journal_batch("sold_rooster" if bird.is_rooster else "sold_hen",
+			tr(String(GameData.breed(bird.breed_id).get("name", ""))), 1, price)
+	Events.hen_removed.emit(bird.breed_id)
+	Events.resources_changed.emit()
+	save()
+	return price
+
+
+func toggle_fav(bird_id: int) -> bool:
+	var bird := state.bird_by_id(bird_id)
+	if bird == null:
+		return false
+	bird.fav = not bird.fav
+	Events.resources_changed.emit()
+	save()
+	return bird.fav
+
+
+## Ustawia ptaka w parze rozplodowej jego rasy albo z niej wyjmuje (drugie
+## dotkniecie). Zwraca true, gdy ptak jest teraz w parze.
+func toggle_pair(bird_id: int) -> bool:
+	var bird := state.bird_by_id(bird_id)
+	if bird == null:
+		return false
+	var now_in := false
+	if state.in_pair(bird):
+		state.clear_pair_member(bird)
+	else:
+		state.set_pair_member(bird)
+		now_in = true
+		if not state.pair_birds(bird.breed_id).is_empty():
+			Events.notice.emit(tr("HINT_PAIR_READY") % tr(String(GameData.breed(bird.breed_id).get("name", ""))))
+	Events.resources_changed.emit()
+	save()
+	return now_in
+
+
+## Para rasy: [kogut albo null, kura albo null] (takze czesciowa).
+func pair_slots(breed_id: String) -> Array:
+	var ids: Variant = state.breed_pairs.get(breed_id, null) if state != null else null
+	if not (ids is Array):
+		return [null, null]
+	return [state.bird_by_id(int(ids[0])), state.bird_by_id(int(ids[1]))]
 
 
 ## Ubija jednego chorego ptaka danej rasy. Za darmo i bez zaplaty — to wyjscie
@@ -2664,8 +2802,6 @@ func cull_hen(breed_id: String, rooster: bool = false) -> bool:
 		state.outbreak_dead += 1
 	Events.hen_removed.emit(breed_id)
 	Events.resources_changed.emit()
-	if rooster and state.hens_of_breed(breed_id) > 0 and not state.has_rooster(breed_id):
-		_warn_no_rooster(breed_id, String(GameData.breed(breed_id).get("name", "")))
 	save()
 	return true
 
@@ -2905,7 +3041,7 @@ func can_incubate(breed_id: String) -> bool:
 	return not state.is_building("incubator") \
 			and state.incubating.size() < incubator_slots() \
 			and state.coop_free() > 0 \
-			and int(state.eggs.get(breed_id, 0)) >= eggs_per_chick()
+			and state.fert_count(breed_id) >= 1
 
 
 ## Czy wyleg blokuje wylacznie brak miejsca w kurniku. UI pyta o to, zeby
@@ -2913,7 +3049,7 @@ func can_incubate(breed_id: String) -> bool:
 func incubation_blocked_by_coop(breed_id: String) -> bool:
 	return state.coop_free() <= 0 \
 			and state.incubating.size() < incubator_slots() \
-			and int(state.eggs.get(breed_id, 0)) >= eggs_per_chick()
+			and state.fert_count(breed_id) >= 1
 
 
 func incubate(breed_id: String) -> bool:
@@ -2923,10 +3059,16 @@ func incubate(breed_id: String) -> bool:
 					tr("ALERT_COOP_FULL_BODY") % [state.coop_capacity(),
 							state.coop_occupied(), state.coop_reserved()])
 		return false
-	state.take_eggs(breed_id, eggs_per_chick())
-	state.incubating.append(EggBatch.create(breed_id, 1))
+	_incubate_fert(breed_id)
 	Events.resources_changed.emit()
 	return true
+
+
+## 15.0.0 (KW1): 1 zaplodnione jajo = 1 pisklę z cechami z tego jajka.
+func _incubate_fert(breed_id: String) -> void:
+	var batch := EggBatch.create(breed_id, 1)
+	batch.traits = state.take_fert(breed_id)
+	state.incubating.append(batch)
 
 
 ## 14.0 (I1, wlasciciel 30.11): "Wloz po 3 jaja kazdej rasy" - jedno
@@ -2945,8 +3087,7 @@ func incubate_each_breed() -> int:
 		var breed_id := String(breed.get("id", ""))
 		if not can_incubate(breed_id):
 			continue
-		state.take_eggs(breed_id, eggs_per_chick())
-		state.incubating.append(EggBatch.create(breed_id, 1))
+		_incubate_fert(breed_id)
 		done += 1
 	if done > 0:
 		Events.notice.emit(tr("HINT_INCUBATE_EACH") % [eggs_per_chick(), done])
@@ -3056,6 +3197,8 @@ func _journal_result(result: Dictionary, start: float) -> void:
 	var end := Time.get_unix_time_from_system()
 	if int(result.get("died_hunger", 0)) > 0:
 		journal(tr("JOURNAL_HUNGER") % int(result["died_hunger"]), end)
+	if int(result.get("died_old", 0)) > 0:
+		journal(tr("JOURNAL_OLD") % int(result["died_old"]), end)
 	# Jaja, wylegi i dorastanie - zbiorczo, jeden wpis na godzine zegara.
 	for key: String in ["eggs_laid", "hatched", "grown_up"]:
 		var n := int(result.get(key, 0))

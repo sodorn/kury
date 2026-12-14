@@ -39,6 +39,15 @@ Dopowiedzenia (13.12, 20:07):
 8. Konkursy osobno: **kury - środa**, **koguty - niedziela** (10:00-20:00,
    wyniki 20:00), osobne medale i nagrody w każdej kategorii.
 
+Decyzje do wydania 15.0.0 (14.12, 02:26 - "robimy od razu 15.0.0
+i wprowadzamy statystyki ptaków", bez konkursu):
+9. **1 zapłodnione jajo = 1 pisklę.**
+10. Zapłodnione jaja pary lądują **na wybiegu** (inne jajko, ze znakiem),
+    zbiera się je jak zwykłe, w magazynie są osobną pozycją.
+11. Zapłodnionych jaj **nie sprzedaje się** - tylko do wylęgu.
+12. Ptak umierający ze starości zostawia **zwłoki na wybiegu** (jak przy
+    głodzie).
+
 ## 1. Cel
 
 - Danie graczom celu po rozbudowie fermy (end-game) i kontaktu z innymi

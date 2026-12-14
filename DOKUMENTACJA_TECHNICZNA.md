@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 14.9.0 * format zapisu w wersji 13 * Godot 4.7.2
+gra w wersji 15.0.0 * format zapisu w wersji 14 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -171,7 +171,8 @@ natura.
 ```
   czas na zegarku  =  czas natury / (tempo_gry x tempo[grupa])
   tempo_gry z pliku = 384   (1 = jak w naturze)
-  grupy: jaja,pasza,inkubacja,dorastanie,psucie,lis,choroba,budowy,pies,zwloki
+  grupy: jaja,pasza,inkubacja,dorastanie,psucie,lis,
+         choroba,budowy,pies,zwloki,starzenie
 ```
 
 Stan gry trzyma liczniki w czasie natury (postep jajka, wylegu, dorastania,
@@ -427,7 +428,7 @@ Nazwy psow: rozbudowy.json -> pies (rozdzial 7).
 
 ### 6.6 Inkubator i odchow
 
-Game.incubate(rasa) zabiera eggs_per_chick (3) jaja i zajmuje jedno miejsce
+Game.incubate(rasa) zabiera eggs_per_chick (1) jaja i zajmuje jedno miejsce
 na incubate_seconds rasy (s GRY). Wykluty pisklak rosnie przez grow_seconds
 i staje sie kura albo kogutem. Pisklę, dla ktorego brak miejsca w kurniku,
 czeka. Bez paszy oba liczniki stoja.
@@ -570,6 +571,61 @@ Plik JSON nie znosi literowek: kazdy klucz w cudzyslowie, przecinek miedzy
 elementami, brak przecinka po ostatnim, kropka (nie przecinek) w liczbach
 dziesietnych. Zly plik = gra sie nie uruchomi - dlatego automat na GitHubie
 najpierw uruchamia testy i przy bledzie NIC nie wdraza.
+
+### balance.json -> traits
+
+```
+  traits.level_min
+      = 1 [poziom]
+      15.0.0 (KW1): najnizszy poziom cechy (sila, uroda, odpornosc).
+      uzycie: BirdTraits
+
+  traits.level_max
+      = 10 [poziom]
+      15.0.0 (KW1): najwyzszy poziom cechy.
+      uzycie: BirdTraits
+
+  traits.start_min
+      = 1 [poziom]
+      15.0.0 (KW1): kupione ptaki i ptaki ze starych zapisow - najnizszy
+      losowany poziom cechy.
+      uzycie: BirdTraits.roll_start
+
+  traits.start_max
+      = 3 [poziom]
+      15.0.0 (KW1): jw. - najwyzszy losowany poziom.
+      uzycie: BirdTraits.roll_start
+
+  traits.chance_minus
+      = 0.2 [0-1]
+      15.0.0 (KW1): dziedziczenie - szansa, ze cecha pisklecia bedzie o 1
+      nizsza od zaokraglonej sredniej rodzicow.
+      uzycie: BirdTraits.inherit
+
+  traits.chance_plus
+      = 0.2 [0-1]
+      15.0.0 (KW1): dziedziczenie - szansa na +1 (do poziomu 7).
+      uzycie: BirdTraits.inherit
+
+  traits.plus_high
+      = [0.15, 0.1, 0.0] [0-1 x3]
+      15.0.0 (KW1): szansa na +1, gdy wynik ma byc 8, 9, 10 - wysokie poziomy
+      rosna trudniej.
+      uzycie: BirdTraits.inherit
+
+  traits.resist_per_level
+      = 0.05 [0-1]
+      15.0.0 (KW1): kazdy poziom odpornosci ponad 1 - tyle szansy, ze kura nie
+      zlapie zarazy (i jest odporna do konca zycia). Klatwa / zaraza admina
+      (pierce) to omija; pierwsza chora ogniska zawsze choruje.
+      uzycie: Simulation._spread_outbreak
+
+  traits.fert_max_per_breed
+      = 60 [szt.]
+      15.0.0 (KW1): najwiecej jaj zaplodnionych jednej rasy w magazynie;
+      nadmiar przepada (offline) albo zostaje na wybiegu.
+      uzycie: FarmState.add_fert
+```
 
 ### balance.json -> curse
 
@@ -725,8 +781,9 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
 
 ```
   incubator.eggs_per_chick
-      = 3 [szt.]
-      Ile jaj tej samej rasy idzie na jedno pisklę.
+      = 1 [szt.]
+      Ile jaj tej samej rasy idzie na jedno pisklę (15.0.0: 1 - tylko jaja
+      ZAPLODNIONE od pary rozplodowej).
       uzycie: Game.incubate
 
   incubator.rooster_share
@@ -1179,6 +1236,23 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       14.8.0 (SW1): jak dlugo tajemnicze jajo z paczki swiatecznej siedzi w
       inkubatorze (czas.json swieta.wyklucie, grupa inkubacja).
       uzycie: Simulation._advance_magic
+```
+
+### balance.json -> birds
+
+```
+  birds.life_seconds_min
+      = 1814400.0 [s NATURY]
+      15.0.0 (KW1): najkrotsze zycie doroslej kury i koguta (czas.json
+      ptaki.zycie_min, 21 d zegara; grupa starzenie).
+      uzycie: BirdTraits.roll_life
+
+  birds.life_seconds_max
+      = 2592000.0 [s NATURY]
+      15.0.0 (KW1): najdluzsze zycie doroslego ptaka (czas.json
+      ptaki.zycie_max, 30 d zegara). Losowanie Gaussa, srodek najczesciej. Po
+      zyciu ptak pada - zwloki 'old'.
+      uzycie: Simulation._advance_birds
 ```
 
 ### balance.json -> fire
@@ -1714,11 +1788,11 @@ tego gra pokazuje stare teksty.
 Zapis to jeden dokument JSON (SaveGame.to_dict). Lokalnie lezy w
 user://save.json - w przegladarce Godot mapuje user:// na IndexedDB strony.
 Ten sam dokument jedzie na serwer jako pole payload. Aktualna wersja
-formatu: 13 (SaveGame.VERSION).
+formatu: 14 (SaveGame.VERSION).
 
 ```
   {
-    "version": 13,                 wersja FORMATU (nie gry)
+    "version": 14,                 wersja FORMATU (nie gry)
     "saved_at": 1795508306.0,     ostatnia POLICZONA chwila (unix, ZEGAR)
     "money": 1431.0, "feed": 1040.0, "days": 12, "day_fraction": 0.4,
     "eggs": {"leghorn": 40}, "egg_ages": {"leghorn": [...]},
@@ -2229,4 +2303,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 14.9.0.
+Koniec dokumentu - wygenerowano z wersji 15.0.0.
