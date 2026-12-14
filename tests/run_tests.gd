@@ -75,6 +75,7 @@ func _ready() -> void:
 	_test_farm_code()
 	_test_podrecznik_aktualny()
 	_test_kw1_birds()
+	_test_news()
 	_test_updater()
 	_test_strings()
 	_test_money_format()
@@ -5606,3 +5607,20 @@ func _test_kw1_birds() -> void:
 	_check(old_back.eggs_on_ground.count(FarmState.FERT_PREFIX + "marans") == 0
 			and old_back.eggs_on_ground.has("marans"),
 			"KW1: jajo 'z:' bez cech po odczycie staje sie zwyklym jajkiem")
+
+
+## 15.0.0: CO NOWEGO - tresc, nowa ferma bez okienka, zapis.
+func _test_news() -> void:
+	_check(NewsPanel.news_version() == GameData.VERSION, "CO NOWEGO: wersja tekstu = wersja gry")
+	_check(NewsPanel.news_text().contains("PARA ROZPŁODOWA") and NewsPanel.news_text().contains("STAROŚĆ"),
+			"CO NOWEGO: opisuje pary i starosc")
+	var stary := Game.state
+	Game.new_game()
+	_check(not NewsPanel.should_show(), "CO NOWEGO: nowa ferma nie dostaje okienka")
+	Game.state.news_seen = ""
+	_check(NewsPanel.should_show(), "CO NOWEGO: stara ferma dostaje okienko")
+	var back: FarmState = SaveGame.from_dict(SaveGame.to_dict(Game.state))["state"]
+	_check(back.news_seen == "", "CO NOWEGO: news_seen w zapisie")
+	_check(FileAccess.get_file_as_string("res://PODRECZNIK_GRACZA.txt").contains("CO NOWEGO W WERSJI " + GameData.VERSION),
+			"CO NOWEGO: rozdzial w podreczniku gracza")
+	Game.state = stary

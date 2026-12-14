@@ -16,6 +16,7 @@ func _ready() -> void:
 	# 13.8.0: samouczek sam sie nie pokazuje (zaslanialby klikane przyciski);
 	# ma osobny test w _test_options.
 	Tutorial.auto_start = false
+	NewsPanel.auto_start = false
 	# Testy NIGDY na prawdziwy serwer (patrz Cloud.use_test_server). Wyjatek:
 	# backend.json wskazuje lokalny udawany serwer - wtedy zostawiamy go.
 	if not Cloud.is_test_server():
@@ -88,6 +89,7 @@ func _run() -> void:
 	await _test_fire()
 	await _test_xmas()
 	await _test_flock()
+	await _test_news()
 	await _test_game_over_screen()
 
 	SaveGame.clear()
@@ -2619,3 +2621,33 @@ func _test_flock() -> void:
 	Game.state.fert_ground.clear()
 	Game.state.fert_eggs.clear()
 	Game.state.breed_pairs.clear()
+
+
+## 15.0.0 (wlasciciel 14.12): okienko CO NOWEGO - zamyka sie tylko X-em,
+## potem caly tekst w dzienniku.
+func _test_news() -> void:
+	Game.state.news_seen = ""
+	var journal_before := Game.state.journal.size()
+	NewsPanel.auto_start = true
+	await _seconds(1.5)
+	var np := _main.get_node_or_null("Hud/Root/NewsPanel") as NewsPanel
+	_check(np != null and np.is_showing(), "CO NOWEGO: okienko wyskakuje po wejsciu do gry")
+	if np == null:
+		NewsPanel.auto_start = false
+		return
+	var body := np.find_child("Body", true, false) as Label
+	_check(body != null and body.text.contains("PARA ROZPŁODOWA"), "CO NOWEGO: tekst o parze rozplodowej")
+	_shot("co_nowego.png")
+	# Dotkniecie obok okienka niczego nie zamyka.
+	_tap(Vector2(20, 20))
+	await _frames(5)
+	_check(np.is_showing(), "CO NOWEGO: dotkniecie obok nie zamyka")
+	(np.find_child("X", true, false) as Button).pressed.emit()
+	await _frames(5)
+	_check(not np.is_showing() and Game.state.news_seen == NewsPanel.news_version(), "CO NOWEGO: X zamyka i zapamietuje")
+	var last: Array = Game.state.journal[Game.state.journal.size() - 1]
+	_check(Game.state.journal.size() > journal_before and String(last[1]).contains("PARA ROZPŁODOWA"),
+			"CO NOWEGO: caly tekst w dzienniku")
+	await _seconds(1.5)
+	_check(not np.is_showing(), "CO NOWEGO: drugi raz sie nie pokazuje")
+	NewsPanel.auto_start = false

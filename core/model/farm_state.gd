@@ -22,6 +22,9 @@ var days: int = 0
 var founded_day: int = -1
 ## 13.8.0 (B3): czy gracz widzial samouczek. Stare zapisy - tak (true).
 var tutorial_seen: bool = true
+## 15.0.0: ostatnia wersja, ktorej okienko CO NOWEGO gracz zamknal X-em
+## (data/nowosci.json). Pusty = jeszcze nie widzial.
+var news_seen: String = ""
 ## 13.8.0 (B2c): stale godziny dnia (czas polski) zamiast slonca.
 var fixed_hours: bool = false
 var day_start_hour: int = 7
