@@ -78,6 +78,24 @@ w Kurnik → Stado (przycisk „Para”); tylko kura z pary znosi jaja zapłodni
 zarazy (Twoja zaraza / klątwa z przebiciem to omija). Stare fermy: losowe
 cechy 1-3 i wiek 0-50% życia; pary nie ma, gracz wybiera sam.
 
+**Nowe w 15.0.4.**
+- **Przełącznik „Ograniczony skup”** (Globalnie → Przełączniki, domyślnie
+  WYŁ.). Włączony: każda ferma sprzedaje dziennie (doba czasu polskiego)
+  po pełnej cenie najwyżej `limit_base + limit_per_level × poziom magazynu`
+  jaj (balance.json „egg_market”, dziś 300 + 500 × poziom), resztę po
+  `over_price_share` ceny (dziś 30%). Najpierw po pełnej idą najdroższe
+  jaja. Gracz widzi w sklepie, ile jeszcze dziś.
+- **Przełącznik „Kalkulator zarobku”** (domyślnie WYŁ.). Włączony: w oknie
+  „Tempo gry” pod suwakami tabelka dla 3 wzorcowych ferm (mała 20 leghornów,
+  średnia 60 kur 3 ras, duża 200 kur 5 drogich ras): jaja, pisklęta (z pary),
+  pasza, na czysto - na godzinę zegara i dobę, „teraz → po zmianie” i %.
+  Szacunek wzorem (bez lisa, zarazy, starości i limitu skupu) - do
+  porównywania ustawień, nie prognoza.
+- **Przerwij rozbudowę** - gracz w panelu budynku; pełny zwrot zapłaconej
+  kwoty, poziom bez zmian. Nie dotyczy odbudowy po pożarze.
+- **Ochrona pary i ulubionych** - takich ptaków (także chorych) nie da się
+  sprzedać ani oddać do McDonalda, dopóki gracz ich nie odblokuje.
+
 Zasady (od 14.4.0): każda akcja admina działa zawsze — lis wchodzi mimo płotu
 i przerwy po ataku, zaraza przebija szczepienie. Urodziny (14.5.0 / 14.6.0):
 dekoracje i paczka z 35 kurami i kogutem Sebright; ponowne urodziny nie dają

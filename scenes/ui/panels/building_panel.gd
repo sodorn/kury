@@ -578,7 +578,7 @@ func _build_shop() -> void:
 		var n := mini(Game.egg_sale_lot(), Game.state.egg_count())
 		sell_lot.disabled = n <= 0
 		sell_lot.text = tr("PANEL_SELL_EGGS") % [NumberFormat.eggs(n if n > 0 else Game.egg_sale_lot()),
-				NumberFormat.money(FarmState.eggs_worth(Game.state.oldest_eggs(n)))])
+				NumberFormat.money(Game.sale_worth(Game.state.oldest_eggs(n)))])
 	# 13.0 (wlasciciel 26.11): sprzedaj 80% jaj z magazynu.
 	var sell_most := _grid_kind("sprzedaz_jaj", &"SellButton")
 	sell_most.name = "SellEggsMost"
@@ -588,7 +588,7 @@ func _build_shop() -> void:
 		var n := _eggs_share_count()
 		sell_most.disabled = n <= 0
 		sell_most.text = tr("PANEL_SELL_EGGS_SHARE") % [NumberFormat.compact(n),
-				NumberFormat.money(FarmState.eggs_worth(Game.state.oldest_eggs(n)))])
+				NumberFormat.money(Game.sale_worth(Game.state.oldest_eggs(n)))])
 	# 13.1.0: sprzedaj wszystkie jaja.
 	var sell_all := _grid_kind("sprzedaz_jaj", &"SellButton")
 	sell_all.name = "SellEggsAll"
@@ -598,7 +598,17 @@ func _build_shop() -> void:
 		var n := Game.state.egg_count()
 		sell_all.disabled = n <= 0
 		sell_all.text = tr("PANEL_SELL_EGGS_ALL") % [NumberFormat.compact(n),
-				NumberFormat.money(Game.state.eggs_value())])
+				NumberFormat.money(Game.sale_worth(Game.state.eggs))])
+	# 15.0.4 (SK1): przy wlaczonym ograniczonym skupie - ile jeszcze dzis.
+	var market := _small_note()
+	market.name = "MarketNote"
+	sell_col.add_child(market)
+	_refreshers.append(func() -> void:
+		var left := Game.market_left()
+		market.visible = left >= 0
+		if market.visible:
+			market.text = tr("PANEL_MARKET_LEFT") % [NumberFormat.grouped(left),
+					int(round(Game.market_share() * 100.0))])
 
 	# 13.1.0 (wlasciciel 29.11): sprzedaj 80% kur i kogutow kazdej rasy
 	# (zostaja min. 3 kury i 1 kogut kazdej rasy). Suwakiem - to cale stado.
@@ -865,6 +875,19 @@ func _add_upgrade(building_id: String, effect_provider: Callable, kind: String =
 	bar.custom_minimum_size.y = 30
 	box.add_child(head)
 	box.add_child(bar)
+	# 15.0.4 (RB1, wlasciciel 14.12): przerwanie rozbudowy - pelny zwrot.
+	var cancel := Button.new()
+	cancel.name = "CancelUpgrade"
+	cancel.text = tr("PANEL_CANCEL_UPGRADE")
+	cancel.pressed.connect(func() -> void:
+		if not Game.can_cancel_upgrade(building_id):
+			return
+		var lvl := Game.state.building_level(building_id)
+		Events.ask_confirm.emit(tr("PANEL_CANCEL_UPGRADE_ASK") % [
+				tr(String(Game.state.upgrade_entry(building_id).get("name", ""))),
+				NumberFormat.money(Game.cancel_upgrade_refund(building_id)), lvl],
+				func() -> void: Game.cancel_upgrade(building_id)))
+	box.add_child(cancel)
 	_upgrades.add_child(box)
 	_refreshers.append(func() -> void:
 		box.visible = Game.state.is_building(building_id)
@@ -873,7 +896,8 @@ func _add_upgrade(building_id: String, effect_provider: Callable, kind: String =
 		label.text = tr("PANEL_REBUILDING") if not Game.state.ruin_of(building_id).is_empty() \
 				else tr("PANEL_BUILDING") % String(Game.state.upgrade_entry(building_id).get("name", ""))
 		detail.text = NumberFormat.clock(Game.state.construction_left(building_id))
-		bar.value = Game.state.construction_progress(building_id))
+		bar.value = Game.state.construction_progress(building_id)
+		cancel.visible = Game.can_cancel_upgrade(building_id))
 
 
 ## 14.7.0 (PZ1): w panelu plonacego budynku - stan pozaru i przycisk 998.

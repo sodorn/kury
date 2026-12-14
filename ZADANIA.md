@@ -777,3 +777,103 @@ ZROBIONE 15.0.3 - ST1. [P1] (właściciel 14.12, 11:24-11:28) Stado czytelne:
     górze kurnika, bez zapowiedzi konkursów w „Co nowego” i podręczniku.
 ZROBIONE 15.0.2 - SB1. [P2] (właściciel 14.12, 11:08) jajo sebright rynkowe:
     8 zł (było 20 zł).
+
+ZROBIONE 15.0.4 - RB1. [P2] (właściciel 14.12, 14:37) PRZERWIJ ROZBUDOWĘ BUDYNKU.
+    Po co: gracz zaczął rozbudowę (np. inkubatora na 2 dni), w tym czasie
+    budynek nie działa (nie włoży jaj), a gracz zmienia zdanie.
+    Jak ma działać:
+    - W panelu budynku w trakcie rozbudowy (kurnik, magazyn, inkubator -
+      wszędzie, gdzie jest pasek „trwa rozbudowa”) jest przycisk
+      „Przerwij rozbudowę”.
+    - Dotknięcie pyta: „Przerwać rozbudowę <nazwa>? Odzyskasz <kwota> zł,
+      budynek zostaje na poziomie <N>.” - Tak / Anuluj.
+    - Tak: rozbudowa znika, gracz dostaje z powrotem CAŁĄ zapłaconą kwotę,
+      budynek zostaje na obecnym poziomie i od razu działa jak przed
+      rozbudową. Wpis w dzienniku: „Przerwano rozbudowę <nazwa>, zwrot X zł”.
+    - Zwracamy kwotę faktycznie zapłaconą (zapamiętana przy starcie
+      rozbudowy), nie obecną cenę - gdyby admin w międzyczasie zmienił ceny.
+      Stare rozbudowy (zaczęte przed tą wersją, bez zapamiętanej kwoty):
+      zwrot według obecnej ceny tego poziomu.
+    - Nie dotyczy odbudowy po pożarze (tam budynek i tak nie działa) -
+      tam przycisku nie ma.
+    - Czy można przerwać na sekundę przed końcem: tak, zawsze pełny zwrot.
+    Dla admina: wpis w PODRECZNIK_ADMINA.md; test logiki (zwrot, poziom,
+    budynek działa) i test interfejsu (przycisk, Tak / Anuluj).
+
+ZROBIONE 15.0.4 - KL1. [P3] (właściciel 14.12, 14:37) KALKULATOR ZAROBKU W OKNIE TEMPA
+    (włączany i wyłączany w panelu admina).
+    Po co: admin zmienia tempo (znoszenie jaj, wysiadywanie, paszę...)
+    i chce zobaczyć skutek dla zarobków, ZANIM wyśle zmiany na wszystkie
+    fermy.
+    Jak ma działać:
+    - Panel admina → Globalnie → Przełączniki: „Kalkulator zarobku”
+      WŁ./WYŁ. Wyłączony = okno tempa wygląda jak dziś.
+    - Włączony: w oknie „Tempo gry” pod ustawieniami jest ramka
+      „Szacunkowy zarobek” liczona na żywo przy każdej zmianie suwaka,
+      dla 3 wzorcowych ferm:
+        mała    - 20 leghornów + kogut, kurnik 1, magazyn 1, inkubator 1
+        średnia - 60 kur 3 ras (marans, araukana, brahma) + pary,
+                  kurnik 4, magazyn 4, inkubator 4
+        duża    - 200 kur 5 ras z wyższych kurników + pary, poziomy 8
+      Dla każdej: zarobek na godzinę ZEGARA i na dobę - osobno jaja,
+      pisklęta (sprzedaż dorosłych ptaków z pary), koszt paszy i wynik
+      na czysto. Obok: ta sama liczba przy OBECNYCH ustawieniach i różnica
+      w % (np. „jaja: 120 zł/h → 150 zł/h, +25%”).
+    - Liczy to sama gra wzorem (od razu, bez symulacji i bez serwera), bez
+      wpływu na prawdziwe fermy. Bez lisa, zarazy, starości i limitu skupu
+      - do porównywania ustawień.
+    - Działa tylko u admina; gracze niczego nie widzą.
+
+ZROBIONE 15.0.4 - SK1. [P3] (właściciel 14.12, 14:37) OGRANICZONY SKUP JAJ
+    (włączany i wyłączany w panelu admina).
+    Po co: hamulec zarobku bez ruszania cen - cena jajka zostaje rynkowa,
+    ale skup nie bierze nieskończenie wielu jaj dziennie, jak prawdziwy
+    odbiorca.
+    Jak ma działać:
+    - Panel admina → Globalnie → Przełączniki: „Ograniczony skup” WŁ./WYŁ.
+      Wyłączony = jak dziś (każda ilość po pełnej cenie).
+    - Włączony: każda ferma ma dzienny limit sprzedaży jaj po PEŁNEJ
+      cenie (liczba sztuk na dobę zegara, liczona od północy czasu
+      polskiego). Limit rośnie z poziomem magazynu (np. magazyn 1 - 300
+      szt., magazyn 10 - 5000 szt.; dokładne liczby w balance.json, do
+      ustalenia z właścicielem).
+    - Po przekroczeniu limitu skup dalej kupuje, ale za ułamek ceny
+      (np. 30%, ustawiane w balance.json) - jaja „na przemiał”. Nic nie
+      przepada i gracz zawsze może sprzedać.
+    - Gracz widzi to w sklepie / magazynie przy przycisku sprzedaży:
+      „Dziś skup przyjmie jeszcze 120 jaj po pełnej cenie, reszta po 30%”.
+      Przy sprzedaży ponad limit przycisk pokazuje dwie kwoty (część po
+      pełnej, część po obniżonej cenie).
+    - Dotyczy tylko jaj na sprzedaż (nie kur, nie jaj zapłodnionych).
+    - Limit i ułamek ceny admin zmienia bez nowej wersji gry (ustawienia
+      z panelu admina, jak tempo), wysyłane na wszystkie fermy.
+    - Wpis w podręczniku gracza i w „Co nowego” przy wdrożeniu.
+
+ZROBIONE 15.0.4 - OS1. [P2] (właściciel 14.12, 14:45) OCHRONA PARY I ULUBIONYCH PRZED SPRZEDAŻĄ.
+    Po co: gracz szybko klikający „Sprzedaj” nie może przez pomyłkę
+    sprzedać ptaka, którego oznaczył jako ulubionego albo włożył do pary.
+    Stan dziś (15.0.3): sprzedaż w sklepie już pomija parę i ulubione
+    i pokazuje tylko mały dymek; na karcie w Stadzie można sprzedać
+    każdego ptaka (z pytaniem Tak / Anuluj).
+    Jak ma działać:
+    - Ptak w parze rozpłodowej LUB ulubiony (albo jedno i drugie) jest
+      ZABLOKOWANY do sprzedaży - wszędzie: sklep (kura / kogut), sprzedaż
+      części stada, karta w Stadzie.
+    - Sklep: lista bez zmian. „Sprzedaj” sprzedaje najsłabsze
+      niezablokowane ptaki. Gdy zostały już tylko zablokowane, nic się nie
+      sprzedaje i wyskakuje OKIENKO (nie dymek), zamykane „Rozumiem”/X:
+        „Nie sprzedano: kura #67 jest w parze rozpłodowej.
+         Żeby ją sprzedać, wyjmij ją z pary (Kurnik → Stado).”
+      Odpowiednio: „…jest ulubiona. Żeby ją sprzedać, usuń gwiazdkę
+      (Kurnik → Stado).” / „…jest w parze i ulubiona. Żeby ją sprzedać,
+      wyjmij ją z pary i usuń gwiazdkę (Kurnik → Stado).” Przy kilku
+      zablokowanych ptakach - jedno okienko z krótką listą.
+    - Stado: na karcie zablokowanego ptaka przycisk „Sprzedaj” jest
+      wyszarzony z dopiskiem „w parze” / „ulubiony”; dotknięcie pokazuje
+      to samo okienko z wyjaśnieniem.
+    - Odblokowanie dopiero, gdy ptak NIE jest ani w parze, ani ulubiony.
+    - Chore ptaki: zablokowane tak samo (właściciel 14.12, 14:48: chory
+      może wyzdrowieć, 0-30% szansy - gracz sam decyduje, czy odblokować
+      i oddać do McDonalda, czy czekać ryzykując zarażenie innych).
+    - Testy: logika (sklep i Stado nie sprzedają zablokowanych, po zdjęciu
+      ochrony - sprzedają) i interfejs (okienko, wyszarzony przycisk).

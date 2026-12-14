@@ -10,6 +10,12 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   opisujemy i dopisujemy do ZADANIA.md. Żadnych zmian w kodzie, commitów
   ani wdrożeń bez wyraźnego polecenia „zrób deployment”. Na pytanie
   odpowiadamy, nie zmieniamy nic sami.
+- Wersja **15.0.4** (14.12.2026): OS1 ochrona pary i ulubionych przed
+  sprzedażą (także chore; okienko z wyjaśnieniem), RB1 przerwij rozbudowę
+  (pełny zwrot, construction[id][2] = zapłacona kwota), SK1 ograniczony skup
+  (przełącznik `skup_limit`, balance.json egg_market, FarmState
+  market_day/market_sold), KL1 kalkulator zarobku (przełącznik
+  `kalkulator`, core/util/earnings_calc.gd, okno tempa).
 - Wersja **15.0.3** (14.12.2026): Stado - ptaki w parze na zielonej karcie,
   ulubione z dużą złotą gwiazdką i zawsze na górze listy, zajętego miejsca
   w parze nie da się nadpisać (komunikat: najpierw wyjmij obecnego), przycisk

@@ -76,6 +76,7 @@ func _ready() -> void:
 	_test_podrecznik_aktualny()
 	_test_kw1_birds()
 	_test_news()
+	_test_1504()
 	_test_updater()
 	_test_strings()
 	_test_money_format()
@@ -5541,12 +5542,27 @@ func _test_kw1_birds() -> void:
 	Events.pair_refused.disconnect(on_ref)
 	_check(Game.sell_hen("rhode") == 0.0 and shop.hens_of_breed("rhode") == 2,
 			"KW1: ulubiony i para nie ida przy zwyklej sprzedazy")
+	# 15.0.4 (OS1): ulubiony i para - sprzedaz zablokowana, okienko z wyjasnieniem.
+	var alerts := [0]
+	var on_alert := func(_t: String, m: String) -> void:
+		if m.contains("#"):
+			alerts[0] += 1
+	Events.alert.connect(on_alert)
 	var fav_id := shop.chickens[0].id
-	_check(Game.sell_bird(fav_id) > 0.0 and shop.bird_by_id(fav_id) == null, "KW1: konkretny ptak sprzedany ze Stada")
+	_check(Game.sell_bird(fav_id) == 0.0 and shop.bird_by_id(fav_id) != null and alerts[0] == 1,
+			"OS1: ulubionego nie da sie sprzedac ze Stada - okienko")
+	Game.toggle_fav(fav_id)
+	_check(Game.sell_bird(fav_id) > 0.0 and shop.bird_by_id(fav_id) == null, "OS1: po zdjeciu gwiazdki sprzedany")
 	var pair_hen := shop.chickens[0]
-	Game.sell_bird(pair_hen.id)
-	_check(not shop.breed_pairs.has("rhode") or int(shop.breed_pairs["rhode"][1]) == 0,
-			"KW1: sprzedany ptak wypada z pary")
+	_check(Game.sell_bird(pair_hen.id) == 0.0 and alerts[0] == 2, "OS1: ptak z pary zablokowany")
+	_check(Game.protected_line(pair_hen).contains("wyjmij ją z pary"), "OS1: tekst mowi, jak odblokowac")
+	# Chory ptak z pary - tez chroniony (moze wyzdrowiec).
+	pair_hen.sick = true
+	_check(not Game.cull_hen("rhode") and shop.bird_by_id(pair_hen.id) != null and alerts[0] == 3,
+			"OS1: chorego z pary nie oddasz do McDonalda bez odblokowania")
+	Game.toggle_pair(pair_hen.id)
+	_check(Game.cull_hen("rhode") and shop.bird_by_id(pair_hen.id) == null, "OS1: po wyjeciu z pary - McDonald")
+	Events.alert.disconnect(on_alert)
 	Game.state = stary
 
 	# Starosc: po zyciu ptak pada - zwloki na wybiegu.
@@ -5637,4 +5653,67 @@ func _test_news() -> void:
 	_check(back.news_seen == "", "CO NOWEGO: news_seen w zapisie")
 	_check(FileAccess.get_file_as_string("res://PODRECZNIK_GRACZA.txt").contains("CO NOWEGO W WERSJI " + NewsPanel.news_version()),
 			"CO NOWEGO: rozdzial w podreczniku gracza")
+	Game.state = stary
+
+
+## 15.0.4: RB1 przerwij rozbudowe, SK1 ograniczony skup, KL1 kalkulator.
+func _test_1504() -> void:
+	var stary := Game.state
+	Game.new_game()
+	var st := Game.state
+	# RB1.
+	st.money = 1.0e7
+	var lvl := st.incubator_level
+	var price := float(st.upgrade_entry("incubator").get("price", 0))
+	var before := st.money
+	_check(Game.upgrade_building("incubator") and st.is_building("incubator"), "RB1: rozbudowa ruszyla")
+	_check(Game.can_cancel_upgrade("incubator") and is_equal_approx(Game.cancel_upgrade_refund("incubator"), price),
+			"RB1: mozna przerwac, zwrot = zaplacona kwota")
+	var back := Game.cancel_upgrade("incubator")
+	_check(is_equal_approx(back, price) and is_equal_approx(st.money, before) and not st.is_building("incubator")
+			and st.incubator_level == lvl, "RB1: pelny zwrot, poziom bez zmian, budynek dziala")
+	_check(Game.cancel_upgrade("incubator") == 0.0, "RB1: nie ma czego przerwac - nic")
+	Game.upgrade_building("coop")
+	var saved: FarmState = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(st))))["state"]
+	_check((saved.construction["coop"] as Array).size() == 3, "RB1: zaplacona kwota w zapisie")
+	st.construction.erase("coop")
+	st.ruins["storage"] = "damaged"
+	st.construction["storage"] = [100.0, 100.0, 50.0]
+	_check(not Game.can_cancel_upgrade("storage"), "RB1: odbudowy po pozarze nie przerywa sie")
+	st.ruins.clear()
+	st.construction.clear()
+
+	# SK1.
+	var keep_sw: Dictionary = Czas.switches.duplicate()
+	st.eggs.clear()
+	st.egg_ages.clear()
+	st.add_egg("leghorn", 100)
+	var full := FarmState.eggs_worth({"leghorn": 100})
+	_check(Game.market_left() == -1 and is_equal_approx(Game.sale_worth({"leghorn": 100}), full),
+			"SK1: wylaczony - bez limitu")
+	var sw := Czas.switches.duplicate()
+	sw["skup_limit"] = true
+	Czas.set_switches(sw, false)
+	var limit := Game.market_limit()
+	st.market_day = Daylight.polish_day(Time.get_unix_time_from_system())
+	st.market_sold = limit - 40
+	_check(Game.market_left() == 40, "SK1: zostalo 40 po pelnej cenie")
+	var expect := FarmState.egg_value("leghorn") * (40 + 60 * Game.market_share())
+	var got := Game.sell_eggs(0)
+	_check(is_equal_approx(got, expect) and Game.market_left() == 0,
+			"SK1: 40 po pelnej, 60 po %d%% (%.2f vs %.2f)" % [int(Game.market_share() * 100), got, expect])
+	st.market_day -= 1
+	_check(Game.market_left() == limit, "SK1: nowa doba - limit od nowa")
+	Czas.set_switches(keep_sw, false)
+
+	# KL1.
+	var base := Czas.settings_at()
+	var a := EarningsCalc.all(base)
+	_check(a.size() == 3 and float(a[0]["eggs"]) > 0.0 and float(a[2]["net"]) > float(a[0]["net"]),
+			"KL1: trzy fermy, duza zarabia najwiecej")
+	var faster := base.duplicate(true)
+	(faster["tempo"] as Dictionary)["jaja"] = float((base["tempo"] as Dictionary).get("jaja", 1.0)) * 2.0
+	var b := EarningsCalc.all(faster)
+	_check(is_equal_approx(float(b[0]["eggs"]), float(a[0]["eggs"]) * 2.0), "KL1: 2x szybsze znoszenie = 2x jaja")
+	_check(TempoSheet.calc_text(base, faster).contains("+100%"), "KL1: tabelka pokazuje +100%")
 	Game.state = stary

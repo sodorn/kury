@@ -383,9 +383,26 @@ func _card(bird: Chicken) -> Control:
 	sell.text = tr("FLOCK_BTN_SELL") % NumberFormat.money(price)
 	sell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sell.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sell.pressed.connect(func() -> void: _ask_sell(bid, price))
+	# 15.0.4 (OS1): para i ulubione - sprzedaz zablokowana; dotkniecie
+	# mowi dlaczego i jak odblokowac.
+	var locked := not Game.protect_reason(bird).is_empty()
+	if locked:
+		sell.theme_type_variation = &""
+		sell.text = tr("FLOCK_BTN_SELL_LOCKED")
+		sell.modulate = Color(1, 1, 1, 0.55)
+		sell.set_meta("locked", true)
+	sell.pressed.connect(_on_sell_pressed.bind(bid, price, locked))
 	row.add_child(sell)
 	return card
+
+
+func _on_sell_pressed(bid: int, price: float, locked: bool) -> void:
+	if not locked:
+		_ask_sell(bid, price)
+		return
+	var b := Game.state.bird_by_id(bid)
+	if b != null:
+		_message(Game.protected_line(b) + "\n" + tr("PROTECT_WHERE_HERE"))
 
 
 ## 15.0.3: miejsce w parze zajete - okienko z wyjasnieniem (jeden przycisk).
@@ -463,8 +480,6 @@ func _ask_sell(bird_id: int, price: float) -> void:
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var who := "%s #%d" % [tr("FLOCK_ROOSTER") if bird.is_rooster else tr("FLOCK_HEN"), bird.id]
 	text.text = tr("FLOCK_SELL_ASK") % [who, traits_text(bird.traits), NumberFormat.money(price)]
-	if Game.state.in_pair(bird):
-		text.text += "\n" + tr("FLOCK_SELL_PAIR_WARN")
 	box.add_child(text)
 	var yes := Button.new()
 	yes.name = "Yes"

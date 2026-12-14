@@ -730,9 +730,14 @@ raw("""
                (najwyzej %d jednej rasy), nie sprzedaja sie, ida tylko do
                inkubatora.
 
-  ULUBIONY     serduszko na karcie: zwykla sprzedaz w sklepie ("Sprzedaj
-               kure") bierze zawsze NAJSLABSZEGO ptaka i pomija ulubione
-               i pare. Konkretnego ptaka sprzedasz na jego karcie (Tak / Anuluj).
+  ULUBIONY     zlota gwiazdka na karcie. Ulubione sa zawsze na gorze listy.
+
+  OCHRONA      ptaka w PARZE albo ULUBIONEGO NIE DA SIE SPRZEDAC (takze
+               chorego - moze jeszcze wyzdrowiec). Sprzedaz w sklepie bierze
+               zawsze NAJSLABSZEGO ptaka bez ochrony; gdy zostaly tylko
+               chronione, gra mowi, jak je odblokowac: wyjac z pary i/lub
+               zdjac gwiazdke. Konkretnego ptaka bez ochrony sprzedasz na
+               jego karcie (Tak / Anuluj).
 
   STAROSC      dorosly ptak zyje %s-%s (najczesciej srodek), kura i kogut
                tak samo. Potem pada ze starosci - zwloki zostaja na wybiegu.
@@ -741,6 +746,19 @@ raw("""
        _tc["resist_per_level"] * 100, _tc["chance_minus"] * 100, _tc["chance_plus"] * 100,
        _tc["fert_max_per_breed"],
        _pt["zycie_min"].replace(" zegara", ""), _pt["zycie_max"].replace(" zegara", "")))
+
+para("""
+PRZERWIJ ROZBUDOWE. W trakcie rozbudowy budynek nie dziala (np. inkubator
+nie przyjmie jaj). Rozmyslisz sie - w panelu budynku jest przycisk
+"Przerwij rozbudowe": dostajesz z powrotem CALA zaplacona kwote, a budynek
+od razu dziala na dotychczasowym poziomie. (Odbudowy po pozarze sie nie
+przerywa.)
+""")
+para("""
+SKUP JAJ. Czasem skup przyjmuje tylko okreslona liczbe jaj dziennie po
+pelnej cenie - wtedy w sklepie widac napis, ile jeszcze dzis. Reszte
+kupuje taniej. Limit rosnie z poziomem magazynu i odnawia sie o polnocy.
+""")
 
 title("16. POZAR I ODBUDOWA")
 _pz = dane.czas_cfg()["pozar"]

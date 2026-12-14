@@ -57,6 +57,15 @@ static func polish_hour(unix: float) -> float:
 	return fposmod((unix + offset) / 3600.0, 24.0)
 
 
+## 15.0.4 (SK1): numer doby czasu polskiego (zmienia sie o polnocy).
+static func polish_day(unix: float) -> int:
+	var offset := 3600.0
+	var year := int(Time.get_datetime_dict_from_unix_time(int(unix))["year"])
+	if unix >= _last_sunday_utc(year, 3) and unix < _last_sunday_utc(year, 10):
+		offset = 7200.0
+	return int(floor((unix + offset) / 86400.0))
+
+
 static func _last_sunday_utc(year: int, month: int) -> float:
 	var last_day := 31  # marzec i pazdziernik maja po 31 dni
 	var unix := Time.get_unix_time_from_datetime_dict({"year": year, "month": month, "day": last_day,

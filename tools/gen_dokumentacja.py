@@ -123,6 +123,13 @@ OPISY = {
     "birds.life_seconds_max": ("s NATURY", "15.0.0 (KW1): najdluzsze zycie doroslego ptaka "
                                "(czas.json ptaki.zycie_max, 30 d zegara). Losowanie Gaussa, srodek "
                                "najczesciej. Po zyciu ptak pada - zwloki 'old'.", "Simulation._advance_birds"),
+    "egg_market.limit_base": ("szt./dobe", "15.0.4 (SK1): ograniczony skup (przelacznik admina "
+                              "'skup_limit') - dzienny limit jaj po pelnej cenie przy magazynie 0.",
+                              "Game.market_limit"),
+    "egg_market.limit_per_level": ("szt./dobe", "15.0.4 (SK1): o tyle rosnie limit z kazdym poziomem "
+                                   "magazynu.", "Game.market_limit"),
+    "egg_market.over_price_share": ("0-1", "15.0.4 (SK1): ponad limit skup placi taki ulamek pelnej "
+                                    "ceny (najpierw po pelnej ida najdrozsze jaja).", "Game.sale_worth"),
     "traits.level_min": ("poziom", "15.0.0 (KW1): najnizszy poziom cechy (sila, uroda, odpornosc).", "BirdTraits"),
     "traits.level_max": ("poziom", "15.0.0 (KW1): najwyzszy poziom cechy.", "BirdTraits"),
     "traits.start_min": ("poziom", "15.0.0 (KW1): kupione ptaki i ptaki ze starych zapisow - "
