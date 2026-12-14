@@ -2582,11 +2582,30 @@ func _test_flock() -> void:
 	_check(Game.state.pair_birds("leghorn").size() == 2, "KW1: para ustawiona z kart")
 	_check((fp.find_child("Pair", true, false) is Label) and (fp.find_child("Pair", true, false) as Label).text.contains("#%d" % cock_id),
 			"KW1: naglowek pokazuje pare")
+	var hen_card := list.find_child("Bird_%d" % hen_id, true, false)
+	_check(hen_card != null and String(hen_card.get_meta("style", "")) == "pair",
+			"15.0.3: ptak w parze ma zielona karte")
 	_shot("stado_para.png")
-	# Ulubiony.
-	(list.find_child("Bird_%d" % Game.state.chickens[2].id, true, false).find_child("Fav", true, false) as Button).pressed.emit()
+	# 15.0.3: zajete miejsce w parze - komunikat, para bez zmian.
+	var other_hen := Game.state.chickens[1].id
+	(list.find_child("Bird_%d" % other_hen, true, false).find_child("Pair", true, false) as Button).pressed.emit()
 	await _frames(3)
-	_check(Game.state.chickens[2].fav, "KW1: serduszko - ulubiony")
+	var msg := fp.get_node_or_null("Message")
+	_check(msg != null and (msg.find_child("Text", true, false) as Label).text.contains("#%d" % hen_id)
+			and Game.state.pair_birds("leghorn")[1].id == hen_id,
+			"15.0.3: druga kura nie wchodzi do pary - komunikat o zajetym miejscu")
+	_shot("stado_para_zajeta.png")
+	if msg != null:
+		(msg.find_child("Close", true, false) as Button).pressed.emit()
+		await _frames(3)
+	# Ulubiony: duza zlota gwiazdka i na gorze listy.
+	var fav_id := Game.state.chickens[2].id
+	(list.find_child("Bird_%d" % fav_id, true, false).find_child("Fav", true, false) as Button).pressed.emit()
+	await _frames(3)
+	_check(Game.state.chickens[2].fav, "KW1: ulubiony zaznaczony")
+	_check(list.get_child(0).name == "Bird_%d" % fav_id and list.get_child(0).find_child("FavStar", true, false) != null,
+			"15.0.3: ulubiony na gorze listy z duza gwiazdka")
+	_shot("stado_ulubiony.png")
 	# Sprzedaz konkretnego ptaka: Tak / Anuluj.
 	var sell_id := Game.state.chickens[3].id
 	(list.find_child("Bird_%d" % sell_id, true, false).find_child("Sell", true, false) as Button).pressed.emit()

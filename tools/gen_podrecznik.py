@@ -711,8 +711,8 @@ kury i koguty.
 """)
 raw("""
   CECHY        SILA, URODA i ODPORNOSC, poziomy %d-%d. Kupione ptaki maja
-               losowo %d-%d. Sila i uroda przydadza sie w konkursach (wkrotce).
-               ODPORNOSC dziala juz teraz: kazdy poziom ponad 1 to %.0f%% szansy,
+               losowo %d-%d.
+               ODPORNOSC: kazdy poziom ponad 1 to %.0f%% szansy,
                ze kura nie zlapie zarazy (i juz jej nie zlapie).
 
   PARA         przycisk PARA na karcie koguta i karcie kury tej samej rasy.

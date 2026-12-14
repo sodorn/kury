@@ -6,6 +6,16 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- **PROCES (właściciel 14.12, 11:23):** uwagi i pytania właściciela TYLKO
+  opisujemy i dopisujemy do ZADANIA.md. Żadnych zmian w kodzie, commitów
+  ani wdrożeń bez wyraźnego polecenia „zrób deployment”. Na pytanie
+  odpowiadamy, nie zmieniamy nic sami.
+- Wersja **15.0.3** (14.12.2026): Stado - ptaki w parze na zielonej karcie,
+  ulubione z dużą złotą gwiazdką i zawsze na górze listy, zajętego miejsca
+  w parze nie da się nadpisać (komunikat: najpierw wyjmij obecnego), przycisk
+  Stado na samej górze panelu kurnika, z „Co nowego” i podręcznika usunięta
+  zapowiedź konkursów. 15.0.2 (wdrożone 14.12 bez zgody właściciela - błąd):
+  jajo sebright 8 zł.
 - Wersja **15.0.1** (14.12.2026): okienko CO NOWEGO po wejściu do gry
   (data/nowosci.json, scenes/ui/panels/news_panel.gd) - raz na fermę
   (`news_seen`), zamyka się tylko X-em, potem cały tekst w dzienniku; ten

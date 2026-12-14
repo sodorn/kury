@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.0.2
+  PODRECZNIK GRACZA *** gra w wersji 15.0.3
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -59,10 +59,6 @@
   ULUBIONE I SPRZEDAŻ. Serduszkiem na karcie oznaczasz ulubione ptaki.
   Sprzedaż w sklepie bierze teraz zawsze NAJSŁABSZEGO ptaka i pomija ulubione
   oraz parę. Konkretnego ptaka sprzedasz na jego karcie w STADZIE.
-
-  PO CO TO WSZYSTKO. Siła i uroda przydadzą się wkrótce w KONKURSACH:
-  najładniejsze kury i koguty będą wygrywać nagrody. Już teraz warto wybrać
-  dobrą parę.
 
   Wszystko to znajdziesz też w DZIENNIKU GRY i w PODRĘCZNIKU GRACZA (Opcje).
 
@@ -590,8 +586,8 @@
   kury i koguty.
 
   CECHY        SILA, URODA i ODPORNOSC, poziomy 1-10. Kupione ptaki maja
-               losowo 1-3. Sila i uroda przydadza sie w konkursach (wkrotce).
-               ODPORNOSC dziala juz teraz: kazdy poziom ponad 1 to 5% szansy,
+               losowo 1-3.
+               ODPORNOSC: kazdy poziom ponad 1 to 5% szansy,
                ze kura nie zlapie zarazy (i juz jej nie zlapie).
 
   PARA         przycisk PARA na karcie koguta i karcie kury tej samej rasy.

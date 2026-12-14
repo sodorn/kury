@@ -5531,6 +5531,14 @@ func _test_kw1_birds() -> void:
 			"KW1: sprzedaz idzie od najslabszego, ulubiony zostaje")
 	Game.toggle_pair(shop.chickens[1].id)
 	_check(shop.in_pair(shop.chickens[1]), "KW1: przycisk Para wklada do pary")
+	# 15.0.3: druga kura nie wypiera pierwszej - najpierw trzeba ja wyjac.
+	var refused := [0]
+	var on_ref := func(_b: int, _h: int) -> void: refused[0] += 1
+	Events.pair_refused.connect(on_ref)
+	_check(not Game.toggle_pair(shop.chickens[0].id) and refused[0] == 1
+			and shop.in_pair(shop.chickens[1]) and not shop.in_pair(shop.chickens[0]),
+			"15.0.3: zajete miejsce w parze - odmowa, para bez zmian")
+	Events.pair_refused.disconnect(on_ref)
 	_check(Game.sell_hen("rhode") == 0.0 and shop.hens_of_breed("rhode") == 2,
 			"KW1: ulubiony i para nie ida przy zwyklej sprzedazy")
 	var fav_id := shop.chickens[0].id

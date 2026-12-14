@@ -770,3 +770,10 @@ ZROBIONE 14.9.0 - DK1. [P3] (właściciel 13.12, 19:43) AKTUALIZACJA CAŁEJ DOKU
   to włączone. Jeśli nikt albo prawie nikt — usunąć opcję. Powód: gdy jest
   wyłączona (domyślnie) i jajek jest dużo, kliknięcie robi freeze
   (przynajmniej w przeglądarce).
+
+ZROBIONE 15.0.3 - ST1. [P1] (właściciel 14.12, 11:24-11:28) Stado czytelne:
+    para na zielonej karcie, ulubione z dużą złotą gwiazdką i na górze listy,
+    zajęte miejsce w parze - komunikat „najpierw wyjmij”, przycisk Stado na
+    górze kurnika, bez zapowiedzi konkursów w „Co nowego” i podręczniku.
+ZROBIONE 15.0.2 - SB1. [P2] (właściciel 14.12, 11:08) jajo sebright rynkowe:
+    8 zł (było 20 zł).

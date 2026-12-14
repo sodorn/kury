@@ -9,6 +9,36 @@ extends Control
 const PAGE := 30
 const SORTS := ["beauty", "strength", "resistance", "age"]
 const FILTERS := ["all", "hens", "roosters"]
+## 15.0.3 (wlasciciel 14.12): ptak w parze - mocny zielony; ulubiony - zloto.
+const PAIR_BG := Color(0.74, 0.89, 0.58)
+const PAIR_BORDER := Color(0.27, 0.56, 0.16)
+const FAV_BORDER := Color(0.86, 0.62, 0.05)
+const STAR_GOLD := Color(1.0, 0.78, 0.1)
+const STAR_EDGE := Color(0.6, 0.4, 0.0)
+const STAR_OFF := Color(0.75, 0.7, 0.62)
+
+
+## Gwiazdka rysowana wektorowo (czcionka gry nie ma znakow serca / gwiazdy).
+class FavStarIcon extends Control:
+	var filled := true
+
+	func _init(size_px: float, is_filled: bool) -> void:
+		custom_minimum_size = Vector2(size_px, size_px)
+		filled = is_filled
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var c := size / 2.0
+		var r := minf(size.x, size.y) / 2.0
+		var pts := PackedVector2Array()
+		for i in 10:
+			var rr := r if i % 2 == 0 else r * 0.45
+			var a := -PI / 2.0 + i * PI / 5.0
+			pts.append(c + Vector2(cos(a), sin(a)) * rr)
+		draw_colored_polygon(pts, FlockPanel.STAR_GOLD if filled else FlockPanel.STAR_OFF)
+		var edge := pts.duplicate()
+		edge.append(pts[0])
+		draw_polyline(edge, FlockPanel.STAR_EDGE if filled else Color(0.5, 0.45, 0.38), maxf(2.0, r * 0.08), true)
 
 var _sheet: PanelContainer
 var _breed_label: Label
@@ -42,6 +72,7 @@ func _ready() -> void:
 	Events.resources_changed.connect(func() -> void:
 		if visible:
 			_refresh())
+	Events.pair_refused.connect(_on_pair_refused)
 
 
 func is_open() -> bool:
@@ -207,7 +238,10 @@ func sorted_birds() -> Array[Chicken]:
 			continue
 		out.append(b)
 	var key := _sort
+	# 15.0.3: ulubione zawsze na gorze, potem wybrane sortowanie.
 	out.sort_custom(func(a: Chicken, b: Chicken) -> bool:
+		if a.fav != b.fav:
+			return a.fav
 		match key:
 			"strength":
 				return int(a.traits[0]) > int(b.traits[0])
@@ -231,6 +265,8 @@ func _refresh() -> void:
 	_breed_label.text = "%s (%d)" % [tr(String(GameData.breed(breed_id).get("name", ""))),
 			Game.birds_of(breed_id).size()]
 	_pair_label.text = _pair_text(breed_id)
+	_pair_label.add_theme_color_override("font_color",
+			PAIR_BORDER if not Game.state.pair_birds(breed_id).is_empty() else Color(0.55, 0.3, 0.1))
 	for key: String in _filter_buttons:
 		(_filter_buttons[key] as Button).theme_type_variation = &"PrimaryButton" if key == _filter else &""
 	for key: String in _sort_buttons:
@@ -263,25 +299,42 @@ static func traits_text(traits: Array) -> String:
 
 
 func _card(bird: Chicken) -> Control:
+	var in_pair := Game.state.in_pair(bird)
 	var card := PanelContainer.new()
 	card.name = "Bird_%d" % bird.id
+	# 15.0.3: para - zielona karta z gruba ramka; ulubiony - zlota ramka.
+	if in_pair or bird.fav:
+		var style := StyleBoxFlat.new()
+		style.bg_color = PAIR_BG if in_pair else Color(1.0, 0.97, 0.86)
+		style.border_color = PAIR_BORDER if in_pair else FAV_BORDER
+		style.set_border_width_all(7)
+		style.set_corner_radius_all(26)
+		style.set_content_margin_all(18)
+		card.add_theme_stylebox_override("panel", style)
+		card.set_meta("style", "pair" if in_pair else "fav")
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	card.add_child(box)
+	var head_row := HBoxContainer.new()
+	box.add_child(head_row)
 	var head := Label.new()
 	head.name = "Head"
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var marks := ""
-	if Game.state.in_pair(bird):
+	if in_pair:
 		marks += " · " + tr("FLOCK_IN_PAIR")
-	if bird.fav:
-		marks += " · ♥"
 	if bird.sick:
 		marks += " · " + tr("FLOCK_SICK")
 	elif bird.vaccinated:
 		marks += " · " + tr("FLOCK_SAFE")
 	head.text = "%s #%d%s" % [tr("FLOCK_ROOSTER") if bird.is_rooster else tr("FLOCK_HEN"), bird.id, marks]
 	head.theme_type_variation = &"GroupLabel"
-	box.add_child(head)
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	head_row.add_child(head)
+	if bird.fav:
+		var big := FavStarIcon.new(64.0, true)
+		big.name = "FavStar"
+		head_row.add_child(big)
 	var stats := Label.new()
 	stats.name = "Traits"
 	stats.text = traits_text(bird.traits)
@@ -296,19 +349,31 @@ func _card(bird: Chicken) -> Control:
 	box.add_child(row)
 	var pair := Button.new()
 	pair.name = "Pair"
-	pair.text = tr("FLOCK_BTN_UNPAIR") if Game.state.in_pair(bird) else tr("FLOCK_BTN_PAIR")
+	pair.text = tr("FLOCK_BTN_UNPAIR") if in_pair else tr("FLOCK_BTN_PAIR")
+	if in_pair:
+		pair.theme_type_variation = &"PrimaryButton"
 	pair.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pair.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pair.disabled = bird.sick and not Game.state.in_pair(bird)
+	pair.disabled = bird.sick and not in_pair
 	var bid := bird.id
 	pair.pressed.connect(func() -> void: Game.toggle_pair(bid))
 	row.add_child(pair)
 	var fav := Button.new()
 	fav.name = "Fav"
-	fav.text = tr("FLOCK_BTN_UNFAV") if bird.fav else tr("FLOCK_BTN_FAV")
+	fav.text = "      " + (tr("FLOCK_BTN_UNFAV") if bird.fav else tr("FLOCK_BTN_FAV"))
+	if bird.fav:
+		fav.theme_type_variation = &"PrimaryButton"
 	fav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fav.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fav.pressed.connect(func() -> void: Game.toggle_fav(bid))
+	var fav_star := FavStarIcon.new(44.0, bird.fav)
+	fav_star.name = "Star"
+	fav_star.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	fav_star.offset_left = 16
+	fav_star.offset_right = 60
+	fav_star.offset_top = -22
+	fav_star.offset_bottom = 22
+	fav.add_child(fav_star)
 	row.add_child(fav)
 	var sell := Button.new()
 	sell.name = "Sell"
@@ -321,6 +386,58 @@ func _card(bird: Chicken) -> Control:
 	sell.pressed.connect(func() -> void: _ask_sell(bid, price))
 	row.add_child(sell)
 	return card
+
+
+## 15.0.3: miejsce w parze zajete - okienko z wyjasnieniem (jeden przycisk).
+func _on_pair_refused(bird_id: int, holder_id: int) -> void:
+	if not visible or Game.state == null:
+		return
+	var bird := Game.state.bird_by_id(bird_id)
+	var holder := Game.state.bird_by_id(holder_id)
+	if bird == null or holder == null:
+		return
+	var who := tr("FLOCK_ROOSTER_ACC") if bird.is_rooster else tr("FLOCK_HEN_ACC")
+	_message(tr("FLOCK_PAIR_TAKEN") % [
+		tr("FLOCK_ROOSTER") if holder.is_rooster else tr("FLOCK_HEN"), holder.id,
+		tr(String(GameData.breed(bird.breed_id).get("name", ""))), who, holder.id])
+
+
+func _message(text_value: String) -> void:
+	var old := get_node_or_null("Message")
+	if old != null:
+		old.queue_free()
+	var msg := PanelContainer.new()
+	msg.name = "Message"
+	msg.theme_type_variation = &"SheetPanel"
+	msg.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	msg.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	msg.grow_vertical = Control.GROW_DIRECTION_BOTH
+	msg.custom_minimum_size = Vector2(860, 0)
+	add_child(msg)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 18)
+	msg.add_child(box)
+	# Miejsce na czerwony X w rogu, zeby nie zaslanial tekstu.
+	var top := Control.new()
+	top.custom_minimum_size = Vector2(0, 50)
+	box.add_child(top)
+	var text := Label.new()
+	text.name = "Text"
+	text.custom_minimum_size = Vector2(760, 0)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.text = text_value
+	box.add_child(text)
+	var ok := Button.new()
+	ok.name = "Close"
+	ok.theme_type_variation = &"PrimaryButton"
+	ok.text = tr("FLOCK_OK")
+	ok.custom_minimum_size = Vector2(0, 100)
+	ok.pressed.connect(msg.queue_free)
+	box.add_child(ok)
+	var bottom := Control.new()
+	bottom.custom_minimum_size = Vector2(0, 16)
+	box.add_child(bottom)
 
 
 func _ask_sell(bird_id: int, price: float) -> void:
