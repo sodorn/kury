@@ -92,6 +92,8 @@ signal game_won(reason: String)
 ## nie jako znikajacy pasek.
 @warning_ignore("unused_signal")
 signal alert(title: String, message: String)
+## 15.0.3: proba wlozenia ptaka do pary, gdy miejsce jego plci jest zajete.
+signal pair_refused(bird_id: int, holder_id: int)
 
 ## 14.2.0 (WK1): wczytano ferme z kodu (albo zalozono ferme admina) -
 ## wszystkie wyskakujace okienka maja sie zamknac.

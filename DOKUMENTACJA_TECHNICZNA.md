@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 15.0.2 * format zapisu w wersji 14 * Godot 4.7.2
+gra w wersji 15.0.3 * format zapisu w wersji 14 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -1771,6 +1771,7 @@ tego gra pokazuje stare teksty.
   fox_repelled()
   game_won(reason: String)
   alert(title: String, message: String)
+  pair_refused(bird_id: int, holder_id: int)
   farm_loaded()
   paruvex_arrived()
   birthday_changed()
@@ -2303,4 +2304,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 15.0.2.
+Koniec dokumentu - wygenerowano z wersji 15.0.3.

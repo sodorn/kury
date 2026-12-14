@@ -191,8 +191,10 @@ func _build_coop() -> void:
 			func() -> void:
 				close()
 				FlockPanel.open_in(get_tree()),
-			func() -> bool: return true)
+			func() -> bool: return true, Callable(), _upgrades)
 	flock.name = "OpenFlock"
+	# 15.0.3 (wlasciciel 14.12): Stado na samej gorze panelu kurnika.
+	_upgrades.move_child(flock, 0)
 	_add_row("PANEL_HENS", func() -> String: return str(Game.state.laying_hen_count()))
 	_add_row("PANEL_ROOSTERS", func() -> String: return str(Game.state.rooster_count()))
 	# Jaja w inkubatorze i pisklęta rezerwuja miejsca w kurniku, wiec musza byc

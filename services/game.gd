@@ -2766,6 +2766,12 @@ func toggle_pair(bird_id: int) -> bool:
 	if state.in_pair(bird):
 		state.clear_pair_member(bird)
 	else:
+		# 15.0.3 (wlasciciel 14.12): zajetego miejsca w parze nie nadpisujemy -
+		# najpierw trzeba wyjac obecnego koguta / kure.
+		var holder := pair_holder(bird)
+		if holder != null:
+			Events.pair_refused.emit(bird.id, holder.id)
+			return false
 		state.set_pair_member(bird)
 		now_in = true
 		if not state.pair_birds(bird.breed_id).is_empty():
@@ -2773,6 +2779,14 @@ func toggle_pair(bird_id: int) -> bool:
 	Events.resources_changed.emit()
 	save()
 	return now_in
+
+
+## 15.0.3: ptak, ktory juz zajmuje w parze miejsce tej samej plci co `bird`
+## (inny niz on), albo null.
+func pair_holder(bird: Chicken) -> Chicken:
+	var slots := pair_slots(bird.breed_id)
+	var holder: Chicken = slots[0] if bird.is_rooster else slots[1]
+	return holder if holder != null and holder != bird else null
 
 
 ## Para rasy: [kogut albo null, kura albo null] (takze czesciowa).
