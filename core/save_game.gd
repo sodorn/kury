@@ -58,6 +58,8 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"curse_day": state.curse_day,
 		"tutorial_seen": state.tutorial_seen,
 		"news_seen": state.news_seen,
+		"market_day": state.market_day,
+		"market_sold": state.market_sold,
 		"day_start_hour": state.day_start_hour,
 		"day_end_hour": state.day_end_hour,
 		"played_real": state.played_real,
@@ -167,6 +169,8 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.curse_day = int(data.get("curse_day", -1))
 	state.tutorial_seen = bool(data.get("tutorial_seen", true))
 	state.news_seen = String(data.get("news_seen", ""))
+	state.market_day = int(data.get("market_day", 0))
+	state.market_sold = maxi(0, int(data.get("market_sold", 0)))
 	state.day_start_hour = clampi(int(data.get("day_start_hour", 7)), 0, 12)
 	state.day_end_hour = clampi(int(data.get("day_end_hour", 20)), 13, 24)
 	if state.founded_day < 0:
@@ -330,6 +334,9 @@ static func from_dict(data: Dictionary) -> Dictionary:
 				var left := maxf(0.0, float(job[0]))
 				var total := maxf(left, float(job[1]))
 				state.construction[id] = [left, total]
+				# 15.0.4 (RB1): zaplacona kwota (zwrot przy przerwaniu).
+				if (job as Array).size() >= 3:
+					(state.construction[id] as Array).append(maxf(0.0, float(job[2])))
 	state.intro_seen = bool(data.get("intro_seen", false))
 	state.won = bool(data.get("won", false))
 	state.win_reason = String(data.get("win_reason", ""))

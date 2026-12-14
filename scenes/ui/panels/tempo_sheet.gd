@@ -12,6 +12,7 @@ extends PanelContainer
 var _pending := {}
 var _values := {}
 var _example: Label
+var _calc: Label
 
 
 func _ready() -> void:
@@ -47,6 +48,15 @@ func _ready() -> void:
 	_example.theme_type_variation = &"NoteLabel"
 	_example.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_example)
+	# 15.0.4 (KL1): kalkulator zarobku (przelacznik admina "kalkulator").
+	_calc = Label.new()
+	_calc.name = "Calc"
+	_calc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var calc_font := load("res://assets/fonts/DejaVuSansMono.ttf") as Font
+	if calc_font != null:
+		_calc.add_theme_font_override("font", calc_font)
+	_calc.add_theme_font_size_override("font_size", 24)
+	box.add_child(_calc)
 	var save := Button.new()
 	save.name = "Save"
 	save.theme_type_variation = &"PrimaryButton"
@@ -270,6 +280,33 @@ func _refresh() -> void:
 				and absf(float(_pending.get("tempo_gry", 1.0)) - float(base["tempo_gry"])) < 0.0001
 		value.text = text + ("" if not is_default else "\n" + tr("TEMPO_IS_DEFAULT"))
 	_example.text = tr("TEMPO_EXAMPLE2") % _fmt(float(base["tempo_gry"]))
+	_calc.visible = Czas.switch_on("kalkulator")
+	if _calc.visible:
+		_calc.text = calc_text(Czas.settings_at(), pending_settings())
+
+
+## 15.0.4 (KL1): tabelka "teraz -> po zmianie" dla trzech wzorcowych ferm.
+static func calc_text(now: Dictionary, after: Dictionary) -> String:
+	var a := EarningsCalc.all(now)
+	var b := EarningsCalc.all(after)
+	var lines: PackedStringArray = [TranslationServer.translate("KL1_TITLE")]
+	for i in a.size():
+		lines.append("")
+		lines.append(TranslationServer.translate(String(EarningsCalc.FARMS[i][0])))
+		for key: String in ["eggs", "chicks", "feed", "net"]:
+			var x := float((a[i] as Dictionary)[key])
+			var y := float((b[i] as Dictionary)[key])
+			var pct := ""
+			if absf(x) > 0.01:
+				pct = " (%+d%%)" % int(round((y - x) / absf(x) * 100.0))
+			lines.append("  %-8s %9s -> %9s%s" % [TranslationServer.translate("KL1_" + key.to_upper()),
+					NumberFormat.money(x), NumberFormat.money(y), pct])
+		lines.append("  %-8s %9s -> %9s" % [TranslationServer.translate("KL1_DAY"),
+				NumberFormat.money(float((a[i] as Dictionary)["net"]) * 24.0),
+				NumberFormat.money(float((b[i] as Dictionary)["net"]) * 24.0)])
+	lines.append("")
+	lines.append(TranslationServer.translate("KL1_NOTE"))
+	return "\n".join(lines)
 
 
 static func _fmt(value: float) -> String:

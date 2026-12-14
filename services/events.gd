@@ -94,6 +94,8 @@ signal game_won(reason: String)
 signal alert(title: String, message: String)
 ## 15.0.3: proba wlozenia ptaka do pary, gdy miejsce jego plci jest zajete.
 signal pair_refused(bird_id: int, holder_id: int)
+## 15.0.4: pytanie Tak / Anuluj z dowolnego panelu (pokazuje HUD).
+signal ask_confirm(text: String, action: Callable)
 
 ## 14.2.0 (WK1): wczytano ferme z kodu (albo zalozono ferme admina) -
 ## wszystkie wyskakujace okienka maja sie zamknac.

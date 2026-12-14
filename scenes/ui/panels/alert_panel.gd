@@ -35,6 +35,9 @@ func _show_next() -> void:
 	var entry: Dictionary = _queue.pop_front()
 	_title.text = String(entry["title"])
 	_message.text = String(entry["message"])
+	# 15.0.4: nad Stadem i innymi okienkami dodanymi pozniej.
+	if get_parent() != null:
+		get_parent().move_child(self, -1)
 	show()
 	modulate.a = 0.0
 	_sheet.scale = Vector2(0.88, 0.88)

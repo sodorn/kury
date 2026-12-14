@@ -1,5 +1,11 @@
 {
   "_opis": "Liczby balansu gry: ceny, szanse, ilosci. WSZYSTKIE CZASY (znoszenie, pasza, inkubacja, lis, choroba, psucie jaj) sa od 13.7.0 w data/czas.json.",
+  "egg_market": {
+    "_opis": "15.0.4 (SK1, wlasciciel 14.12): OGRANICZONY SKUP - dziala tylko przy wlaczonym przelaczniku admina 'Ograniczony skup'. Dziennie (doba czasu polskiego, od polnocy) skup bierze po PELNEJ cenie limit_base + limit_per_level x poziom magazynu jaj; reszte po over_price_share pelnej ceny. Nic nie przepada. Najpierw po pelnej cenie ida najdrozsze jaja.",
+    "limit_base": 300,
+    "limit_per_level": 500,
+    "over_price_share": 0.3
+  },
   "traits": {
     "_opis": "15.0.0 (KW1, wlasciciel 13.12): cechy ptaka - sila, uroda, odpornosc, poziomy level_min..level_max. Kupione i stare ptaki: losowo start_min..start_max. Piskle z pary: kazda cecha = zaokraglona srednia rodzicow, potem -1 z szansa chance_minus, +1 z szansa chance_plus (na poziomach 8, 9, 10 szansa na +1 z plus_high). Odpornosc: kazdy poziom ponad 1 daje resist_per_level szansy, ze ptak NIE zlapie zarazy (odporny do konca zycia, jak ozdrowialy). fert_max_per_breed: najwiecej zaplodnionych jaj jednej rasy w magazynie (nadmiar przepada).",
     "level_min": 1,

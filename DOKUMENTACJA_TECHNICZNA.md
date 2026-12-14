@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 15.0.3 * format zapisu w wersji 14 * Godot 4.7.2
+gra w wersji 15.0.4 * format zapisu w wersji 14 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -571,6 +571,27 @@ Plik JSON nie znosi literowek: kazdy klucz w cudzyslowie, przecinek miedzy
 elementami, brak przecinka po ostatnim, kropka (nie przecinek) w liczbach
 dziesietnych. Zly plik = gra sie nie uruchomi - dlatego automat na GitHubie
 najpierw uruchamia testy i przy bledzie NIC nie wdraza.
+
+### balance.json -> egg_market
+
+```
+  egg_market.limit_base
+      = 300 [szt./dobe]
+      15.0.4 (SK1): ograniczony skup (przelacznik admina 'skup_limit') -
+      dzienny limit jaj po pelnej cenie przy magazynie 0.
+      uzycie: Game.market_limit
+
+  egg_market.limit_per_level
+      = 500 [szt./dobe]
+      15.0.4 (SK1): o tyle rosnie limit z kazdym poziomem magazynu.
+      uzycie: Game.market_limit
+
+  egg_market.over_price_share
+      = 0.3 [0-1]
+      15.0.4 (SK1): ponad limit skup placi taki ulamek pelnej ceny (najpierw
+      po pelnej ida najdrozsze jaja).
+      uzycie: Game.sale_worth
+```
 
 ### balance.json -> traits
 
@@ -1772,6 +1793,7 @@ tego gra pokazuje stare teksty.
   game_won(reason: String)
   alert(title: String, message: String)
   pair_refused(bird_id: int, holder_id: int)
+  ask_confirm(text: String, action: Callable)
   farm_loaded()
   paruvex_arrived()
   birthday_changed()
@@ -2304,4 +2326,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 15.0.3.
+Koniec dokumentu - wygenerowano z wersji 15.0.4.

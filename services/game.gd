@@ -2506,9 +2506,11 @@ func ground_eggs_by_breed() -> Dictionary:
 ## argumentu - wszystkie. Zwraca zarobek.
 func sell_eggs(count: int = 0) -> float:
 	if count <= 0:
-		var earned_all := state.eggs_value()
+		var all_lot := state.eggs.duplicate()
+		var earned_all := sale_worth(all_lot)
 		if earned_all <= 0.0:
 			return 0.0
+		_market_take(all_lot)
 		state.money += earned_all
 		journal_batch("sold_eggs", "", state.egg_count(), earned_all)
 		state.eggs.clear()
@@ -2516,16 +2518,80 @@ func sell_eggs(count: int = 0) -> float:
 		Events.resources_changed.emit()
 		return earned_all
 	var lot := state.oldest_eggs(count)
-	var earned := 0.0
+	var taken_lot := {}
 	for breed_id: String in lot:
 		var taken := state.take_eggs(breed_id, int(lot[breed_id]))
-		earned += taken * FarmState.egg_value(breed_id)
+		if taken > 0:
+			taken_lot[breed_id] = taken
+	var earned := sale_worth(taken_lot)
 	if earned <= 0.0:
 		return 0.0
+	_market_take(taken_lot)
 	state.money += earned
 	journal_batch("sold_eggs", "", count, earned)
 	Events.resources_changed.emit()
 	return earned
+
+
+# --- 15.0.4 (SK1, wlasciciel 14.12): ograniczony skup jaj ------------------
+
+func market_on() -> bool:
+	return Czas.switch_on("skup_limit")
+
+
+func market_cfg() -> Dictionary:
+	return GameData.balance().get("egg_market", {})
+
+
+## Dzienny limit jaj po pelnej cenie (rosnie z poziomem magazynu).
+func market_limit() -> int:
+	var c := market_cfg()
+	return int(c.get("limit_base", 300)) + int(c.get("limit_per_level", 500)) * state.storage_level
+
+
+## Ile jaj skup przyjmie jeszcze dzis po pelnej cenie; -1 = bez limitu.
+func market_left() -> int:
+	if state == null or not market_on():
+		return -1
+	var today := Daylight.polish_day(Time.get_unix_time_from_system())
+	var sold := state.market_sold if state.market_day == today else 0
+	return maxi(0, market_limit() - sold)
+
+
+func market_share() -> float:
+	return clampf(float(market_cfg().get("over_price_share", 0.3)), 0.0, 1.0)
+
+
+## Ile da skup za te jaja (z limitem: najdrozsze najpierw po pelnej cenie,
+## reszta po market_share).
+func sale_worth(lot: Dictionary) -> float:
+	var left := market_left()
+	if left < 0:
+		return FarmState.eggs_worth(lot)
+	var breeds := lot.keys()
+	breeds.sort_custom(func(a: String, b: String) -> bool:
+		return FarmState.egg_value(a) > FarmState.egg_value(b))
+	var total := 0.0
+	for breed_id: String in breeds:
+		var n := int(lot[breed_id])
+		var full := mini(n, left)
+		left -= full
+		total += FarmState.egg_value(breed_id) * (full + (n - full) * market_share())
+	return total
+
+
+## Zapisuje sprzedane dzis jaja (do limitu).
+func _market_take(lot: Dictionary) -> void:
+	if not market_on():
+		return
+	var today := Daylight.polish_day(Time.get_unix_time_from_system())
+	if state.market_day != today:
+		state.market_day = today
+		state.market_sold = 0
+	var n := 0
+	for k: Variant in lot:
+		n += int(lot[k])
+	state.market_sold += n
 
 
 
@@ -2673,8 +2739,8 @@ func sell_hen(breed_id: String, rooster: bool = false) -> float:
 	# i para rozplodowa nie ida - te sprzedaje sie tylko z karty w Stadzie.
 	var index := _weakest_for_sale(breed_id, rooster)
 	if index < 0:
-		if _find_hen(breed_id, false, rooster) >= 0:
-			Events.notice.emit(tr("HINT_ONLY_PROTECTED"))
+		# 15.0.4 (OS1): zostaly tylko chronione - okienko z wyjasnieniem.
+		_explain_protected(_protected_of(breed_id, rooster, false))
 		return 0.0
 	var price := FarmState.hen_sell_price(breed_id, false, rooster)
 	state.chickens.remove_at(index)
@@ -2732,6 +2798,10 @@ func sell_bird(bird_id: int) -> float:
 	var bird := state.bird_by_id(bird_id)
 	if bird == null:
 		return 0.0
+	# 15.0.4 (OS1): para i ulubione nie ida - najpierw trzeba je odblokowac.
+	if not protect_reason(bird).is_empty():
+		_explain_protected([bird])
+		return 0.0
 	var price := mcdonalds_price() if bird.sick else FarmState.hen_sell_price(bird.breed_id, false, bird.is_rooster)
 	state.clear_pair_member(bird)
 	state.chickens.erase(bird)
@@ -2781,6 +2851,49 @@ func toggle_pair(bird_id: int) -> bool:
 	return now_in
 
 
+# --- 15.0.4 (OS1, wlasciciel 14.12): ochrona pary i ulubionych -----------
+
+## "pair", "fav", "both" albo "" (mozna sprzedac).
+func protect_reason(bird: Chicken) -> String:
+	var p := state != null and state.in_pair(bird)
+	if p and bird.fav:
+		return "both"
+	if p:
+		return "pair"
+	return "fav" if bird.fav else ""
+
+
+## Chronione ptaki rasy i plci (zdrowe albo chore).
+func _protected_of(breed_id: String, rooster: bool, sick: bool) -> Array:
+	var out := []
+	for b: Chicken in state.chickens:
+		if b.breed_id == breed_id and b.is_rooster == rooster and b.sick == sick \
+				and not protect_reason(b).is_empty():
+			out.append(b)
+	return out
+
+
+## Jedna linijka wyjasnienia: "kura #67 jest w parze rozplodowej - wyjmij
+## ja z pary".
+func protected_line(bird: Chicken) -> String:
+	var who := "%s #%d" % [tr("FLOCK_ROOSTER_LOW") if bird.is_rooster else tr("FLOCK_HEN_LOW"), bird.id]
+	var reason := protect_reason(bird)
+	var g := "M" if bird.is_rooster else "F"
+	return tr("PROTECT_LINE_" + reason.to_upper() + "_" + g) % who
+
+
+## Okienko: "Nie sprzedano" + po linijce na ptaka. Puste - nic.
+func _explain_protected(birds: Array) -> void:
+	if birds.is_empty():
+		return
+	var lines: PackedStringArray = []
+	for b: Chicken in birds.slice(0, 5):
+		lines.append(protected_line(b))
+	if birds.size() > 5:
+		lines.append(tr("PROTECT_MORE") % (birds.size() - 5))
+	Events.alert.emit(tr("PROTECT_TITLE"), "\n".join(lines) + "\n\n" + tr("PROTECT_WHERE"))
+
+
 ## 15.0.3: ptak, ktory juz zajmuje w parze miejsce tej samej plci co `bird`
 ## (inny niz on), albo null.
 func pair_holder(bird: Chicken) -> Chicken:
@@ -2807,8 +2920,16 @@ func mcdonalds_price() -> float:
 
 
 func cull_hen(breed_id: String, rooster: bool = false) -> bool:
-	var index := _find_hen(breed_id, true, rooster)
+	# 15.0.4 (OS1): chory ptak z pary / ulubiony tez jest chroniony - moze
+	# wyzdrowiec (0-30% szansy). Gracz musi go najpierw odblokowac.
+	var index := -1
+	for i in state.chickens.size():
+		var b: Chicken = state.chickens[i]
+		if b.breed_id == breed_id and b.sick and b.is_rooster == rooster and protect_reason(b).is_empty():
+			index = i
+			break
 	if index < 0:
+		_explain_protected(_protected_of(breed_id, rooster, true))
 		return false
 	state.chickens.remove_at(index)
 	state.money += mcdonalds_price()
@@ -2962,7 +3083,8 @@ func upgrade_building(building_id: String) -> bool:
 	state.money -= price
 	var seconds := state.build_seconds(building_id)
 	if seconds > 0.0:
-		state.construction[building_id] = [seconds, seconds]
+		# 15.0.4 (RB1): trzeci element - zaplacona kwota (zwrot przy przerwaniu).
+		state.construction[building_id] = [seconds, seconds, price]
 		Events.resources_changed.emit()
 		Events.notice.emit(tr("HINT_BUILD_STARTED") % [tr(String(upgrade.get("name", ""))),
 				NumberFormat.duration(seconds)])
@@ -2980,6 +3102,37 @@ func upgrade_building(building_id: String) -> bool:
 	Events.resources_changed.emit()
 	_announce_built(building_id)
 	return true
+
+
+## 15.0.4 (RB1, wlasciciel 14.12): czy trwajaca rozbudowe mozna przerwac
+## (nie odbudowa po pozarze).
+func can_cancel_upgrade(building_id: String) -> bool:
+	return state != null and state.is_building(building_id) and not state.ruins.has(building_id)
+
+
+## Ile wroci przy przerwaniu: kwota zaplacona na starcie (starsze rozbudowy -
+## obecna cena tego poziomu).
+func cancel_upgrade_refund(building_id: String) -> float:
+	var job: Variant = state.construction.get(building_id, [])
+	if job is Array and (job as Array).size() >= 3:
+		return float(job[2])
+	return float(state.upgrade_entry(building_id).get("price", 0))
+
+
+## Przerywa rozbudowe: pelny zwrot, budynek zostaje na obecnym poziomie
+## i od razu dziala. Zwraca zwrocona kwote (0 = nie bylo czego przerwac).
+func cancel_upgrade(building_id: String) -> float:
+	if not can_cancel_upgrade(building_id):
+		return 0.0
+	var refund := cancel_upgrade_refund(building_id)
+	var name := tr(String(state.upgrade_entry(building_id).get("name", "")))
+	state.construction.erase(building_id)
+	state.money += refund
+	journal(tr("JOURNAL_BUILD_CANCELLED") % [name, NumberFormat.money(refund)], -1.0, false)
+	Events.notice.emit(tr("HINT_BUILD_CANCELLED") % [name, NumberFormat.money(refund)])
+	Events.resources_changed.emit()
+	save()
+	return refund
 
 
 ## Dlaczego rozbudowy nie wolno zaczac (pusty tekst = wolno). 13.0

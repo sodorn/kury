@@ -14,6 +14,7 @@ const BAR_MARGIN := 20
 func _ready() -> void:
 	_root.theme = UiTheme.build()
 	Events.resources_changed.connect(_refresh)
+	Events.ask_confirm.connect(_confirm)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 	_feed.is_feed = true

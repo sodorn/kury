@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.0.3
+  PODRECZNIK GRACZA *** gra w wersji 15.0.4
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -605,13 +605,27 @@
                (najwyzej 60 jednej rasy), nie sprzedaja sie, ida tylko do
                inkubatora.
 
-  ULUBIONY     serduszko na karcie: zwykla sprzedaz w sklepie ("Sprzedaj
-               kure") bierze zawsze NAJSLABSZEGO ptaka i pomija ulubione
-               i pare. Konkretnego ptaka sprzedasz na jego karcie (Tak / Anuluj).
+  ULUBIONY     zlota gwiazdka na karcie. Ulubione sa zawsze na gorze listy.
+
+  OCHRONA      ptaka w PARZE albo ULUBIONEGO NIE DA SIE SPRZEDAC (takze
+               chorego - moze jeszcze wyzdrowiec). Sprzedaz w sklepie bierze
+               zawsze NAJSLABSZEGO ptaka bez ochrony; gdy zostaly tylko
+               chronione, gra mowi, jak je odblokowac: wyjac z pary i/lub
+               zdjac gwiazdke. Konkretnego ptaka bez ochrony sprzedasz na
+               jego karcie (Tak / Anuluj).
 
   STAROSC      dorosly ptak zyje 21 d-30 d (najczesciej srodek), kura i kogut
                tak samo. Potem pada ze starosci - zwloki zostaja na wybiegu.
                Stado trzeba odnawiac pisklętami.
+
+  PRZERWIJ ROZBUDOWE. W trakcie rozbudowy budynek nie dziala (np. inkubator
+  nie przyjmie jaj). Rozmyslisz sie - w panelu budynku jest przycisk "Przerwij
+  rozbudowe": dostajesz z powrotem CALA zaplacona kwote, a budynek od razu
+  dziala na dotychczasowym poziomie. (Odbudowy po pozarze sie nie przerywa.)
+
+  SKUP JAJ. Czasem skup przyjmuje tylko okreslona liczbe jaj dziennie po
+  pelnej cenie - wtedy w sklepie widac napis, ile jeszcze dzis. Reszte kupuje
+  taniej. Limit rosnie z poziomem magazynu i odnawia sie o polnocy.
 
 ==============================================================================
  16. POZAR I ODBUDOWA

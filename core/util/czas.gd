@@ -64,7 +64,7 @@ static func normalize_pauses(raw: Variant) -> Array:
 ## szczepienie, doplaty ARiMR. Brak klucza = wartosc domyslna.
 const SWITCH_DEFAULTS := {"klatwy": true, "klatwa_przebija": true, "doplaty": true,
 		"pies_dobieg": true, "jajka_reczne": false,
-		"rasa_urodziny": false}
+		"rasa_urodziny": false, "skup_limit": false, "kalkulator": false}
 static var switches: Dictionary = SWITCH_DEFAULTS.duplicate()
 ## 14.2.0 (A12b): akcje admina na WSZYSTKICH fermach - {"lis": unix, "zaraza": unix}
 ## (kazda ferma wykonuje raz, jesli swieze) i dzien / noc dla wszystkich.

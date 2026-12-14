@@ -174,7 +174,7 @@ func _check_dog_offer(panel: Control) -> void:
 	for node in _controls_of_type(actions, "Button"):
 		var b := node as Button
 		# 15.0.0 (KW1): "Stado" to przejscie do panelu, nie transakcja.
-		if b.visible and b.name != "OpenFlock":
+		if b.visible and b.name != "OpenFlock" and b.name != "CancelUpgrade":
 			_check(b is SlideButton and (b as SlideButton).compact and b.size.y <= 80.0,
 					"suwak na jedna linijke: '%s' (%.0f px)" % [b.text, b.size.y])
 	var opisy: Array[String] = []
@@ -489,6 +489,27 @@ func _test_options() -> void:
 	await _frames(2)
 	_check(absf(tsheet.clock_seconds("budowy") - 300.0) < 1.0, "TG1: Domyslne wraca do 5 min")
 	_check(tsheet.find_child("Row_zwloki", true, false) != null, "ZW1: suwak 'Zwloki roznosza zaraze'")
+	# 15.0.4 (KL1): kalkulator zarobku - tylko przy wlaczonym przelaczniku.
+	var calc := tsheet.find_child("Calc", true, false) as Label
+	_check(calc != null and not calc.visible, "KL1: kalkulator ukryty, gdy przelacznik wylaczony")
+	var sw_keep: Dictionary = Czas.switches.duplicate()
+	var sw_on := sw_keep.duplicate()
+	sw_on["kalkulator"] = true
+	Czas.set_switches(sw_on, false)
+	tsheet.scale_value("jaja", 0.5)
+	await _frames(3)
+	_check(calc.visible and calc.text.contains("SZACUNKOWY ZAROBEK") and calc.text.contains("%"),
+			"KL1: kalkulator pokazuje zarobek teraz -> po zmianie")
+	var tscroll: ScrollContainer = null
+	for c in tsheet.get_children():
+		if c is ScrollContainer:
+			tscroll = c
+	if tscroll != null:
+		tscroll.ensure_control_visible(calc)
+		await _frames(3)
+	_shot("tempo_kalkulator.png")
+	tsheet.default_value("jaja")
+	Czas.set_switches(sw_keep, false)
 	# 14.4.0 (TS1): "+" / "-" do rownej wartosci kroku.
 	_check(is_equal_approx(TempoSheet.snap_step(33 * 60.0, 1), 35 * 60.0)
 			and is_equal_approx(TempoSheet.snap_step(33 * 60.0, -1), 30 * 60.0)
@@ -2640,6 +2661,7 @@ func _test_flock() -> void:
 	Game.state.fert_ground.clear()
 	Game.state.fert_eggs.clear()
 	Game.state.breed_pairs.clear()
+	await _test_1504_ui()
 
 
 ## 15.0.0 (wlasciciel 14.12): okienko CO NOWEGO - zamyka sie tylko X-em,
@@ -2670,3 +2692,74 @@ func _test_news() -> void:
 	await _seconds(1.5)
 	_check(not np.is_showing(), "CO NOWEGO: drugi raz sie nie pokazuje")
 	NewsPanel.auto_start = false
+
+
+## 15.0.4: OS1 (zablokowana sprzedaz w Stadzie), RB1 (przerwij rozbudowe),
+## SK1 (napis o limicie skupu).
+func _test_1504_ui() -> void:
+	var fp := _main.get_node_or_null("Hud/Root/FlockPanel") as FlockPanel
+	Game.state.ensure_bird_ids()
+	var hen: Chicken = null
+	for b: Chicken in Game.state.chickens:
+		if b.breed_id == "leghorn" and not b.is_rooster:
+			hen = b
+			break
+	if fp != null and hen != null:
+		hen.fav = true
+		fp.open("leghorn")
+		await _frames(5)
+		var card := fp.find_child("Bird_%d" % hen.id, true, false)
+		var sell := card.find_child("Sell", true, false) as Button
+		_check(sell.has_meta("locked") and sell.text.contains("sprzedaży"), "OS1: ulubiony - sprzedaz zablokowana na karcie")
+		sell.pressed.emit()
+		await _frames(3)
+		var msg := fp.get_node_or_null("Message")
+		_check(msg != null and (msg.find_child("Text", true, false) as Label).text.contains("usuń gwiazdkę")
+				and Game.state.bird_by_id(hen.id) != null, "OS1: dotkniecie mowi, jak odblokowac")
+		_shot("os1_zablokowana.png")
+		if msg != null:
+			msg.queue_free()
+		hen.fav = false
+		fp.close()
+		await _frames(2)
+	# RB1: przycisk w panelu budynku w trakcie rozbudowy.
+	Game.state.money = 1.0e7
+	Game.state.construction.clear()
+	Game.upgrade_building("storage")
+	Events.building_tapped.emit("storage", null)
+	await _frames(8)
+	var bp := _main.get_node("Hud/Root/BuildingPanel")
+	var cancel := bp.find_child("CancelUpgrade", true, false) as Button
+	_check(cancel != null and cancel.visible, "RB1: przycisk Przerwij rozbudowe w panelu")
+	if cancel != null:
+		var bscroll := bp.find_child("Scroll", true, false) as ScrollContainer
+		if bscroll != null:
+			bscroll.scroll_vertical = 0
+			await _frames(3)
+	_shot("rb1_przerwij.png")
+	if cancel != null:
+		var money_before := Game.state.money
+		cancel.pressed.emit()
+		await _frames(3)
+		var hud_root := _main.get_node("Hud/Root")
+		var dialog := hud_root.get_child(hud_root.get_child_count() - 1)
+		var yes := dialog.find_child("Yes", true, false) as Button
+		_check(yes != null, "RB1: pytanie Tak / Anuluj")
+		if yes != null:
+			yes.pressed.emit()
+			await _frames(3)
+		_check(not Game.state.is_building("storage") and Game.state.money > money_before, "RB1: Tak przerywa i zwraca pieniadze")
+	# SK1: napis o limicie przy wlaczonym skupie.
+	var keep: Dictionary = Czas.switches.duplicate()
+	var on := keep.duplicate()
+	on["skup_limit"] = true
+	Czas.set_switches(on, false)
+	Game.state.add_egg("leghorn", 50)
+	Events.building_tapped.emit("shop", null)
+	await _frames(8)
+	var note := bp.find_child("MarketNote", true, false) as Label
+	_check(note != null and note.visible and note.text.contains("po pełnej cenie"), "SK1: sklep mowi, ile jeszcze dzis")
+	Czas.set_switches(keep, false)
+	if bp.has_method("close"):
+		bp.call("close")
+	await _frames(3)
