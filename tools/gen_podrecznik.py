@@ -194,9 +194,12 @@ raw("")
 
 title("1. O CO CHODZI W TEJ GRZE")
 para("""
-Prowadzisz hodowle kur. Kury znosza jaja, jaja sprzedajesz albo wkladasz do
-inkubatora. Z jaj wykluwaja sie pisklęta, pisklęta rosna i staja sie doroslymi
-kurami, ktore mozesz sprzedac drozej, niz kosztowalo ich wyhodowanie.
+Prowadzisz hodowle kur. Kury znosza jaja na sprzedaz. Wybrana PARA
+ROZPLODOWA (kogut + kura tej samej rasy) daje jaja ZAPLODNIONE - te wkladasz
+do inkubatora. Z jaj wykluwaja sie pisklęta, pisklęta rosna i staja sie
+doroslymi kurami, ktore mozesz sprzedac drozej, niz kosztowalo ich
+wyhodowanie. Kazdy ptak ma CECHY (sile, urode, odpornosc), ktore pisklę
+dziedziczy po parze, i zyje kilka tygodni.
 """)
 para("""
 Jest siedemnascie ras. Im drozsza rasa, tym drozsze jaja i tym wiecej dostaniesz
@@ -344,8 +347,8 @@ raw("""
   3. KUPUJ PASZE, zanim sie skonczy. Pusty magazyn = stado zaczyna padac
      po %g minutach.
 
-  4. WKLADAJ JAJA DO INKUBATORA. %d jaja jednej rasy = jedno pisklę tej rasy.
-     Pisklę rosnie i zmienia sie w dorosla kure.
+  4. WYBIERZ PARE i WKLADAJ JAJA ZAPLODNIONE DO INKUBATORA. %d jajo
+     = jedno pisklę. Pisklę rosnie i zmienia sie w dorosla kure albo koguta.
 
   5. SPRZEDAWAJ WYHODOWANE KURY. Za dorosla sztuke dostajesz 70%% jej ceny
      zakupu - a wyhodowana z wlasnych jaj nie kosztowala cie nic poza pasza.
@@ -357,10 +360,11 @@ raw("""
        BAL["incubator"]["eggs_per_chick"]))
 raw("")
 para("""
-WAZNE: kura znosi jaja tylko wtedy, gdy na fermie stoi KOGUT JEJ RASY. Kupienie
-samych kur nic nie da. Kogut kosztuje %d%% ceny kury tej samej rasy (kura za
-%s to kogut za %s), ale wystarczy jeden na cala rase. Przy sprzedazy dziala
-ten sam mnoznik: kogut idzie za %d%% ceny skupu kury (kura %s, kogut %s).
+WAZNE: kury znosza jaja na sprzedaz takze bez koguta. PISKLETA sa tylko
+z PARY ROZPLODOWEJ (rozdzial STADO). Kogut kosztuje %d%% ceny kury tej samej
+rasy (kura za %s to kogut za %s); do pary wystarczy jeden. Przy sprzedazy
+dziala ten sam mnoznik: kogut idzie za %d%% ceny skupu kury (kura %s, kogut
+%s).
 """ % (round(ECO.get("rooster_price_multiplier", 2.5) * 100),
        zl(BREEDS[0]["price"]),
        zl(float(BREEDS[0]["price"]) * ECO.get("rooster_price_multiplier", 2.5)),
@@ -407,8 +411,9 @@ Bez paszy STOI TEZ INKUBATOR I ODCHOW piskląt.
 
 title("7. ROZMNAZANIE - TU SA PIENIADZE")
 para("""
-%d jaja jednej rasy wlozone do inkubatora daja jedno pisklę tej rasy. Inkubator
-ma miejsca - kazde miejsce grzeje jedna partie naraz. Na starcie masz %d miejsca.
+Do inkubatora wkladasz tylko jaja ZAPLODNIONE od pary rozplodowej (rozdzial
+STADO): %d jajo = jedno pisklę. Inkubator ma miejsca - kazde miejsce grzeje
+jedno jajo. Na starcie masz %d miejsc.
 """ % (BAL["incubator"]["eggs_per_chick"], BAL["incubator"]["slots"]))
 para("""
 Pelny cykl to WYLEG (inkubator) plus ODCHOW (pisklę rosnie na wybiegu). Czasy
@@ -497,8 +502,9 @@ inc = BAL["incubator"]
 poziomy(inc, lambda c, u: "%s jaj naraz (%s pisklat)" % (num((u or c)["eggs"]), num((u or c)["slots"])),
         "jaj / pisklat")
 para("""
-Z %d jaj wykluwa sie jedno pisklę, wiec inkubator na 48 jaj grzeje naraz
-16 pisklat. Inkubatory sa tanie jak w sklepie rolniczym - drogie sa kurniki.
+Z %d jaja zaplodnionego wykluwa sie jedno pisklę, wiec inkubator na 48 jaj
+grzeje naraz 48 pisklat. Inkubatory sa tanie jak w sklepie rolniczym - drogie
+sa kurniki.
 """ % BAL["incubator"]["eggs_per_chick"])
 
 title("12. LIS")
@@ -650,7 +656,8 @@ raw("""
                  zaraza przechodzi na kolejnego zdrowego, NIEZASZCZEPIONEGO
                  ptaka tej rasy - jednego naraz, co %s (losowo, czas
                  przy zegarku) - az przejdzie przez cala rase.
-                 SZCZEPIONE NIGDY NIE CHORUJA.
+                 SZCZEPIONE NIGDY NIE CHORUJA. Kury z wysoka ODPORNOSCIA
+                 czesto sie nie zarazaja (rozdzial STADO).
 
   MUTACJA        gdy zaraza przejdzie przez cala rase, w %.0f%% przypadkow
                  mutuje i atakuje kolejna rase. W pozostalych wygasa.
@@ -686,7 +693,49 @@ raw("""
     dis["survive_share_min"] * 100, dis["survive_share_max"] * 100, dis["survive_share_step"] * 100,
     zl(dis["mcdonalds_price"]), zl(dis["vaccine_price_per_hen"])))
 
-title("15. POZAR I ODBUDOWA")
+title("15. STADO, CECHY I PARA ROZPLODOWA")
+_tc = BAL["traits"]
+_pt = dane.czas_cfg()["ptaki"]
+para("""
+W panelu KURNIKA jest przycisk STADO. Pokazuje kazdego ptaka wybranej rasy
+(strzalki < > zmieniaja rase): numer, cechy, ile zostalo mu zycia i stan.
+Liste sortujesz po urodzie, sile, odpornosci albo wieku, a filtrujesz na
+kury i koguty.
+""")
+raw("""
+  CECHY        SILA, URODA i ODPORNOSC, poziomy %d-%d. Kupione ptaki maja
+               losowo %d-%d. Sila i uroda przydadza sie w konkursach (wkrotce).
+               ODPORNOSC dziala juz teraz: kazdy poziom ponad 1 to %.0f%% szansy,
+               ze kura nie zlapie zarazy (i juz jej nie zlapie).
+
+  PARA         przycisk PARA na karcie koguta i karcie kury tej samej rasy.
+               TYLKO KURA Z PARY znosi jaja zaplodnione (ze zlota gwiazdka na
+               wybiegu); pozostale kury - jaja na sprzedaz. Jedna para na
+               rase. Bez pary nie ma pisklat. Para rozpada sie, gdy ktos z niej
+               odejdzie - wtedy wybierz nowa.
+
+  DZIEDZICZENIE  kazda cecha pisklęcia to srednia rodzicow, czasem o 1 nizej
+               (%.0f%%), czasem o 1 wyzej (%.0f%%). Z koguta 3 i kury 3:
+               najczesciej 3, czasem 2 albo 4. Wysokie poziomy (8-10) rosna
+               trudniej - na 10 trzeba pracowac tygodniami.
+
+  JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno
+               (najwyzej %d jednej rasy), nie sprzedaja sie, ida tylko do
+               inkubatora.
+
+  ULUBIONY     serduszko na karcie: zwykla sprzedaz w sklepie ("Sprzedaj
+               kure") bierze zawsze NAJSLABSZEGO ptaka i pomija ulubione
+               i pare. Konkretnego ptaka sprzedasz na jego karcie (Tak / Anuluj).
+
+  STAROSC      dorosly ptak zyje %s-%s (najczesciej srodek), kura i kogut
+               tak samo. Potem pada ze starosci - zwloki zostaja na wybiegu.
+               Stado trzeba odnawiac pisklętami.
+""".rstrip("\n") % (_tc["level_min"], _tc["level_max"], _tc["start_min"], _tc["start_max"],
+       _tc["resist_per_level"] * 100, _tc["chance_minus"] * 100, _tc["chance_plus"] * 100,
+       _tc["fert_max_per_breed"],
+       _pt["zycie_min"].replace(" zegara", ""), _pt["zycie_max"].replace(" zegara", "")))
+
+title("16. POZAR I ODBUDOWA")
 _pz = dane.czas_cfg()["pozar"]
 para("""
 Czasem na fermie wybucha POZAR - w kurniku, magazynie albo inkubatorze. Nad
@@ -706,7 +755,7 @@ pomagaja WOLONTARIUSZE: odbudowuja wszystko do poziomu sprzed pozaru,
 a gra mowi o tym osobnym okienkiem.
 """ % 12)
 
-title("16. PARUVEX - ODBIOR PADLYCH KUR")
+title("17. PARUVEX - ODBIOR PADLYCH KUR")
 _pv = BAL["paruvex"]
 para("""
 Gdy na wybiegu leza padle kury, obok LOPATY pojawia sie okragly przycisk
@@ -718,7 +767,7 @@ w czasie postoju, tez zabiera.
 """ % (_pv["arrive_min"], _pv["arrive_max"], czas(float(_pv["stand_seconds"])),
        zl(_pv["price_per_corpse"])))
 
-title("17. SWIETA I MAGICZNE STWORZENIA")
+title("18. SWIETA I MAGICZNE STWORZENIA")
 para("""
 W czasie swiat nad ferma przelatuja sanie Mikolaja. Z nieba spadaja
 GWIAZDY, ktore na trawie zamieniaja sie w KOLOROWE JAJA. Dotknij jajka
@@ -733,7 +782,7 @@ MAGICZNE STWORZENIA, mozesz je ODESLAC. Po koncu swiat stworzenia
 uciekaja z fermy, a magiczne jaja znikaja. Na wybiegu stoi tez choinka.
 """)
 
-title("18. CZAS W GRZE")
+title("19. CZAS W GRZE")
 para("""
 Czasy w grze sa wziete z natury: kura znosi tyle jaj rocznie co prawdziwa,
 jaja wysiaduje sie 21 dni, pisklę dorasta tyle tygodni co w zyciu. Gra
@@ -760,7 +809,7 @@ Stan zapisuje sie sam co kilka sekund i trafia na serwer. Zapis idzie takze
 w chwili, gdy przelaczasz sie na inna karte albo zamykasz gre.
 """)
 
-title("19. CEL")
+title("20. CEL")
 para("""
 Uzbieraj %s. Droga najkrotsza: zbuduj stado jednej z drozszych ras, trzymaj
 inkubator caly czas pelny i sprzedawaj odchowane sztuki. Jaja sprzedawaj na
@@ -787,9 +836,9 @@ wybuchla zaraza, co sie zbudowalo - i dziennik z godzinami ("02:14 Lis
 wszedl na wybieg. Zabral ptakow: 6.").
 """ % BAL["offline"].get("report_hours", 3))
 
-title("20. SCIAGAWKA")
+title("21. SCIAGAWKA")
 raw("""
-  Kury nie znosza jaj          -> brakuje KOGUTA tej rasy
+  Nie ma jaj do inkubatora     -> wybierz PARE: Kurnik -> Stado -> Para
   Rasa wyszarzona w sklepie    -> za niski poziom kurnika (patrz tabela ras)
   Jaja znikaja z magazynu      -> gnija po %g h, albo magazyn jest pelny
   Kury padaja bez ostrzezenia  -> skonczyla sie pasza

@@ -128,6 +128,9 @@ static func reference_nature(group: String) -> float:
 			return (float(dog.get("life_seconds_min", 0.0)) + float(dog.get("life_seconds_max", 0.0))) / 2.0
 		"zwloki":
 			return float(bal.get("disease", {}).get("corpse_plague_seconds", 0.0))
+		"starzenie":
+			var birds: Dictionary = bal.get("birds", {})
+			return (float(birds.get("life_seconds_min", 0.0)) + float(birds.get("life_seconds_max", 0.0))) / 2.0
 	return 0.0
 
 

@@ -16,7 +16,7 @@ extends RefCounted
 ## jest czasem biologicznym i idzie zawsze w zwyklym tempie.
 
 const GROUPS: Array[String] = ["jaja", "pasza", "inkubacja", "dorastanie", "psucie", "lis",
-		"choroba", "budowy", "pies", "zwloki"]
+		"choroba", "budowy", "pies", "zwloki", "starzenie"]
 const CACHE_PATH := "user://ustawienia_gry.json"
 ## Najwiecej wpisow historii trzymanych w bazie i w pamieci.
 const HISTORY_MAX := 50

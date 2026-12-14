@@ -103,6 +103,19 @@ const REBUILD_SPEEDUP := 12.0
 
 ## Cale stado: kury i koguty razem. `Chicken.is_rooster` rozstrzyga, kto jest kim.
 var chickens: Array[Chicken] = []
+## 15.0.0 (KW1): nastepny wolny numer ptaka (Chicken.id).
+var next_bird_id: int = 1
+## 15.0.0 (KW1, wlasciciel 13.12): para rozplodowa wybrana przez gracza -
+## rasa -> [id koguta, id kury]. Tylko kura z pary znosi jaja ZAPLODNIONE
+## (do inkubatora); pozostale kury - jaja na sprzedaz. Bez pary nie ma
+## zaplodnionych jaj. Brak automatu.
+var breed_pairs: Dictionary = {}
+## 15.0.0: zaplodnione jaja w magazynie: rasa -> lista cech pisklat
+## ([sila, uroda, odpornosc] wylosowane przy zniesieniu). Nie sprzedaja sie.
+var fert_eggs: Dictionary = {}
+## 15.0.0: zaplodnione jaja na wybiegu (w eggs_on_ground jako "z:<rasa>"),
+## cechy w kolejnosci zniesienia: rasa -> lista cech.
+var fert_ground: Dictionary = {}
 var incubating: Array[EggBatch] = []
 var chicks: Array[Chick] = []
 ## Zwloki lezace na wybiegu, az sie rozloza.
@@ -499,6 +512,128 @@ func rooster_count() -> int:
 
 ## Czy na farmie jest kogut tej rasy. Bez niego kury tej rasy nie znosza jaj.
 ## Chory kogut dalej sie liczy — choruje, ale zyje.
+# --- 15.0.0 (KW1): numery ptakow, para rozplodowa, zaplodnione jaja -------
+
+const FERT_PREFIX := "z:"
+
+
+static func is_fert_key(key: String) -> bool:
+	return key.begins_with(FERT_PREFIX)
+
+
+## Rasa z klucza jajka na wybiegu ("z:leghorn" -> "leghorn").
+static func breed_of_key(key: String) -> String:
+	return key.substr(FERT_PREFIX.length()) if is_fert_key(key) else key
+
+
+## Nadaje numery ptakom, ktore jeszcze go nie maja (nowe, ze starych zapisow).
+func ensure_bird_ids() -> void:
+	for bird: Chicken in chickens:
+		if bird.id <= 0:
+			bird.id = next_bird_id
+			next_bird_id += 1
+		elif bird.id >= next_bird_id:
+			next_bird_id = bird.id + 1
+
+
+func bird_by_id(bird_id: int) -> Chicken:
+	if bird_id <= 0:
+		return null
+	for bird: Chicken in chickens:
+		if bird.id == bird_id:
+			return bird
+	return null
+
+
+## [kogut, kura] pary rozplodowej rasy albo [] (brak pary / ktos z pary
+## odszedl - wtedy para sie kasuje).
+func pair_birds(breed_id: String) -> Array:
+	var ids: Variant = breed_pairs.get(breed_id, null)
+	if not (ids is Array) or (ids as Array).size() < 2:
+		return []
+	var cock := bird_by_id(int(ids[0]))
+	var hen := bird_by_id(int(ids[1]))
+	if cock == null or hen == null or not cock.is_rooster or hen.is_rooster \
+			or cock.breed_id != breed_id or hen.breed_id != breed_id:
+		return []
+	return [cock, hen]
+
+
+## Czy ptak jest w parze rozplodowej swojej rasy.
+func in_pair(bird: Chicken) -> bool:
+	var ids: Variant = breed_pairs.get(bird.breed_id, null)
+	return bird.id > 0 and ids is Array and (ids as Array).has(bird.id)
+
+
+## Czysci z par ptaki, ktorych juz nie ma (sprzedane, padly). Para moze byc
+## czesciowa ([kogut, 0] albo [0, kura]) - gracz wybiera po kolei.
+func prune_pairs() -> void:
+	for breed_id: String in breed_pairs.keys():
+		var ids: Array = breed_pairs[breed_id]
+		var cock := bird_by_id(int(ids[0]))
+		var hen := bird_by_id(int(ids[1]))
+		if cock == null or not cock.is_rooster or cock.breed_id != breed_id:
+			ids[0] = 0
+		if hen == null or hen.is_rooster or hen.breed_id != breed_id:
+			ids[1] = 0
+		if int(ids[0]) == 0 and int(ids[1]) == 0:
+			breed_pairs.erase(breed_id)
+
+
+## Ustawia ptaka w parze jego rasy (kogut albo kura - drugi zostaje).
+func set_pair_member(bird: Chicken) -> void:
+	ensure_bird_ids()
+	var ids: Array = breed_pairs.get_or_add(bird.breed_id, [0, 0])
+	ids[0 if bird.is_rooster else 1] = bird.id
+
+
+## Wyjmuje ptaka z pary.
+func clear_pair_member(bird: Chicken) -> void:
+	var ids: Variant = breed_pairs.get(bird.breed_id, null)
+	if not (ids is Array):
+		return
+	for i in 2:
+		if int(ids[i]) == bird.id:
+			ids[i] = 0
+	if int(ids[0]) == 0 and int(ids[1]) == 0:
+		breed_pairs.erase(bird.breed_id)
+
+
+func fert_count(breed_id: String) -> int:
+	return (fert_eggs.get(breed_id, []) as Array).size()
+
+
+func fert_total() -> int:
+	var n := 0
+	for list: Variant in fert_eggs.values():
+		n += (list as Array).size()
+	return n
+
+
+func fert_cap() -> int:
+	return int(GameData.balance().get("traits", {}).get("fert_max_per_breed", 60))
+
+
+## Dokłada zaplodnione jajo do magazynu. false = limit rasy (jajo przepada).
+func add_fert(breed_id: String, traits: Array) -> bool:
+	var list: Array = fert_eggs.get_or_add(breed_id, [])
+	if list.size() >= fert_cap():
+		return false
+	list.append(traits.duplicate())
+	return true
+
+
+## Zabiera najstarsze zaplodnione jajo rasy (jego cechy) albo [].
+func take_fert(breed_id: String) -> Array:
+	var list: Array = fert_eggs.get(breed_id, [])
+	if list.is_empty():
+		return []
+	var traits: Array = list.pop_front()
+	if list.is_empty():
+		fert_eggs.erase(breed_id)
+	return traits
+
+
 func has_rooster(breed_id: String) -> bool:
 	for bird: Chicken in chickens:
 		if bird.is_rooster and bird.breed_id == breed_id:

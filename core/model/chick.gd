@@ -13,6 +13,8 @@ var rooster: bool = false
 ## czasie choroby ZAWSZE pada - bez szansy na wyzdrowienie.
 var sick: bool = false
 var sick_seconds: float = 0.0
+## 15.0.0 (KW1): cechy pisklęcia - z pary rozplodowej (zaplodnione jajo).
+var traits: Array = [1, 1, 1]
 
 
 static func create(breed_id: String, grown: float = 0.0, rooster: bool = false) -> Chick:
@@ -20,6 +22,7 @@ static func create(breed_id: String, grown: float = 0.0, rooster: bool = false) 
 	chick.breed_id = breed_id
 	chick.grown = grown
 	chick.rooster = rooster
+	chick.traits = BirdTraits.roll_start()
 	return chick
 
 

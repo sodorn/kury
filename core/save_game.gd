@@ -11,7 +11,7 @@ extends RefCounted
 
 const PATH := "user://save.json"
 ## Numer formatu zapisu. Podnosic przy KAZDEJ zmianie ukladu pol.
-const VERSION := 13
+const VERSION := 14
 
 
 ## Zamienia stan gry na slownik gotowy do zapisu.
@@ -31,11 +31,12 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		hens.append(hen.to_dict())
 	var batches := []
 	for batch: EggBatch in state.incubating:
-		batches.append({"breed": batch.breed_id, "elapsed": batch.elapsed, "count": batch.count})
+		batches.append({"breed": batch.breed_id, "elapsed": batch.elapsed, "count": batch.count,
+				"t": batch.traits})
 	var chicks := []
 	for chick: Chick in state.chicks:
 		chicks.append({"breed": chick.breed_id, "grown": chick.grown, "rooster": chick.rooster,
-				"sick": chick.sick, "sick_s": chick.sick_seconds})
+				"sick": chick.sick, "sick_s": chick.sick_seconds, "t": chick.traits})
 	var corpses := []
 	for corpse: Corpse in state.corpses:
 		corpses.append(corpse.to_dict())
@@ -76,6 +77,10 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"creatures": state.creatures,
 		"ruins": state.ruins,
 		"fire_levels": state.fire_levels,
+		"next_bird_id": state.next_bird_id,
+		"breed_pairs": state.breed_pairs,
+		"fert_eggs": state.fert_eggs,
+		"fert_ground": state.fert_ground,
 		"unlocked": state.unlocked_breeds,
 		"chickens": hens,
 		"incubating": batches,
@@ -366,8 +371,44 @@ static func from_dict(data: Dictionary) -> Dictionary:
 		if not buckets.is_empty():
 			state.egg_ages[breed_id] = buckets
 	for breed_id: String in data.get("eggs_on_ground", []):
-		if not GameData.breed(breed_id).is_empty():
+		if not GameData.breed(FarmState.breed_of_key(breed_id)).is_empty():
 			state.eggs_on_ground.append(breed_id)
+	# 15.0.0 (KW1): zaplodnione jaja (magazyn i wybieg) i pary rozplodowe.
+	for key: String in ["fert_eggs", "fert_ground"]:
+		var src: Variant = data.get(key, {})
+		var dst: Dictionary = state.fert_eggs if key == "fert_eggs" else state.fert_ground
+		if src is Dictionary:
+			for breed_id: Variant in src:
+				if GameData.breed(String(breed_id)).is_empty() or not (src[breed_id] is Array):
+					continue
+				var list := []
+				for t: Variant in src[breed_id]:
+					list.append(BirdTraits.sanitize(t))
+				if not list.is_empty():
+					dst[String(breed_id)] = list
+	# Jajo "z:" na wybiegu bez cech (uszkodzony zapis) - zwykle jajo.
+	var fert_on_ground := {}
+	for i in state.eggs_on_ground.size():
+		var key := state.eggs_on_ground[i]
+		if FarmState.is_fert_key(key):
+			var breed := FarmState.breed_of_key(key)
+			fert_on_ground[breed] = int(fert_on_ground.get(breed, 0)) + 1
+			if int(fert_on_ground[breed]) > (state.fert_ground.get(breed, []) as Array).size():
+				state.eggs_on_ground[i] = breed
+	for breed: Variant in state.fert_ground.keys():
+		var have := int(fert_on_ground.get(breed, 0))
+		var list: Array = state.fert_ground[breed]
+		while list.size() > have:
+			list.pop_back()
+		if list.is_empty():
+			state.fert_ground.erase(breed)
+	state.next_bird_id = maxi(1, int(data.get("next_bird_id", 1)))
+	var pairs: Variant = data.get("breed_pairs", {})
+	if pairs is Dictionary:
+		for breed_id: Variant in pairs:
+			var ids: Variant = pairs[breed_id]
+			if ids is Array and (ids as Array).size() >= 2:
+				state.breed_pairs[String(breed_id)] = [int(ids[0]), int(ids[1])]
 	for breed_id: String in data.get("unlocked", []):
 		if not GameData.breed(breed_id).is_empty() and not state.unlocked_breeds.has(breed_id):
 			state.unlocked_breeds.append(breed_id)
@@ -382,8 +423,13 @@ static func from_dict(data: Dictionary) -> Dictionary:
 		var breed_id := String(entry.get("breed", ""))
 		if GameData.breed(breed_id).is_empty():
 			continue
-		state.incubating.append(EggBatch.create(breed_id, maxi(1, int(entry.get("count", 1))),
-				float(entry.get("elapsed", 0.0))))
+		var batch := EggBatch.create(breed_id, maxi(1, int(entry.get("count", 1))),
+				float(entry.get("elapsed", 0.0)))
+		# 15.0.0: partie sprzed v14 nie maja cech - pisklęta dostana losowe.
+		var bt: Variant = entry.get("t", [])
+		if bt is Array and (bt as Array).size() >= BirdTraits.COUNT:
+			batch.traits = BirdTraits.sanitize(bt)
+		state.incubating.append(batch)
 	for entry: Dictionary in data.get("chicks", []):
 		var breed_id := String(entry.get("breed", ""))
 		if GameData.breed(breed_id).is_empty():
@@ -393,12 +439,15 @@ static func from_dict(data: Dictionary) -> Dictionary:
 				bool(entry.get("rooster", false)))
 		chick.sick = bool(entry.get("sick", false))
 		chick.sick_seconds = float(entry.get("sick_s", 0.0))
+		chick.traits = BirdTraits.sanitize(entry.get("t", null))
 		state.chicks.append(chick)
 	for entry: Dictionary in data.get("corpses", []):
 		if GameData.breed(String(entry.get("breed", ""))).is_empty():
 			continue
 		state.corpses.append(Corpse.from_dict(entry))
 	state.ensure_starting_unlocks()
+	state.ensure_bird_ids()
+	state.prune_pairs()
 
 	var saved_at := float(data.get("saved_at", 0.0))
 	var elapsed := maxf(0.0, Time.get_unix_time_from_system() - saved_at)
@@ -570,6 +619,10 @@ static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 					(item as Dictionary)["elapsed"] = float((item as Dictionary).get("elapsed", 0.0)) \
 							* Czas.default_factor("zwloki")
 		data["version"] = 13
+	if from_version < 14:
+		# 15.0.0 (KW1): cechy, numery i wiek ptakow uzupelnia odczyt
+		# (Chicken.from_dict, ensure_bird_ids) - tu nic do przeliczenia.
+		data["version"] = 14
 	return data
 
 

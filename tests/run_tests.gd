@@ -74,6 +74,7 @@ func _ready() -> void:
 	_test_buildings()
 	_test_farm_code()
 	_test_podrecznik_aktualny()
+	_test_kw1_birds()
 	_test_updater()
 	_test_strings()
 	_test_money_format()
@@ -175,6 +176,10 @@ func _legacy_time() -> void:
 	d["spread_rand_max"] = 0.0
 	d["mutation_chance"] = 1.0
 	d["mutation_speedup"] = 2.0
+	# 15.0.0 (KW1): stare testy - bez odpornosci z cech i bez starosci.
+	bal["traits"]["resist_per_level"] = 0.0
+	bal["birds"]["life_seconds_min"] = 1.0e15
+	bal["birds"]["life_seconds_max"] = 1.0e15
 	d["calm_seconds_min"] = 3.0 * 3600.0 * s
 	d["calm_seconds_max"] = 12.0 * 3600.0 * s
 	d["grace_seconds"] = 1800.0 * s
@@ -433,7 +438,9 @@ func _test_simulation() -> void:
 	var full := _fresh_state(["leghorn"])
 	for i in capacity:
 		full.eggs_on_ground.append("leghorn")
-	_check(int(_advance(full, seconds * 2.0)["eggs_laid"]) == 0, "pelny wybieg wstrzymuje znoszenie")
+	# 15.0.0: kury znosza bez koguta; przy pelnym wybiegu jaja ida do magazynu.
+	_advance(full, seconds * 2.0)
+	_check(full.egg_count() > 0, "pelny wybieg - nowe jaja ida prosto do magazynu")
 	_check(full.eggs_on_ground.size() == capacity, "liczba jaj na wybiegu nie przekracza limitu")
 
 
@@ -634,18 +641,25 @@ func _test_offline() -> void:
 ## Inkubator: jaja -> pisklę -> dorosla kura.
 func _test_incubator() -> void:
 	Game.new_game()
-	var cost := Game.eggs_per_chick()
-	Game.state.eggs = {"leghorn": cost}
+	# 15.0.0 (KW1): do inkubatora ida tylko jaja ZAPLODNIONE, 1 jajo = 1 piskle.
+	_check(Game.eggs_per_chick() == 1, "KW1: jedno jajo = jedno pisklę")
+	Game.state.eggs = {"leghorn": 50}
+	_check(not Game.can_incubate("leghorn"), "KW1: zwykle jaja (na sprzedaz) nie ida do inkubatora")
+	Game.state.add_fert("leghorn", [4, 5, 6])
 
 	_check(not Game.incubate("cemani"), "nie da sie wlozyc jaj rasy, ktorej sie nie ma")
 	_check(Game.incubate("leghorn"), "wlozenie jaj posiadanej rasy udaje sie")
-	_check(Game.state.egg_count() == 0, "jaja znikaja z magazynu")
-	_check(Game.state.incubating.size() == 1, "partia trafila do inkubatora")
+	_check(Game.state.fert_count("leghorn") == 0 and Game.state.egg_count() == 50,
+			"zaplodnione jajo znika z magazynu, zwykle zostaja")
+	_check(Game.state.incubating.size() == 1 and Game.state.incubating[0].traits == [4, 5, 6],
+			"partia trafila do inkubatora z cechami jajka")
 	_check(not Game.incubate("leghorn"), "bez jaj nie da sie wlozyc kolejnej partii")
 
 	# Limit miejsc.
 	Game.new_game()
-	Game.state.eggs = {"leghorn": cost * (Game.incubator_slots() + 1)}
+	Game.state.coop_level = 9
+	for i in Game.incubator_slots() + 1:
+		Game.state.add_fert("leghorn", [1, 1, 1])
 	for i in Game.incubator_slots():
 		_check(Game.incubate("leghorn"), "miejsce %d w inkubatorze" % (i + 1))
 	_check(not Game.incubate("leghorn"), "pelny inkubator nie przyjmuje wiecej jaj")
@@ -1508,12 +1522,12 @@ func _test_incubate_without_flock() -> void:
 	Game.new_game()
 	Game.state.money = 100000.0
 	Game.state.chickens.clear()
-	Game.state.eggs["leghorn"] = Game.eggs_per_chick()
+	Game.state.add_fert("leghorn", [2, 2, 2])
 	_check(not Game.state.owns_breed("leghorn"), "zadnej kury tej rasy na farmie")
 	_check(Game.can_incubate("leghorn"), "same jaja wystarczaja do wylegu")
 	_check(Game.incubate("leghorn"), "wyleg rusza bez stada tej rasy")
 	_check(Game.state.incubating.size() == 1, "partia wlozona do inkubatora")
-	_check(int(Game.state.eggs.get("leghorn", 0)) == 0, "jaja zuzyte na pisklę")
+	_check(Game.state.fert_count("leghorn") == 0, "jaja zuzyte na pisklę")
 
 	# Bez jaj nadal nie ma z czego wylegac — to nie jest ten sam przypadek.
 	_check(not Game.can_incubate("cemani"), "brak jaj rasy wciaz blokuje wyleg")
@@ -1966,19 +1980,21 @@ func _test_v138_rules() -> void:
 	Game.state = stary
 	# --- 14.0 (I1): po 3 jaja kazdej rasy ---
 	var inku := _fresh_state(["leghorn", "brahma"], 100.0)
-	inku.add_egg("leghorn", 7)
-	inku.add_egg("brahma", 3)
-	inku.add_egg("marans", 2)
+	for i in 3:
+		inku.add_fert("leghorn", [1, 1, 1])
+	inku.add_fert("brahma", [1, 1, 1])
+	inku.add_egg("marans", 5)
 	inku.incubator_level = 3
 	Game.state = inku
 	var wlozone := Game.incubate_each_breed()
-	_check(wlozone == 2 and inku.incubating.size() == 2 and int(inku.eggs.get("leghorn", 0)) == 4
-			and int(inku.eggs.get("brahma", 0)) == 0 and int(inku.eggs.get("marans", 0)) == 2,
-			"I1: po jednym pisklęciu z kazdej rasy z co najmniej 3 jajami (%d)" % wlozone)
+	_check(wlozone == 2 and inku.incubating.size() == 2 and inku.fert_count("leghorn") == 2
+			and inku.fert_count("brahma") == 0 and int(inku.eggs.get("marans", 0)) == 5,
+			"I1: po jednym pisklęciu z kazdej rasy z jajem zaplodnionym (%d)" % wlozone)
 	inku.incubator_level = 0
 	inku.incubating.clear()
-	inku.add_egg("brahma", 30)
-	inku.add_egg("marans", 30)
+	for i in 30:
+		inku.add_fert("brahma", [1, 1, 1])
+		inku.add_fert("marans", [1, 1, 1])
 	var sloty := Game.incubator_slots()
 	Game.incubate_each_breed()
 	_check(inku.incubating.size() == mini(sloty, 3), "I1: nie wiecej niz miejsc w inkubatorze")
@@ -2699,8 +2715,8 @@ func _test_upgrades_file() -> void:
 	var inkubator: Array = plik["inkubator"]
 	for i in inkubator.size():
 		stan.incubator_level = i
-		_check(stan.incubator_slots() == int(inkubator[i]["jaj"]) / 3,
-				"inkubator %d: %d jaj = %d pisklat naraz" % [i, inkubator[i]["jaj"], int(inkubator[i]["jaj"]) / 3])
+		_check(stan.incubator_slots() == int(inkubator[i]["jaj"]),
+				"inkubator %d: %d jaj = %d pisklat naraz (KW1: 1 jajo = 1 piskle)" % [i, inkubator[i]["jaj"], int(inkubator[i]["jaj"])])
 	var ploty: Array = plik["plot"]
 	_check(ploty.size() == 10 and String(GameData.balance()["buildings"]["guard"]["name"]) == String(ploty[0]["nazwa"]),
 			"14.0: plot ma 10 poziomow, startowy z pliku")
@@ -3632,12 +3648,13 @@ func _test_coop_limit() -> void:
 	var capacity := Game.state.coop_capacity()
 	while Game.state.coop_occupied() < capacity:
 		Game.state.chickens.append(Chicken.create("leghorn"))
-	Game.state.eggs["leghorn"] = 100
+	for i in 50:
+		Game.state.add_fert("leghorn", [1, 1, 1])
 	_check(Game.state.coop_free() == 0, "kurnik zapelniony do ostatniego miejsca")
 	_check(not Game.can_incubate("leghorn"), "pelny kurnik blokuje wkladanie jaj")
 	_check(Game.incubation_blocked_by_coop("leghorn"), "powodem jest wlasnie brak miejsca")
 	_check(not Game.incubate("leghorn"), "proba wylegu konczy sie odmowa")
-	_check(int(Game.state.eggs.get("leghorn", 0)) == 100, "odmowa nie zjada jaj")
+	_check(Game.state.fert_count("leghorn") == 50, "odmowa nie zjada jaj")
 
 	# Jedno wolne miejsce wystarczy na jedna partie, ale nie na dwie.
 	Game.state.chickens.remove_at(0)
@@ -3670,8 +3687,10 @@ func _test_roosters() -> void:
 	var lonely := _fresh_state(["leghorn", "leghorn"], 10000.0)
 	for hen: Chicken in lonely.chickens:
 		hen.vaccinated = true
-	_check(int(_advance(lonely, seconds * 10.0)["eggs_laid"]) == 0,
-			"bez koguta stado nie znosi nic")
+	# 15.0.0 (KW1, wlasciciel 13.12): bez koguta kury znosza jaja NA SPRZEDAZ.
+	var lonely_out := _advance(lonely, seconds * 10.0)
+	_check(int(lonely_out["eggs_laid"]) > 0 and int(lonely_out.get("fert_laid", 0)) == 0,
+			"KW1: bez koguta stado znosi jaja na sprzedaz, bez zaplodnionych")
 	var missing := lonely.breeds_without_rooster()
 	_check(missing.size() == 1 and missing[0] == "leghorn", "stan wskazuje rase bez koguta")
 
@@ -3679,7 +3698,7 @@ func _test_roosters() -> void:
 	lonely.chickens.append(Chicken.create_rooster("leghorn"))
 	_check(lonely.has_rooster("leghorn"), "kogut jest w stadzie")
 	_check(int(_advance(lonely, seconds)["eggs_laid"]) > 0,
-			"z kogutem te same kury juz nioska")
+			"z kogutem te same kury dalej niosa")
 	_check(lonely.breeds_without_rooster().is_empty(), "nie brakuje juz zadnego koguta")
 
 	# Kogut nie znosi, nawet gdy zostanie sam.
@@ -3695,8 +3714,8 @@ func _test_roosters() -> void:
 	mixed.chickens[0].vaccinated = true
 	mixed.chickens.append(Chicken.create_rooster("leghorn"))
 	var rhode_seconds := float(GameData.breed("rhode").get("egg_seconds", 0.0))
-	_check(int(_advance(mixed, rhode_seconds * 4.0)["eggs_laid"]) == 0,
-			"kogut leghorna nie pomaga kurom rhode")
+	_check(int(_advance(mixed, rhode_seconds * 4.0).get("fert_laid", 0)) == 0,
+			"kogut leghorna nie daje zaplodnionych jaj kurom rhode")
 
 	# Liczenie: kogut jest ptakiem w kurniku, ale nie kura w statystyce.
 	var counted := _laying_state(["leghorn", "leghorn"])
@@ -4361,8 +4380,11 @@ func _test_game_over() -> void:
 	_check(not Simulation.check_bankrupt(empty), "jaja w magazynie licza sie do gotowki")
 	empty.eggs = {"marans": per_chick}
 	empty.money = 0.0
-	_check(not Simulation.check_bankrupt(empty), "jaja na wyleg ratuja ferme")
+	_check(Simulation.check_bankrupt(empty), "KW1: zwykle jaja (bez gotowki na pare) nie ratuja fermy")
 	empty.eggs = {}
+	empty.add_fert("marans", [1, 1, 1])
+	_check(not Simulation.check_bankrupt(empty), "jaja zaplodnione na wyleg ratuja ferme")
+	empty.fert_eggs.clear()
 
 	var lonely := FarmState.new()
 	lonely.chickens.append(Chicken.create("leghorn"))
@@ -4936,19 +4958,22 @@ func _test_zr1_spread() -> void:
 	Game.admin_set_global("wejscie", false)
 	_check(not Czas.entry_blocked, "AD2: blokada wejscia zdjeta")
 	Cloud.player_id = real_id
-	# 14.9.0 (KG1): "Brakuje koguta" najwyzej 5 razy na ferme w ogole.
+	# 14.9.0 (KG1) / 15.0.0: podpowiedz o parze rozplodowej najwyzej 5 razy
+	# na ferme w ogole (dymek, nie okienko).
 	var stary := Game.state
-	Game.state = _fresh_state([], 0.0)
+	Game.state = _fresh_state(["leghorn", "rhode", "marans", "araukana"], 0.0)
+	for breed_id: String in ["leghorn", "rhode", "marans", "araukana"]:
+		Game.state.chickens.append(Chicken.create_rooster(breed_id))
 	var shown := [0]
-	var grab := func(title: String, _body: String) -> void:
-		if title == tr("ALERT_NO_ROOSTER_TITLE"):
+	var grab := func(text: String) -> void:
+		if text.begins_with(tr("HINT_NO_PAIR").left(13)):
 			shown[0] += 1
-	Events.alert.connect(grab)
+	Events.notice.connect(grab)
 	for breed_id: String in ["leghorn", "rhode", "marans", "araukana"]:
 		for i in 3:
-			Game._warn_no_rooster(breed_id, String(GameData.breed(breed_id).get("name", "")))
-	Events.alert.disconnect(grab)
-	_check(shown[0] == 5, "KG1: okienko o braku koguta najwyzej 5 razy (%d)" % shown[0])
+			Game._warn_no_pair(breed_id)
+	Events.notice.disconnect(grab)
+	_check(shown[0] == 5, "KG1: podpowiedz o parze najwyzej 5 razy (%d)" % shown[0])
 	Game.state = stary
 
 
@@ -5395,3 +5420,189 @@ func _test_pin() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.PIN_PATH))
 	Cloud.use_new_player_id(kod_przed)
 	Game.state = stary
+
+
+## 15.0.0 (KW1, wlasciciel 13-14.12): cechy ptakow, para rozplodowa, jaja
+## zaplodnione, dziedziczenie, starosc, odpornosc, Stado, zapis v14.
+func _test_kw1_birds() -> void:
+	var tr_cfg: Dictionary = GameData.balance()["traits"]
+	# Cechy startowe 1-3.
+	var start_ok := true
+	for i in 200:
+		for v: Variant in BirdTraits.roll_start():
+			if int(v) < 1 or int(v) > 3:
+				start_ok = false
+	_check(start_ok, "KW1: kupione ptaki maja cechy 1-3")
+	# Dziedziczenie: 3 + 3 -> 2, 3 albo 4, najczesciej 3.
+	var hist := {}
+	for i in 2000:
+		var c := BirdTraits.inherit([3, 3, 3], [3, 3, 3])
+		hist[int(c[1])] = int(hist.get(int(c[1]), 0)) + 1
+	_check(hist.keys().all(func(k: int) -> bool: return k >= 2 and k <= 4)
+			and int(hist.get(3, 0)) > 1000 and int(hist.get(2, 0)) > 250 and int(hist.get(4, 0)) > 250,
+			"KW1: z koguta 3 i kury 3 najczesciej 3, czasem 2 albo 4 (%s)" % str(hist))
+	var top := true
+	for i in 500:
+		var c := BirdTraits.inherit([10, 10, 1], [10, 10, 1])
+		if int(c[0]) > 10 or int(c[2]) < 1 or int(c[0]) < 9:
+			top = false
+	_check(top, "KW1: cechy zostaja w 1-10")
+	_check(is_equal_approx(BirdTraits.resist_chance([1, 1, 1]), 0.0), "KW1: odpornosc 1 = brak ochrony")
+
+	# Para rozplodowa: tylko kura z pary znosi zaplodnione, z cechami po parze.
+	var seconds := float(GameData.breed("leghorn").get("egg_seconds", 0.0))
+	var farm := _laying_state(["leghorn", "leghorn"], 10000.0)
+	farm.ensure_bird_ids()
+	var cock: Chicken = null
+	var hens: Array[Chicken] = []
+	for b: Chicken in farm.chickens:
+		b.vaccinated = true
+		if b.is_rooster:
+			cock = b
+		else:
+			hens.append(b)
+	cock.traits = [5, 5, 5]
+	hens[0].traits = [5, 5, 5]
+	var no_pair := _advance(farm, seconds * 3.0)
+	_check(int(no_pair.get("fert_laid", 0)) == 0 and farm.fert_ground.is_empty(),
+			"KW1: bez pary nie ma jaj zaplodnionych")
+	farm.set_pair_member(cock)
+	farm.set_pair_member(hens[0])
+	_check(farm.pair_birds("leghorn").size() == 2 and farm.in_pair(hens[0]) and not farm.in_pair(hens[1]),
+			"KW1: para ustawiona (kogut + kura)")
+	farm.eggs_on_ground.clear()
+	var with_pair := _advance(farm, seconds * 3.0)
+	var fert_keys := farm.eggs_on_ground.count(FarmState.FERT_PREFIX + "leghorn")
+	var list: Array = farm.fert_ground.get("leghorn", [])
+	_check(int(with_pair.get("fert_laid", 0)) >= 2 and fert_keys == list.size() and fert_keys >= 2,
+			"KW1: kura z pary znosi jaja zaplodnione na wybieg (%d)" % fert_keys)
+	_check(int(with_pair["eggs_laid"]) >= 2, "KW1: druga kura dalej znosi jaja na sprzedaz")
+	var inherited := list.all(func(t: Array) -> bool:
+		return t.all(func(v: int) -> bool: return v >= 4 and v <= 6))
+	_check(inherited, "KW1: cechy jaj po parze 5+5 (4-6)")
+	# Zbieranie zaplodnionego jajka -> magazyn zaplodnionych.
+	var stary := Game.state
+	Game.state = farm
+	var before_eggs := farm.egg_count()
+	var first: Array = (list[0] as Array).duplicate()
+	_check(Game.collect_egg_of_breed(FarmState.FERT_PREFIX + "leghorn", false), "KW1: jajo zaplodnione zebrane")
+	_check(farm.fert_count("leghorn") == 1 and farm.egg_count() == before_eggs
+			and (farm.fert_eggs["leghorn"][0] as Array) == first,
+			"KW1: zebrane trafia do zaplodnionych z cechami, nie do sprzedazy")
+	# Inkubator -> piskle -> dorosly z tymi samymi cechami i numerem.
+	_check(Game.incubate("leghorn") and (farm.incubating[0] as EggBatch).traits == first, "KW1: do inkubatora z cechami")
+	var batch: EggBatch = farm.incubating[0]
+	batch.elapsed = batch.total_seconds()
+	Simulation._advance_incubator(farm, 0.001)
+	_check(farm.chicks.size() == 1 and (farm.chicks[0] as Chick).traits == first, "KW1: piskle ma cechy jajka")
+	var ch: Chick = farm.chicks[0]
+	ch.grown = ch.total_seconds()
+	var ids_before := farm.next_bird_id
+	Simulation._advance_chicks(farm, 0.001)
+	var adult: Chicken = farm.chickens[farm.chickens.size() - 1]
+	_check(adult.traits == first and adult.id == ids_before and adult.age == 0.0 and adult.life > 0.0,
+			"KW1: dorosly ptak z cechami, numerem i zyciem")
+	# Offline: zaplodnione prosto do magazynu.
+	farm.fert_eggs.clear()
+	_advance(farm, seconds * 3.0, true)
+	_check(farm.fert_count("leghorn") >= 2, "KW1: offline zaplodnione ida do magazynu")
+	# Limit zaplodnionych.
+	for i in farm.fert_cap() + 5:
+		farm.add_fert("leghorn", [1, 1, 1])
+	_check(farm.fert_count("leghorn") == farm.fert_cap(), "KW1: limit zaplodnionych jaj rasy")
+
+	# Sprzedaz najslabszego, ochrona ulubionych i pary.
+	var shop := _fresh_state(["rhode", "rhode", "rhode"], 1000.0)
+	shop.chickens.append(Chicken.create_rooster("rhode"))
+	shop.ensure_bird_ids()
+	shop.chickens[0].traits = [1, 1, 1]
+	shop.chickens[1].traits = [5, 5, 5]
+	shop.chickens[2].traits = [9, 9, 9]
+	shop.chickens[0].fav = true
+	Game.state = shop
+	var weak_id := shop.chickens[1].id
+	Game.sell_hen("rhode")
+	_check(shop.bird_by_id(weak_id) == null and shop.chickens[0].fav,
+			"KW1: sprzedaz idzie od najslabszego, ulubiony zostaje")
+	Game.toggle_pair(shop.chickens[1].id)
+	_check(shop.in_pair(shop.chickens[1]), "KW1: przycisk Para wklada do pary")
+	_check(Game.sell_hen("rhode") == 0.0 and shop.hens_of_breed("rhode") == 2,
+			"KW1: ulubiony i para nie ida przy zwyklej sprzedazy")
+	var fav_id := shop.chickens[0].id
+	_check(Game.sell_bird(fav_id) > 0.0 and shop.bird_by_id(fav_id) == null, "KW1: konkretny ptak sprzedany ze Stada")
+	var pair_hen := shop.chickens[0]
+	Game.sell_bird(pair_hen.id)
+	_check(not shop.breed_pairs.has("rhode") or int(shop.breed_pairs["rhode"][1]) == 0,
+			"KW1: sprzedany ptak wypada z pary")
+	Game.state = stary
+
+	# Starosc: po zyciu ptak pada - zwloki na wybiegu.
+	var old := _fresh_state(["leghorn", "leghorn"], 1000.0)
+	old.chickens[0].life = 100.0
+	old.chickens[0].age = 99.999
+	old.chickens[1].life = 1.0e15
+	var old_out := _advance(old, 30.0)
+	_check(int(old_out.get("died_old", 0)) == 1 and old.chickens.size() == 1
+			and old.corpses.size() == 1 and old.corpses[0].cause == "old",
+			"KW1: ptak umiera ze starosci i zostawia zwloki")
+	_check(not old.corpses[0].spreads_plague(), "KW1: zwloki ze starosci nie roznosza zarazy")
+
+	# Odpornosc: przy wysokiej czesc kur nie lapie zarazy.
+	var keep_resist := float(tr_cfg["resist_per_level"])
+	tr_cfg["resist_per_level"] = 0.1
+	var res := _herd(60)
+	for b: Chicken in res.chickens:
+		b.traits = [1, 1, 10]
+	_past_grace(res)
+	Simulation._start_outbreak(res, _empty_out(), 1 << 30)
+	var res_out := _empty_out()
+	res_out["got_sick"] = 0
+	for i in 200:
+		Simulation._spread_outbreak(res, res_out, 1 << 30, 100000.0)
+	_check(int(res_out.get("resisted", 0)) > 10, "KW1: odporne kury nie lapia zarazy (%d)" % int(res_out.get("resisted", 0)))
+	tr_cfg["resist_per_level"] = keep_resist
+
+	# Zapis v14 i stary zapis v13.
+	var st := _laying_state(["marans", "marans"], 500.0)
+	st.ensure_bird_ids()
+	st.chickens[0].traits = [7, 8, 9]
+	st.chickens[0].fav = true
+	st.chickens[0].age = 123.0
+	st.set_pair_member(st.chickens[0])
+	st.set_pair_member(st.chickens[2])
+	st.add_fert("marans", [2, 3, 4])
+	st.eggs_on_ground.append(FarmState.FERT_PREFIX + "marans")
+	st.fert_ground["marans"] = [[6, 6, 6]]
+	var data := SaveGame.to_dict(st)
+	_check(int(data["version"]) == 14, "KW1: zapis w wersji 14")
+	var back: FarmState = SaveGame.from_dict(JSON.parse_string(JSON.stringify(data)))["state"]
+	var b0 := back.bird_by_id(st.chickens[0].id)
+	_check(b0 != null and b0.traits == [7, 8, 9] and b0.fav and is_equal_approx(b0.age, 123.0)
+			and is_equal_approx(b0.life, st.chickens[0].life), "KW1: cechy, ulubiony, wiek i zycie po odczycie")
+	_check(back.pair_birds("marans").size() == 2 and back.fert_count("marans") == 1
+			and (back.fert_ground["marans"] as Array).size() == 1
+			and back.eggs_on_ground.has(FarmState.FERT_PREFIX + "marans"),
+			"KW1: para i jaja zaplodnione po odczycie")
+	var legacy := data.duplicate(true)
+	legacy["version"] = 13
+	for e: Dictionary in legacy["chickens"]:
+		for k: String in ["id", "t", "age", "life", "fav"]:
+			e.erase(k)
+	legacy.erase("breed_pairs")
+	legacy.erase("fert_eggs")
+	legacy.erase("fert_ground")
+	legacy.erase("next_bird_id")
+	var old_back: FarmState = SaveGame.from_dict(legacy)["state"]
+	var legacy_ok := not old_back.chickens.is_empty()
+	var ids := {}
+	for b: Chicken in old_back.chickens:
+		if b.id <= 0 or ids.has(b.id) or b.age > b.life * 0.5 + 0.001 or b.life <= 0.0:
+			legacy_ok = false
+		ids[b.id] = true
+		for v: Variant in b.traits:
+			if int(v) < 1 or int(v) > 3:
+				legacy_ok = false
+	_check(legacy_ok, "KW1: stary zapis - cechy 1-3, numery, wiek najwyzej polowa zycia")
+	_check(old_back.eggs_on_ground.count(FarmState.FERT_PREFIX + "marans") == 0
+			and old_back.eggs_on_ground.has("marans"),
+			"KW1: jajo 'z:' bez cech po odczycie staje sie zwyklym jajkiem")

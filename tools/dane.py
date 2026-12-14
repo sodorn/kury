@@ -109,6 +109,11 @@ def legacy_time_keys(bal: dict) -> dict:
     sw = c.get("swieta", {})
     if sw:
         bal.setdefault("magic", {})["hatch_seconds"] = real("inkubacja", sw["wyklucie"])
+    pt = c.get("ptaki", {})
+    if pt:
+        birds = bal.setdefault("birds", {})
+        birds["life_seconds_min"] = real("starzenie", pt["zycie_min"])
+        birds["life_seconds_max"] = max(birds["life_seconds_min"], real("starzenie", pt["zycie_max"]))
     poz = c.get("pozar", {})
     if poz:
         fire = bal.setdefault("fire", {})

@@ -98,7 +98,8 @@ OPISY = {
                       "zmieniaj ostroznie.", "GameData.time_scale, wszedzie"),
     # ------------------------------------------------------------------ day
     # ------------------------------------------------------------ incubator
-    "incubator.eggs_per_chick": ("szt.", "Ile jaj tej samej rasy idzie na jedno pisklę.",
+    "incubator.eggs_per_chick": ("szt.", "Ile jaj tej samej rasy idzie na jedno pisklę (15.0.0: 1 - "
+                                 "tylko jaja ZAPLODNIONE od pary rozplodowej).",
                                  "Game.incubate"),
     "incubator.rooster_share": ("0..1", "Jaka czesc wyklutych piskląt to kogutki. 0.5 = jak w naturze, "
                                 "pol na pol. Plec losowana przy wykluciu, zapisywana w pisklęciu "
@@ -117,6 +118,29 @@ OPISY = {
     "magic.hatch_seconds": ("s NATURY", "14.8.0 (SW1): jak dlugo tajemnicze jajo z paczki swiatecznej "
                             "siedzi w inkubatorze (czas.json swieta.wyklucie, grupa inkubacja).",
                             "Simulation._advance_magic"),
+    "birds.life_seconds_min": ("s NATURY", "15.0.0 (KW1): najkrotsze zycie doroslej kury i koguta "
+                               "(czas.json ptaki.zycie_min, 21 d zegara; grupa starzenie).", "BirdTraits.roll_life"),
+    "birds.life_seconds_max": ("s NATURY", "15.0.0 (KW1): najdluzsze zycie doroslego ptaka "
+                               "(czas.json ptaki.zycie_max, 30 d zegara). Losowanie Gaussa, srodek "
+                               "najczesciej. Po zyciu ptak pada - zwloki 'old'.", "Simulation._advance_birds"),
+    "traits.level_min": ("poziom", "15.0.0 (KW1): najnizszy poziom cechy (sila, uroda, odpornosc).", "BirdTraits"),
+    "traits.level_max": ("poziom", "15.0.0 (KW1): najwyzszy poziom cechy.", "BirdTraits"),
+    "traits.start_min": ("poziom", "15.0.0 (KW1): kupione ptaki i ptaki ze starych zapisow - "
+                         "najnizszy losowany poziom cechy.", "BirdTraits.roll_start"),
+    "traits.start_max": ("poziom", "15.0.0 (KW1): jw. - najwyzszy losowany poziom.", "BirdTraits.roll_start"),
+    "traits.chance_minus": ("0-1", "15.0.0 (KW1): dziedziczenie - szansa, ze cecha pisklecia bedzie o 1 "
+                            "nizsza od zaokraglonej sredniej rodzicow.", "BirdTraits.inherit"),
+    "traits.chance_plus": ("0-1", "15.0.0 (KW1): dziedziczenie - szansa na +1 (do poziomu 7).",
+                           "BirdTraits.inherit"),
+    "traits.plus_high": ("0-1 x3", "15.0.0 (KW1): szansa na +1, gdy wynik ma byc 8, 9, 10 - wysokie "
+                         "poziomy rosna trudniej.", "BirdTraits.inherit"),
+    "traits.resist_per_level": ("0-1", "15.0.0 (KW1): kazdy poziom odpornosci ponad 1 - tyle szansy, ze "
+                                "kura nie zlapie zarazy (i jest odporna do konca zycia). Klatwa / "
+                                "zaraza admina (pierce) to omija; pierwsza chora ogniska zawsze choruje.",
+                                "Simulation._spread_outbreak"),
+    "traits.fert_max_per_breed": ("szt.", "15.0.0 (KW1): najwiecej jaj zaplodnionych jednej rasy w "
+                                  "magazynie; nadmiar przepada (offline) albo zostaje na wybiegu.",
+                                  "FarmState.add_fert"),
     "paruvex.stand_seconds": ("s", "14.9.0 (PV4): ile sekund auto Paruvexu stoi na wybiegu i laduje zwloki "
                               "po jednej (5 min).", "Game._paruvex_loading_tick"),
     "fire.burn_seconds": ("s NATURY", "14.7.0 (PZ1): jak dlugo plonie budynek, zanim splonie calkiem "
@@ -745,7 +769,8 @@ def build():
     block("""
   czas na zegarku  =  czas natury / (tempo_gry x tempo[grupa])
   tempo_gry z pliku = %s   (1 = jak w naturze)
-  grupy: %s""" % (fmt(cz["tempo_gry"]), ",".join(cz["tempo"].keys())))
+  grupy: %s""" % (fmt(cz["tempo_gry"]), ",\n         ".join(
+        ",".join(list(cz["tempo"].keys())[i:i + 6]) for i in range(0, len(cz["tempo"]), 6))))
     para("Stan gry trzyma liczniki w czasie natury (postep jajka, wylegu, dorastania, budowy, "
          "liczniki lisa i choroby, wiek jaj i psa). Simulation.advance(state, delta) dostaje "
          "sekundy ZEGARA; Simulation._step pyta Czas.factors_at(chwila) i kazda mechanike posuwa o "

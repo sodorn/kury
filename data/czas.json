@@ -19,7 +19,8 @@
 		"choroba": 0.6,
 		"budowy": 0.3,
 		"pies": 1.2,
-		"zwloki": 2.0
+		"zwloki": 2.0,
+		"starzenie": 1.0
 	},
 	"_grupy": {
 		"jaja": "znoszenie jaj",
@@ -30,7 +31,8 @@
 		"lis": "jak czesto przychodzi lis (nie dotyczy nocy - noc jest prawdziwa)",
 		"choroba": "wybuchy i przebieg zarazy",
 		"budowy": "czas budowy kurnika, magazynu, inkubatora",
-		"pies": "dlugosc zycia psa"
+		"pies": "dlugosc zycia psa",
+		"starzenie": "starzenie sie kur i kogutow (15.0.0)"
 	},
 	"rasy": {
 		"leghorn": {
@@ -118,7 +120,7 @@
 			"wysiadywanie": "21 d",
 			"dojrzewanie": "26 tyg"
 		},
-			"sebright": {
+		"sebright": {
 			"jaj_rocznie": 60,
 			"wysiadywanie": "20 d",
 			"dojrzewanie": "22 tyg"
@@ -192,5 +194,10 @@
 		"spokoj_po_ognisku_min": "1 d zegara",
 		"spokoj_po_ognisku_max": "1 d zegara",
 		"_opis": "spokoj_po_ognisku_*: 14.2.0 (SZ1, wlasciciel 1.12) - 1 dzien zegara przy DOMYSLNYM tempie (tempo_gry i grupa choroba z tego pliku); zmiana tempa calej gry albo grupy choroba skraca / wydluza spokoj. Zapis \"X zegara\" = czas zegara przy domyslnym tempie, przeliczany na czas natury. szansa_na_dobe: pary [liczba ptakow, szansa wybuchu na dobe w naturze], miedzy punktami liniowo; powyzej 50 ptakow rosnie wykladniczo (balance.json disease.exp_*)."
+	},
+	"ptaki": {
+		"_opis": "15.0.0 (wlasciciel 13.12): ile zyje dorosla kura i kogut - losowo z przedzialu (rozklad Gaussa, najczesciej srodek), tak samo dla obu plci. Wiek liczy sie od dorosnienia. Grupa tempa \"starzenie\".",
+		"zycie_min": "21 d zegara",
+		"zycie_max": "30 d zegara"
 	}
 }
