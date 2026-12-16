@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 15.0.5 * format zapisu w wersji 14 * Godot 4.7.2
+gra w wersji 15.1.0 * format zapisu w wersji 14 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -571,6 +571,28 @@ Plik JSON nie znosi literowek: kazdy klucz w cudzyslowie, przecinek miedzy
 elementami, brak przecinka po ostatnim, kropka (nie przecinek) w liczbach
 dziesietnych. Zly plik = gra sie nie uruchomi - dlatego automat na GitHubie
 najpierw uruchamia testy i przy bledzie NIC nie wdraza.
+
+### balance.json -> contest
+
+```
+  contest.hours
+      = 10 [h]
+      15.1.0 (KW1): ile godzin trwaja zgloszenia do konkursu pieknosci; wyniki
+      po tym czasie (workflow konkurs-wyniki.yml co 10 min).
+      uzycie: ContestRules.duration
+
+  contest.prize_mult_hen
+      = [250, 100, 40] [x ceny x3]
+      15.1.0 (KW1): nagrody konkursu kur - zloto, srebro, braz jako mnoznik
+      ceny kury wylosowanej rasy.
+      uzycie: ContestRules.prize
+
+  contest.prize_mult_rooster
+      = [100, 40, 16] [x ceny x3]
+      15.1.0 (KW1): nagrody konkursu kogutow - mnoznik ceny koguta (2,5 x
+      kura), tak by nagrody byly rowne kurom.
+      uzycie: ContestRules.prize
+```
 
 ### balance.json -> egg_market
 
@@ -2090,6 +2112,10 @@ zawsze je zauwaza, takze gdy zmieniles sama cene bez podbijania numeru.
       Buduj i wdroz gre
       uruchamia sie: push na main, recznie
 
+  konkurs-wyniki.yml
+      Wyniki konkursow pieknosci
+      uruchamia sie: cron */10 * * * * (UTC), recznie
+
   kopia-farm.yml
       Kopia zapasowa farm
       uruchamia sie: cron 41 3 * * * (UTC), recznie
@@ -2326,4 +2352,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 15.0.5.
+Koniec dokumentu - wygenerowano z wersji 15.1.0.

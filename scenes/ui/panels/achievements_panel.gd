@@ -36,6 +36,12 @@ var _star: Button
 ## Miejsce w drzewie HUD-u, do ktorego wracamy po zamknieciu (pod panelami
 ## budynkow - inaczej gwiazdka wisialaby nad otwartym sklepem).
 var _home_index := -1
+## 15.1.0 (KW1): zakladki "Rasy" / "Medale" i lista medali.
+var _tab_breeds: Button
+var _tab_medals: Button
+var _medals: VBoxContainer
+var _medals_tab := false
+var _viewing_medals: Array = []
 
 
 func _ready() -> void:
@@ -120,6 +126,23 @@ func _build_sheet() -> void:
 	_farm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_farm_label)
 
+	var tabs := HBoxContainer.new()
+	tabs.name = "Tabs"
+	tabs.add_theme_constant_override("separation", 10)
+	box.add_child(tabs)
+	_tab_breeds = Button.new()
+	_tab_breeds.name = "TabBreeds"
+	_tab_breeds.text = tr("ACH_TAB_BREEDS")
+	_tab_medals = Button.new()
+	_tab_medals.name = "TabMedals"
+	_tab_medals.text = tr("ACH_TAB_MEDALS")
+	for b: Button in [_tab_breeds, _tab_medals]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 84)
+		tabs.add_child(b)
+	_tab_breeds.pressed.connect(func() -> void: show_medals_tab(false))
+	_tab_medals.pressed.connect(func() -> void: show_medals_tab(true))
+
 	_farms_button = Button.new()
 	_farms_button.name = "FarmsButton"
 	_farms_button.custom_minimum_size = Vector2(0, 90)
@@ -187,6 +210,12 @@ func _build_sheet() -> void:
 	_dogs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_dogs.add_theme_constant_override("separation", 12)
 	inner.add_child(_dogs)
+	_medals = VBoxContainer.new()
+	_medals.name = "Medals"
+	_medals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_medals.add_theme_constant_override("separation", 12)
+	_medals.hide()
+	inner.add_child(_medals)
 
 	var close := Button.new()
 	close.name = "Close"
@@ -200,7 +229,9 @@ func _build_sheet() -> void:
 func open() -> void:
 	_viewing = ""
 	_viewing_unlocked = []
+	_viewing_medals = []
 	_show_grid()
+	show_medals_tab(false)
 	get_parent().move_child(self, -1)
 	# GAME OVER zostaje na samym wierzchu.
 	var over := get_parent().get_node_or_null("GameOverPanel") as Control
@@ -245,6 +276,7 @@ func _fill() -> void:
 			have += 1
 		_grid.add_child(_card(breed, owned))
 	_fill_dogs()
+	_fill_medals()
 	if _viewing.is_empty():
 		_count.text = tr("ACH_COUNT") % [have, all.size()]
 		_farm_label.text = tr("ACH_MY_FARM_LABEL") % Game.farm_title(Cloud.player_id, Game.state.farm_name, true)
@@ -373,6 +405,7 @@ func _when(unix: int) -> String:
 func _view_farm(code: String, current: bool) -> void:
 	_viewing = "" if current else code
 	_viewing_unlocked = []
+	_viewing_medals = []
 	if not current:
 		# Karty od razu z listy; pelne statystyki dociagamy osobnym zapytaniem.
 		_viewing_unlocked = (_cached_unlocked.get(code, []) as Array).duplicate()
@@ -400,6 +433,7 @@ func _on_farm_fetched(code: String, payload: Dictionary, updated_at: int, ok: bo
 	for breed_id: String in state.unlocked_breeds:
 		if not _viewing_unlocked.has(breed_id):
 			_viewing_unlocked.append(breed_id)
+	_viewing_medals = state.medals.duplicate(true)
 	_fill()
 	show_stats(state, updated_at)
 
@@ -545,6 +579,79 @@ func _card(breed: Dictionary, owned: bool) -> Control:
 
 ## 14.2.0 (OS1): psy, ktore gracz mial / ma - portret, opis, "Twoj pies".
 ## Tylko wlasna ferma.
+## 15.1.0 (KW1): zakladka Medale - zloto / srebro / braz z konkursow
+## pieknosci, na zawsze (FarmState.medals).
+func show_medals_tab(on: bool) -> void:
+	_medals_tab = on
+	_tab_medals.theme_type_variation = &"PrimaryButton" if on else &""
+	_tab_breeds.theme_type_variation = &"" if on else &"PrimaryButton"
+	_grid.visible = not on
+	_dogs.visible = not on and _viewing.is_empty()
+	_medals.visible = on
+	_count.visible = not on
+	_fill_medals()
+
+
+func _fill_medals() -> void:
+	if _medals == null:
+		return
+	for child in _medals.get_children():
+		_medals.remove_child(child)
+		child.queue_free()
+	var list: Array = Game.state.medals if _viewing.is_empty() else _viewing_medals
+	var head := Label.new()
+	head.theme_type_variation = &"TitleLabel"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.text = tr("ACH_MEDALS_TITLE") % list.size()
+	_medals.add_child(head)
+	if list.is_empty():
+		var none := Label.new()
+		none.name = "NoMedals"
+		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		none.text = tr("ACH_MEDALS_NONE")
+		_medals.add_child(none)
+		return
+	var colors := {1: Color("#E3B11E"), 2: Color("#B8BEC6"), 3: Color("#C27A3A")}
+	for i in range(list.size() - 1, -1, -1):
+		var m: Dictionary = list[i]
+		var place := clampi(int(m.get("m", 3)), 1, 3)
+		var card := PanelContainer.new()
+		card.name = "Medal_%d" % i
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(1.0, 0.97, 0.88)
+		style.border_color = colors[place]
+		style.set_border_width_all(7)
+		style.set_corner_radius_all(24)
+		style.set_content_margin_all(16)
+		card.add_theme_stylebox_override("panel", style)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		card.add_child(row)
+		var medal := Label.new()
+		medal.text = str(place)
+		medal.custom_minimum_size = Vector2(90, 90)
+		medal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		medal.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		medal.add_theme_font_size_override("font_size", 48)
+		var circle := StyleBoxFlat.new()
+		circle.bg_color = colors[place]
+		circle.set_corner_radius_all(45)
+		medal.add_theme_stylebox_override("normal", circle)
+		row.add_child(medal)
+		var text := Label.new()
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var c := {"kat": m.get("kat", ""), "rasa": m.get("rasa", "")}
+		var when := Time.get_date_dict_from_unix_time(int(float(m.get("t", 0))))
+		text.text = "%s\n%s · %s #%d · %02d.%02d.%d\n%s" % [tr("CONTEST_MEDAL_%d" % place), Game.contest_title(c),
+				tr("FLOCK_ROOSTER") if ContestRules.is_rooster_cat(c) else tr("FLOCK_HEN"), int(m.get("id", 0)),
+				int(when["day"]), int(when["month"]), int(when["year"]),
+				tr("ACH_MEDAL_PRIZE") % NumberFormat.money(float(m.get("zl", 0)))]
+		row.add_child(text)
+		_medals.add_child(card)
+
+
 func _fill_dogs() -> void:
 	for child in _dogs.get_children():
 		_dogs.remove_child(child)

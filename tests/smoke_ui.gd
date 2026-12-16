@@ -90,6 +90,7 @@ func _run() -> void:
 	await _test_xmas()
 	await _test_flock()
 	await _test_news()
+	await _test_contest_ui()
 	await _test_game_over_screen()
 
 	SaveGame.clear()
@@ -577,6 +578,22 @@ func _test_options() -> void:
 	_check(g_entry != null and g_entry.is_visible_in_tree() and tab_global.is_ancestor_of(g_entry),
 			"AD2: blokada wejscia (czas leci) w pracach administracyjnych")
 	_shot("admin_tab_globalnie.png")
+	# 15.1.0 (KW1): ogloszenie konkursu z panelu admina.
+	var ann := admin_sheet.find_child("Admin_ContestAnnounce", true, false) as Button
+	_check(ann != null and admin_sheet.find_child("Admin_ContestCancel", true, false) != null,
+			"KW1: admin - Ogloś konkurs i Odwolaj konkursy")
+	if ann != null:
+		ann.pressed.emit()
+		await _frames(5)
+		var csheet := panel.find_child("ContestSheet", true, false) as Control
+		_check(csheet != null and (csheet.find_child("Day", true, false) as OptionButton).item_count == 7
+				and (csheet.find_child("Hour", true, false) as OptionButton).item_count == 24
+				and (csheet.find_child("Breed", true, false) as OptionButton).item_count == GameData.breeds().size(),
+				"KW1: okno ogloszenia - 7 dni, 24 godziny, wszystkie rasy")
+		_shot("admin_konkurs.png")
+		if csheet != null:
+			(csheet.find_child("Close", true, false) as Button).pressed.emit()
+			await _frames(3)
 	_check(admin_sheet.find_child("Admin_Message", true, false) != null
 			and admin_sheet.find_child("Admin_AllMessage", true, false) != null
 			and admin_sheet.find_child("Switch_pies_dobieg", true, false) != null,
@@ -2767,4 +2784,74 @@ func _test_1504_ui() -> void:
 	Czas.set_switches(keep, false)
 	if bp.has_method("close"):
 		bp.call("close")
+	await _frames(3)
+
+
+## 15.1.0 (KW1): baner konkursu, okno konkursu, zgloszenie, medale.
+func _test_contest_ui() -> void:
+	var now := Time.get_unix_time_from_system()
+	Game.state.contest_entry = {}
+	Game.state.chickens.clear()
+	for i in 2:
+		Game.state.chickens.append(Chicken.create("leghorn"))
+	Game.state.ensure_bird_ids()
+	Game.state.chickens[0].traits = [3, 9, 2]
+	Game.state.money = 10000.0
+	Game.contests = [{"id": "ksmoke", "kat": "kury", "rasa": "leghorn", "start": now - 60.0,
+			"koniec": now + 36000.0, "status": "ogloszony", "wyniki": []}]
+	Game.state.contest_seen["ksmoke"] = "ogloszony"
+	Events.resources_changed.emit()
+	await _frames(5)
+	var cp := _main.get_node_or_null("Hud/Root/ContestPanel") as ContestPanel
+	_check(cp != null and cp.banner.visible and cp.banner.text.contains("Leghorn"), "KW1: baner konkursu na gorze")
+	_shot("konkurs_baner.png")
+	if cp == null:
+		return
+	cp.banner.pressed.emit()
+	await _frames(5)
+	_check(cp.is_open(), "KW1: baner otwiera okno konkursu")
+	var row := cp.find_child("Bird_%d" % Game.state.chickens[0].id, true, false)
+	_check(row != null and cp.find_child("List", true, false).get_child(0) == row, "KW1: najladniejsza kura na gorze listy")
+	_shot("konkurs_okno.png")
+	var bird_id := Game.state.chickens[0].id
+	(row.find_child("Enter", true, false) as Button).pressed.emit()
+	await _frames(3)
+	var hud_root := _main.get_node("Hud/Root")
+	var dialog := hud_root.get_child(hud_root.get_child_count() - 1)
+	var yes := dialog.find_child("Yes", true, false) as Button
+	_check(yes != null, "KW1: zgloszenie pyta Tak / Anuluj")
+	if yes != null:
+		yes.pressed.emit()
+		await _frames(5)
+	_check(Game.state.bird_by_id(bird_id) == null and String(Game.state.contest_entry.get("c", "")) == "ksmoke",
+			"KW1: ptak zgloszony i wyjechal")
+	_shot("konkurs_zgloszony.png")
+	(cp.find_child("Close", true, false) as Button).pressed.emit()
+	await _frames(3)
+	# Wyniki - medal w Osiagnieciach.
+	Game.contests[0]["status"] = "rozstrzygniety"
+	Game.contests[0]["wyniki"] = [{"p": Cloud.player_id, "f": "Test", "id": bird_id, "u": 9, "m": 1}]
+	Game.process_contests()
+	await _frames(5)
+	var alert := hud_root.get_node_or_null("AlertPanel") as Control
+	if alert != null and alert.visible:
+		_shot("konkurs_wyniki.png")
+		for i in 3:
+			var ok_btn := _find_button(alert)
+			if alert.visible and ok_btn != null:
+				ok_btn.emit_signal("pressed")
+				await _frames(5)
+	await _frames(5)
+	_check(Game.state.medals.size() == 1 and Game.state.bird_by_id(bird_id) != null, "KW1: zloty medal, ptak wrocil")
+	var ach := hud_root.get_node("AchievementsPanel")
+	ach.call("open")
+	await _frames(5)
+	(ach.find_child("TabMedals", true, false) as Button).pressed.emit()
+	await _frames(5)
+	_check(ach.find_child("Medal_0", true, false) != null, "KW1: zakladka Medale w Osiagnieciach")
+	_shot("osiagniecia_medale.png")
+	ach.call("close_panel")
+	Game.contests = []
+	Game.state.medals.clear()
+	Events.resources_changed.emit()
 	await _frames(3)

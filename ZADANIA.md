@@ -726,6 +726,17 @@ KW1. [P2] (właściciel 13.12, 19:43) KONKURSY PIĘKNOŚCI I WALKI KOGUTÓW.
     (decyzje właściciela w sekcji 0).
     ZROBIONE 15.0.0 (14.12): etapy 1-4 - cechy, Stado, para rozpłodowa,
     jaja zapłodnione (1 jajo = 1 pisklę), dziedziczenie, odporność, starość.
+    ZROBIONE 15.1.0 (17.12) - WSTĘPNY KONKURS: admin ogłasza (dzień 7 dni
+    do przodu, godzina, kury/koguty, rasa) i odwołuje; okienko + wpis WAŻNY
+    + złoty baner; zgłoszenie jednego ptaka z wpisowym (cena ptaka
+    zaokrąglona w górę do pierwszej cyfry), ptak wyjeżdża z fermy; wyniki
+    po 10 h (workflow konkurs-wyniki.yml co 10 min, ranking po urodzie,
+    remis losowo); nagrody wg mnożników, medal w Osiągnięciach (zakładka
+    Medale); odwołanie - ptak i wpisowe wracają.
+    DALEJ (kolejne wydanie): tryb automatyczny (przełącznik, losowanie po
+    grupach kurnika, ogłoszenie dzień po konkursie), Żuk, marsz wokół
+    wybiegu, medalista na środku wybiegu przez tydzień z odpornością,
+    fajerwerki.
     SPECYFIKACJA KONKURSU PIĘKNOŚCI (właściciel 13-16.12; szczegóły
     i decyzje: KONKURSY_WALKI.md):
     1. Kategorie i dni (tryb automatyczny): KURY - środa, KOGUTY -
@@ -740,8 +751,8 @@ KW1. [P2] (właściciel 13.12, 19:43) KONKURSY PIĘKNOŚCI I WALKI KOGUTÓW.
        Gracze dostają OKIENKO z ogłoszeniem (rasa, kategoria, dzień,
        godziny, wpisowe, nagrody) i wpis WAŻNY w dzienniku; do konkursu
        baner z rasą w grze.
-    4. Zgłoszenie: wpisowe (do ustalenia - propozycja: cena zgłaszanego
-       ptaka); przyjeżdża niebieski Żuk, ptak dumnie wsiada, ptaka nie ma
+    4. Zgłoszenie: wpisowe = cena zgłaszanego ptaka zaokrąglona W GÓRĘ do
+       pierwszej cyfry (właściciel 16.12: 2351 zł → 3000 zł); przyjeżdża niebieski Żuk, ptak dumnie wsiada, ptaka nie ma
        na fermie do wyników.
     5. Wyniki zawsze 10 h po początku konkursu: ranking po urodzie, remis -
        losuje jury. NAGRODY (właściciel 16.12): mnożnik ceny ptaka

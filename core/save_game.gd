@@ -59,6 +59,9 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"tutorial_seen": state.tutorial_seen,
 		"news_seen": state.news_seen,
 		"market_day": state.market_day,
+		"contest_entry": state.contest_entry,
+		"medals": state.medals,
+		"contest_seen": state.contest_seen,
 		"market_sold": state.market_sold,
 		"day_start_hour": state.day_start_hour,
 		"day_end_hour": state.day_end_hour,
@@ -171,6 +174,18 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.news_seen = String(data.get("news_seen", ""))
 	state.market_day = int(data.get("market_day", 0))
 	state.market_sold = maxi(0, int(data.get("market_sold", 0)))
+	# 15.1.0 (KW1): konkurs pieknosci.
+	var contest_entry: Variant = data.get("contest_entry", {})
+	if contest_entry is Dictionary and (contest_entry as Dictionary).get("bird") is Dictionary:
+		state.contest_entry = (contest_entry as Dictionary).duplicate(true)
+	var medals: Variant = data.get("medals", [])
+	if medals is Array:
+		for m: Variant in medals:
+			if m is Dictionary:
+				state.medals.append((m as Dictionary).duplicate())
+	var seen: Variant = data.get("contest_seen", {})
+	if seen is Dictionary:
+		state.contest_seen = (seen as Dictionary).duplicate()
 	state.day_start_hour = clampi(int(data.get("day_start_hour", 7)), 0, 12)
 	state.day_end_hour = clampi(int(data.get("day_end_hour", 20)), 13, 24)
 	if state.founded_day < 0:

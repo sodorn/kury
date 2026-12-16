@@ -57,6 +57,20 @@ static func polish_hour(unix: float) -> float:
 	return fposmod((unix + offset) / 3600.0, 24.0)
 
 
+## 15.1.0: przesuniecie czasu polskiego wzgledem UTC (3600 albo 7200 s).
+static func polish_offset(unix: float) -> float:
+	var year := int(Time.get_datetime_dict_from_unix_time(int(unix))["year"])
+	if unix >= _last_sunday_utc(year, 3) and unix < _last_sunday_utc(year, 10):
+		return 7200.0
+	return 3600.0
+
+
+## 15.1.0: unix dla doby polskiej `day` (polish_day) i godziny `hour`.
+static func polish_unix(day: int, hour: int) -> float:
+	var local := float(day) * 86400.0 + hour * 3600.0
+	return local - polish_offset(local - 3600.0)
+
+
 ## 15.0.4 (SK1): numer doby czasu polskiego (zmienia sie o polnocy).
 static func polish_day(unix: float) -> int:
 	var offset := 3600.0
