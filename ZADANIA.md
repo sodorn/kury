@@ -726,9 +726,50 @@ KW1. [P2] (właściciel 13.12, 19:43) KONKURSY PIĘKNOŚCI I WALKI KOGUTÓW.
     (decyzje właściciela w sekcji 0).
     ZROBIONE 15.0.0 (14.12): etapy 1-4 - cechy, Stado, para rozpłodowa,
     jaja zapłodnione (1 jajo = 1 pisklę), dziedziczenie, odporność, starość.
-    DALEJ: konkurs piękności (kury środa, koguty niedziela, Żuk, medale,
-    nagrody 60 000 / 10 000 / 3 000 zł, wpisowe 1000 zł) - osobne wydanie;
-    walki kogutów - później.
+    SPECYFIKACJA KONKURSU PIĘKNOŚCI (właściciel 13-16.12; szczegóły
+    i decyzje: KONKURSY_WALKI.md):
+    1. Kategorie i dni (tryb automatyczny): KURY - środa, KOGUTY -
+       niedziela. Zgłoszenia 10:00-20:00 (czas polski), wyniki 20:00.
+    2. Rasa losowana ze wszystkich ras PO KOLEI GRUPAMI KURNIKA, bez
+       powtórek: najpierw rasy z najniższego wymaganego kurnika, potem
+       z wyższego itd.; po wszystkich - od nowa. Gra pamięta (na serwerze)
+       wylosowane. Osobna kolejka dla kur i kogutów. Zgłosić można tylko
+       ptaka wylosowanej rasy i kategorii.
+    3. Ogłoszenie: rasa na następny konkurs ogłaszana rano dzień po
+       konkursie - czwartek rano (kury), poniedziałek rano (koguty).
+       Gracze dostają OKIENKO z ogłoszeniem (rasa, kategoria, dzień,
+       godziny, wpisowe, nagrody) i wpis WAŻNY w dzienniku; do konkursu
+       baner z rasą w grze.
+    4. Zgłoszenie: wpisowe (do ustalenia - propozycja: cena zgłaszanego
+       ptaka); przyjeżdża niebieski Żuk, ptak dumnie wsiada, ptaka nie ma
+       na fermie do wyników.
+    5. Wyniki zawsze 10 h po początku konkursu: ranking po urodzie, remis -
+       losuje jury. NAGRODY (właściciel 16.12): mnożnik ceny ptaka
+       wylosowanej rasy, x5 względem propozycji z 15.12:
+         kury:    złoto 250 x cena kury, srebro 100 x, brąz 40 x
+         koguty:  złoto 100 x cena koguta, srebro 40 x, brąz 16 x
+       (kogut kosztuje 2,5 x kura, więc nagrody w obu kategoriach są
+       RÓWNE). Najwyższa: Ayam Cemani złoto = 1 000 000 zł.
+       Ptaki bez nagrody wracają Żukiem i maszerują wokół wybiegu.
+    6. Medalista (złoto / srebro / brąz) staje na środku wybiegu z medalem,
+       stroszy ogon, rozkłada skrzydła w kręgu złotego światła;
+       fajerwerki do północy. Zostaje tam CAŁY TYDZIEŃ - do rana dnia
+       następnego konkursu tej samej kategorii - i przez ten tydzień jest
+       ODPORNY na zarazę i lisa. Potem wraca do stada.
+    7. Medal zostaje NA ZAWSZE w OSIĄGNIĘCIACH - nowa zakładka „Medale”:
+       data, kategoria, rasa, numer ptaka, miejsce, nagroda.
+    8. Panel admina → Globalnie:
+       * „Konkursy automatycznie: WŁ. / WYŁ.” - DOMYŚLNIE WYŁ. (na
+         początku admin sam ogłasza konkursy).
+       * „Ogłoś konkurs” (działa zawsze): z list DZIEŃ (7 dni do przodu),
+         GODZINA POCZĄTKU, KATEGORIA (kura / kogut), RASA; Tak / Anuluj.
+         Wyniki 10 h po początku. Gracze: to samo okienko, wpis WAŻNY,
+         baner.
+       * Wyłączenie automatu NIE odwołuje ogłoszonych konkursów.
+       * „Odwołaj konkursy” (Tak / Anuluj): odwołuje WSZYSTKIE zaplanowane;
+         okienko i wpis WAŻNY dla graczy; zgłoszone ptaki wracają, wpisowe
+         wraca w całości. Automat losuje dalej wg harmonogramu.
+    Walki kogutów - później.
 
 ZROBIONE 14.9.0 - PG1. [P3] (właściciel 13.12, 19:43) PODRĘCZNIK GRACZA W GRZE.
     W Opcjach przycisk „Podręcznik gracza” - otwiera ładnie sformatowany
@@ -877,3 +918,47 @@ ZROBIONE 15.0.4 - OS1. [P2] (właściciel 14.12, 14:45) OCHRONA PARY I ULUBIONYC
       i oddać do McDonalda, czy czekać ryzykując zarażenie innych).
     - Testy: logika (sklep i Stado nie sprzedają zablokowanych, po zdjęciu
       ochrony - sprzedają) i interfejs (okienko, wyszarzony przycisk).
+
+ZROBIONE 15.0.5 - ZY1. [P3] (właściciel 14.12, 15:39-15:40) DŁUGOŚĆ ŻYCIA PTAKÓW W PANELU ADMINA.
+    - Panel admina → Globalnie → Ustawienia gry: „Najdłuższe życie ptaka”
+      w DNIACH zegara, krok 1 dzień (- / +, np. 20, 21, 30, 40).
+    - Najkrótsze życie proporcjonalnie: min = 70% max (dziś 21-30 dni;
+      40 → 28, 20 → 14; zaokrąglone do pełnych dni).
+    - Zmiana idzie na wszystkie fermy. Domyślnie 30.
+    - Dotyczy TYLKO NOWYCH ptaków - żyjące zachowują wylosowane życie.
+    - Niezależne od grupy tempa „Starzenie” w oknie tempa.
+
+ZROBIONE 15.0.5 - JZ3. [P3] (właściciel 14.12, 19:40) ZNAK JAJA ZAPŁODNIONEGO - PLEMNIK.
+    - Jajo zapłodnione na wybiegu zamiast złotej gwiazdki obok ma W ŚRODKU
+      skorupki mały obrazek plemnika (główka + ogonek), kontrastowy
+      (ciemny z jasnym obrysem), widoczny na jasnych i ciemnych jajach.
+    - Teksty (panele, „Co nowego”, podręcznik): „ze znakiem plemnika”.
+    - Złota gwiazdka zostaje TYLKO dla ulubionych ptaków w Stadzie.
+
+ZROBIONE 15.0.5 - SO1. [P2] (właściciel 15.12, 09:57-10:11) SORTOWANIE W STADZIE PO WSZYSTKICH CECHACH.
+    - Najpierw wybrana cecha (malejąco), przy remisie kolejne cechy
+      w stałej kolejności URODA → SIŁA → ODPORNOŚĆ (bez wybranej):
+        Uroda:      uroda, siła, odporność
+        Siła:       siła, uroda, odporność
+        Odporność:  odporność, uroda, siła
+        Wiek:       NAJMŁODSZE na górze, potem uroda, siła, odporność
+      Pełny remis - po numerze ptaka.
+    - Przy zaznaczonym sortowaniu ulubione i para NIE są przypięte na
+      górze (kolory - zielona karta pary, złota gwiazdka - zostają).
+    - Zaznaczony przycisk sortowania można ODZNACZYĆ (drugie dotknięcie).
+      Bez sortowania: najpierw ULUBIONE, potem reszta; w grupach uroda →
+      siła → odporność, na końcu numer.
+    - Po otwarciu Stada: sortowanie po URODZIE zaznaczone (jak dziś).
+    - Test: kolejność z remisami w każdej opcji i bez sortowania.
+
+ZROBIONE 15.0.5 - JZ4. [P2] (właściciel 15.12, 10:11-10:20) BŁĄD: NIE DA SIĘ ZEBRAĆ JAJ ZAPŁODNIONYCH.
+    Objaw: zwykłe jaja się zbierają, zapłodnione zostają na wybiegu.
+    Przyczyna: limit 60 jaj zapłodnionych NA RASĘ (traits.fert_max_per_breed,
+    dodany w 15.0.0 bez zgody właściciela) i przerywanie zbierania na
+    pierwszym jajku, którego nie da się zebrać.
+    Jak ma działać: JEDEN limit - pojemność magazynu jaj, wspólna dla
+    wszystkich jaj. Jest miejsce = zbieram KAŻDE jajo (zwykłe i zapłodnione,
+    każdej rasy); zapłodnione wliczają się do pojemności. Limit na rasę -
+    USUNĄĆ. Jedno niezebrane jajko nie blokuje pozostałych.
+    Test: wybieg z jajami zwykłymi i zapłodnionymi - zbierają się
+    wszystkie, dopóki jest miejsce; przy pełnym magazynie zostają wszystkie.

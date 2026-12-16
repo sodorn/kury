@@ -77,6 +77,7 @@ func _ready() -> void:
 	_test_kw1_birds()
 	_test_news()
 	_test_1504()
+	_test_1505()
 	_test_updater()
 	_test_strings()
 	_test_money_format()
@@ -5512,10 +5513,21 @@ func _test_kw1_birds() -> void:
 	farm.fert_eggs.clear()
 	_advance(farm, seconds * 3.0, true)
 	_check(farm.fert_count("leghorn") >= 2, "KW1: offline zaplodnione ida do magazynu")
-	# Limit zaplodnionych.
-	for i in farm.fert_cap() + 5:
+	# 15.0.5 (JZ4): jeden limit - pojemnosc magazynu, wspolna dla wszystkich jaj.
+	farm.eggs.clear()
+	farm.egg_ages.clear()
+	farm.fert_eggs.clear()
+	var cap := farm.egg_capacity()
+	for i in 100:
 		farm.add_fert("leghorn", [1, 1, 1])
-	_check(farm.fert_count("leghorn") == farm.fert_cap(), "KW1: limit zaplodnionych jaj rasy")
+	_check(farm.fert_count("leghorn") == 100 and farm.egg_room() == cap - 100,
+			"JZ4: bez limitu na rase, zaplodnione zajmuja miejsce w magazynie")
+	farm.add_egg("leghorn", cap)
+	_check(farm.egg_count() == cap - 100 and farm.egg_room() == 0, "JZ4: zwykle jaja do wspolnej pojemnosci")
+	_check(not farm.add_fert("leghorn", [1, 1, 1]), "JZ4: pelny magazyn - zaplodnione tez sie nie mieszcza")
+	farm.eggs.clear()
+	farm.egg_ages.clear()
+	farm.fert_eggs.clear()
 
 	# Sprzedaz najslabszego, ochrona ulubionych i pary.
 	var shop := _fresh_state(["rhode", "rhode", "rhode"], 1000.0)
@@ -5716,4 +5728,67 @@ func _test_1504() -> void:
 	var b := EarningsCalc.all(faster)
 	_check(is_equal_approx(float(b[0]["eggs"]), float(a[0]["eggs"]) * 2.0), "KL1: 2x szybsze znoszenie = 2x jaja")
 	_check(TempoSheet.calc_text(base, faster).contains("+100%"), "KL1: tabelka pokazuje +100%")
+	Game.state = stary
+
+
+## 15.0.5: JZ4 zbieranie jaj zaplodnionych, SO1 sortowanie Stada, ZY1 zycie.
+func _test_1505() -> void:
+	var stary := Game.state
+	Game.new_game()
+	var st := Game.state
+	# JZ4: 70 zaplodnionych jednej rasy na wybiegu - wszystkie sie zbieraja.
+	st.eggs.clear()
+	st.egg_ages.clear()
+	for i in 70:
+		st.eggs_on_ground.append(FarmState.FERT_PREFIX + "leghorn")
+		(st.fert_ground.get_or_add("leghorn", []) as Array).append([2, 2, 2])
+	var got := 0
+	for i in 70:
+		if Game.collect_egg_of_breed(FarmState.FERT_PREFIX + "leghorn", false):
+			got += 1
+	_check(got == 70 and st.fert_count("leghorn") == 70, "JZ4: 70 jaj zaplodnionych jednej rasy zebranych (%d)" % got)
+	st.fert_eggs.clear()
+	# SO1: sortowanie po wszystkich cechach.
+	var mk := func(t: Array, fav: bool, age: float, id: int) -> Chicken:
+		var c := Chicken.create("leghorn")
+		c.traits = t
+		c.fav = fav
+		c.age = age
+		c.id = id
+		return c
+	var a: Chicken = mk.call([1, 5, 1], false, 10.0, 1)
+	var b: Chicken = mk.call([3, 5, 1], false, 20.0, 2)
+	var c2: Chicken = mk.call([3, 5, 4], true, 30.0, 3)
+	var d: Chicken = mk.call([9, 2, 9], false, 5.0, 4)
+	var list := [a, b, c2, d]
+	var order := func(sort: String) -> Array:
+		var l := list.duplicate()
+		var keys := FlockPanel.sort_keys(sort)
+		l.sort_custom(func(x: Chicken, y: Chicken) -> bool:
+			return FlockPanel.bird_before(x, y, keys, sort.is_empty()))
+		return l.map(func(x: Chicken) -> int: return x.id)
+	_check(order.call("beauty") == [3, 2, 1, 4], "SO1: uroda, potem sila, potem odpornosc (%s)" % str(order.call("beauty")))
+	_check(order.call("strength") == [4, 3, 2, 1], "SO1: sila, potem uroda, potem odpornosc (%s)" % str(order.call("strength")))
+	_check(order.call("resistance") == [4, 3, 2, 1], "SO1: odpornosc, potem uroda, potem sila (%s)" % str(order.call("resistance")))
+	_check(order.call("age") == [4, 1, 2, 3], "SO1: wiek - najmlodsze na gorze (%s)" % str(order.call("age")))
+	_check(order.call("") == [3, 2, 1, 4], "SO1: bez sortowania - ulubione na gorze (%s)" % str(order.call("")))
+	d.fav = true
+	_check(order.call("") == [3, 4, 2, 1] and order.call("beauty")[0] == 3,
+			"SO1: bez sortowania ulubione, przy sortowaniu tylko cechy (%s)" % str(order.call("")))
+	# ZY1: zycie nowych ptakow w dniach.
+	var keep := Czas.bird_life_days
+	var per_day := float(GameData.balance()["birds"]["life_seconds_max"]) / float(GameData.balance()["birds"]["life_days_max"])
+	Czas.bird_life_days = 40
+	_check(Game.bird_life_max_days() == 40 and Game.bird_life_min_days() == 28, "ZY1: 40 dni -> najkrocej 28")
+	var ok := true
+	for i in 200:
+		var life := BirdTraits.roll_life()
+		if life < per_day * 28.0 - 0.01 or life > per_day * 40.0 + 0.01:
+			ok = false
+	_check(ok, "ZY1: nowe ptaki zyja 28-40 dni")
+	Czas.bird_life_days = 20
+	_check(Game.bird_life_min_days() == 14, "ZY1: 20 dni -> 14")
+	Czas.bird_life_days = keep
+	_check(Game.bird_life_max_days() == int(GameData.balance()["birds"]["life_days_max"]) or keep > 0,
+			"ZY1: domyslnie z czas.json")
 	Game.state = stary

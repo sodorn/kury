@@ -120,6 +120,9 @@ OPISY = {
                             "Simulation._advance_magic"),
     "birds.life_seconds_min": ("s NATURY", "15.0.0 (KW1): najkrotsze zycie doroslej kury i koguta "
                                "(czas.json ptaki.zycie_min, 21 d zegara; grupa starzenie).", "BirdTraits.roll_life"),
+    "birds.life_days_max": ("dni", "15.0.5 (ZY1): najdluzsze zycie w dniach zegara z czas.json (domyslne "
+                            "dla ustawienia admina 'Zycie nowych kur i kogutow'; najkrotsze = 70%).",
+                            "Game.bird_life_max_days"),
     "birds.life_seconds_max": ("s NATURY", "15.0.0 (KW1): najdluzsze zycie doroslego ptaka "
                                "(czas.json ptaki.zycie_max, 30 d zegara). Losowanie Gaussa, srodek "
                                "najczesciej. Po zyciu ptak pada - zwloki 'old'.", "Simulation._advance_birds"),
@@ -145,9 +148,6 @@ OPISY = {
                                 "kura nie zlapie zarazy (i jest odporna do konca zycia). Klatwa / "
                                 "zaraza admina (pierce) to omija; pierwsza chora ogniska zawsze choruje.",
                                 "Simulation._spread_outbreak"),
-    "traits.fert_max_per_breed": ("szt.", "15.0.0 (KW1): najwiecej jaj zaplodnionych jednej rasy w "
-                                  "magazynie; nadmiar przepada (offline) albo zostaje na wybiegu.",
-                                  "FarmState.add_fert"),
     "paruvex.stand_seconds": ("s", "14.9.0 (PV4): ile sekund auto Paruvexu stoi na wybiegu i laduje zwloki "
                               "po jednej (5 min).", "Game._paruvex_loading_tick"),
     "fire.burn_seconds": ("s NATURY", "14.7.0 (PZ1): jak dlugo plonie budynek, zanim splonie calkiem "

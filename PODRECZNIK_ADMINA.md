@@ -73,10 +73,16 @@ panel psa pokazuje, ile mu zostało życia; w Opcjach gracza „Podręcznik grac
 uroda / odporność (1-10), wiek i życie (21-30 dni zegara, czas.json „ptaki”,
 grupa tempa „starzenie” w oknie tempa). Gracz wybiera parę rozpłodową
 w Kurnik → Stado (przycisk „Para”); tylko kura z pary znosi jaja zapłodnione
-(złota gwiazdka), 1 jajo = 1 pisklę, pisklę dziedziczy cechy (balance.json
+(znak plemnika na jajku), 1 jajo = 1 pisklę, pisklę dziedziczy cechy (balance.json
 „traits”). Odporność: każdy poziom ponad 1 = 5% szansy, że kura nie złapie
 zarazy (Twoja zaraza / klątwa z przebiciem to omija). Stare fermy: losowe
 cechy 1-3 i wiek 0-50% życia; pary nie ma, gracz wybiera sam.
+
+**Nowe w 15.0.5.** Globalnie → Ustawienia gry: „Życie NOWYCH kur
+i kogutów” - przyciski -5 / -1 / +1 / +5 dni zmieniają najdłuższe życie
+(najkrótsze = 70%, pełne dni). Działa od razu na wszystkich fermach, tylko
+dla ptaków, które wyrosną albo zostaną kupione po zmianie. Domyślnie 30
+dni (czas.json ptaki.zycie_max).
 
 **Nowe w 15.0.4.**
 - **Przełącznik „Ograniczony skup”** (Globalnie → Przełączniki, domyślnie

@@ -2624,8 +2624,13 @@ func _test_flock() -> void:
 	(list.find_child("Bird_%d" % fav_id, true, false).find_child("Fav", true, false) as Button).pressed.emit()
 	await _frames(3)
 	_check(Game.state.chickens[2].fav, "KW1: ulubiony zaznaczony")
+	# 15.0.5 (SO1): ulubiony na gorze tylko bez sortowania (odznaczony przycisk).
+	var sort_btn := fp.find_child("Sort_strength", true, false) as Button
+	sort_btn.pressed.emit()
+	await _frames(3)
 	_check(list.get_child(0).name == "Bird_%d" % fav_id and list.get_child(0).find_child("FavStar", true, false) != null,
-			"15.0.3: ulubiony na gorze listy z duza gwiazdka")
+			"SO1: bez sortowania ulubiony na gorze z duza gwiazdka")
+	_check(sort_btn.theme_type_variation != &"PrimaryButton", "SO1: drugie dotkniecie odznacza sortowanie")
 	_shot("stado_ulubiony.png")
 	# Sprzedaz konkretnego ptaka: Tak / Anuluj.
 	var sell_id := Game.state.chickens[3].id

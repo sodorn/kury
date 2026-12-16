@@ -109,20 +109,44 @@ func collect(notify: bool = true) -> bool:
 	return true
 
 
-## 15.0.0 (KW1): jajo ZAPLODNIONE (od pary rozplodowej) - zlota gwiazdka
-## nad skorupka, zeby od razu bylo widac, ze to jajo do inkubatora.
+## 15.0.5 (JZ3, wlasciciel 14.12): jajo ZAPLODNIONE - w srodku skorupki
+## maly plemnik (glowka + falujacy ogonek), ciemny z jasnym obrysem, zeby
+## byl widoczny na jasnych i ciemnych jajach. Zastepuje zlota gwiazdke.
 func _add_fert_star() -> void:
 	if not FarmState.is_fert_key(breed_id) or get_node_or_null("FertStar") != null:
 		return
-	var star := Polygon2D.new()
-	star.name = "FertStar"
-	var pts := PackedVector2Array()
-	for i in 10:
-		var r := 26.0 if i % 2 == 0 else 11.0
-		var a := -PI / 2.0 + i * PI / 5.0
-		pts.append(Vector2(cos(a), sin(a)) * r)
-	star.polygon = pts
-	star.color = Color(1.0, 0.82, 0.15)
-	star.position = Vector2(0, -38)
-	star.z_index = 1
-	add_child(star)
+	var mark := SpermMark.new()
+	mark.name = "FertStar"
+	mark.position = Vector2(0, -40)
+	mark.z_index = 1
+	add_child(mark)
+
+
+class SpermMark extends Node2D:
+	const DARK := Color(0.29, 0.17, 0.09)
+	const LIGHT := Color(1.0, 0.98, 0.9)
+
+	func _draw() -> void:
+		var tail := PackedVector2Array()
+		for i in 13:
+			var t := float(i) / 12.0
+			tail.append(Vector2(-2.0 + t * 20.0, 3.0 + t * 10.0 + sin(t * TAU * 1.5) * 3.0))
+		var head := PackedVector2Array()
+		for i in 20:
+			var a := TAU * i / 20.0
+			head.append(Vector2(cos(a) * 7.0, sin(a) * 5.0).rotated(0.55) + Vector2(-7.0, -2.0))
+		# Jasny obrys pod spodem, ciemny ksztalt na wierzchu.
+		draw_polyline(tail, LIGHT, 6.0, true)
+		draw_colored_polygon(_grow(head, 2.0), LIGHT)
+		draw_polyline(tail, DARK, 3.0, true)
+		draw_colored_polygon(head, DARK)
+
+	func _grow(pts: PackedVector2Array, by: float) -> PackedVector2Array:
+		var c := Vector2.ZERO
+		for p in pts:
+			c += p
+		c /= pts.size()
+		var out := PackedVector2Array()
+		for p in pts:
+			out.append(c + (p - c) * ((p - c).length() + by) / maxf(0.001, (p - c).length()))
+		return out

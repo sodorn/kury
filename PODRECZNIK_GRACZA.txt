@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.0.4
+  PODRECZNIK GRACZA *** gra w wersji 15.0.5
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -37,9 +37,10 @@
   wybierz je od razu!
 
   JAJA ZAPŁODNIONE. Tylko kura z pary znosi jaja zapłodnione - na wybiegu mają
-  ZŁOTĄ GWIAZDKĘ. Zbierasz je palcem jak zwykłe. Tylko je da się włożyć do
-  inkubatora i nie da się ich sprzedać. Z jednego takiego jaja wykluwa się
-  jedno pisklę, więc inkubator mieści 3 razy więcej piskląt niż dawniej.
+  w środku ZNAK PLEMNIKA. Zbierasz je palcem jak zwykłe. Tylko je da się
+  włożyć do inkubatora i nie da się ich sprzedać. Z jednego takiego jaja
+  wykluwa się jedno pisklę, więc inkubator mieści 3 razy więcej piskląt niż
+  dawniej.
 
   POZOSTAŁE KURY. Wszystkie inne kury znoszą jaja na sprzedaż - także wtedy,
   gdy na fermie nie ma koguta ich rasy.
@@ -591,8 +592,8 @@
                ze kura nie zlapie zarazy (i juz jej nie zlapie).
 
   PARA         przycisk PARA na karcie koguta i karcie kury tej samej rasy.
-               TYLKO KURA Z PARY znosi jaja zaplodnione (ze zlota gwiazdka na
-               wybiegu); pozostale kury - jaja na sprzedaz. Jedna para na
+               TYLKO KURA Z PARY znosi jaja zaplodnione (ze znakiem plemnika
+               na wybiegu); pozostale kury - jaja na sprzedaz. Jedna para na
                rase. Bez pary nie ma pisklat. Para rozpada sie, gdy ktos z niej
                odejdzie - wtedy wybierz nowa.
 
@@ -601,11 +602,17 @@
                najczesciej 3, czasem 2 albo 4. Wysokie poziomy (8-10) rosna
                trudniej - na 10 trzeba pracowac tygodniami.
 
-  JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno
-               (najwyzej 60 jednej rasy), nie sprzedaja sie, ida tylko do
-               inkubatora.
+  JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno,
+               ale zajmuja miejsce jak zwykle jaja (jedna pojemnosc
+               magazynu na wszystkie jaja). Nie sprzedaja sie, ida tylko
+               do inkubatora.
 
-  ULUBIONY     zlota gwiazdka na karcie. Ulubione sa zawsze na gorze listy.
+  ULUBIONY     zlota gwiazdka na karcie.
+
+  SORTOWANIE   po urodzie, sile, odpornosci albo wieku (najmlodsze na
+               gorze). Przy remisie decyduja kolejne cechy: uroda, sila,
+               odpornosc. Drugie dotkniecie wybranego przycisku wylacza
+               sortowanie - wtedy na gorze sa ULUBIONE.
 
   OCHRONA      ptaka w PARZE albo ULUBIONEGO NIE DA SIE SPRZEDAC (takze
                chorego - moze jeszcze wyzdrowiec). Sprzedaz w sklepie bierze

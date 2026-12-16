@@ -245,6 +245,8 @@ func _build_admin_sheet() -> void:
 	_admin_cat("ADMIN_CAT_GAME")
 	for node: Control in [_tempo_button, _hours_button, _publish_button]:
 		_admin_move(node)
+	# 15.0.5 (ZY1): najdluzsze zycie ptaka w dniach, od razu na wszystkie fermy.
+	_admin_box.add_child(_life_row())
 	# 3. Zdarzenia, eventy, wiadomosci, dzien i noc.
 	_admin_cat("ADMIN_CAT_DANGER")
 	_admin_grid("GlobalActions", &"SellButton", [
@@ -296,6 +298,33 @@ func _admin_cat(title_key: String) -> void:
 
 
 ## Przenosi przycisk z Opcji do biezacej zakladki admina.
+func _life_row() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "LifeDays"
+	var label := Label.new()
+	label.name = "LifeLabel"
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(label)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var update := func() -> void:
+		label.text = tr("ADMIN_LIFE_DAYS") % [Game.bird_life_max_days(), Game.bird_life_min_days()]
+	for d: int in [-5, -1, 1, 5]:
+		var b := Button.new()
+		b.name = "Life%+d" % d
+		b.text = "%+d" % d
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 92)
+		b.pressed.connect(func() -> void:
+			Game.admin_set_life_days(Game.bird_life_max_days() + d)
+			update.call())
+		row.add_child(b)
+	update.call()
+	return box
+
+
 func _admin_move(node: Control) -> void:
 	node.get_parent().remove_child(node)
 	node.theme_type_variation = &"SellButton"

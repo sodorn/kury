@@ -187,8 +187,9 @@ func _build() -> void:
 		b.add_theme_font_size_override("font_size", 28)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# 15.0.5 (SO1): drugie dotkniecie zaznaczonego odznacza (bez sortowania).
 		b.pressed.connect(func() -> void:
-			_sort = key
+			_sort = "" if _sort == key else key
 			_refresh())
 		sorts.add_child(b)
 		_sort_buttons[key] = b
@@ -237,20 +238,42 @@ func sorted_birds() -> Array[Chicken]:
 		if _filter == "roosters" and not b.is_rooster:
 			continue
 		out.append(b)
-	var key := _sort
-	# 15.0.3: ulubione zawsze na gorze, potem wybrane sortowanie.
+	var keys := sort_keys(_sort)
+	var favs_first := _sort.is_empty()
 	out.sort_custom(func(a: Chicken, b: Chicken) -> bool:
-		if a.fav != b.fav:
-			return a.fav
-		match key:
-			"strength":
-				return int(a.traits[0]) > int(b.traits[0])
-			"resistance":
-				return int(a.traits[2]) > int(b.traits[2])
-			"age":
-				return a.age < b.age
-		return int(a.traits[1]) > int(b.traits[1]))
+		return bird_before(a, b, keys, favs_first))
 	return out
+
+
+## 15.0.5 (SO1, wlasciciel 15.12): kolejnosc porownywanych cech - wybrana,
+## potem pozostale w stalej kolejnosci uroda -> sila -> odpornosc.
+## Bez sortowania ("") - uroda, sila, odpornosc.
+static func sort_keys(sort: String) -> Array:
+	var base := ["beauty", "strength", "resistance"]
+	if sort.is_empty():
+		return base
+	var out := [sort]
+	for k: String in base:
+		if k != sort:
+			out.append(k)
+	return out
+
+
+## Czy `a` ma stac przed `b`. Cechy malejaco, wiek - najmlodsze wyzej,
+## pelny remis - numer ptaka. Bez sortowania najpierw ulubione.
+static func bird_before(a: Chicken, b: Chicken, keys: Array, favs_first: bool) -> bool:
+	if favs_first and a.fav != b.fav:
+		return a.fav
+	for k: String in keys:
+		match k:
+			"age":
+				if not is_equal_approx(a.age, b.age):
+					return a.age < b.age
+			_:
+				var i := {"strength": 0, "beauty": 1, "resistance": 2}[k] as int
+				if int(a.traits[i]) != int(b.traits[i]):
+					return int(a.traits[i]) > int(b.traits[i])
+	return a.id < b.id
 
 
 func _refresh() -> void:

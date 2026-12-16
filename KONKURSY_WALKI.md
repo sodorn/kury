@@ -39,6 +39,23 @@ Dopowiedzenia (13.12, 20:07):
 8. Konkursy osobno: **kury - środa**, **koguty - niedziela** (10:00-20:00,
    wyniki 20:00), osobne medale i nagrody w każdej kategorii.
 
+Decyzje 14-16.12:
+13. Rasa konkursu losowana ze WSZYSTKICH ras po kolei grupami kurnika (od
+    najniższego), bez powtórek, gra pamięta; osobno kury i koguty.
+    Ogłoszenie rano dzień po konkursie (czwartek kury, poniedziałek koguty):
+    okienko + wpis WAŻNY w dzienniku + baner.
+14. Medalista na środku wybiegu przez TYDZIEŃ (do następnego konkursu tej
+    kategorii), przez ten czas odporny na zarazę i lisa.
+15. Medal na zawsze w OSIĄGNIĘCIACH - zakładka „Medale”.
+16. Tryb konkursów: przełącznik admina „Konkursy automatycznie” - DOMYŚLNIE
+    WYŁ.; przycisk „Ogłoś konkurs” (dzień 7 dni do przodu, godzina, kura /
+    kogut, rasa); wyniki zawsze 10 h po początku (automat 10:00-20:00);
+    wyłączenie automatu nie odwołuje ogłoszonych; przycisk „Odwołaj konkursy”
+    (wszystkie zaplanowane, wpisowe i ptaki wracają).
+17. Nagrody (16.12): mnożnik ceny ptaka - kury złoto 250x, srebro 100x, brąz
+    40x ceny kury; koguty 100x / 40x / 16x ceny koguta (= tyle samo co kury). Max: Ayam Cemani
+    złoto 1 000 000 zł.
+
 Decyzje do wydania 15.0.0 (14.12, 02:26 - "robimy od razu 15.0.0
 i wprowadzamy statystyki ptaków", bez konkursu):
 9. **1 zapłodnione jajo = 1 pisklę.**

@@ -712,6 +712,11 @@ func _on_settings_fetched(payload: Dictionary, ok: bool) -> void:
 			changed = true
 			if entry and state != null:
 				save()
+		# 15.0.5 (ZY1): dlugosc zycia nowych ptakow.
+		var life_days := maxi(0, int(payload.get("zycie_dni", 0)))
+		if life_days != Czas.bird_life_days:
+			Czas.bird_life_days = life_days
+			changed = true
 		# 14.2.0 (KL1, GO1): przelaczniki calej gry.
 		var sw := Czas.normalize_switches(payload.get("przelaczniki", {}))
 		if sw != Czas.switches:
@@ -808,7 +813,31 @@ func _settings_payload(now: float) -> Dictionary:
 			"pauzy": Czas.pauses, "pauza": Czas.paused_flag, "blokada": Czas.blocked,
 			"wylaczona": Czas.shut_down, "przelaczniki": Czas.switches,
 			"akcje": Czas.global_actions, "dzien_noc": Czas.global_day_night,
-			"blokada_wejscia": Czas.entry_blocked}
+			"blokada_wejscia": Czas.entry_blocked, "zycie_dni": Czas.bird_life_days}
+
+
+## 15.0.5 (ZY1, wlasciciel 14.12): najdluzsze zycie ptaka w dniach zegara
+## (ustawione przez admina albo z czas.json) i najkrotsze = 70%, w pelnych dniach.
+func bird_life_max_days() -> int:
+	if Czas.bird_life_days > 0:
+		return Czas.bird_life_days
+	return int(GameData.balance().get("birds", {}).get("life_days_max", 30))
+
+
+func bird_life_min_days() -> int:
+	return BirdTraits.min_days(bird_life_max_days())
+
+
+## Ustawia od razu na wszystkich fermach (dotyczy tylko NOWYCH ptakow).
+func admin_set_life_days(days: int) -> void:
+	if not is_admin():
+		return
+	Czas.bird_life_days = clampi(days, 2, 365)
+	var now := Time.get_unix_time_from_system()
+	_settings_sent_at = now
+	_publishing_draft = false
+	Cloud.save_settings(_settings_payload(now))
+	Events.resources_changed.emit()
 
 
 ## 14.1.1 (wlasciciel 1.12): przyciski admina dzialajace OD RAZU na wszystkie
@@ -2469,9 +2498,10 @@ func collect_egg_of_breed(breed_id: String, notify: bool = true) -> bool:
 	if FarmState.is_fert_key(breed_id):
 		var breed := FarmState.breed_of_key(breed_id)
 		var list: Array = state.fert_ground.get(breed, [])
-		if state.fert_count(breed) >= state.fert_cap():
+		# 15.0.5 (JZ4): wspolna pojemnosc magazynu, jak dla zwyklych jaj.
+		if state.egg_room() <= 0:
 			if notify:
-				Events.notice.emit(tr("HINT_FERT_FULL") % state.fert_cap())
+				Events.notice.emit(tr("PANEL_EGGS_FULL") % NumberFormat.grouped(state.egg_capacity()))
 			return false
 		state.eggs_on_ground.remove_at(index)
 		var traits: Array = list.pop_front() if not list.is_empty() else BirdTraits.roll_start()

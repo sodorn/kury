@@ -263,7 +263,7 @@ func _build_storage() -> void:
 	_add_level_row(func() -> int: return Game.state.storage_level, _building_levels("storage"),
 			func() -> String: return _level_name("storage"))
 	_add_row("PANEL_EGGS_STORED", func() -> String: return "%s / %s" % [
-			NumberFormat.grouped(Game.state.egg_count()),
+			NumberFormat.grouped(Game.state.egg_count() + Game.state.fert_total()),
 			NumberFormat.grouped(Game.state.egg_capacity())])
 	_add_row("PANEL_EGGS_WORTH", func() -> String: return NumberFormat.money(Game.state.eggs_value()))
 	# 15.0.0 (KW1): zaplodnione jaja (tylko do inkubatora, nie na sprzedaz).
@@ -337,7 +337,7 @@ func _build_incubator() -> void:
 			func() -> bool: return not Game.state.magic_eggs.is_empty())
 	magic.name = "MagicPut"
 	_add_row("PANEL_EGGS_STORED", func() -> String: return "%s / %s" % [
-			NumberFormat.grouped(Game.state.egg_count()),
+			NumberFormat.grouped(Game.state.egg_count() + Game.state.fert_total()),
 			NumberFormat.grouped(Game.state.egg_capacity())])
 	# Pisklę nie wyjdzie z inkubatora, dopoki nie ma dla niego miejsca
 	# w kurniku, wiec wolne miejsca licza sie tu razem z tym, co juz w drodze.
