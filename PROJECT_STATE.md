@@ -10,6 +10,15 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   opisujemy i dopisujemy do ZADANIA.md. Żadnych zmian w kodzie, commitów
   ani wdrożeń bez wyraźnego polecenia „zrób deployment”. Na pytanie
   odpowiadamy, nie zmieniamy nic sami.
+- Wersja **15.1.0** (17.12.2026): wstępny konkurs piękności (KW1). Wiersz
+  „konkursy” w tabeli saves (Cloud.fetch/save_contests, lista konkursów),
+  ContestRules (wpisowe, nagrody), Game.process_contests (ogłoszenie,
+  odwołanie, wyniki raz na fermę - FarmState.contest_seen), zgłoszenie
+  FarmState.contest_entry (ptak poza fermą, miejsce w parze czeka),
+  FarmState.medals, ContestPanel (baner + okno), admin: Globalnie →
+  Konkurs piękności, Osiągnięcia → zakładka Medale. Wyniki: workflow
+  konkurs-wyniki.yml + tools/konkurs_wyniki.py (co 10 min, SERVICE_KEY).
+  Zmiany samych plików .md wysyłam od razu (nie wdrażają gry).
 - Wersja **15.0.5** (16.12.2026): JZ4 jeden limit magazynu dla wszystkich
   jaj (egg_room = pojemność - zwykłe - zapłodnione; limit 60 na rasę
   usunięty), SO1 sortowanie Stada po wszystkich cechach (FlockPanel.sort_keys

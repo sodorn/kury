@@ -765,7 +765,31 @@ pelnej cenie - wtedy w sklepie widac napis, ile jeszcze dzis. Reszte
 kupuje taniej. Limit rosnie z poziomem magazynu i odnawia sie o polnocy.
 """)
 
-title("16. POZAR I ODBUDOWA")
+title("16. KONKURS PIEKNOSCI")
+_ct = BAL["contest"]
+para("""
+Od czasu do czasu ogloszony jest KONKURS PIEKNOSCI - dla kur albo dla
+kogutow jednej rasy. Dostajesz okienko z ogloszeniem i wpis w dzienniku,
+a na gorze ekranu wisi zloty BANER konkursu. Zgloszenia trwaja %d godzin.
+""" % _ct["hours"])
+raw("""
+  ZGLOSZENIE   dotknij baneru, wybierz JEDNEGO ptaka wylosowanej rasy
+               i plci (najpiekniejsze sa na gorze) i potwierdz. Placisz
+               wpisowe = cena ptaka zaokraglona w gore (np. kura za 35 zl
+               - 40 zl). Ptak wyjezdza z fermy do wynikow.
+
+  WYNIKI       po koncu zgloszen wygrywa najwyzsza URODA (remis - losuje
+               jury). Ptak wraca na ferme. Nagrody to wielokrotnosc ceny
+               ptaka: zloto %dx, srebro %dx, braz %dx ceny kury (u kogutow
+               tyle samo zlotych). Najwyzsza nagroda: Ayam Cemani - zloto
+               1 000 000 zl.
+
+  MEDALE       zostaja na zawsze w OSIAGNIECIACH, zakladka "Medale".
+
+  ODWOLANIE    gdy konkurs zostanie odwolany, ptak i wpisowe wracaja.
+""".rstrip("\n") % tuple(_ct["prize_mult_hen"]))
+
+title("17. POZAR I ODBUDOWA")
 _pz = dane.czas_cfg()["pozar"]
 para("""
 Czasem na fermie wybucha POZAR - w kurniku, magazynie albo inkubatorze. Nad
@@ -785,7 +809,7 @@ pomagaja WOLONTARIUSZE: odbudowuja wszystko do poziomu sprzed pozaru,
 a gra mowi o tym osobnym okienkiem.
 """ % 12)
 
-title("17. PARUVEX - ODBIOR PADLYCH KUR")
+title("18. PARUVEX - ODBIOR PADLYCH KUR")
 _pv = BAL["paruvex"]
 para("""
 Gdy na wybiegu leza padle kury, obok LOPATY pojawia sie okragly przycisk
@@ -797,7 +821,7 @@ w czasie postoju, tez zabiera.
 """ % (_pv["arrive_min"], _pv["arrive_max"], czas(float(_pv["stand_seconds"])),
        zl(_pv["price_per_corpse"])))
 
-title("18. SWIETA I MAGICZNE STWORZENIA")
+title("19. SWIETA I MAGICZNE STWORZENIA")
 para("""
 W czasie swiat nad ferma przelatuja sanie Mikolaja. Z nieba spadaja
 GWIAZDY, ktore na trawie zamieniaja sie w KOLOROWE JAJA. Dotknij jajka
@@ -812,7 +836,7 @@ MAGICZNE STWORZENIA, mozesz je ODESLAC. Po koncu swiat stworzenia
 uciekaja z fermy, a magiczne jaja znikaja. Na wybiegu stoi tez choinka.
 """)
 
-title("19. CZAS W GRZE")
+title("20. CZAS W GRZE")
 para("""
 Czasy w grze sa wziete z natury: kura znosi tyle jaj rocznie co prawdziwa,
 jaja wysiaduje sie 21 dni, pisklę dorasta tyle tygodni co w zyciu. Gra
@@ -839,7 +863,7 @@ Stan zapisuje sie sam co kilka sekund i trafia na serwer. Zapis idzie takze
 w chwili, gdy przelaczasz sie na inna karte albo zamykasz gre.
 """)
 
-title("20. CEL")
+title("21. CEL")
 para("""
 Uzbieraj %s. Droga najkrotsza: zbuduj stado jednej z drozszych ras, trzymaj
 inkubator caly czas pelny i sprzedawaj odchowane sztuki. Jaja sprzedawaj na
@@ -866,7 +890,7 @@ wybuchla zaraza, co sie zbudowalo - i dziennik z godzinami ("02:14 Lis
 wszedl na wybieg. Zabral ptakow: 6.").
 """ % BAL["offline"].get("report_hours", 3))
 
-title("21. SCIAGAWKA")
+title("22. SCIAGAWKA")
 raw("""
   Nie ma jaj do inkubatora     -> wybierz PARE: Kurnik -> Stado -> Para
   Rasa wyszarzona w sklepie    -> za niski poziom kurnika (patrz tabela ras)

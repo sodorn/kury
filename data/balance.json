@@ -1,5 +1,11 @@
 {
   "_opis": "Liczby balansu gry: ceny, szanse, ilosci. WSZYSTKIE CZASY (znoszenie, pasza, inkubacja, lis, choroba, psucie jaj) sa od 13.7.0 w data/czas.json.",
+  "contest": {
+    "_opis": "15.1.0 (KW1, wlasciciel 13-16.12): konkurs pieknosci. hours: ile godzin trwaja zgloszenia (wyniki po tym czasie). Nagroda = cena ptaka wylosowanej rasy x mnoznik (zloto, srebro, braz); kogut kosztuje 2,5 x kura, wiec mnozniki kogutow sa 2,5 x mniejsze i nagrody w obu kategoriach sa rowne (Ayam Cemani zloto = 1 000 000 zl). Wpisowe = cena ptaka zaokraglona w gore do pierwszej cyfry.",
+    "hours": 10,
+    "prize_mult_hen": [250, 100, 40],
+    "prize_mult_rooster": [100, 40, 16]
+  },
   "egg_market": {
     "_opis": "15.0.4 (SK1, wlasciciel 14.12): OGRANICZONY SKUP - dziala tylko przy wlaczonym przelaczniku admina 'Ograniczony skup'. Dziennie (doba czasu polskiego, od polnocy) skup bierze po PELNEJ cenie limit_base + limit_per_level x poziom magazynu jaj; reszte po over_price_share pelnej ceny. Nic nie przepada. Najpierw po pelnej cenie ida najdrozsze jaja.",
     "limit_base": 300,

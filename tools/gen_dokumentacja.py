@@ -126,6 +126,13 @@ OPISY = {
     "birds.life_seconds_max": ("s NATURY", "15.0.0 (KW1): najdluzsze zycie doroslego ptaka "
                                "(czas.json ptaki.zycie_max, 30 d zegara). Losowanie Gaussa, srodek "
                                "najczesciej. Po zyciu ptak pada - zwloki 'old'.", "Simulation._advance_birds"),
+    "contest.hours": ("h", "15.1.0 (KW1): ile godzin trwaja zgloszenia do konkursu pieknosci; wyniki "
+                      "po tym czasie (workflow konkurs-wyniki.yml co 10 min).", "ContestRules.duration"),
+    "contest.prize_mult_hen": ("x ceny x3", "15.1.0 (KW1): nagrody konkursu kur - zloto, srebro, braz jako "
+                               "mnoznik ceny kury wylosowanej rasy.", "ContestRules.prize"),
+    "contest.prize_mult_rooster": ("x ceny x3", "15.1.0 (KW1): nagrody konkursu kogutow - mnoznik ceny "
+                                   "koguta (2,5 x kura), tak by nagrody byly rowne kurom.",
+                                   "ContestRules.prize"),
     "egg_market.limit_base": ("szt./dobe", "15.0.4 (SK1): ograniczony skup (przelacznik admina "
                               "'skup_limit') - dzienny limit jaj po pelnej cenie przy magazynie 0.",
                               "Game.market_limit"),

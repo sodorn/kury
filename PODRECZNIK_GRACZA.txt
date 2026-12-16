@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.0.5
+  PODRECZNIK GRACZA *** gra w wersji 15.1.0
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -635,7 +635,30 @@
   taniej. Limit rosnie z poziomem magazynu i odnawia sie o polnocy.
 
 ==============================================================================
- 16. POZAR I ODBUDOWA
+ 16. KONKURS PIEKNOSCI
+==============================================================================
+
+  Od czasu do czasu ogloszony jest KONKURS PIEKNOSCI - dla kur albo dla
+  kogutow jednej rasy. Dostajesz okienko z ogloszeniem i wpis w dzienniku, a
+  na gorze ekranu wisi zloty BANER konkursu. Zgloszenia trwaja 10 godzin.
+
+  ZGLOSZENIE   dotknij baneru, wybierz JEDNEGO ptaka wylosowanej rasy
+               i plci (najpiekniejsze sa na gorze) i potwierdz. Placisz
+               wpisowe = cena ptaka zaokraglona w gore (np. kura za 35 zl
+               - 40 zl). Ptak wyjezdza z fermy do wynikow.
+
+  WYNIKI       po koncu zgloszen wygrywa najwyzsza URODA (remis - losuje
+               jury). Ptak wraca na ferme. Nagrody to wielokrotnosc ceny
+               ptaka: zloto 250x, srebro 100x, braz 40x ceny kury (u kogutow
+               tyle samo zlotych). Najwyzsza nagroda: Ayam Cemani - zloto
+               1 000 000 zl.
+
+  MEDALE       zostaja na zawsze w OSIAGNIECIACH, zakladka "Medale".
+
+  ODWOLANIE    gdy konkurs zostanie odwolany, ptak i wpisowe wracaja.
+
+==============================================================================
+ 17. POZAR I ODBUDOWA
 ==============================================================================
 
   Czasem na fermie wybucha POZAR - w kurniku, magazynie albo inkubatorze. Nad
@@ -652,7 +675,7 @@
   tym osobnym okienkiem.
 
 ==============================================================================
- 17. PARUVEX - ODBIOR PADLYCH KUR
+ 18. PARUVEX - ODBIOR PADLYCH KUR
 ==============================================================================
 
   Gdy na wybiegu leza padle kury, obok LOPATY pojawia sie okragly przycisk
@@ -663,7 +686,7 @@
   zabiera.
 
 ==============================================================================
- 18. SWIETA I MAGICZNE STWORZENIA
+ 19. SWIETA I MAGICZNE STWORZENIA
 ==============================================================================
 
   W czasie swiat nad ferma przelatuja sanie Mikolaja. Z nieba spadaja GWIAZDY,
@@ -678,7 +701,7 @@
   jaja znikaja. Na wybiegu stoi tez choinka.
 
 ==============================================================================
- 19. CZAS W GRZE
+ 20. CZAS W GRZE
 ==============================================================================
 
   Czasy w grze sa wziete z natury: kura znosi tyle jaj rocznie co prawdziwa,
@@ -702,7 +725,7 @@
   w chwili, gdy przelaczasz sie na inna karte albo zamykasz gre.
 
 ==============================================================================
- 20. CEL
+ 21. CEL
 ==============================================================================
 
   Uzbieraj 2 500 000 zl. Droga najkrotsza: zbuduj stado jednej z drozszych
@@ -727,7 +750,7 @@
   wszedl na wybieg. Zabral ptakow: 6.").
 
 ==============================================================================
- 21. SCIAGAWKA
+ 22. SCIAGAWKA
 ==============================================================================
 
   Nie ma jaj do inkubatora     -> wybierz PARE: Kurnik -> Stado -> Para

@@ -36,6 +36,10 @@ func _ready() -> void:
 	# 14.4.0 (PV1/IK2): obie ikony POD wszystkimi okienkami.
 	_root.move_child(shovel, _root.get_node("AchievementsPanel").get_index())
 	_root.move_child(paruvex, _root.get_node("AchievementsPanel").get_index())
+	# 15.1.0 (KW1): konkurs pieknosci - baner pod okienkami.
+	var contest := ContestPanel.new()
+	_root.add_child(contest)
+	_root.move_child(contest, _root.get_node("AchievementsPanel").get_index())
 	# 15.0.0 (KW1): panel Stado (z kurnika).
 	_root.add_child(FlockPanel.new())
 	# 13.8.0 (B3): samouczek nad wszystkim.

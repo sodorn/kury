@@ -60,6 +60,7 @@ func _ready() -> void:
 	Cloud.settings_fetched.connect(_on_settings_fetched)
 	Cloud.pin_fetched.connect(_on_pin_fetched)
 	Cloud.settings_saved.connect(_on_settings_saved)
+	Cloud.contests_fetched.connect(_on_contests_fetched)
 	# 13.7.0: tempo gry z ostatniego pobrania - zanim nadrobimy nieobecnosc.
 	Czas.load_cache()
 	apply_day_hours()
@@ -814,6 +815,254 @@ func _settings_payload(now: float) -> Dictionary:
 			"wylaczona": Czas.shut_down, "przelaczniki": Czas.switches,
 			"akcje": Czas.global_actions, "dzien_noc": Czas.global_day_night,
 			"blokada_wejscia": Czas.entry_blocked, "zycie_dni": Czas.bird_life_days}
+
+
+# --- 15.1.0 (KW1, wlasciciel 13-16.12): konkurs pieknosci ----------------
+
+## Lista konkursow z serwera (wiersz "konkursy").
+var contests: Array = []
+
+
+func _on_contests_fetched(payload: Dictionary, ok: bool) -> void:
+	if not ok:
+		return
+	var list: Variant = payload.get("lista", [])
+	contests = (list as Array).duplicate(true) if list is Array else []
+	process_contests()
+
+
+func contest_by_id(contest_id: String) -> Dictionary:
+	for c: Variant in contests:
+		if c is Dictionary and String((c as Dictionary).get("id", "")) == contest_id:
+			return c
+	return {}
+
+
+## Najblizszy ogloszony konkurs (trwajacy albo przyszly) albo {}.
+func next_contest() -> Dictionary:
+	var now := Time.get_unix_time_from_system()
+	var best := {}
+	for c: Variant in contests:
+		if not (c is Dictionary) or String((c as Dictionary).get("status", "")) != "ogloszony":
+			continue
+		if float((c as Dictionary).get("koniec", 0)) <= now:
+			continue
+		if best.is_empty() or float((c as Dictionary).get("start", 0)) < float(best.get("start", 0)):
+			best = c
+	return best
+
+
+## Konkurs, ktory teraz widac w banerze: moje zgloszenie (czeka na wyniki)
+## albo najblizszy ogloszony.
+func banner_contest() -> Dictionary:
+	if state != null and not state.contest_entry.is_empty():
+		var mine := contest_by_id(String(state.contest_entry.get("c", "")))
+		if not mine.is_empty():
+			return mine
+	return next_contest()
+
+
+func contest_title(c: Dictionary) -> String:
+	var breed := tr(String(GameData.breed(String(c.get("rasa", ""))).get("name", "")))
+	return tr("CONTEST_TITLE_ROOSTERS" if ContestRules.is_rooster_cat(c) else "CONTEST_TITLE_HENS") % breed
+
+
+## "sroda 17.12, 10:00-20:00" (czas polski).
+func contest_when(c: Dictionary) -> String:
+	var start := float(c.get("start", 0))
+	var end := float(c.get("koniec", 0))
+	return tr("CONTEST_WHEN") % [_pl_day(start), _pl_time(start), _pl_time(end)]
+
+
+func _pl_local(unix: float) -> Dictionary:
+	var shift := Daylight.polish_hour(unix) * 3600.0 - fposmod(unix, 86400.0)
+	shift = fposmod(shift + 43200.0, 86400.0) - 43200.0
+	return Time.get_datetime_dict_from_unix_time(int(unix + shift))
+
+
+func _pl_time(unix: float) -> String:
+	var d := _pl_local(unix)
+	return "%02d:%02d" % [int(d["hour"]), int(d["minute"])]
+
+
+func _pl_day(unix: float) -> String:
+	var d := _pl_local(unix)
+	return "%s %02d.%02d" % [tr("WEEKDAY_%d" % int(d["weekday"])), int(d["day"]), int(d["month"])]
+
+
+## Ogloszenie / odwolanie / wyniki - kazde raz na ferme (contest_seen).
+func process_contests() -> void:
+	if state == null:
+		return
+	var now := Time.get_unix_time_from_system()
+	var changed := false
+	for item: Variant in contests:
+		if not (item is Dictionary):
+			continue
+		var c: Dictionary = item
+		var cid := String(c.get("id", ""))
+		if cid.is_empty():
+			continue
+		var seen := String(state.contest_seen.get(cid, ""))
+		var status := String(c.get("status", ""))
+		var mine := String(state.contest_entry.get("c", "")) == cid
+		if status == "ogloszony":
+			if seen.is_empty():
+				state.contest_seen[cid] = "ogloszony"
+				changed = true
+				if float(c.get("koniec", 0)) > now and not is_new_player:
+					var text := tr("CONTEST_ANNOUNCE_BODY") % [contest_title(c), contest_when(c),
+							NumberFormat.money(ContestRules.fee(c)), NumberFormat.money(ContestRules.prize(c, 1)),
+							NumberFormat.money(ContestRules.prize(c, 2)), NumberFormat.money(ContestRules.prize(c, 3))]
+					Events.alert.emit(tr("CONTEST_ANNOUNCE_TITLE"), text)
+					journal(tr("CONTEST_ANNOUNCE_TITLE") + ": " + text)
+		elif status == "odwolany":
+			if mine:
+				_contest_return_bird()
+				var fee := float(state.contest_entry.get("fee", 0.0))
+				state.money += fee
+				state.contest_entry = {}
+			if seen == "ogloszony" or mine:
+				var text := tr("CONTEST_CANCEL_BODY") % contest_title(c)
+				if mine:
+					text += "\n" + tr("CONTEST_CANCEL_REFUND")
+				Events.alert.emit(tr("CONTEST_CANCEL_TITLE"), text)
+				journal(tr("CONTEST_CANCEL_TITLE") + ": " + text)
+			if seen != "odwolany":
+				state.contest_seen[cid] = "odwolany"
+				changed = true
+		elif status == "rozstrzygniety":
+			if mine:
+				_contest_apply_results(c)
+				changed = true
+			elif seen != "wyniki":
+				if seen == "ogloszony":
+					journal(tr("CONTEST_RESULTS_JOURNAL") % [contest_title(c), _podium_text(c)])
+				state.contest_seen[cid] = "wyniki"
+				changed = true
+	if changed:
+		Events.resources_changed.emit()
+		save()
+
+
+func _podium_text(c: Dictionary) -> String:
+	var lines: PackedStringArray = []
+	for r: Variant in c.get("wyniki", []):
+		if r is Dictionary and int((r as Dictionary).get("m", 0)) in [1, 2, 3]:
+			lines.append(tr("CONTEST_PODIUM_LINE") % [int(r["m"]), String((r as Dictionary).get("f", "")),
+					int((r as Dictionary).get("id", 0)), int((r as Dictionary).get("u", 0))])
+	return "\n".join(lines) if not lines.is_empty() else tr("CONTEST_NO_ENTRIES")
+
+
+## Ptak wraca z konkursu do stada (ten sam numer, cechy, wiek).
+func _contest_return_bird() -> Chicken:
+	var data: Variant = state.contest_entry.get("bird", {})
+	if not (data is Dictionary) or (data as Dictionary).is_empty():
+		return null
+	var bird := Chicken.from_dict(data)
+	if bird.breed_id.is_empty():
+		return null
+	state.chickens.append(bird)
+	state.contest_entry.erase("bird")
+	return bird
+
+
+func _contest_apply_results(c: Dictionary) -> void:
+	var cid := String(c.get("id", ""))
+	var place := 0
+	for r: Variant in c.get("wyniki", []):
+		if r is Dictionary and String((r as Dictionary).get("p", "")) == Cloud.player_id:
+			place = int((r as Dictionary).get("m", 0))
+	var bird := _contest_return_bird()
+	var prize := ContestRules.prize(c, place)
+	var text := ""
+	if place >= 1 and place <= 3:
+		state.money += prize
+		state.medals.append({"t": float(c.get("koniec", Time.get_unix_time_from_system())),
+				"kat": String(c.get("kat", "")), "rasa": String(c.get("rasa", "")),
+				"id": bird.id if bird != null else 0, "m": place, "zl": prize})
+		text = tr("CONTEST_WIN_BODY") % [tr("CONTEST_MEDAL_%d" % place), contest_title(c), NumberFormat.money(prize)]
+	elif place > 0:
+		text = tr("CONTEST_PLACE_BODY") % [place, contest_title(c)]
+	else:
+		text = tr("CONTEST_NO_PLACE_BODY") % contest_title(c)
+	text += "\n\n" + _podium_text(c)
+	state.contest_entry = {}
+	state.contest_seen[cid] = "wyniki"
+	Events.alert.emit(tr("CONTEST_RESULTS_TITLE"), text)
+	journal(tr("CONTEST_RESULTS_TITLE") + ": " + text)
+
+
+## Zgloszenie ptaka: wpisowe, ptak wyjezdza z fermy do wynikow.
+func contest_enter(contest_id: String, bird_id: int) -> bool:
+	var c := contest_by_id(contest_id)
+	var bird := state.bird_by_id(bird_id) if state != null else null
+	if c.is_empty() or bird == null or not state.contest_entry.is_empty():
+		return false
+	if not ContestRules.is_open(c, Time.get_unix_time_from_system()) or not ContestRules.eligible(c, bird):
+		return false
+	var fee := ContestRules.fee(c)
+	if state.money < fee:
+		Events.notice.emit(tr("CONTEST_NO_MONEY") % NumberFormat.money(fee))
+		return false
+	state.money -= fee
+	state.contest_entry = {"c": contest_id, "bird": bird.to_dict(), "fee": fee}
+	state.chickens.erase(bird)
+	state.contest_seen[contest_id] = "ogloszony"
+	journal(tr("CONTEST_ENTERED") % ["%s #%d" % [tr("FLOCK_ROOSTER") if bird.is_rooster else tr("FLOCK_HEN"), bird.id],
+			contest_title(c), NumberFormat.money(fee)])
+	Events.hen_removed.emit(bird.breed_id)
+	Events.resources_changed.emit()
+	save()
+	return true
+
+
+## Ptaki gracza, ktore moga startowac (rasa, plec, zdrowe), najladniejsze na gorze.
+func contest_candidates(c: Dictionary) -> Array[Chicken]:
+	var out: Array[Chicken] = []
+	if state == null:
+		return out
+	state.ensure_bird_ids()
+	for b: Chicken in state.chickens:
+		if ContestRules.eligible(c, b):
+			out.append(b)
+	var keys := FlockPanel.sort_keys("beauty")
+	out.sort_custom(func(a: Chicken, b: Chicken) -> bool: return FlockPanel.bird_before(a, b, keys, false))
+	return out
+
+
+## Admin: ogloszenie konkursu (od razu na serwer).
+func admin_announce_contest(start: float, cat: String, breed_id: String) -> void:
+	if not is_admin():
+		return
+	var c := {"id": "k%d%s" % [int(start), cat.left(1)], "kat": cat, "rasa": breed_id,
+			"start": start, "koniec": start + ContestRules.duration(), "status": "ogloszony",
+			"ogloszono": Time.get_unix_time_from_system(), "wyniki": []}
+	contests.append(c)
+	_save_contests()
+	process_contests()
+
+
+## Admin: odwoluje WSZYSTKIE zaplanowane (ogloszone, bez wynikow) konkursy.
+func admin_cancel_contests() -> int:
+	if not is_admin():
+		return 0
+	var n := 0
+	for c: Variant in contests:
+		if c is Dictionary and String((c as Dictionary).get("status", "")) == "ogloszony":
+			(c as Dictionary)["status"] = "odwolany"
+			n += 1
+	if n > 0:
+		_save_contests()
+		process_contests()
+	return n
+
+
+func _save_contests() -> void:
+	# Trzymamy ostatnie 40 konkursow.
+	while contests.size() > 40:
+		contests.pop_front()
+	Cloud.save_contests({"lista": contests, "zapisano": Time.get_unix_time_from_system()})
 
 
 ## 15.0.5 (ZY1, wlasciciel 14.12): najdluzsze zycie ptaka w dniach zegara
@@ -1770,6 +2019,8 @@ func _check_settings(elapsed: float) -> void:
 		return
 	_settings_wait = SETTINGS_POLL_SECONDS
 	Cloud.fetch_settings()
+	# 15.1.0 (KW1): konkursy pieknosci - razem z ustawieniami.
+	Cloud.fetch_contests()
 
 
 func _check_fox_order(elapsed: float) -> void:

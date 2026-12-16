@@ -26,6 +26,15 @@ var tutorial_seen: bool = true
 ## (data/nowosci.json). Pusty = jeszcze nie widzial.
 var news_seen: String = ""
 ## 15.0.4 (SK1): ile jaj sprzedano dzis po pelnej cenie (doba czasu polskiego).
+## 15.1.0 (KW1): zgloszenie do konkursu pieknosci - {"c": id konkursu,
+## "bird": Chicken.to_dict() ptaka (ptak jest wtedy POZA ferma), "fee": wpisowe}.
+## Pusty = brak zgloszenia.
+var contest_entry: Dictionary = {}
+## 15.1.0: zdobyte medale (na zawsze): [{"t": czas, "kat", "rasa", "id": nr
+## ptaka, "m": miejsce 1-3, "zl": nagroda}].
+var medals: Array = []
+## 15.1.0: co gracz juz widzial: id konkursu -> "ogloszony"/"odwolany"/"wyniki".
+var contest_seen: Dictionary = {}
 var market_day: int = 0
 var market_sold: int = 0
 ## 13.8.0 (B2c): stale godziny dnia (czas polski) zamiast slonca.
@@ -574,13 +583,15 @@ func in_pair(bird: Chicken) -> bool:
 ## Czysci z par ptaki, ktorych juz nie ma (sprzedane, padly). Para moze byc
 ## czesciowa ([kogut, 0] albo [0, kura]) - gracz wybiera po kolei.
 func prune_pairs() -> void:
+	# 15.1.0: ptak na konkursie wraca - jego miejsce w parze zostaje.
+	var away := int((contest_entry.get("bird", {}) as Dictionary).get("id", 0)) if contest_entry.get("bird") is Dictionary else 0
 	for breed_id: String in breed_pairs.keys():
 		var ids: Array = breed_pairs[breed_id]
 		var cock := bird_by_id(int(ids[0]))
 		var hen := bird_by_id(int(ids[1]))
-		if cock == null or not cock.is_rooster or cock.breed_id != breed_id:
+		if int(ids[0]) != away and (cock == null or not cock.is_rooster or cock.breed_id != breed_id):
 			ids[0] = 0
-		if hen == null or hen.is_rooster or hen.breed_id != breed_id:
+		if int(ids[1]) != away and (hen == null or hen.is_rooster or hen.breed_id != breed_id):
 			ids[1] = 0
 		if int(ids[0]) == 0 and int(ids[1]) == 0:
 			breed_pairs.erase(breed_id)

@@ -268,6 +268,28 @@ func _build_admin_sheet() -> void:
 		["AllNight", "ADMIN_ALL_NIGHT", func() -> void: _ask_global_action("ADMIN_ALL_NIGHT", func() -> void: Game.admin_global_day_night(1))],
 		["AllAuto", "ADMIN_ALL_AUTO", func() -> void: _ask_global_action("ADMIN_ALL_AUTO", func() -> void: Game.admin_global_day_night(-1))],
 	])
+	# 15.1.0 (KW1): konkurs pieknosci - admin ogłasza i odwoluje.
+	_admin_cat("ADMIN_CAT_CONTEST")
+	var contest_note := Label.new()
+	contest_note.name = "ContestNote"
+	contest_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	contest_note.theme_type_variation = &"NoteLabel"
+	_admin_box.add_child(contest_note)
+	var note_update := func() -> void:
+		var lines: PackedStringArray = []
+		for c: Variant in Game.contests:
+			if c is Dictionary and String((c as Dictionary).get("status", "")) == "ogloszony":
+				lines.append("%s - %s" % [Game.contest_title(c), Game.contest_when(c)])
+		contest_note.text = tr("ADMIN_CONTEST_NONE") if lines.is_empty() else "\n".join(lines)
+	note_update.call()
+	Events.resources_changed.connect(note_update)
+	_admin_grid("GlobalContest", &"SellButton", [
+		["ContestAnnounce", "ADMIN_CONTEST_ANNOUNCE", func() -> void: _open_contest_sheet()],
+		["ContestCancel", "ADMIN_CONTEST_CANCEL", func() -> void: _hud_dialog("_confirm", [
+				tr("ADMIN_CONTEST_CANCEL_ASK"), func() -> void:
+					Game.admin_cancel_contests()
+					note_update.call()])],
+	])
 	# 4. Przelaczniki calej gry - dzialaja OD RAZU (Tak / Anuluj).
 	_admin_cat("ADMIN_CAT_SWITCHES")
 	for key: String in Czas.SWITCH_DEFAULTS:
@@ -288,6 +310,84 @@ func _build_admin_sheet() -> void:
 
 
 ## 14.9.0 (AD2): podtytul kategorii w zakladce panelu admina.
+## 15.1.0 (KW1): okno "Ogłoś konkurs" - dzien (7 dni do przodu), godzina,
+## kategoria, rasa; Tak / Anuluj.
+var _contest_sheet: PanelContainer
+
+
+func _open_contest_sheet() -> void:
+	if _contest_sheet != null:
+		_contest_sheet.queue_free()
+	_contest_sheet = PanelContainer.new()
+	_contest_sheet.name = "ContestSheet"
+	_contest_sheet.theme_type_variation = &"SheetPanel"
+	_contest_sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_contest_sheet.offset_left = 24
+	_contest_sheet.offset_right = -24
+	_contest_sheet.offset_top = 20
+	_contest_sheet.offset_bottom = -20
+	add_child(_contest_sheet)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 18)
+	_contest_sheet.add_child(box)
+	var title := Label.new()
+	title.theme_type_variation = &"TitleLabel"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = tr("ADMIN_CONTEST_ANNOUNCE")
+	box.add_child(title)
+	var today := Daylight.polish_day(Time.get_unix_time_from_system())
+	var day := OptionButton.new()
+	day.name = "Day"
+	for k in 7:
+		day.add_item(Game._pl_day(Daylight.polish_unix(today + k, 12)), k)
+	var hour := OptionButton.new()
+	hour.name = "Hour"
+	for h in 24:
+		hour.add_item("%02d:00" % h, h)
+	hour.select(10)
+	var cat := OptionButton.new()
+	cat.name = "Category"
+	cat.add_item(tr("FLOCK_FILTER_HENS"), 0)
+	cat.add_item(tr("FLOCK_FILTER_ROOSTERS"), 1)
+	var breed := OptionButton.new()
+	breed.name = "Breed"
+	var breed_ids: Array[String] = []
+	for b: Dictionary in GameData.breeds():
+		breed_ids.append(String(b.get("id", "")))
+		breed.add_item(tr(String(b.get("name", ""))))
+	for pair: Array in [["ADMIN_CONTEST_DAY", day], ["ADMIN_CONTEST_HOUR", hour],
+			["ADMIN_CONTEST_CAT", cat], ["ADMIN_CONTEST_BREED", breed]]:
+		var label := Label.new()
+		label.text = tr(pair[0])
+		box.add_child(label)
+		(pair[1] as OptionButton).custom_minimum_size = Vector2(0, 90)
+		box.add_child(pair[1])
+	var go := Button.new()
+	go.name = "Announce"
+	go.theme_type_variation = &"BuyButton"
+	go.text = tr("ADMIN_CONTEST_ANNOUNCE")
+	go.custom_minimum_size = Vector2(0, 100)
+	go.pressed.connect(func() -> void:
+		var start := Daylight.polish_unix(today + day.get_selected_id(), hour.get_selected_id())
+		var kat := ContestRules.CAT_ROOSTERS if cat.get_selected_id() == 1 else ContestRules.CAT_HENS
+		var breed_id := breed_ids[breed.selected]
+		var preview := {"kat": kat, "rasa": breed_id, "start": start, "koniec": start + ContestRules.duration()}
+		_hud_dialog("_confirm", [tr("ADMIN_CONTEST_ASK") % [Game.contest_title(preview), Game.contest_when(preview)],
+				func() -> void:
+					Game.admin_announce_contest(start, kat, breed_id)
+					_contest_sheet.queue_free()
+					_contest_sheet = null]))
+	box.add_child(go)
+	var cancel := Button.new()
+	cancel.name = "Close"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.custom_minimum_size = Vector2(0, 90)
+	cancel.pressed.connect(func() -> void:
+		_contest_sheet.queue_free()
+		_contest_sheet = null)
+	box.add_child(cancel)
+
+
 func _admin_cat(title_key: String) -> void:
 	var cat := Label.new()
 	cat.name = "Cat_" + title_key

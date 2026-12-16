@@ -78,6 +78,7 @@ func _ready() -> void:
 	_test_news()
 	_test_1504()
 	_test_1505()
+	_test_contest()
 	_test_updater()
 	_test_strings()
 	_test_money_format()
@@ -5791,4 +5792,86 @@ func _test_1505() -> void:
 	Czas.bird_life_days = keep
 	_check(Game.bird_life_max_days() == int(GameData.balance()["birds"]["life_days_max"]) or keep > 0,
 			"ZY1: domyslnie z czas.json")
+	Game.state = stary
+
+
+## 15.1.0 (KW1): konkurs pieknosci - wpisowe, nagrody, zgloszenie, odwolanie,
+## wyniki, medale, zapis.
+func _test_contest() -> void:
+	_check(ContestRules.round_up_first_digit(2351.0) == 3000.0 and ContestRules.round_up_first_digit(35.0) == 40.0
+			and ContestRules.round_up_first_digit(87.5) == 90.0 and ContestRules.round_up_first_digit(10000.0) == 10000.0
+			and ContestRules.round_up_first_digit(150.0) == 200.0,
+			"KW1: wpisowe zaokraglone w gore do pierwszej cyfry")
+	var hen_c := {"kat": "kury", "rasa": "cemani"}
+	var cock_c := {"kat": "koguty", "rasa": "cemani"}
+	_check(is_equal_approx(ContestRules.prize(hen_c, 1), 1000000.0) and is_equal_approx(ContestRules.prize(cock_c, 1), 1000000.0)
+			and is_equal_approx(ContestRules.prize(hen_c, 3), ContestRules.prize(cock_c, 3)) and ContestRules.prize(hen_c, 4) == 0.0,
+			"KW1: Ayam Cemani zloto 1 000 000 zl, kury i koguty rowno")
+	_check(is_equal_approx(ContestRules.fee(cock_c), 10000.0), "KW1: wpisowe koguta Ayam Cemani 10 000 zl")
+	var stary := Game.state
+	var stare := Game.contests.duplicate(true)
+	Game.new_game()
+	var st := Game.state
+	st.money = 100000.0
+	st.chickens.clear()
+	for i in 3:
+		st.chickens.append(Chicken.create("leghorn"))
+	st.chickens.append(Chicken.create_rooster("leghorn"))
+	st.ensure_bird_ids()
+	st.chickens[1].traits = [2, 8, 3]
+	st.set_pair_member(st.chickens[1])
+	st.set_pair_member(st.chickens[3])
+	var now := Time.get_unix_time_from_system()
+	var c := {"id": "ktest", "kat": "kury", "rasa": "leghorn", "start": now - 60.0, "koniec": now + 3600.0,
+			"status": "ogloszony", "wyniki": []}
+	Game.contests = [c]
+	var alerts := [0]
+	var on_alert := func(_t: String, _m: String) -> void: alerts[0] += 1
+	Events.alert.connect(on_alert)
+	Game.is_new_player = false
+	Game.process_contests()
+	Game.process_contests()
+	_check(alerts[0] == 1 and String(st.contest_seen.get("ktest", "")) == "ogloszony", "KW1: ogloszenie raz (okienko)")
+	_check(String(st.journal[st.journal.size() - 1][1]).contains("Leghorn") and int(st.journal[st.journal.size() - 1][2]) == 1,
+			"KW1: ogloszenie w dzienniku jako wazne")
+	var cands := Game.contest_candidates(c)
+	_check(cands.size() == 3 and cands[0].id == st.chickens[1].id, "KW1: kandydatki - tylko kury tej rasy, najladniejsza na gorze")
+	var star_id := st.chickens[1].id
+	var money := st.money
+	_check(Game.contest_enter("ktest", star_id) and st.bird_by_id(star_id) == null
+			and is_equal_approx(st.money, money - 40.0), "KW1: zgloszenie - wpisowe 40 zl, ptak wyjezdza")
+	_check(not Game.contest_enter("ktest", st.chickens[0].id), "KW1: jeden ptak na konkurs")
+	# Zapis i odczyt w trakcie konkursu - para zostaje.
+	var back: FarmState = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(st))))["state"]
+	_check(String(back.contest_entry.get("c", "")) == "ktest" and int((back.breed_pairs["leghorn"] as Array)[1]) == star_id,
+			"KW1: zgloszenie w zapisie, miejsce w parze czeka na powrot")
+	# Odwolanie: ptak i wpisowe wracaja.
+	c["status"] = "odwolany"
+	Game.process_contests()
+	_check(st.bird_by_id(star_id) != null and is_equal_approx(st.money, money) and st.contest_entry.is_empty()
+			and st.pair_birds("leghorn").size() == 2, "KW1: odwolanie - ptak i wpisowe wracaja, para dziala")
+	# Wyniki: 1. miejsce - nagroda i medal.
+	var c2 := {"id": "ktest2", "kat": "kury", "rasa": "leghorn", "start": now - 60.0, "koniec": now + 3600.0,
+			"status": "ogloszony", "wyniki": []}
+	Game.contests = [c, c2]
+	Game.process_contests()
+	Game.contest_enter("ktest2", star_id)
+	c2["status"] = "rozstrzygniety"
+	c2["wyniki"] = [{"p": Cloud.player_id, "f": "Moja", "id": star_id, "u": 8, "m": 1},
+			{"p": "999999", "f": "Inna", "id": 3, "u": 5, "m": 2}]
+	var before := st.money
+	Game.process_contests()
+	var prize := ContestRules.prize(c2, 1)
+	_check(st.bird_by_id(star_id) != null and is_equal_approx(st.money, before + prize) and st.medals.size() == 1
+			and int(st.medals[0]["m"]) == 1 and st.contest_entry.is_empty(),
+			"KW1: zloto - ptak wraca, nagroda %s, medal w osiagnieciach" % NumberFormat.money(prize))
+	var medals_back: FarmState = SaveGame.from_dict(SaveGame.to_dict(st))["state"]
+	_check(medals_back.medals.size() == 1, "KW1: medal w zapisie na zawsze")
+	Game.process_contests()
+	_check(st.medals.size() == 1, "KW1: wyniki rozliczone tylko raz")
+	Events.alert.disconnect(on_alert)
+	# Daty po polsku.
+	var unix := Daylight.polish_unix(Daylight.polish_day(now), 10)
+	_check(Game._pl_time(unix) == "10:00", "KW1: godzina konkursu w czasie polskim")
+	Game.contests = stare
 	Game.state = stary

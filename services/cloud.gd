@@ -70,6 +70,11 @@ var _push_stamp := 0
 const SETTINGS_ID := "ustawienia_gry"
 signal settings_fetched(payload: Dictionary, ok: bool)
 signal settings_saved(ok: bool)
+## 15.1.0 (KW1): wiersz "konkursy" - lista konkursow pieknosci (ogloszenia
+## admina, wyniki z workflow konkurs-wyniki.yml).
+signal contests_fetched(payload: Dictionary, ok: bool)
+signal contests_saved(ok: bool)
+const CONTESTS_ID := "konkursy"
 ## Serwer odrzucil zapis, bo ktos zapisal te ferme w miedzyczasie.
 ## `was_insert` = probowalismy zalozyc wiersz, a on juz byl.
 signal push_conflict(was_insert: bool)
@@ -735,6 +740,56 @@ func fetch_settings() -> void:
 		settings_fetched.emit({}, false)
 
 
+## 15.1.0 (KW1): lista konkursow (wiersz "konkursy"). Brak wiersza = pusto.
+func fetch_contests() -> void:
+	if not is_enabled():
+		contests_fetched.emit({}, false)
+		return
+	var url := "%s/rest/v1/%s?player_id=eq.%s&select=payload" % [_base_url(), _table(), CONTESTS_ID]
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				http.queue_free()
+				var json := JSON.new()
+				if result != HTTPRequest.RESULT_SUCCESS or status < 200 or status >= 300 \
+						or json.parse(_body_text(body)) != OK or typeof(json.data) != TYPE_ARRAY:
+					contests_fetched.emit({}, false)
+					return
+				var rows: Array = json.data
+				if rows.is_empty() or typeof(rows[0]) != TYPE_DICTIONARY \
+						or typeof((rows[0] as Dictionary).get("payload")) != TYPE_DICTIONARY:
+					contests_fetched.emit({}, true)
+					return
+				contests_fetched.emit((rows[0] as Dictionary)["payload"], true))
+	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
+		http.queue_free()
+		contests_fetched.emit({}, false)
+
+
+func save_contests(payload: Dictionary) -> void:
+	if not is_enabled():
+		contests_saved.emit(false)
+		return
+	var body := [{"player_id": CONTESTS_ID, "payload": payload,
+			"updated_at": int(Time.get_unix_time_from_system())}]
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, _body: PackedByteArray) -> void:
+				http.queue_free()
+				contests_saved.emit(result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300))
+	var url := "%s/rest/v1/%s?on_conflict=player_id" % [_base_url(), _table()]
+	if http.request(url, _headers(["Prefer: resolution=merge-duplicates,return=minimal"]),
+			HTTPClient.METHOD_POST, JSON.stringify(body, "", true, true)) != OK:
+		http.queue_free()
+		contests_saved.emit(false)
+
+
 ## 13.8.1: powod ostatniej nieudanej wysylki ustawien (do komunikatu).
 var last_settings_error := ""
 
@@ -803,7 +858,7 @@ func list_farms() -> void:
 		farms_listed.emit([], false)
 		return
 	# Wiersze rozkazow lisa (lis_...) to nie fermy - nie pokazujemy ich.
-	var skip := "&player_id=neq.%s" % SETTINGS_ID
+	var skip := "&player_id=neq.%s&player_id=neq.%s" % [SETTINGS_ID, CONTESTS_ID]
 	for kind: String in ORDER_KINDS + TRANSFER_KINDS + ["pin"]:
 		skip += "&player_id=not.like.%s_*" % kind
 	var url := "%s/rest/v1/%s?select=player_id,updated_at,name:payload->farm_name,unlocked:payload->unlocked,chickens:payload->chickens%s&order=updated_at.desc&limit=500" % [

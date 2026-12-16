@@ -78,6 +78,23 @@ w Kurnik → Stado (przycisk „Para”); tylko kura z pary znosi jaja zapłodni
 zarazy (Twoja zaraza / klątwa z przebiciem to omija). Stare fermy: losowe
 cechy 1-3 i wiek 0-50% życia; pary nie ma, gracz wybiera sam.
 
+**Konkurs piękności (15.1.0).** Globalnie → „Konkurs piękności”:
+- **Ogłoś konkurs** - wybierasz dzień (7 dni do przodu), godzinę początku,
+  kury / koguty i rasę; Tak / Anuluj. Wszyscy gracze dostają okienko
+  i ważny wpis w dzienniku, na górze ekranu złoty baner. Zgłoszenia trwają
+  10 h (balance.json contest.hours).
+- **Odwołaj konkursy** - odwołuje WSZYSTKIE ogłoszone (bez wyników);
+  zgłoszone ptaki i wpisowe wracają graczom.
+- Nad przyciskami lista ogłoszonych konkursów.
+- Wyniki liczy workflow „Wyniki konkursow pieknosci” (co 10 minut; GitHub
+  potrafi się spóźnić kilka-kilkanaście minut). Ręcznie: Actions → Wyniki
+  konkursow pieknosci → Run workflow („Tylko pokaż” = bez zapisu).
+- Nagrody (mnożnik ceny ptaka): kury 250x / 100x / 40x ceny kury, koguty
+  100x / 40x / 16x ceny koguta - równe kwoty; Ayam Cemani złoto 1 000 000 zł.
+  Wpisowe = cena ptaka zaokrąglona w górę do pierwszej cyfry.
+- Tryb automatyczny (losowanie, ogłoszenia dzień po konkursie), Żuk
+  i medalista na wybiegu - w następnym wydaniu.
+
 **Nowe w 15.0.5.** Globalnie → Ustawienia gry: „Życie NOWYCH kur
 i kogutów” - przyciski -5 / -1 / +1 / +5 dni zmieniają najdłuższe życie
 (najkrótsze = 70%, pełne dni). Działa od razu na wszystkich fermach, tylko
