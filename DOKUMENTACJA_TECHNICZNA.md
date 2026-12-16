@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 15.0.4 * format zapisu w wersji 14 * Godot 4.7.2
+gra w wersji 15.0.5 * format zapisu w wersji 14 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -640,12 +640,6 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       zlapie zarazy (i jest odporna do konca zycia). Klatwa / zaraza admina
       (pierce) to omija; pierwsza chora ogniska zawsze choruje.
       uzycie: Simulation._spread_outbreak
-
-  traits.fert_max_per_breed
-      = 60 [szt.]
-      15.0.0 (KW1): najwiecej jaj zaplodnionych jednej rasy w magazynie;
-      nadmiar przepada (offline) albo zostaje na wybiegu.
-      uzycie: FarmState.add_fert
 ```
 
 ### balance.json -> curse
@@ -1274,6 +1268,12 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       ptaki.zycie_max, 30 d zegara). Losowanie Gaussa, srodek najczesciej. Po
       zyciu ptak pada - zwloki 'old'.
       uzycie: Simulation._advance_birds
+
+  birds.life_days_max
+      = 30 [dni]
+      15.0.5 (ZY1): najdluzsze zycie w dniach zegara z czas.json (domyslne dla
+      ustawienia admina 'Zycie nowych kur i kogutow'; najkrotsze = 70%).
+      uzycie: Game.bird_life_max_days
 ```
 
 ### balance.json -> fire
@@ -2326,4 +2326,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 15.0.4.
+Koniec dokumentu - wygenerowano z wersji 15.0.5.

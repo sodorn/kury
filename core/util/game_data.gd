@@ -11,7 +11,7 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "15.0.4"
+const VERSION := "15.0.5"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
@@ -163,6 +163,8 @@ static func apply_czas(bal: Dictionary, breeds_list: Array, cfg: Dictionary) -> 
 	birds["life_seconds_min"] = _need(ptaki, "zycie_min", "ptaki", problems, "starzenie")
 	birds["life_seconds_max"] = maxf(float(birds["life_seconds_min"]),
 			_need(ptaki, "zycie_max", "ptaki", problems, "starzenie"))
+	# 15.0.5 (ZY1): to samo w dniach zegara (do ustawien admina).
+	birds["life_days_max"] = maxi(1, String(ptaki.get("zycie_max", "30 d")).to_int())
 	return problems
 
 

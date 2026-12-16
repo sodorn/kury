@@ -716,8 +716,8 @@ raw("""
                ze kura nie zlapie zarazy (i juz jej nie zlapie).
 
   PARA         przycisk PARA na karcie koguta i karcie kury tej samej rasy.
-               TYLKO KURA Z PARY znosi jaja zaplodnione (ze zlota gwiazdka na
-               wybiegu); pozostale kury - jaja na sprzedaz. Jedna para na
+               TYLKO KURA Z PARY znosi jaja zaplodnione (ze znakiem plemnika
+               na wybiegu); pozostale kury - jaja na sprzedaz. Jedna para na
                rase. Bez pary nie ma pisklat. Para rozpada sie, gdy ktos z niej
                odejdzie - wtedy wybierz nowa.
 
@@ -726,11 +726,17 @@ raw("""
                najczesciej 3, czasem 2 albo 4. Wysokie poziomy (8-10) rosna
                trudniej - na 10 trzeba pracowac tygodniami.
 
-  JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno
-               (najwyzej %d jednej rasy), nie sprzedaja sie, ida tylko do
-               inkubatora.
+  JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno,
+               ale zajmuja miejsce jak zwykle jaja (jedna pojemnosc
+               magazynu na wszystkie jaja). Nie sprzedaja sie, ida tylko
+               do inkubatora.
 
-  ULUBIONY     zlota gwiazdka na karcie. Ulubione sa zawsze na gorze listy.
+  ULUBIONY     zlota gwiazdka na karcie.
+
+  SORTOWANIE   po urodzie, sile, odpornosci albo wieku (najmlodsze na
+               gorze). Przy remisie decyduja kolejne cechy: uroda, sila,
+               odpornosc. Drugie dotkniecie wybranego przycisku wylacza
+               sortowanie - wtedy na gorze sa ULUBIONE.
 
   OCHRONA      ptaka w PARZE albo ULUBIONEGO NIE DA SIE SPRZEDAC (takze
                chorego - moze jeszcze wyzdrowiec). Sprzedaz w sklepie bierze
@@ -744,7 +750,6 @@ raw("""
                Stado trzeba odnawiac pisklętami.
 """.rstrip("\n") % (_tc["level_min"], _tc["level_max"], _tc["start_min"], _tc["start_max"],
        _tc["resist_per_level"] * 100, _tc["chance_minus"] * 100, _tc["chance_plus"] * 100,
-       _tc["fert_max_per_breed"],
        _pt["zycie_min"].replace(" zegara", ""), _pt["zycie_max"].replace(" zegara", "")))
 
 para("""

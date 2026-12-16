@@ -10,6 +10,12 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   opisujemy i dopisujemy do ZADANIA.md. Żadnych zmian w kodzie, commitów
   ani wdrożeń bez wyraźnego polecenia „zrób deployment”. Na pytanie
   odpowiadamy, nie zmieniamy nic sami.
+- Wersja **15.0.5** (16.12.2026): JZ4 jeden limit magazynu dla wszystkich
+  jaj (egg_room = pojemność - zwykłe - zapłodnione; limit 60 na rasę
+  usunięty), SO1 sortowanie Stada po wszystkich cechach (FlockPanel.sort_keys
+  / bird_before; odznaczenie = ulubione na górze), JZ3 znak plemnika na jaju
+  zapłodnionym (GroundEgg.SpermMark), ZY1 życie nowych ptaków w dniach
+  z panelu admina (Czas.bird_life_days, klucz ustawień „zycie_dni”).
 - Wersja **15.0.4** (14.12.2026): OS1 ochrona pary i ulubionych przed
   sprzedażą (także chore; okienko z wyjaśnieniem), RB1 przerwij rozbudowę
   (pełny zwrot, construction[id][2] = zapłacona kwota), SK1 ograniczony skup

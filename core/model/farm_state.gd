@@ -616,14 +616,13 @@ func fert_total() -> int:
 	return n
 
 
-func fert_cap() -> int:
-	return int(GameData.balance().get("traits", {}).get("fert_max_per_breed", 60))
-
-
 ## Dokłada zaplodnione jajo do magazynu. false = limit rasy (jajo przepada).
 func add_fert(breed_id: String, traits: Array) -> bool:
 	var list: Array = fert_eggs.get_or_add(breed_id, [])
-	if list.size() >= fert_cap():
+	# 15.0.5 (JZ4): bez limitu na rase - tylko wspolna pojemnosc magazynu.
+	if egg_room() <= 0:
+		if list.is_empty():
+			fert_eggs.erase(breed_id)
 		return false
 	list.append(traits.duplicate())
 	return true
@@ -861,8 +860,10 @@ func egg_spoil_slowdown() -> float:
 
 
 ## Ile jaj jeszcze sie zmiesci.
+## 15.0.5 (JZ4, wlasciciel 15.12): JEDEN limit - pojemnosc magazynu jaj,
+## wspolna dla jaj na sprzedaz i jaj zaplodnionych.
 func egg_room() -> int:
-	return maxi(0, egg_capacity() - egg_count())
+	return maxi(0, egg_capacity() - egg_count() - fert_total())
 
 
 ## Dodaje jaja do magazynu i zwraca, ile sie faktycznie zmiescilo.

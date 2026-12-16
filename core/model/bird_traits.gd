@@ -76,11 +76,22 @@ static func total(traits: Array) -> int:
 	return sum
 
 
+## 15.0.5 (ZY1): najkrotsze zycie = 70% najdluzszego, w pelnych dniach.
+static func min_days(max_days: int) -> int:
+	return maxi(1, int(round(max_days * 0.7)))
+
+
 ## Losowa dlugosc zycia doroslego ptaka (czas natury, grupa "starzenie").
+## 15.0.5 (ZY1): admin moze ustawic najdluzsze zycie w dniach (Czas.bird_life_days).
 static func roll_life() -> float:
 	var birds: Dictionary = GameData.balance().get("birds", {})
 	var low := float(birds.get("life_seconds_min", 0.0))
 	var high := maxf(low, float(birds.get("life_seconds_max", low)))
+	var base_days := float(birds.get("life_days_max", 30))
+	if Czas.bird_life_days > 0 and base_days > 0.0 and high > 0.0:
+		var per_day := high / base_days
+		high = per_day * Czas.bird_life_days
+		low = per_day * min_days(Czas.bird_life_days)
 	if high <= 0.0:
 		return 0.0
 	return clampf(randfn((low + high) / 2.0, maxf(1.0, (high - low) / 4.0)), low, high)
