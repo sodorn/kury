@@ -67,6 +67,10 @@ def main():
     url = cfg["url"].rstrip("/")
     table = cfg.get("table", "saves")
     rows = call(url, key, "%s?player_id=eq.%s&select=payload" % (table, CONTESTS_ID)) or []
+    if dry:
+        # Proba zapytania o zgloszenia (sprawdza skladnie filtra JSON).
+        probe = call(url, key, "%s?select=player_id&payload->contest_entry->>c=eq.proba&limit=1" % table)
+        print("Proba zapytania o zgloszenia: OK (%d)" % len(probe or []))
     if not rows:
         print("Brak wiersza konkursy - nic do zrobienia.")
         return
