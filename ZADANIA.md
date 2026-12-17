@@ -13,7 +13,21 @@ Zasady:
 Stan na 2.12.2026: wersja 14.4.0 (etap A wydany; CZ1 -> 14.4.1; BZ1 -> 15.0.0). Co zrobione w każdej wersji:
 release_notes/.
 
-## PLAN WYDANIA 17.12 (dzisiejsze, po 15.2.0) — NIE wdrażać bez „zrób deployment”
+## PLAN WYDANIA 17.12 (dzisiejsze, po 15.2.0) — 15.2.1, NIE wdrażać bez „zrób deployment”
+
+Plan (12:44):
+1. KW2 B - wyniki liczy gra (pierwsza otwarta po końcu konkursu), ranking
+   deterministyczny; ten sam ranking w tools/konkurs_wyniki.py.
+2. KW2 A - SQL dla pg_cron (wyniki co 5 min w bazie) w PODRECZNIK_ADMINA.md,
+   w jednym wklejeniu razem z BK1 (kopie co 15 min). Wkleja właściciel.
+3. AD3 - życie ptaków do sekcji Tempo gry.
+4. OD2 [P3] - w Stadzie rozróżnić „zaszczepiona” i „przeżyła zarazę /
+   odporna z natury” (dziś wszystko to „odporna na zarazę”) - jeśli
+   właściciel zechce.
+5. Próba konkursu na serwerze testowym (lokalnie): 3 gry zgłaszają ptaki,
+   wyniki liczy gra i skrypt, gry odbierają nagrody i medale. Gracze nic
+   nie widzą.
+6. Testy, release notes, dokumentacja, wdrożenie po „zrób deployment”.
 
 AD3. [P3] (właściciel 17.12, 12:42) Ustawienie „Życie NOWYCH kur i kogutów”
     (-5/-1/+1/+5) przenieść z Globalnie do sekcji TEMPO GRY - tam, gdzie
