@@ -10,7 +10,7 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   opisujemy i dopisujemy do ZADANIA.md. Żadnych zmian w kodzie, commitów
   ani wdrożeń bez wyraźnego polecenia „zrób deployment”. Na pytanie
   odpowiadamy, nie zmieniamy nic sami.
-- Wersja **15.2.0** (17.12.2026, gałąź v15.2.0-banner): BN1 banner admina
+- Wersja **15.2.0** (17.12.2026, wdrożona; okienko Co nowego 15.2.0; propozycje/ usunięte): BN1 banner admina
   (Czas.banner_text, klucz ustawień „banner”, AdminBanner w HUD, panel
   admina Globalnie → Wiadomości), G4 kolejka rozkazów (Cloud.check_orders,
   orders_from_rows; urok w trakcie zarazy czeka), JB1 Żuk Paruvex
