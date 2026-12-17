@@ -651,13 +651,13 @@ DOK. (13.8.0, niezrobione) DOKUMENTACJA_TECHNICZNA.md nadal liczy część
 
 ## ETAP G — prezenty i uroki dla graczy (plan właściciela 29.11, po D1)
 
-G1. Prezent od gracza z WŁASNYCH pieniędzy, limit dzienny, nadawca po
+ZAMKNIĘTE 17.12 (= przelew od 14.1.0; limit dzienny -> BZ1 krok 3a) - G1. Prezent od gracza z WŁASNYCH pieniędzy, limit dzienny, nadawca po
     nazwie fermy. Do decyzji: limity, czy kury/jaja też.
-G2. Urok od gracza: płatny, cooldown nadawcy, ochrona celu. Do decyzji:
+ZAMKNIĘTE 17.12 (= klątwy od 14.2.0) - G2. Urok od gracza: płatny, cooldown nadawcy, ochrona celu. Do decyzji:
     anonimowo czy jawnie, czy jest "odczynianie".
-G3. Wymagane przed G1/G2: logowanie (D1) i funkcja po stronie serwera
+PRZENIESIONE 17.12 do BZ1 krok 3a (SECURITY.md) - G3. Wymagane przed G1/G2: logowanie (D1) i funkcja po stronie serwera
     (RPC), która sprawdza nadawcę i pilnuje limitów.
-G4. Kolejka rozkazów: osobna tabela "orders" zamiast jednego wiersza na
+ZROBIONE 15.2.0 (osobne wiersze zamiast tabeli) - G4. Kolejka rozkazów: osobna tabela "orders" zamiast jednego wiersza na
     rodzaj i fermę (dziś dwa prezenty przed wejściem -> dochodzi ostatni).
 G5. (właściciel 1.12, 18:50) Filtr brzydkich słów - ODRZUCONE (dopisek
     Claude, właściciel go nie chciał). Unikalność nazw -> NZ1 (dziś).
@@ -900,6 +900,17 @@ ZROBIONE 14.9.0 - DK1. [P3] (właściciel 13.12, 19:43) AKTUALIZACJA CAŁEJ DOKU
     zgodne z obecnym stanem gry; wyczyścić nieaktualne fragmenty.
 
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
+
+PRZEGLĄD 17.12 (12:46) - co z tej skrzynki jeszcze wisi:
+- Mała robota: opcja „pojedyncze” zbieranie jaj (12.12: 0 ferm jej używa,
+  właściciel: jeśli nikt - wyrzucić) - nadal jest w Opcjach. -> 15.2.1?
+- Do decyzji właściciela: rzeź (100% stada) też przy psie?; ceny kur
+  rzadkich ras - podnieść?; propozycje 4.12 (ochrona nowej fermy 3 dni,
+  zadania z nagrodami na start, lis/koszty rosnące z fermą).
+- Do sprawdzenia przez właściciela na telefonie (stare, pewnie
+  nieaktualne): łopata na małym ekranie, polskie litery w „Nazwij fermę”,
+  pasza w nocy, „Wyślij na wszystkie fermy”, tylny płot na poziomie 4.
+- Wchłonięte: łup lisa / ekonomia -> SIM1; wiersze rozkazów w kopiach -> BZ1.
 
 - (13.8.0) Łopata stoi w lewym dolnym rogu nad krzakami — na małym
   telefonie sprawdzić, czy nie zasłania magazynu.
