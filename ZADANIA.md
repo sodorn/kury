@@ -15,9 +15,13 @@ release_notes/.
 
 ## PLAN NASTĘPNEGO WYDANIA (właściciel 17.12, 01:15) — 15.2.0, NIE wdrażać bez „zrób deployment”
 
+Stan 17.12 02:40: BN1, G4, JB1, DOK zrobione na gałęzi v15.2.0-banner (testy OK);
+BK1 - SQL gotowy, wkleja właściciel; GR2 - arkusze przed/po czekają na akceptację.
+
+
 Kolejność: najpierw to wydanie, DOPIERO POTEM security (BZ1).
 
-BN1. [P2] BANNER OD ADMINA. Admin → Global: przycisk „Banner: WYŁ/WŁ”.
+ZROBIONE 15.2.0 - BN1. [P2] BANNER OD ADMINA. Admin → Global: przycisk „Banner: WYŁ/WŁ”.
     - WŁ: potwierdzenie (Tak / Anuluj), potem okno z polem tekstu
       (max 80 znaków, licznik), Tak → banner widzą WSZYSCY gracze.
     - Wygląd: wąski pasek u samej góry ekranu, jasnoniebieskie tło,
@@ -27,7 +31,7 @@ BN1. [P2] BANNER OD ADMINA. Admin → Global: przycisk „Banner: WYŁ/WŁ”.
     - Zapis w wierszu ustawień gry („ustawienia_gry”), więc dochodzi
       tak jak inne ustawienia globalne (sprawdzanie co ~minutę).
     - Przykład: „Dziś o 20:00 prace techniczne”.
-G4. [P2] KOLEJKA ROZKAZÓW (błąd). Dziś rozkazy (lis, zaraza/urok, pin)
+ZROBIONE 15.2.0 - G4. [P2] KOLEJKA ROZKAZÓW (błąd). Dziś rozkazy (lis, zaraza/urok, pin)
     zapisują się w JEDNYM wierszu na rodzaj i fermę — dwa uroki
     wysłane, zanim gracz wejdzie, nadpisują się: dochodzi tylko
     ostatni, a nadawca pierwszego zapłacił za nic. Przelewy i wiadomości
@@ -35,7 +39,9 @@ G4. [P2] KOLEJKA ROZKAZÓW (błąd). Dziś rozkazy (lis, zaraza/urok, pin)
     rozkazy też jako osobne wiersze (jak przelewy), odbiorca zbiera
     wszystkie i pamięta zrobione. Nowa gra czyta też stary wiersz,
     żeby nic wysłanego przed aktualizacją nie przepadło. Test.
-BK1. [P2] KOPIE W BAZIE CO 15 MIN (zamiast D2). Dziś pg_cron robi kopię
+ZROBIONE 15.2.0 (SQL czeka na wklejenie) - BK1. [P2] KOPIE W BAZIE CO 15 MIN (zamiast D2).
+    ZMIANA 17.12: zamiast trzymać 2 doby - kopiujemy TYLKO fermy, które się
+    zmieniły; dzięki temu co 15 min i dalej 7 dni, bez ryzyka 500 MB. Dziś pg_cron robi kopię
     całej tabeli co godzinę i trzyma 7 dni. Tabela ma już ok. 1 MB, więc
     7 dni co godzinę ≈ 170 MB z 500 MB darmowego planu. Co 15 min przez
     7 dni dałoby ≈ 690 MB — za dużo. Decyzja Claude: co 15 min, kopie
@@ -43,6 +49,11 @@ BK1. [P2] KOPIE W BAZIE CO 15 MIN (zamiast D2). Dziś pg_cron robi kopię
     w repo (kopia-farm.yml). Do zrobienia: SQL zmieniający harmonogram
     i czas trzymania + instrukcja w PODRECZNIK_ADMINA.md. Wkleja
     właściciel w SQL Editor (albo workflow po kroku 0 BZ1).
+JB1. [P2] (właściciel 17.12, 01:32) ŻUK PARUVEX. Bus Paruvex ma wyglądać
+    jak polski Żuk (obrazek koncepcyjny właściciela), brudnożółty. Napis
+    „PARUVEX SP. Z O.O.” ciemnobrązowy NA BUSIE (nie nad nim). Parówka jak
+    na obrazku właściciela, bardziej „artystyczna” (jak logo z reklamy).
+    ZROBIONE 15.2.0 (tools/gen_zuk.py).
 GR2. [P2] WYRÓWNANIE GRAFIK. Obrazki są z różnych narzędzi: stare
     (Claude) mają stonowany brązowy kontur, nowe (właściciel) i np. bus
     Januszexu — ostry czarny. Cel: wszystko stonowane, pastelowe,
@@ -50,7 +61,8 @@ GR2. [P2] WYRÓWNANIE GRAFIK. Obrazki są z różnych narzędzi: stare
     Przejrzeć WSZYSTKIE grafiki (kury, koguty, portrety, budynki,
     pojazdy, psy, lis, tła). Najpierw arkusz „przed / po” do
     akceptacji, podmiana dopiero po zgodzie. Potem usunąć propozycje/.
-DOK. [P3] Porządki w DOKUMENTACJA_TECHNICZNA.md: opisać czas.json
+ZROBIONE 15.2.0 (rozdz. 6; tabele rozdz. 7 i podręcznik gracza nadal przez
+    legacy_time_keys - do usunięcia przy okazji) - DOK. [P3] Porządki w DOKUMENTACJA_TECHNICZNA.md: opisać czas.json
     wprost, bez warstwy zgodności w tools/dane.py (dawne „minuty gry”);
     przepisać rozdziały 6.1–6.6 na czas natury.
 

@@ -10,6 +10,14 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   opisujemy i dopisujemy do ZADANIA.md. Żadnych zmian w kodzie, commitów
   ani wdrożeń bez wyraźnego polecenia „zrób deployment”. Na pytanie
   odpowiadamy, nie zmieniamy nic sami.
+- Wersja **15.2.0** (17.12.2026, gałąź v15.2.0-banner): BN1 banner admina
+  (Czas.banner_text, klucz ustawień „banner”, AdminBanner w HUD, panel
+  admina Globalnie → Wiadomości), G4 kolejka rozkazów (Cloud.check_orders,
+  orders_from_rows; urok w trakcie zarazy czeka), JB1 Żuk Paruvex
+  (tools/gen_zuk.py → assets/sprites/world/paruvex_zuk.png), BK1 SQL kopii
+  co 15 min (PODRECZNIK_ADMINA rozdz. 6 - wkleja właściciel), DOK rozdział 6
+  na czas.json. GR2 (pastel grafik): tools/pastel_raster.py + arkusze
+  docs/zrzuty/gr2_*.jpg - czeka na akceptację, NIC nie podmienione.
 - Wersja **15.1.0** (17.12.2026): wstępny konkurs piękności (KW1). Wiersz
   „konkursy” w tabeli saves (Cloud.fetch/save_contests, lista konkursów),
   ContestRules (wpisowe, nagrody), Game.process_contests (ogłoszenie,
