@@ -2857,7 +2857,7 @@ func collect_egg_of_breed(breed_id: String, notify: bool = true) -> bool:
 				Events.notice.emit(tr("PANEL_EGGS_FULL") % NumberFormat.grouped(state.egg_capacity()))
 			return false
 		state.eggs_on_ground.remove_at(index)
-		var traits: Array = list.pop_front() if not list.is_empty() else BirdTraits.roll_start()
+		var traits: Array = list.pop_front() if not list.is_empty() else []
 		if list.is_empty():
 			state.fert_ground.erase(breed)
 		state.add_fert(breed, traits)
@@ -3617,7 +3617,7 @@ func incubate(breed_id: String) -> bool:
 	return true
 
 
-## 15.0.0 (KW1): 1 zaplodnione jajo = 1 pisklę z cechami z tego jajka.
+## 15.0.0 (KW1): 1 zaplodnione jajo = 1 pisklę; cechy losuje wyklucie (15.2.2).
 func _incubate_fert(breed_id: String) -> void:
 	var batch := EggBatch.create(breed_id, 1)
 	batch.traits = state.take_fert(breed_id)

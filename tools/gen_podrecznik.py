@@ -725,10 +725,15 @@ raw("""
                rase. Bez pary nie ma pisklat. Para rozpada sie, gdy ktos z niej
                odejdzie - wtedy wybierz nowa.
 
-  DZIEDZICZENIE  kazda cecha pisklęcia to srednia rodzicow, czasem o 1 nizej
-               (%.0f%%), czasem o 1 wyzej (%.0f%%). Z koguta 3 i kury 3:
-               najczesciej 3, czasem 2 albo 4. Wysokie poziomy (8-10) rosna
-               trudniej - na 10 trzeba pracowac tygodniami.
+  DZIEDZICZENIE  cechy pisklęcia losuja sie przy WYKLUCIU - od pary, ktora
+               jest wybrana W TEJ CHWILI (jajo to po prostu jajo; lepsza
+               para = lepsze pisklęta takze z jaj zebranych wczesniej).
+               Kazda cecha osobno, wokol sredniej rodzicow:
+                 kogut 4 + kura 4: 3, 4 albo 5 - kazde z szansa 1/3,
+                 kogut 4 + kura 3: 3 albo 4 - po 1/2 (5 sie nie da),
+                 kogut 5 + kura 3: 3, 4 albo 5 - po 1/3.
+               Zeby dostac wyzszy poziom, oboje rodzice musza miec
+               najwyzszy, jaki masz. Bez pary pisklę ma cechy 1-3.
 
   JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno,
                ale zajmuja miejsce jak zwykle jaja (jedna pojemnosc
@@ -753,7 +758,7 @@ raw("""
                tak samo. Potem pada ze starosci - zwloki zostaja na wybiegu.
                Stado trzeba odnawiac pisklętami.
 """.rstrip("\n") % (_tc["level_min"], _tc["level_max"], _tc["start_min"], _tc["start_max"],
-       _tc["resist_per_level"] * 100, _tc["chance_minus"] * 100, _tc["chance_plus"] * 100,
+       _tc["resist_per_level"] * 100,
        _pt["zycie_min"].replace(" zegara", ""), _pt["zycie_max"].replace(" zegara", "")))
 
 para("""

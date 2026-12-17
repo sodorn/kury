@@ -279,11 +279,16 @@ static func _advance_incubator(state: FarmState, step: float) -> int:
 		if batch.elapsed < batch.total_seconds():
 			still_warming.append(batch)
 			continue
+		# 15.2.2 (wlasciciel 17.12): cechy losowane przy WYKLUCIU od pary
+		# wybranej TERAZ (nie od tej, ktora zniosla jajo). Bez pary - jak ptak
+		# kupiony (losowo start_min..start_max).
+		var pair := state.pair_birds(batch.breed_id)
 		for i in batch.count:
 			var chick := Chick.create(batch.breed_id, 0.0, Chick.roll_rooster())
-			# 15.0.0: cechy z zaplodnionego jajka (partie sprzed v14 - losowe).
-			if batch.traits.size() >= BirdTraits.COUNT:
-				chick.traits = batch.traits.duplicate()
+			if pair.size() == 2:
+				chick.traits = BirdTraits.inherit((pair[0] as Chicken).traits, (pair[1] as Chicken).traits)
+			else:
+				chick.traits = BirdTraits.roll_start()
 			state.chicks.append(chick)
 			hatched += 1
 	state.incubating = still_warming
@@ -1145,7 +1150,7 @@ static func _lay_eggs(state: FarmState, step: float, out: Dictionary, offline: b
 		return
 	# 15.0.0 (KW1, wlasciciel 13.12): kury znosza takze BEZ koguta (jaja na
 	# sprzedaz). Tylko kura z pary rozplodowej znosi jaja ZAPLODNIONE - z cechami
-	# pisklęcia wylosowanymi od razu (dziedziczenie po kogucie i kurze pary).
+	# 15.2.2: cechy pisklęcia losuje dopiero WYKLUCIE (od pary z tej chwili).
 	var pair_cock := {}
 	for breed_id: String in state.breed_pairs.keys():
 		var pair := state.pair_birds(breed_id)
@@ -1166,7 +1171,8 @@ static func _lay_eggs(state: FarmState, step: float, out: Dictionary, offline: b
 			var night_or_away := offline or bool(out.get("_night", false)) \
 					or state.eggs_on_ground.size() >= capacity
 			if cock != null:
-				var child := BirdTraits.inherit(cock.traits, hen.traits)
+				# 15.2.2: jajo nie niesie cech - losuje je wyklucie.
+				var child: Array = []
 				if night_or_away:
 					if not state.add_fert(hen.breed_id, child):
 						out["fert_lost"] = int(out.get("fert_lost", 0)) + 1

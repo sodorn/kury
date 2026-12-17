@@ -406,8 +406,9 @@ static func from_dict(data: Dictionary) -> Dictionary:
 				if GameData.breed(String(breed_id)).is_empty() or not (src[breed_id] is Array):
 					continue
 				var list := []
-				for t: Variant in src[breed_id]:
-					list.append(BirdTraits.sanitize(t))
+				# 15.2.2: jajo nie niesie cech (stare zapisy - cechy pomijamy).
+				for _t: Variant in src[breed_id]:
+					list.append([])
 				if not list.is_empty():
 					dst[String(breed_id)] = list
 	# Jajo "z:" na wybiegu bez cech (uszkodzony zapis) - zwykle jajo.

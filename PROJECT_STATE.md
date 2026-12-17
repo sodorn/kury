@@ -10,6 +10,9 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   opisujemy i dopisujemy do ZADANIA.md. Żadnych zmian w kodzie, commitów
   ani wdrożeń bez wyraźnego polecenia „zrób deployment”. Na pytanie
   odpowiadamy, nie zmieniamy nic sami.
+- Wersja **15.2.2** (17.12.2026): krzyżowanie wg właściciela - cechy losuje
+  WYKLUCIE od pary z tej chwili; wynik równo z [średnia-1, średnia+1]
+  (4+4: 3/4/5, 4+3: 3/4); jaja zapłodnione bez cech.
 - Wersja **15.2.1** (17.12.2026, wdrożona): KW2 wyniki konkursu
   liczone w grze (ContestRules.rank, Game._settle_due_contests), w bazie
   (docs/sql/15.2.1_kopie_i_konkursy.sql, pg_cron co 5 min - wkleja

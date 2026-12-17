@@ -170,12 +170,6 @@ OPISY = {
     "traits.start_min": ("poziom", "15.0.0 (KW1): kupione ptaki i ptaki ze starych zapisow - "
                          "najnizszy losowany poziom cechy.", "BirdTraits.roll_start"),
     "traits.start_max": ("poziom", "15.0.0 (KW1): jw. - najwyzszy losowany poziom.", "BirdTraits.roll_start"),
-    "traits.chance_minus": ("0-1", "15.0.0 (KW1): dziedziczenie - szansa, ze cecha pisklecia bedzie o 1 "
-                            "nizsza od zaokraglonej sredniej rodzicow.", "BirdTraits.inherit"),
-    "traits.chance_plus": ("0-1", "15.0.0 (KW1): dziedziczenie - szansa na +1 (do poziomu 7).",
-                           "BirdTraits.inherit"),
-    "traits.plus_high": ("0-1 x3", "15.0.0 (KW1): szansa na +1, gdy wynik ma byc 8, 9, 10 - wysokie "
-                         "poziomy rosna trudniej.", "BirdTraits.inherit"),
     "traits.resist_per_level": ("0-1", "15.0.0 (KW1): kazdy poziom odpornosci ponad 1 - tyle szansy, ze "
                                 "kura nie zlapie zarazy (i jest odporna do konca zycia). Klatwa / "
                                 "zaraza admina (pierce) to omija; pierwsza chora ogniska zawsze choruje.",
