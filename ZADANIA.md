@@ -13,6 +13,58 @@ Zasady:
 Stan na 2.12.2026: wersja 14.4.0 (etap A wydany; CZ1 -> 14.4.1; BZ1 -> 15.0.0). Co zrobione w każdej wersji:
 release_notes/.
 
+## PLAN NASTĘPNEGO WYDANIA (właściciel 17.12, 01:15) — 15.2.0, NIE wdrażać bez „zrób deployment”
+
+Kolejność: najpierw to wydanie, DOPIERO POTEM security (BZ1).
+
+BN1. [P2] BANNER OD ADMINA. Admin → Global: przycisk „Banner: WYŁ/WŁ”.
+    - WŁ: potwierdzenie (Tak / Anuluj), potem okno z polem tekstu
+      (max 80 znaków, licznik), Tak → banner widzą WSZYSCY gracze.
+    - Wygląd: wąski pasek u samej góry ekranu, jasnoniebieskie tło,
+      granatowe litery, bez przycisku zamknięcia. Gracz nie może go
+      ukryć. Banner konkursu przesuwa się pod niego.
+    - Wisi, dopóki admin nie da WYŁ (potwierdzenie Tak / Anuluj).
+    - Zapis w wierszu ustawień gry („ustawienia_gry”), więc dochodzi
+      tak jak inne ustawienia globalne (sprawdzanie co ~minutę).
+    - Przykład: „Dziś o 20:00 prace techniczne”.
+G4. [P2] KOLEJKA ROZKAZÓW (błąd). Dziś rozkazy (lis, zaraza/urok, pin)
+    zapisują się w JEDNYM wierszu na rodzaj i fermę — dwa uroki
+    wysłane, zanim gracz wejdzie, nadpisują się: dochodzi tylko
+    ostatni, a nadawca pierwszego zapłacił za nic. Przelewy i wiadomości
+    działają dobrze (każdy to osobny wiersz). Naprawa teraz, bez BZ1:
+    rozkazy też jako osobne wiersze (jak przelewy), odbiorca zbiera
+    wszystkie i pamięta zrobione. Nowa gra czyta też stary wiersz,
+    żeby nic wysłanego przed aktualizacją nie przepadło. Test.
+BK1. [P2] KOPIE W BAZIE CO 15 MIN (zamiast D2). Dziś pg_cron robi kopię
+    całej tabeli co godzinę i trzyma 7 dni. Tabela ma już ok. 1 MB, więc
+    7 dni co godzinę ≈ 170 MB z 500 MB darmowego planu. Co 15 min przez
+    7 dni dałoby ≈ 690 MB — za dużo. Decyzja Claude: co 15 min, kopie
+    trzymane 2 doby (≈ 200 MB); starsze dni są w codziennej kopii
+    w repo (kopia-farm.yml). Do zrobienia: SQL zmieniający harmonogram
+    i czas trzymania + instrukcja w PODRECZNIK_ADMINA.md. Wkleja
+    właściciel w SQL Editor (albo workflow po kroku 0 BZ1).
+GR2. [P2] WYRÓWNANIE GRAFIK. Obrazki są z różnych narzędzi: stare
+    (Claude) mają stonowany brązowy kontur, nowe (właściciel) i np. bus
+    Januszexu — ostry czarny. Cel: wszystko stonowane, pastelowe,
+    jeden kontur (ciemnobrązowy), wyrównane nasycenie i kontrast.
+    Przejrzeć WSZYSTKIE grafiki (kury, koguty, portrety, budynki,
+    pojazdy, psy, lis, tła). Najpierw arkusz „przed / po” do
+    akceptacji, podmiana dopiero po zgodzie. Potem usunąć propozycje/.
+DOK. [P3] Porządki w DOKUMENTACJA_TECHNICZNA.md: opisać czas.json
+    wprost, bez warstwy zgodności w tools/dane.py (dawne „minuty gry”);
+    przepisać rozdziały 6.1–6.6 na czas natury.
+
+Później (P2): BZ1 — bezpieczeństwo, opis w SECURITY.md (plan + krok 0
+    z instrukcją klik po kliku).
+Później (P3): D1 — odzyskiwanie hasła mailem (domena + Brevo), po BZ1.
+Później (P4): SIM1 — symulacje balansu (opis niżej, przy SIM1).
+
+Wyjaśnione 17.12: G1 (prezent z własnych pieniędzy) = istniejący
+przelew od 14.1.0; G2 (urok od gracza) = istniejące klątwy od 14.2.0.
+G3 = sprawdzanie przelewów/uroków przez SERWER — wchodzi do BZ1
+(SECURITY.md). E2 skreślone (szabo ma nowe obrazki). D2 zastąpione
+przez BK1.
+
 ## WYDANE 14.7.0 (9.12, plan zaakceptowany 22:47 + KL2 22:51)
 
 Teraz w grze: 14.7.0. Wszystkie punkty niżej zrobione (szczegóły:
@@ -455,14 +507,24 @@ ZROBIONE 14.4.0 - LK1. [P2] (właściciel 2.12, 08:10) BŁĄD: FAŁSZYWY KOMUNIK
     nie pojawia. Poprawka: rozkaz "pin" bez tego komunikatu (HINT_PIN_SET /
     HINT_PIN_REMOVED już jest), klucz lisa tylko dla "lis"; dodać test.
 
-SIM1. (właściciel 1.12, 19:00, NASTĘPNE WDROŻENIE - nie dziś) SYMULACJE
-    BALANSU. Wrażenie właściciela: na niskich poziomach gra jest za trudna
-    (kury giną, brakuje pieniędzy, choroby wybijają). Po dzisiejszych
-    zmianach: puścić symulacje gry przez wiele dni (bot / headless, kilka
-    stylów gry: ostrożny, przeciętny, zaniedbujący; z dopłatami ARiMR
-    i bez), sprawdzić, czy da się ją przejść od startu, gdzie gracz
-    bankrutuje i co go zabija (lis, zaraza, pasza, ceny). Raport +
-    propozycje zmian liczb do akceptacji. Właściciel też testuje ręcznie.
+SIM1. [P4 - najniższy] (właściciel 1.12; zdecydowane 17.12) SYMULACJE
+    BALANSU. Wrażenie właściciela: na niskich poziomach gra jest za
+    trudna. Więcej niż mini zadanie, więc czeka.
+    Jak to widzę:
+    - Podstawa jest: tests/bot_24h.gd (bot 24 h, wynik 14.12 w
+      docs/BOT_24H_15.0.txt). Rozszerzyć go na 7 i 14 dni gry z
+      przyspieszonym zegarem (bez okna, jak testy).
+    - 3 style gracza: ostrożny (szczepi, karmi, buduje płot/psa
+      najpierw), przeciętny (sesje co kilka godzin), zaniedbujący
+      (wchodzi raz dziennie, zapomina o paszy). Każdy z dopłatami
+      ARiMR i bez, po 20 losowych prób.
+    - Mierzyć: pieniądze w czasie, dzień bankructwa (czy w ogóle),
+      przyczyny śmierci ptaków (lis, zaraza, starość, głód), czas do
+      kolejnych poziomów kurnika, zarobek z jaj vs koszty paszy.
+    - Wynik: docs/SYMULACJE.md - tabele + lista „co zabija gracza”
+      + propozycje zmian liczb (tylko do akceptacji, nic samo).
+    - Do rozważenia przy okazji: uruchamiać skrócony wariant
+      w testach, żeby duża zmiana balansu od razu pokazała skutki.
 
 ZROBIONE 14.7.0 - Z4. (właściciel 30.11, 20:11) Upewnić się, że zaraza NIE MA PRAWA wybuchnąć,
     gdy wszystkie dorosłe kury i koguty są zaszczepione.
@@ -490,16 +552,16 @@ P2/P3. OBRAZKI - reszta (po GR1 w 14.0): nowe miniaturki z Gemini mają
     i wszystkie koguty na wybiegu to dalej SVG. Nowe portrety brakują dla
     araukany, seramy, brahmy, feniksa. Gdy wszystko będzie: usunąć
     katalog propozycje/.
-D1. Logowanie (decyzja właściciela 28.11, 01:08). Robimy PÓŹNIEJ. Pełny
+D1. [P3] (17.12: po BZ1, pomyślimy później) Logowanie z e-mailem. Robimy PÓŹNIEJ. Pełny
     przepływ (a–j) i setup maili: niżej, sekcja „D1 — szczegóły”.
-D2. Historia zapisów w bazie: trigger kopiuje poprzednią wersję farmy do
+SKREŚLONE 17.12 (overkill, zamiast tego BK1) - D2. Historia zapisów w bazie: trigger kopiuje poprzednią wersję farmy do
     tabeli historii przy każdej zmianie (dziś są kopie co godzinę).
 D3. -> przeniesione do BZ1 (backupy).
 E1a. ZROBIONE 14.4.0 (SK1) - obrazek sklepu.
 ZROBIONE 14.7.1 - E1c. Kundle 1–3 mają sprajt kundla przeskalowany i przyciemniony — każdy
     potrzebuje własnej grafiki (siwy stary kundel, mały chudy tchórzliwy,
     duży kudłaty agresor).
-E2. Kura szabo od nowa według prawdziwych zdjęć (portret i sprite).
+SKREŚLONE 17.12 - E2. Kura szabo od nowa (ma nowy portret i obrazek).
 A3. SKREŚLONE 9.12 (zastąpione przez PA1 w 14.6.0) - Pasza: wrócić po tygodniu gry z nocą — jeśli dalej za drogo,
     zmniejszyć zużycie 1,5–2 razy (data/czas.json, pasza).
 DOK. (13.8.0, niezrobione) DOKUMENTACJA_TECHNICZNA.md nadal liczy część
