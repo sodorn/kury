@@ -13,6 +13,22 @@ Zasady:
 Stan na 2.12.2026: wersja 14.4.0 (etap A wydany; CZ1 -> 14.4.1; BZ1 -> 15.0.0). Co zrobione w każdej wersji:
 release_notes/.
 
+## PLAN WYDANIA 17.12 (dzisiejsze, po 15.2.0) — NIE wdrażać bez „zrób deployment”
+
+AD3. [P3] (właściciel 17.12, 12:42) Ustawienie „Życie NOWYCH kur i kogutów”
+    (-5/-1/+1/+5) przenieść z Globalnie do sekcji TEMPO GRY - tam, gdzie
+    inne regulacje czasu. Działanie bez zmian.
+KW2. [P1 - przed pierwszym konkursem] WYNIKI KONKURSU NA CZAS. Sprawdzone
+    17.12: automat GitHuba „co 10 min” uruchomił się w praktyce 2 razy
+    w 13 h (03:16 i 09:57 UTC) - GitHub gubi częste zaplanowane zadania.
+    Wyniki mogłyby przyjść kilka godzin po czasie. Do decyzji właściciela:
+    A) wyniki liczy sama baza (pg_cron w Supabase, jak kopie ferm) -
+       właściciel wkleja SQL; niezawodne, co 5-10 min;
+    B) wyniki liczy gra: pierwsza gra online po końcu konkursu (admin lub
+       gracz) liczy i zapisuje; ranking deterministyczny (remisy wg
+       losowania z id konkursu), więc dwie gry liczą to samo;
+    A + B razem = najpewniej. Automat GitHuba zostaje jako trzecia droga.
+
 ## PLAN NASTĘPNEGO WYDANIA (właściciel 17.12, 01:15) — 15.2.0, NIE wdrażać bez „zrób deployment”
 
 WDROŻONE 17.12 ok. 03:45 (właściciel 03:28: „zrób deployment”). Stan 17.12 02:40: BN1, G4, JB1, DOK zrobione na gałęzi v15.2.0-banner (testy OK);
