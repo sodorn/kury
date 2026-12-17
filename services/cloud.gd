@@ -576,12 +576,19 @@ func send_order(kind: String, code: String, extra: Dictionary = {}) -> void:
 	if not is_enabled():
 		order_sent.emit(kind, code, false)
 		return
-	var order := {"fox_at": Time.get_unix_time_from_system(), "by": player_id}
+	var now := Time.get_unix_time_from_system()
+	var order := {"fox_at": now, "by": player_id}
 	order.merge(extra, true)
+	# 15.2.0 (G4): rozkaz = OSOBNY wiersz (jak przelew) - dwa uroki wyslane,
+	# zanim gracz wejdzie, juz sie nie nadpisuja. "pin" to nie rozkaz, tylko
+	# stan fermy - zostaje jednym wierszem.
+	var row_id := kind + "_" + code
+	if kind in ORDER_KINDS:
+		row_id = "%s_%s_%s_%d%03d" % [kind, code, player_id, int(now), randi() % 1000]
 	var body := [{
-		"player_id": kind + "_" + code,
+		"player_id": row_id,
 		"payload": order,
-		"updated_at": int(Time.get_unix_time_from_system()),
+		"updated_at": int(now),
 	}]
 	var http := HTTPRequest.new()
 	http.timeout = float(_config.get("timeout_seconds", 8))
@@ -683,12 +690,20 @@ func run_snapshot() -> void:
 		snapshot_done.emit(false, "nie wyslano zapytania")
 
 
-## Sprawdza, czy ktos (admin) nie wyslal rozkazu `kind` na te ferme.
-func check_order(kind: String) -> void:
+## Sprawdza rozkazy dla tej fermy - WSZYSTKIE rodzaje jednym zapytaniem.
+## 15.2.0 (G4): kazdy rozkaz to osobny wiersz "<rodzaj>_<kod>_<nadawca>_<czas>";
+## stary wiersz "<rodzaj>_<kod>" (sprzed 15.2.0) tez pasuje do wzorca.
+## Wyniki ida po kolei od najstarszego - kazdy dochodzi.
+func check_orders() -> void:
 	if not is_enabled() or player_id.is_empty():
 		return
-	var url := "%s/rest/v1/%s?player_id=eq.%s&select=payload" % [
-			_base_url(), _table(), (kind + "_" + player_id).uri_encode()]
+	var ors := []
+	for kind: String in ORDER_KINDS:
+		ors.append("player_id.like.%s_%s*" % [kind, player_id])
+	# Starsze niz 7 dni i tak juz nie dzialaja (Game.ORDER_VALID_DAYS).
+	var since := int(Time.get_unix_time_from_system()) - 7 * 86400
+	var url := "%s/rest/v1/%s?select=player_id,payload&updated_at=gte.%d&or=(%s)&order=updated_at.asc&limit=200" % [
+			_base_url(), _table(), since, ",".join(ors)]
 	var http := HTTPRequest.new()
 	http.timeout = float(_config.get("timeout_seconds", 8))
 	http.accept_gzip = false
@@ -698,16 +713,34 @@ func check_order(kind: String) -> void:
 				http.queue_free()
 				var json := JSON.new()
 				if result != HTTPRequest.RESULT_SUCCESS or status < 200 or status >= 300 \
-						or json.parse(_body_text(body)) != OK or typeof(json.data) != TYPE_ARRAY \
-						or (json.data as Array).is_empty():
+						or json.parse(_body_text(body)) != OK or typeof(json.data) != TYPE_ARRAY:
 					return
-				var row: Variant = (json.data as Array)[0]
-				if typeof(row) != TYPE_DICTIONARY or typeof(row.get("payload")) != TYPE_DICTIONARY:
-					return
-				var order: Dictionary = row["payload"]
-				order_found.emit(kind, float(order.get("fox_at", 0.0)), order))
+				for order: Dictionary in orders_from_rows(json.data as Array, player_id):
+					order_found.emit(String(order["kind"]), float(order["sent_at"]), order["payload"]))
 	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
 		http.queue_free()
+
+
+## Wiersze z serwera -> rozkazy tej fermy, od najstarszego. Osobno, zeby
+## dalo sie to sprawdzic testem bez serwera.
+static func orders_from_rows(rows: Array, code: String) -> Array:
+	var out: Array = []
+	for raw: Variant in rows:
+		if typeof(raw) != TYPE_DICTIONARY or typeof(raw.get("payload")) != TYPE_DICTIONARY:
+			continue
+		var row_id := str(raw.get("player_id", ""))
+		var kind := ""
+		for k: String in ORDER_KINDS:
+			var prefix := k + "_" + code
+			if row_id == prefix or row_id.begins_with(prefix + "_"):
+				kind = k
+				break
+		if kind.is_empty():
+			continue
+		var payload: Dictionary = raw["payload"]
+		out.append({"kind": kind, "sent_at": float(payload.get("fox_at", 0.0)), "payload": payload})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["sent_at"]) < float(b["sent_at"]))
+	return out
 
 
 ## 13.7.0: globalne ustawienia gry (historia tempa). Brak wiersza = ok

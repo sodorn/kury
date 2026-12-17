@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.1.0
+  PODRECZNIK GRACZA *** gra w wersji 15.2.0
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -17,49 +17,24 @@
   go recznie, bo kolejne uruchomienie skryptu nadpisze zmiany.
 
 ==============================================================================
- CO NOWEGO W WERSJI 15.0.1
+ CO NOWEGO W WERSJI 15.2.0
 ==============================================================================
 
-  Wielka zmiana w hodowli - przeczytaj!
+  Co nowego w grze
 
-  KAŻDY PTAK JEST INNY. Każda kura i każdy kogut ma teraz swój numer i trzy
-  cechy: SIŁĘ, URODĘ i ODPORNOŚĆ, od 1 do 10. Kupione ptaki mają cechy od 1 do
-  3. Twoje obecne ptaki dostały losowe cechy od 1 do 3.
+  NOWY SAMOCHÓD PARUVEX. Po padłe kury przyjeżdża teraz brudnożółty Żuk z
+  napisem PARUVEX SP. Z O.O. i wielką parówką na boku.
 
-  STADO. W panelu KURNIKA jest nowy przycisk STADO. Widzisz w nim każdego
-  ptaka: cechy, ile mu zostało życia i czy jest chory. Możesz sortować po
-  urodzie, sile, odporności i wieku, a strzałkami < > zmieniasz rasę.
+  UROKI JUŻ NIE PRZEPADAJĄ. Gdy dwie osoby rzucą urok na tę samą fermę,
+  dochodzą oba. Jeśli na fermie trwa zaraza, kolejny urok czeka, aż się
+  skończy (najdłużej 6 godzin od wysłania).
 
-  PARA ROZPŁODOWA - NAJWAŻNIEJSZE. Pisklęta są teraz TYLKO z pary, którą
-  wybierasz sam: JEDEN kogut i JEDNA kura tej samej rasy. Jedna para na rasę.
-  Wybierasz ją w STADZIE przyciskiem PARA na karcie koguta i na karcie kury.
-  Bez pary NIE BĘDZIE piskląt tej rasy. Twoja ferma nie ma jeszcze par -
-  wybierz je od razu!
+  SPOKOJNIEJSZE KOLORY. Obrazki kur, smoka, jednorożców i choinki mają teraz
+  brązowe kontury i łagodniejsze kolory, tak jak reszta gry.
 
-  JAJA ZAPŁODNIONE. Tylko kura z pary znosi jaja zapłodnione - na wybiegu mają
-  w środku ZNAK PLEMNIKA. Zbierasz je palcem jak zwykłe. Tylko je da się
-  włożyć do inkubatora i nie da się ich sprzedać. Z jednego takiego jaja
-  wykluwa się jedno pisklę, więc inkubator mieści 3 razy więcej piskląt niż
-  dawniej.
-
-  POZOSTAŁE KURY. Wszystkie inne kury znoszą jaja na sprzedaż - także wtedy,
-  gdy na fermie nie ma koguta ich rasy.
-
-  DZIEDZICZENIE. Pisklę dostaje cechy po rodzicach: mniej więcej ich średnią,
-  czasem o 1 lepiej, czasem o 1 gorzej. Im lepsza para, tym lepsze pisklęta.
-  Wymieniaj parę na coraz lepsze ptaki - tak wyhodujesz najpiękniejsze i
-  najsilniejsze kury. Najwyższe poziomy (8-10) rosną najtrudniej.
-
-  ODPORNOŚĆ. Kura z wysoką odpornością często nie łapie zarazy - i potem już
-  jej nie złapie.
-
-  STAROŚĆ. Dorosła kura i kogut żyją od 21 do 30 dni. Potem padają ze starości
-  i zostawiają zwłoki na wybiegu. Stado trzeba odnawiać pisklętami. Gdy ktoś z
-  pary odejdzie, wybierz nową parę.
-
-  ULUBIONE I SPRZEDAŻ. Serduszkiem na karcie oznaczasz ulubione ptaki.
-  Sprzedaż w sklepie bierze teraz zawsze NAJSŁABSZEGO ptaka i pomija ulubione
-  oraz parę. Konkretnego ptaka sprzedasz na jego karcie w STADZIE.
+  KOMUNIKATY U GÓRY EKRANU. Admin może wywiesić krótki komunikat na niebieskim
+  pasku u góry ekranu, np. o pracach technicznych. Pasek znika, gdy admin go
+  zdejmie.
 
   Wszystko to znajdziesz też w DZIENNIKU GRY i w PODRĘCZNIKU GRACZA (Opcje).
 
@@ -157,7 +132,9 @@
   znikaja od razu u Ciebie; jesli wysylka sie nie uda, wracaja. Odbiorca
   dostaje przesylke w ciagu minuty, gdy gra (inaczej przy wejsciu, do 7 dni).
   RZUC KLATWE: zaraza na wybranej fermie za 200 zl, raz na dobe. Szczepione
-  kury sie nie zaraza - w pelni zaszczepiona ferma klatwe odbija.
+  kury sie nie zaraza - w pelni zaszczepiona ferma klatwe odbija. Dwie klatwy
+  wyslane naraz nie przepadaja: druga czeka, az skonczy sie zaraza po
+  pierwszej (do 6 godzin od wyslania).
 
   ZAPIS NA SERWERZE (od 13.6.0)
   --------------------------------------------------------------------------
@@ -679,11 +656,11 @@
 ==============================================================================
 
   Gdy na wybiegu leza padle kury, obok LOPATY pojawia sie okragly przycisk
-  PARUVEX (furgonetka z parowka). Dotknij go i zadzwon do Janusza. Niebieski
-  samochod przyjezdza po 20-60 s, staje na wybiegu na 5 min 00 s i laduje
-  zwloki po jednej. Za kazda zabrana kure dostajesz 1 zl. Na koniec gra mowi,
-  ile kur zabral i ile zaplacil. Zwloki, ktore padna w czasie postoju, tez
-  zabiera.
+  PARUVEX (Zuk z parowka). Dotknij go i zadzwon do Janusza. Zolty Zuk z
+  napisem PARUVEX SP. Z O.O. przyjezdza po 20-60 s, staje na wybiegu na 5 min
+  00 s i laduje zwloki po jednej. Za kazda zabrana kure dostajesz 1 zl. Na
+  koniec gra mowi, ile kur zabral i ile zaplacil. Zwloki, ktore padna w czasie
+  postoju, tez zabiera.
 
 ==============================================================================
  19. SWIETA I MAGICZNE STWORZENIA

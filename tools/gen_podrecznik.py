@@ -287,6 +287,8 @@ znikaja od razu u Ciebie; jesli wysylka sie nie uda, wracaja. Odbiorca
 dostaje przesylke w ciagu minuty, gdy gra (inaczej przy wejsciu, do 7 dni).
 RZUC KLATWE: zaraza na wybranej fermie za %s zl, raz na dobe. Szczepione
 kury sie nie zaraza - w pelni zaszczepiona ferma klatwe odbija.
+Dwie klatwy wyslane naraz nie przepadaja: druga czeka, az skonczy sie
+zaraza po pierwszej (do 6 godzin od wyslania).
 """ % int(BAL.get("curse", {}).get("cost", 200)))
 head("ZAPIS NA SERWERZE (od 13.6.0)")
 para("""
@@ -813,8 +815,8 @@ title("18. PARUVEX - ODBIOR PADLYCH KUR")
 _pv = BAL["paruvex"]
 para("""
 Gdy na wybiegu leza padle kury, obok LOPATY pojawia sie okragly przycisk
-PARUVEX (furgonetka z parowka). Dotknij go i zadzwon do Janusza.
-Niebieski samochod przyjezdza po %d-%d s, staje na wybiegu na %s
+PARUVEX (Zuk z parowka). Dotknij go i zadzwon do Janusza.
+Zolty Zuk z napisem PARUVEX SP. Z O.O. przyjezdza po %d-%d s, staje na wybiegu na %s
 i laduje zwloki po jednej. Za kazda zabrana kure dostajesz %s.
 Na koniec gra mowi, ile kur zabral i ile zaplacil. Zwloki, ktore padna
 w czasie postoju, tez zabiera.

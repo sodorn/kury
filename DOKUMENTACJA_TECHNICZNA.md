@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 15.1.0 * format zapisu w wersji 14 * Godot 4.7.2
+gra w wersji 15.2.0 * format zapisu w wersji 14 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -197,9 +197,11 @@ Dzieki historii nieobecnosc rozlicza sie odcinkami - kazdy tempem, ktore
 wtedy obowiazywalo. Brak wiersza = tempo z czas.json. Uwaga: wiersz da sie
 zmienic samym kluczem publicznym (do uszczelnienia z logowaniem).
 
-Tabele w rozdziale 7 podaja dawne klucze czasu przeliczone na ZEGAR przy
-tempie z pliku (tools/dane.py legacy_time_keys) - zrodlem prawdy jest
-data/czas.json.
+15.2.0 (DOK): rozdzial 6 podaje czasy WPROST z data/czas.json - wartosc z
+pliku, grupe tempa i wynik na zegarze przy tempie z pliku. Tabele kluczy w
+rozdziale 7 nadal pokazuja dawne klucze w sekundach zegara (tools/dane.py
+legacy_time_keys - tylko dla zgodnosci tabel i podrecznika gracza); zrodlem
+prawdy jest data/czas.json.
 
 ### Petla czasu w Game._process
 
@@ -288,17 +290,22 @@ komunikaty i sygnaly (Game._report).
 
 ### 6.1 Znoszenie jaj
 
-Kazda kura ma licznik since_last_egg (s GRY). Po przekroczeniu egg_seconds
-swojej rasy znosi jajo. NIE znosza: koguty, chore kury, kury rasy bez koguta
-na fermie, cale stado przy braku paszy. Jajo w grze aktywnej laduje na
-trawie (do run.max_eggs_on_ground), reszta i wszystko przy grze w tle - w
-magazynie. Magazyn ma limit (FarmState.egg_capacity): jajo, ktore sie nie
-miesci, przepada. FarmState.add_egg zwraca, ile faktycznie weszlo.
+Kazda kura ma licznik since_last_egg. Odstep miedzy jajami = rok natury /
+czas.json rasy.<rasa>.jaj_rocznie, dzielony przez tempo jaja (tabela ras,
+rozdzial 7). NIE znosza: koguty, chore kury, kury rasy bez koguta, cale
+stado bez paszy. Jajo w grze aktywnej laduje na trawie (do
+run.max_eggs_on_ground), reszta i wszystko w tle - w magazynie.
 
-Gnicie: FarmState.egg_ages trzyma wiek jaj kazdej rasy (ZEGAR). Jajo starsze
-niz economy.egg_spoil_hours (4.1667 h) znika. Sklep sprzedaje partiami po
-economy.egg_sale_lot (100) - FarmState.oldest_eggs wybiera NAJSTARSZE jaja
-ze wszystkich ras, bo te zgnija najpierw.
+15.0.5 (JZ4): magazyn ma JEDEN limit na wszystkie jaja - zwykle i
+zaplodnione razem (FarmState.egg_capacity; miejsce = pojemnosc - jaja -
+zaplodnione). Jajo, ktore sie nie miesci, przepada. Zaplodnione jaja (para
+rozplodowa, 15.0.0) nie ida do sprzedazy.
+
+Gnicie: jajo w magazynie gnije po "8 d" natury (czas.json
+psucie.jaja_psuja_sie_po, tempo psucie) = 4 h 10 min zegara; lepszy magazyn
+spowalnia to do buildings.storage.spoil_slowdown_max razy. Sklep sprzedaje
+partiami po economy.egg_sale_lot (100) - najpierw NAJSTARSZE jaja
+(FarmState.oldest_eggs).
 
 ### 6.1a Pasza: dwa przyciski, znizka za wielkosc opakowania
 
@@ -319,52 +326,61 @@ Magazyn ceny NIE zmienia (od 12.26). W tekstach gry nie ma slow "rabat" ani
 
 ### 6.2 Pasza i glod
 
-```
-  zuzycie na sekunde GRY = (dorosle + pisklęta * chick_feed_multiplier)
-                           * feed_per_hen_minute / 60
-  brak paszy:
-    przez grace_minutes (120.0 min GRY = 120.0 min zegara) nic sie nie dzieje
-    potem co  death_interval_seconds / max(1, stado / reference_hens)
-             = 2000.0 s GRY / max(1, stado / 10)   pada jedna losowa kura
-```
+Zuzycie: dorosly ptak zjada czas.json pasza.kura_dziennie_kg (0.12 kg) na
+dobe natury x pasza.mnoznik_zuzycia (22.7); pisklę pasza.piskle_czesc_porcji
+(0.5) tego. Doba natury trwa na zegarze 24 h / tempo pasza.
+
+Brak paszy: przez "7 h 12 min" natury (czas.json pasza.glod_karencja, tempo
+pasza) = 2 h zegara nic sie nie dzieje. Potem co "2 h" natury (czas.json
+pasza.glod_padniecie_co, tempo pasza) = 33.3 min zegara / max(1, stado /
+hunger.reference_hens = 10) pada jedna kura.
 
 Bez paszy stoi tez inkubator i odchow - inaczej stado odnawialoby sie
-szybciej, niz gloduje.
+szybciej, niz gloduje. Zwloki z glodu znikaja same po "12 h zegara"
+(czas.json psucie.zwloki_leza_na_zegarku - zegar, bez tempa); od lisa i
+zarazy leza, az ktos je pochowa, a po "12 h zegara" (czas.json
+zwloki.zaraza_po - zegar, bez tempa) roznosza zaraze.
 
 ### 6.3 Choroba (od 12.20: ogniska)
 
-```
-  karencja:   pierwsze 6.25 min ZEGARA fermy - nic
-  kostka:     co 12.5 s ZEGARA (gra aktywna i w tle tak samo)
-              szansa = rate_per_hour(stado) * 12.5 / 3600
-              rate_per_hour: 10->0.0/h, 20->0.24/h, 50->2.4/h, 100->7.2/h
-              (miedzy punktami liniowo, poza nimi plasko)
-  wybuch:     losuje JEDNA rase (kazda z rowna szansa) i zaraza
-              WSZYSTKIE jej zdrowe, niezaszczepione ptaki; inne rasy
-              odporne. Szansa wyzdrowienia 0.0..0.3 co 0.1 (raz na ognisko)
-              pierwszy ptak od razu, kolejne co 12.5 s ZEGARA
-  przebieg:   chory nie znosi; po 1.0417 min ZEGARA pada albo zdrowieje
-              (wtedy odporny do konca zycia, flaga vaccinated)
-  leczenie:   BRAK. Chora mozna tylko sprzedac do McDonalda za 5 zl
-  koniec:     nikt nie choruje i nie ma kogo zarazic -> spokoj
-              24.0..24.0 h ZEGARA (kostka nie rzuca)
-  szczepienie: vaccine_price + vaccine_price_per_hen * zdrowe bez
-              szczepienia = 0 + 5 * n zl; chroni zdrowe do konca
-              zycia, chorych NIE leczy
-```
+Karencja: "24 h" natury (czas.json choroba.karencja_na_starcie, tempo
+choroba) = 6.3 min zegara - nikt nie choruje.
+
+Kostka: co "48 min" natury (czas.json choroba.losowanie_co, tempo choroba) =
+12.5 s zegara. Szansa na DOBE natury wg wielkosci stada: 10 ptakow -> 0.0%,
+20 ptakow -> 2.5%, 50 ptakow -> 25.0%, 100 ptakow -> 75.0% (miedzy punktami
+liniowo).
+
+Wybuch: losuje JEDNA rase i zaraza jej zdrowe, niezaszczepione dorosle
+ptaki; pierwszy od razu, kolejne co losowo "30 min zegara" (czas.json
+choroba.zarazanie_min - zegar, bez tempa) .. "2 h zegara" (czas.json
+choroba.zarazanie_max - zegar, bez tempa).
+
+Przebieg: chory nie znosi; po "4 h" natury (czas.json
+choroba.smierc_chorej_po, tempo choroba) = 62.5 s zegara pada albo zdrowieje
+(odporny do konca zycia). Szansa wyzdrowienia 0.0..0.3 co 0.1 (raz na
+ognisko). Leku BRAK - chora mozna tylko sprzedac do McDonalda za 5 zl.
+
+Koniec ogniska: spokoj "1 d zegara" (czas.json choroba.spokoj_po_ognisku_min
+- zegar, bez tempa) .. "1 d zegara" (czas.json choroba.spokoj_po_ognisku_max
+- zegar, bez tempa). Szczepienie: 0 + 5 zl za kazdego niezaszczepionego
+doroslego; chroni zdrowe do konca zycia, chorych NIE leczy.
 
 Stan ogniska (outbreak_on, outbreak_left, outbreak_timer, outbreak_dead,
 outbreak_breed, outbreak_survive, outbreak_saved) i spokoj (disease_calm)
 ida do zapisu. Przy grze w tle zaraza staje, gdy straty plus chore dobija do
-loss_budget - po powrocie gracza ognisko rusza dalej.
+loss_budget - po powrocie gracza ognisko rusza dalej. Uroki (klatwy) to
+rozkaz "zaraza"; od 15.2.0 (G4) kazdy rozkaz jest osobnym wierszem, a urok,
+ktory przyjdzie w czasie trwajacej zarazy, czeka na jej koniec (do 6 h od
+wyslania).
 
 ### 6.4 Lis - maszyna stanow
 
 ```
    [BRAK LISA]
        |  co klatke: fox_roll_timer += krok (ZEGAR)
-       |  karencja 18.75 min ZEGARA i stado >= 5, inaczej czekaj
-       |  odstep = roll_minutes (1440.0 min), w grze i w tle
+       |  karencja (ponizej) i stado >= 5, inaczej czekaj
+       |  odstep = losowanie (ponizej), w grze i w tle
        |           * hand_return_factor (0.1), gdy ostatni lis przegoniony
        |             PALCEM i ferma nie ma ani psa, ani plotu
        |           * fox_next_multiplier (5.0 po zagryzieniu, potem 1)
@@ -393,6 +409,14 @@ loss_budget - po powrocie gracza ognisko rusza dalej.
    lup = cale stado, odstepy * massacre_pace_factor (0.25), wizyta
    wydluzona tak, zeby zdazyl. Przegonienie palcem ja przerywa.
 ```
+
+Czasy lisa (data/czas.json): karencja "24 h" natury (czas.json
+lis.karencja_na_starcie, tempo lis) = 18.7 min zegara; losowanie "24 h
+zegara" (czas.json lis.losowanie_co - zegar, bez tempa); przerwa po ataku
+"24 h zegara" (czas.json lis.przerwa_po_ataku - zegar, bez tempa); powrot z
+krzakow "96 min" natury (czas.json lis.powrot_z_krzakow_min, tempo lis) =
+75.0 s zegara .. "288 min" natury (czas.json lis.powrot_z_krzakow_max, tempo
+lis) = 3.7 min zegara.
 
 Przy grze w tle ta sama wizyta jest rozgrywana natychmiast na osi czasu
 (_fox_visit_offline): kolejne zabojstwa i rzuty psa sa ukladane w kolejnosci
@@ -428,10 +452,18 @@ Nazwy psow: rozbudowy.json -> pies (rozdzial 7).
 
 ### 6.6 Inkubator i odchow
 
-Game.incubate(rasa) zabiera eggs_per_chick (1) jaja i zajmuje jedno miejsce
-na incubate_seconds rasy (s GRY). Wykluty pisklak rosnie przez grow_seconds
-i staje sie kura albo kogutem. Pisklę, dla ktorego brak miejsca w kurniku,
-czeka. Bez paszy oba liczniki stoja.
+15.0.0: 1 jajo = 1 pisklę (incubator.eggs_per_chick = 1), miejsca inkubatora
+= jaja. Do inkubatora ida jaja ZAPLODNIONE od pary rozplodowej
+(FarmState.breed_pairs). Wylęg trwa czas.json rasy.<rasa>.wysiadywanie
+(tempo inkubacja), odchow rasy.<rasa>.dojrzewanie (tempo dorastanie) -
+wartosci na zegarze w tabeli ras, rozdzial 7. Pisklę dziedziczy cechy po
+parze (BirdTraits). Pisklę, dla ktorego brak miejsca w kurniku, czeka. Bez
+paszy oba liczniki stoja.
+
+Starzenie (15.0.0): dorosly ptak zyje losowo "21 d zegara" (czas.json
+ptaki.zycie_min - zegar, bez tempa) .. "30 d zegara" (czas.json
+ptaki.zycie_max - zegar, bez tempa); admin moze zmienic najdluzsze zycie
+nowych ptakow (15.0.5, ZY1).
 
 ### 6.7 Wygrana
 
@@ -2352,4 +2384,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 15.1.0.
+Koniec dokumentu - wygenerowano z wersji 15.2.0.

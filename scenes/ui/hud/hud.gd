@@ -40,6 +40,10 @@ func _ready() -> void:
 	var contest := ContestPanel.new()
 	_root.add_child(contest)
 	_root.move_child(contest, _root.get_node("AchievementsPanel").get_index())
+	# 15.2.0 (BN1): banner admina - pod okienkami, nad wybiegiem.
+	var admin_banner := AdminBanner.new()
+	_root.add_child(admin_banner)
+	_root.move_child(admin_banner, _root.get_node("AchievementsPanel").get_index())
 	# 15.0.0 (KW1): panel Stado (z kurnika).
 	_root.add_child(FlockPanel.new())
 	# 13.8.0 (B3): samouczek nad wszystkim.
@@ -334,6 +338,48 @@ func _ask_message(code: String = "", name: String = "") -> void:
 			_confirm(tr("ADMIN_MESSAGE_ALL_CONFIRM") % text, func() -> void: Game.admin_message_all(text))
 		else:
 			Game.admin_message(code, text)
+	var go := Button.new()
+	go.name = "Send"
+	go.theme_type_variation = &"BuyButton"
+	go.text = tr("SEND_GO")
+	go.custom_minimum_size = Vector2(0, 100)
+	go.pressed.connect(send)
+	box.add_child(go)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
+
+
+## 15.2.0 (BN1): admin wpisuje tekst bannera (max 80 znakow), potem Tak / Anuluj.
+func _ask_banner() -> void:
+	var parts := _dialog(tr("ADMIN_BANNER_ASK") % Czas.BANNER_MAX)
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	var edit := LineEdit.new()
+	edit.name = "BannerEdit"
+	edit.max_length = Czas.BANNER_MAX
+	edit.placeholder_text = tr("ADMIN_BANNER_PLACEHOLDER")
+	edit.text = Czas.banner_text
+	edit.custom_minimum_size = Vector2(0, 90)
+	box.add_child(edit)
+	TextPrompt.attach(edit, tr("ADMIN_BANNER_PLACEHOLDER"))
+	var count := Label.new()
+	count.name = "BannerCount"
+	count.theme_type_variation = &"NoteLabel"
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var update := func(t: String) -> void: count.text = "%d / %d" % [t.length(), Czas.BANNER_MAX]
+	update.call(edit.text)
+	edit.text_changed.connect(update)
+	box.add_child(count)
+	var send := func() -> void:
+		var text := edit.text.strip_edges().left(Czas.BANNER_MAX)
+		if text.is_empty():
+			Events.notice.emit(tr("HINT_MESSAGE_EMPTY"))
+			return
+		panel.queue_free()
+		_confirm(tr("ADMIN_BANNER_CONFIRM") % text, func() -> void: Game.admin_set_banner(text))
 	var go := Button.new()
 	go.name = "Send"
 	go.theme_type_variation = &"BuyButton"

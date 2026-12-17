@@ -41,6 +41,31 @@ BREEDS = dane.load_breeds()
 BACKEND = json.loads((ROOT / "data" / "backend.json").read_text(encoding="utf-8"))
 SCALE = float(BAL["offline"]["scale"])
 W = 78
+# 15.2.0 (DOK): czasy wprost z data/czas.json (czas NATURY albo "X zegara").
+CZ = dane.czas_cfg()
+
+
+def zegar(sec: float) -> str:
+    """Sekundy zegara -> krotko po polsku: 45 s, 12 min, 3 h 20 min, 2 d 4 h."""
+    sec = float(sec)
+    if sec < 90:
+        return "%s s" % fmt(round(sec, 1))
+    if sec < 5400:
+        return "%s min" % fmt(round(sec / 60.0, 1))
+    if sec < 172800:
+        h, m = divmod(int(round(sec / 60.0)), 60)
+        return "%d h" % h if m == 0 else "%d h %d min" % (h, m)
+    d, h = divmod(int(round(sec / 3600.0)), 24)
+    return "%d d" % d if h == 0 else "%d d %d h" % (d, h)
+
+
+def czw(section: str, key: str, group: str) -> str:
+    """'"24 h" (czas.json lis.karencja_na_starcie, tempo lis) = 19 min zegara'."""
+    raw = CZ[section][key]
+    src = "czas.json %s.%s" % (section, key)
+    if "zegar" in str(raw):
+        return "\"%s\" (%s - zegar, bez tempa)" % (raw, src)
+    return "\"%s\" natury (%s, tempo %s) = %s zegara" % (raw, src, group, zegar(dane.real(group, raw)))
 
 # ===========================================================================
 # OPISY KLUCZY KONFIGURACJI
@@ -800,8 +825,10 @@ def build():
          "i trzyma kopie w user://ustawienia_gry.json. Dzieki historii nieobecnosc rozlicza sie "
          "odcinkami - kazdy tempem, ktore wtedy obowiazywalo. Brak wiersza = tempo z czas.json. "
          "Uwaga: wiersz da sie zmienic samym kluczem publicznym (do uszczelnienia z logowaniem).")
-    para("Tabele w rozdziale 7 podaja dawne klucze czasu przeliczone na ZEGAR przy tempie z pliku "
-         "(tools/dane.py legacy_time_keys) - zrodlem prawdy jest data/czas.json.")
+    para("15.2.0 (DOK): rozdzial 6 podaje czasy WPROST z data/czas.json - wartosc z pliku, grupe "
+         "tempa i wynik na zegarze przy tempie z pliku. Tabele kluczy w rozdziale 7 nadal "
+         "pokazuja dawne klucze w sekundach zegara (tools/dane.py legacy_time_keys - tylko dla "
+         "zgodnosci tabel i podrecznika gracza); zrodlem prawdy jest data/czas.json.")
     head("Petla czasu w Game._process")
     block("""
   co klatke:  elapsed = teraz - _last_tick         (ZEGAR, Time.get_unix_time)
@@ -874,16 +901,18 @@ def build():
     fox, dis, hun = BAL["fox"], BAL["disease"], BAL["hunger"]
 
     head("6.1 Znoszenie jaj")
-    para("Kazda kura ma licznik since_last_egg (s GRY). Po przekroczeniu egg_seconds swojej rasy "
-         "znosi jajo. NIE znosza: koguty, chore kury, kury rasy bez koguta na fermie, cale stado "
-         "przy braku paszy. Jajo w grze aktywnej laduje na trawie (do run.max_eggs_on_ground), "
-         "reszta i wszystko przy grze w tle - w magazynie. Magazyn ma limit "
-         "(FarmState.egg_capacity): jajo, ktore sie nie miesci, przepada. FarmState.add_egg zwraca, "
-         "ile faktycznie weszlo.")
-    para("Gnicie: FarmState.egg_ages trzyma wiek jaj kazdej rasy (ZEGAR). Jajo starsze niz "
-         "economy.egg_spoil_hours (%s h) znika. Sklep sprzedaje partiami po economy.egg_sale_lot "
-         "(%s) - FarmState.oldest_eggs wybiera NAJSTARSZE jaja ze wszystkich ras, bo te zgnija "
-         "najpierw." % (fmt(BAL["economy"]["egg_spoil_hours"]), BAL["economy"]["egg_sale_lot"]))
+    para("Kazda kura ma licznik since_last_egg. Odstep miedzy jajami = rok natury / "
+         "czas.json rasy.<rasa>.jaj_rocznie, dzielony przez tempo jaja (tabela ras, rozdzial 7). "
+         "NIE znosza: koguty, chore kury, kury rasy bez koguta, cale stado bez paszy. Jajo w grze "
+         "aktywnej laduje na trawie (do run.max_eggs_on_ground), reszta i wszystko w tle - "
+         "w magazynie.")
+    para("15.0.5 (JZ4): magazyn ma JEDEN limit na wszystkie jaja - zwykle i zaplodnione razem "
+         "(FarmState.egg_capacity; miejsce = pojemnosc - jaja - zaplodnione). Jajo, ktore sie nie "
+         "miesci, przepada. Zaplodnione jaja (para rozplodowa, 15.0.0) nie ida do sprzedazy.")
+    para("Gnicie: jajo w magazynie gnije po %s; lepszy magazyn spowalnia to do "
+         "buildings.storage.spoil_slowdown_max razy. Sklep sprzedaje partiami po "
+         "economy.egg_sale_lot (%s) - najpierw NAJSTARSZE jaja (FarmState.oldest_eggs)."
+         % (czw("psucie", "jaja_psuja_sie_po", "psucie"), BAL["economy"]["egg_sale_lot"]))
     head("6.1a Pasza: dwa przyciski, znizka za wielkosc opakowania")
     para("W sklepie sa przyciski z data/rozbudowy.json -> pasza_do_kupienia (zwykle przyciski, bez "
          "suwaka). Cena = kg * pasza_zl_kg * (1 - znizka_proc/100). Magazyn ceny NIE zmienia "
@@ -896,54 +925,51 @@ def build():
            for o in ROZ["pasza_do_kupienia"]], "lrrrr")
 
     head("6.2 Pasza i glod")
-    block("""
-  zuzycie na sekunde GRY = (dorosle + pisklęta * chick_feed_multiplier)
-                           * feed_per_hen_minute / 60
-  brak paszy:
-    przez grace_minutes (%s min GRY = %s min zegara) nic sie nie dzieje
-    potem co  death_interval_seconds / max(1, stado / reference_hens)
-             = %s s GRY / max(1, stado / %s)   pada jedna losowa kura""" % (
-        fmt(hun["grace_minutes"]), fmt(round(hun["grace_minutes"] / SCALE, 2)),
-        fmt(hun["death_interval_seconds"]), fmt(hun["reference_hens"])))
+    pz = CZ["pasza"]
+    para("Zuzycie: dorosly ptak zjada czas.json pasza.kura_dziennie_kg (%s kg) na dobe natury "
+         "x pasza.mnoznik_zuzycia (%s); pisklę pasza.piskle_czesc_porcji (%s) tego. Doba natury "
+         "trwa na zegarze 24 h / tempo pasza." % (fmt(pz["kura_dziennie_kg"]), fmt(pz["mnoznik_zuzycia"]),
+                                                 fmt(pz["piskle_czesc_porcji"])))
+    para("Brak paszy: przez %s nic sie nie dzieje. Potem co %s / max(1, stado / "
+         "hunger.reference_hens = %s) pada jedna kura." % (
+        czw("pasza", "glod_karencja", "pasza"), czw("pasza", "glod_padniecie_co", "pasza"),
+        fmt(hun["reference_hens"])))
     para("Bez paszy stoi tez inkubator i odchow - inaczej stado odnawialoby sie szybciej, niz "
-         "gloduje.")
+         "gloduje. Zwloki z glodu znikaja same po %s; od lisa i zarazy leza, az ktos je pochowa, "
+         "a po %s roznosza zaraze." % (czw("psucie", "zwloki_leza_na_zegarku", "zwloki"),
+                                      czw("zwloki", "zaraza_po", "zwloki")))
 
     head("6.3 Choroba (od 12.20: ogniska)")
-    pts = ", ".join("%s->%s/h" % (p[0], fmt(p[1])) for p in dis["rate_per_hour"])
-    block("""
-  karencja:   pierwsze %s min ZEGARA fermy - nic
-  kostka:     co %s s ZEGARA (gra aktywna i w tle tak samo)
-              szansa = rate_per_hour(stado) * %s / 3600
-              rate_per_hour: %s
-              (miedzy punktami liniowo, poza nimi plasko)
-  wybuch:     losuje JEDNA rase (kazda z rowna szansa) i zaraza
-              WSZYSTKIE jej zdrowe, niezaszczepione ptaki; inne rasy
-              odporne. Szansa wyzdrowienia %s..%s co %s (raz na ognisko)
-              pierwszy ptak od razu, kolejne co %s s ZEGARA
-  przebieg:   chory nie znosi; po %s min ZEGARA pada albo zdrowieje
-              (wtedy odporny do konca zycia, flaga vaccinated)
-  leczenie:   BRAK. Chora mozna tylko sprzedac do McDonalda za %s zl
-  koniec:     nikt nie choruje i nie ma kogo zarazic -> spokoj
-              %s..%s h ZEGARA (kostka nie rzuca)
-  szczepienie: vaccine_price + vaccine_price_per_hen * zdrowe bez
-              szczepienia = %s + %s * n zl; chroni zdrowe do konca
-              zycia, chorych NIE leczy""" % (
-        fmt(dis["grace_minutes"]), fmt(dis["roll_seconds"]), fmt(dis["roll_seconds"]), pts,
-        fmt(dis["survive_share_min"]), fmt(dis["survive_share_max"]), fmt(dis["survive_share_step"]),
-        fmt(dis["spread_seconds"]), fmt(dis["death_minutes"]), fmt(dis["mcdonalds_price"]),
-        fmt(dis["calm_hours_min"]), fmt(dis["calm_hours_max"]), fmt(dis["vaccine_price"]),
-        fmt(dis["vaccine_price_per_hen"])))
+    ch = CZ["choroba"]
+    pts = ", ".join("%s ptakow -> %s%%" % (p[0], fmt(p[1] * 100)) for p in ch["szansa_na_dobe"])
+    para("Karencja: %s - nikt nie choruje." % czw("choroba", "karencja_na_starcie", "choroba"))
+    para("Kostka: co %s. Szansa na DOBE natury wg wielkosci stada: %s (miedzy punktami "
+         "liniowo)." % (czw("choroba", "losowanie_co", "choroba"), pts))
+    para("Wybuch: losuje JEDNA rase i zaraza jej zdrowe, niezaszczepione dorosle ptaki; pierwszy "
+         "od razu, kolejne co losowo %s .. %s." % (czw("choroba", "zarazanie_min", "choroba"),
+                                                   czw("choroba", "zarazanie_max", "choroba")))
+    para("Przebieg: chory nie znosi; po %s pada albo zdrowieje (odporny do konca zycia). Szansa "
+         "wyzdrowienia %s..%s co %s (raz na ognisko). Leku BRAK - chora mozna tylko sprzedac do "
+         "McDonalda za %s zl." % (czw("choroba", "smierc_chorej_po", "choroba"),
+                                  fmt(dis["survive_share_min"]), fmt(dis["survive_share_max"]),
+                                  fmt(dis["survive_share_step"]), fmt(dis["mcdonalds_price"])))
+    para("Koniec ogniska: spokoj %s .. %s. Szczepienie: %s + %s zl za kazdego niezaszczepionego "
+         "doroslego; chroni zdrowe do konca zycia, chorych NIE leczy." % (
+        czw("choroba", "spokoj_po_ognisku_min", "choroba"), czw("choroba", "spokoj_po_ognisku_max", "choroba"),
+        fmt(dis["vaccine_price"]), fmt(dis["vaccine_price_per_hen"])))
     para("Stan ogniska (outbreak_on, outbreak_left, outbreak_timer, outbreak_dead, outbreak_breed, "
-         "outbreak_survive, outbreak_saved) i spokoj "
-         "(disease_calm) ida do zapisu. Przy grze w tle zaraza staje, gdy straty plus chore "
-         "dobija do loss_budget - po powrocie gracza ognisko rusza dalej.")
+         "outbreak_survive, outbreak_saved) i spokoj (disease_calm) ida do zapisu. Przy grze w tle "
+         "zaraza staje, gdy straty plus chore dobija do loss_budget - po powrocie gracza ognisko "
+         "rusza dalej. Uroki (klatwy) to rozkaz \"zaraza\"; od 15.2.0 (G4) kazdy rozkaz jest osobnym "
+         "wierszem, a urok, ktory przyjdzie w czasie trwajacej zarazy, czeka na jej koniec "
+         "(do 6 h od wyslania).")
 
     head("6.4 Lis - maszyna stanow")
     block("""
    [BRAK LISA]
        |  co klatke: fox_roll_timer += krok (ZEGAR)
-       |  karencja %s min ZEGARA i stado >= %s, inaczej czekaj
-       |  odstep = roll_minutes (%s min), w grze i w tle
+       |  karencja (ponizej) i stado >= %s, inaczej czekaj
+       |  odstep = losowanie (ponizej), w grze i w tle
        |           * hand_return_factor (%s), gdy ostatni lis przegoniony
        |             PALCEM i ferma nie ma ani psa, ani plotu
        |           * fox_next_multiplier (%s po zagryzieniu, potem 1)
@@ -971,12 +997,17 @@ def build():
    RZEZ: przy wejsciu na ferme BEZ psa z szansa massacre_chance (%s)
    lup = cale stado, odstepy * massacre_pace_factor (%s), wizyta
    wydluzona tak, zeby zdazyl. Przegonienie palcem ja przerywa.""" % (
-        fmt(fox["grace_minutes"]), fmt(fox["min_hens"]), fmt(fox["roll_minutes"]),
+        fmt(fox["min_hens"]),
         fmt(fox["hand_return_factor"]),
         fmt(fox["killed_return_multiplier"]), fmt(fox["kill_share_mean"]), fmt(fox["kill_share_min"]),
         fmt(fox["kill_share_max"]), fmt(fox["kill_all_seconds"]), fox["scare_taps"],
         fmt(fox["kill_interval_min"]), fmt(fox["kill_interval_max"]), fmt(fox["carcass_share"]),
         fmt(fox["visit_max_minutes"]), fmt(fox["massacre_chance"]), fmt(fox["massacre_pace_factor"])))
+    para("Czasy lisa (data/czas.json): karencja %s; losowanie %s; przerwa po ataku %s; powrot "
+         "z krzakow %s .. %s." % (
+        czw("lis", "karencja_na_starcie", "lis"), czw("lis", "losowanie_co", "lis"),
+        czw("lis", "przerwa_po_ataku", "lis"),
+        czw("lis", "powrot_z_krzakow_min", "lis"), czw("lis", "powrot_z_krzakow_max", "lis")))
     para("Przy grze w tle ta sama wizyta jest rozgrywana natychmiast na osi czasu "
          "(_fox_visit_offline): kolejne zabojstwa i rzuty psa sa ukladane w kolejnosci ich czasow, "
          "wygrywa wczesniejsze zdarzenie. Nie ma tylko klikania.")
@@ -996,10 +1027,15 @@ def build():
     para("Nazwy psow: rozbudowy.json -> pies (rozdzial 7).")
 
     head("6.6 Inkubator i odchow")
-    para("Game.incubate(rasa) zabiera eggs_per_chick (%s) jaja i zajmuje jedno miejsce na "
-         "incubate_seconds rasy (s GRY). Wykluty pisklak rosnie przez grow_seconds i staje sie "
-         "kura albo kogutem. Pisklę, dla ktorego brak miejsca w kurniku, czeka. Bez paszy oba "
-         "liczniki stoja." % BAL["incubator"]["eggs_per_chick"])
+    para("15.0.0: 1 jajo = 1 pisklę (incubator.eggs_per_chick = %s), miejsca inkubatora = jaja. "
+         "Do inkubatora ida jaja ZAPLODNIONE od pary rozplodowej (FarmState.breed_pairs). Wylęg "
+         "trwa czas.json rasy.<rasa>.wysiadywanie (tempo inkubacja), odchow "
+         "rasy.<rasa>.dojrzewanie (tempo dorastanie) - wartosci na zegarze w tabeli ras, "
+         "rozdzial 7. Pisklę dziedziczy cechy po parze (BirdTraits). Pisklę, dla ktorego brak "
+         "miejsca w kurniku, czeka. Bez paszy oba liczniki stoja." % BAL["incubator"]["eggs_per_chick"])
+    para("Starzenie (15.0.0): dorosly ptak zyje losowo %s .. %s; admin moze zmienic "
+         "najdluzsze zycie nowych ptakow (15.0.5, ZY1)." % (czw("ptaki", "zycie_min", "starzenie"),
+                                                         czw("ptaki", "zycie_max", "starzenie")))
 
     head("6.7 Wygrana")
     para("Simulation.check_win: pieniadze >= win.money (%s zl), a przy win.collection = true "
