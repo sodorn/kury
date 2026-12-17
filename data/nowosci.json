@@ -1,17 +1,12 @@
 {
 	"_opis": "Okienko CO NOWEGO: pokazuje sie raz kazdemu graczowi po wejsciu do gry, gdy FarmState.news_seen != version. Zamyka sie TYLKO przyciskiem X. Po zamknieciu caly tekst trafia do dziennika gry. Ten sam tekst jest w podreczniku gracza (tools/gen_podrecznik.py). Nowa ferma nie dostaje okienka (ma samouczek).",
-	"version": "15.0.1",
-	"title": "Wielka zmiana w hodowli - przeczytaj!",
+	"version": "15.2.0",
+	"title": "Co nowego w grze",
 	"body": [
-		"KAŻDY PTAK JEST INNY. Każda kura i każdy kogut ma teraz swój numer i trzy cechy: SIŁĘ, URODĘ i ODPORNOŚĆ, od 1 do 10. Kupione ptaki mają cechy od 1 do 3. Twoje obecne ptaki dostały losowe cechy od 1 do 3.",
-		"STADO. W panelu KURNIKA jest nowy przycisk STADO. Widzisz w nim każdego ptaka: cechy, ile mu zostało życia i czy jest chory. Możesz sortować po urodzie, sile, odporności i wieku, a strzałkami < > zmieniasz rasę.",
-		"PARA ROZPŁODOWA - NAJWAŻNIEJSZE. Pisklęta są teraz TYLKO z pary, którą wybierasz sam: JEDEN kogut i JEDNA kura tej samej rasy. Jedna para na rasę. Wybierasz ją w STADZIE przyciskiem PARA na karcie koguta i na karcie kury. Bez pary NIE BĘDZIE piskląt tej rasy. Twoja ferma nie ma jeszcze par - wybierz je od razu!",
-		"JAJA ZAPŁODNIONE. Tylko kura z pary znosi jaja zapłodnione - na wybiegu mają w środku ZNAK PLEMNIKA. Zbierasz je palcem jak zwykłe. Tylko je da się włożyć do inkubatora i nie da się ich sprzedać. Z jednego takiego jaja wykluwa się jedno pisklę, więc inkubator mieści 3 razy więcej piskląt niż dawniej.",
-		"POZOSTAŁE KURY. Wszystkie inne kury znoszą jaja na sprzedaż - także wtedy, gdy na fermie nie ma koguta ich rasy.",
-		"DZIEDZICZENIE. Pisklę dostaje cechy po rodzicach: mniej więcej ich średnią, czasem o 1 lepiej, czasem o 1 gorzej. Im lepsza para, tym lepsze pisklęta. Wymieniaj parę na coraz lepsze ptaki - tak wyhodujesz najpiękniejsze i najsilniejsze kury. Najwyższe poziomy (8-10) rosną najtrudniej.",
-		"ODPORNOŚĆ. Kura z wysoką odpornością często nie łapie zarazy - i potem już jej nie złapie.",
-		"STAROŚĆ. Dorosła kura i kogut żyją od 21 do 30 dni. Potem padają ze starości i zostawiają zwłoki na wybiegu. Stado trzeba odnawiać pisklętami. Gdy ktoś z pary odejdzie, wybierz nową parę.",
-		"ULUBIONE I SPRZEDAŻ. Serduszkiem na karcie oznaczasz ulubione ptaki. Sprzedaż w sklepie bierze teraz zawsze NAJSŁABSZEGO ptaka i pomija ulubione oraz parę. Konkretnego ptaka sprzedasz na jego karcie w STADZIE.",
+		"NOWY SAMOCHÓD PARUVEX. Po padłe kury przyjeżdża teraz brudnożółty Żuk z napisem PARUVEX SP. Z O.O. i wielką parówką na boku.",
+		"UROKI JUŻ NIE PRZEPADAJĄ. Gdy dwie osoby rzucą urok na tę samą fermę, dochodzą oba. Jeśli na fermie trwa zaraza, kolejny urok czeka, aż się skończy (najdłużej 6 godzin od wysłania).",
+		"SPOKOJNIEJSZE KOLORY. Obrazki kur, smoka, jednorożców i choinki mają teraz brązowe kontury i łagodniejsze kolory, tak jak reszta gry.",
+		"KOMUNIKATY U GÓRY EKRANU. Admin może wywiesić krótki komunikat na niebieskim pasku u góry ekranu, np. o pracach technicznych. Pasek znika, gdy admin go zdejmie.",
 		"Wszystko to znajdziesz też w DZIENNIKU GRY i w PODRĘCZNIKU GRACZA (Opcje)."
 	]
 }

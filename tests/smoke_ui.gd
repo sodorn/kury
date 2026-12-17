@@ -2699,7 +2699,7 @@ func _test_news() -> void:
 		NewsPanel.auto_start = false
 		return
 	var body := np.find_child("Body", true, false) as Label
-	_check(body != null and body.text.contains("PARA ROZPŁODOWA"), "CO NOWEGO: tekst o parze rozplodowej")
+	_check(body != null and body.text.contains("PARUVEX"), "CO NOWEGO: tekst o Zuku (15.2.0)")
 	_shot("co_nowego.png")
 	# Dotkniecie obok okienka niczego nie zamyka.
 	_tap(Vector2(20, 20))
@@ -2709,7 +2709,7 @@ func _test_news() -> void:
 	await _frames(5)
 	_check(not np.is_showing() and Game.state.news_seen == NewsPanel.news_version(), "CO NOWEGO: X zamyka i zapamietuje")
 	var last: Array = Game.state.journal[Game.state.journal.size() - 1]
-	_check(Game.state.journal.size() > journal_before and String(last[1]).contains("PARA ROZPŁODOWA"),
+	_check(Game.state.journal.size() > journal_before and String(last[1]).contains("PARUVEX"),
 			"CO NOWEGO: caly tekst w dzienniku")
 	await _seconds(1.5)
 	_check(not np.is_showing(), "CO NOWEGO: drugi raz sie nie pokazuje")
