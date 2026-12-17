@@ -10,7 +10,7 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   opisujemy i dopisujemy do ZADANIA.md. Żadnych zmian w kodzie, commitów
   ani wdrożeń bez wyraźnego polecenia „zrób deployment”. Na pytanie
   odpowiadamy, nie zmieniamy nic sami.
-- Wersja **15.2.1** (17.12.2026, gałąź v15.2.1-konkurs): KW2 wyniki konkursu
+- Wersja **15.2.1** (17.12.2026, wdrożona): KW2 wyniki konkursu
   liczone w grze (ContestRules.rank, Game._settle_due_contests), w bazie
   (docs/sql/15.2.1_kopie_i_konkursy.sql, pg_cron co 5 min - wkleja
   właściciel) i w skrypcie - ten sam ranking; zmiany listy konkursów na
