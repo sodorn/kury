@@ -962,6 +962,5 @@ func _on_paruvex_arrived() -> void:
 
 class ParuvexVan extends Node2D:
 	func _draw() -> void:
-		ParuvexButton.draw_van(self, Vector2.ZERO, 3.2)
-		draw_string(ThemeDB.fallback_font, Vector2(-130, -110), "PARUVEX SP. Z O.O.",
-				HORIZONTAL_ALIGNMENT_CENTER, 260, 26, Color("#8A3B2A"))
+		# 15.2.0 (JB1): Zuk z napisem na boku (napis juz NA aucie).
+		ParuvexButton.draw_van(self, Vector2(0, -20), 330.0)
