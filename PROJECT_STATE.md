@@ -17,7 +17,7 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   (tools/gen_zuk.py → assets/sprites/world/paruvex_zuk.png), BK1 SQL kopii
   co 15 min (PODRECZNIK_ADMINA rozdz. 6 - wkleja właściciel), DOK rozdział 6
   na czas.json. GR2 (pastel grafik): tools/pastel_raster.py + arkusze
-  docs/zrzuty/gr2_*.jpg - czeka na akceptację, NIC nie podmienione.
+  docs/zrzuty/gr2_*.jpg - zaakceptowane, podmienione (tools/gr2_apply.py).
 - Wersja **15.1.0** (17.12.2026): wstępny konkurs piękności (KW1). Wiersz
   „konkursy” w tabeli saves (Cloud.fetch/save_contests, lista konkursów),
   ContestRules (wpisowe, nagrody), Game.process_contests (ogłoszenie,
