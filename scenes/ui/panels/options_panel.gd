@@ -262,6 +262,22 @@ func _build_admin_sheet() -> void:
 	_admin_grid("GlobalMessages", &"SellButton", [
 		["AllMessage", "ADMIN_ALL_MESSAGE", func() -> void: _hud_dialog("_ask_message", [])],
 	])
+	# 15.2.0 (BN1): Banner: WYL / WL - WL pyta o tekst, WYL tylko Tak / Anuluj.
+	var banner_btn := Button.new()
+	banner_btn.name = "Admin_Banner"
+	banner_btn.theme_type_variation = &"SellButton"
+	banner_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var banner_update := func() -> void:
+		banner_btn.text = tr("ADMIN_BANNER_BTN") % tr("ADMIN_BANNER_ON" if not Czas.banner_text.is_empty() else "ADMIN_BANNER_OFF")
+	banner_update.call()
+	Events.resources_changed.connect(banner_update)
+	banner_btn.pressed.connect(func() -> void:
+		if Czas.banner_text.is_empty():
+			_hud_dialog("_ask_banner", [])
+		else:
+			_hud_dialog("_confirm", [tr("ADMIN_BANNER_OFF_ASK") % Czas.banner_text,
+					func() -> void: Game.admin_set_banner("")]))
+	_admin_box.add_child(banner_btn)
 	_admin_cat("ADMIN_CAT_DAYNIGHT")
 	_admin_grid("GlobalDayNight", &"SellButton", [
 		["AllDay", "ADMIN_ALL_DAY", func() -> void: _ask_global_action("ADMIN_ALL_DAY", func() -> void: Game.admin_global_day_night(0))],

@@ -12,7 +12,7 @@ Podręcznik gracza: `PODRECZNIK_GRACZA.txt`. Szczegóły techniczne:
 3. Ściągawka — wersje, git, baza danych
 4. Wersje i cofanie się do nich
 5. Serwer na zapisy gry (Supabase)
-6. Snapshoty ferm co godzinę (pg_cron)
+6. Snapshoty ferm co 15 minut (pg_cron; od 15.2.0)
 
 ## 1. Ferma admina (kod 000000) i GitHub Actions — w skrócie
 
@@ -35,7 +35,8 @@ Od 14.7.0 (AD1) jedno nazewnictwo: LOKALNIE „… tutaj”, INNA FERMA
   PIN-u na fermie….
 - **GLOBALNIE** (złote) — wszystkie fermy, bez wyjątków. Najpierw akcje: Lis
   wszędzie, Zaraza wszędzie (każda ferma raz; ferma, która wejdzie po ponad
-  6 h, już jej nie dostanie), Święta wszędzie, Koniec eventów wszędzie, Wiadomość wszędzie
+  6 h, już jej nie dostanie), Święta wszędzie, Koniec eventów wszędzie, Wiadomość wszędzie,
+  Banner: WYŁ/WŁ (15.2.0)
   (każda ferma pokazuje ją raz, do 7 dni), Dzień wszędzie, Noc wszędzie,
   Dzień i noc: auto wszędzie. Potem gra i serwis: tempo gry, godziny dnia
   i nocy, Wyślij na wszystkie fermy, Przerwa techniczna: WYŁ. / TRWA, Gra:
@@ -187,6 +188,18 @@ Automaty w zakładce **Actions** repozytorium (Run workflow):
 | Kopia zapasowa farm | codzienna kopia tabeli do katalogu kopie/ |
 | Sprawdz zapis warunkowy | próba zapisu warunkowego na prawdziwej bazie |
 | Utrzymaj baze Supabase przy zyciu | codzienne zapytanie, żeby darmowy projekt nie zasnął |
+
+## 1b. Banner u wszystkich graczy (od 15.2.0)
+
+Panel admina → GLOBALNIE → Wiadomości → **Banner: WYŁ**.
+
+- Dotknij, gdy WYŁ: okno z polem tekstu (max 80 znaków, licznik), **Wyślij**,
+  potem **Tak / Anuluj**. Banner widzą wszyscy gracze u góry ekranu:
+  jasnoniebieski pasek, granatowe litery, nie da się go zamknąć.
+- Dotknij, gdy WŁ: pytanie o wyłączenie (**Tak / Anuluj**) — znika wszędzie.
+- Dochodzi jak inne ustawienia globalne (co ok. 15 s gry u gracza).
+- Przykład: „Dziś o 20:00 prace techniczne”.
+- Technicznie: klucz `banner` w wierszu `ustawienia_gry`.
 
 ## 1a. Zatrzymanie gry, blokada logowania, wyłączenie (od 14.1.1)
 
@@ -1078,3 +1091,81 @@ select cron.unschedule('snapshot-ferm-co-godzine');
 ```
 
 Źródła: supabase.com/docs/guides/cron, supabase.com/docs/guides/database/extensions/pgcron
+
+### 15.2.0 (BK1): kopie co 15 minut, tylko to, co się zmieniło
+
+Dlaczego: kopia co godzinę kopiowała CAŁĄ tabelę (dziś ok. 1 MB), czyli
+7 dni ≈ 170 MB. Co 15 minut w ten sam sposób byłoby ≈ 690 MB — więcej niż
+darmowe 500 MB. Nowa funkcja kopiuje tylko fermy, które się zmieniły od
+ostatniej kopii (fermy, na których nikt nie gra, nie zajmują miejsca).
+Każda ferma ma więc kopię „co 15 minut, gdy się zmienia”, przez 7 dni.
+Najnowsza kopia fermy zostaje zawsze, nawet starsza niż 7 dni.
+Przywracanie (rozdział 2 i SQL wyżej) działa bez zmian: bierze najnowszą
+kopię fermy sprzed wskazanej godziny.
+
+Wklej w **SQL Editor** → **New query** po kolei (każdy krok osobno, **Run**).
+
+Krok A — szybkie wyszukiwanie kopii po czasie zapisu:
+
+```sql
+create index if not exists saves_snapshots_farm_saved
+  on public.saves_snapshots (player_id, updated_at);
+```
+
+Krok B — nowa funkcja kopii (zastępuje starą, ta sama nazwa):
+
+```sql
+create or replace function public.snapshot_ferm()
+returns integer
+language plpgsql
+as $$
+declare
+  ile integer;
+begin
+  -- Tylko wiersze, ktorych dokladnie tej wersji (updated_at) jeszcze nie ma.
+  insert into public.saves_snapshots (player_id, payload, updated_at)
+    select s.player_id, s.payload, s.updated_at
+      from public.saves s
+     where not exists (select 1 from public.saves_snapshots sn
+                        where sn.player_id = s.player_id
+                          and sn.updated_at = s.updated_at);
+  get diagnostics ile = row_count;
+  -- Starsze niz 7 dni kasujemy, ale NAJNOWSZA kopia fermy zostaje zawsze.
+  delete from public.saves_snapshots sn
+   where sn.taken_at < now() - interval '7 days'
+     and exists (select 1 from public.saves_snapshots n
+                  where n.player_id = sn.player_id
+                    and n.taken_at > sn.taken_at);
+  return ile;
+end;
+$$;
+```
+
+Krok C — próba (zwraca liczbę skopiowanych ferm; zaraz po starej kopii może
+być 0 albo kilka — to dobrze):
+
+```sql
+select public.snapshot_ferm();
+```
+
+Krok D — zegar: co 15 minut zamiast co godzinę:
+
+```sql
+select cron.unschedule(jobid) from cron.job
+ where jobname = 'snapshot-ferm-co-godzine';
+select cron.schedule('snapshot-ferm-co-15-min', '*/15 * * * *',
+                     $$select public.snapshot_ferm()$$);
+```
+
+Sprawdzenie po pół godzinie: `select jobname, schedule, active from cron.job;`
+→ `snapshot-ferm-co-15-min`, `*/15 * * * *`, `true`; oraz zapytanie z kroku 6
+wyżej (`status = succeeded`).
+
+Cofnięcie (powrót do kopii co godzinę): wklej jeszcze raz SQL z kroku 3
+i kroku 5 wyżej (stara funkcja i harmonogram), a potem:
+
+```sql
+select cron.unschedule(jobid) from cron.job
+ where jobname = 'snapshot-ferm-co-15-min';
+```
+

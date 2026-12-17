@@ -82,40 +82,20 @@ func _on_pressed() -> void:
 			_refresh())
 
 
-## Biala furgonetka z wielka parowka na boku - rysowana kodem.
+## 15.2.0 (JB1, wlasciciel 17.12): Zuk Paruvex z obrazka (tools/gen_zuk.py)
+## zamiast furgonetki rysowanej kodem. Ten sam obrazek jedzie po fermie.
+const VAN_TEXTURE := preload("res://assets/sprites/world/paruvex_zuk.png")
+
+
 class VanIcon extends Control:
 	func _draw() -> void:
-		var k := minf(size.x, size.y) / 112.0
-		var o := size / 2.0 + Vector2(0, 4) * k
-		ParuvexButton.draw_van(self, o, k)
+		var tex := ParuvexButton.VAN_TEXTURE
+		var w := size.x * 0.86
+		var h := w * float(tex.get_height()) / float(tex.get_width())
+		draw_texture_rect(tex, Rect2((size - Vector2(w, h)) / 2.0, Vector2(w, h)), false)
 
 
-## Rysuje furgonetke (srodek `o`, skala `k`; 112 px = cala ikona). Uzywa
-## tez furgonetka na fermie.
-static func draw_van(canvas: CanvasItem, o: Vector2, k: float) -> void:
-	var line := Color("#2E1C0C")
-	var body := Color("#FFFFFF")
-	var glass := Color("#9CCBE8")
-	# Skrzynia i kabina.
-	var box := Rect2(o + Vector2(-44, -24) * k, Vector2(62, 36) * k)
-	var cab := PackedVector2Array([o + Vector2(18, -12) * k, o + Vector2(34, -12) * k,
-			o + Vector2(44, 0) * k, o + Vector2(44, 12) * k, o + Vector2(18, 12) * k])
-	canvas.draw_rect(box, body)
-	canvas.draw_colored_polygon(cab, body)
-	canvas.draw_rect(box, line, false, 3.0 * k)
-	var cab_line := cab.duplicate()
-	cab_line.append(cab[0])
-	canvas.draw_polyline(cab_line, line, 3.0 * k, true)
-	canvas.draw_colored_polygon(PackedVector2Array([o + Vector2(22, -9) * k, o + Vector2(32, -9) * k,
-			o + Vector2(40, 0) * k, o + Vector2(22, 0) * k]), glass)
-	# Wielka parowka na boku.
-	var sausage := Color("#C9694F")
-	canvas.draw_line(o + Vector2(-34, -6) * k, o + Vector2(8, -6) * k, line, 16.0 * k, true)
-	canvas.draw_line(o + Vector2(-34, -6) * k, o + Vector2(8, -6) * k, sausage, 11.0 * k, true)
-	canvas.draw_circle(o + Vector2(-34, -6) * k, 5.5 * k, sausage)
-	canvas.draw_circle(o + Vector2(8, -6) * k, 5.5 * k, sausage)
-	canvas.draw_line(o + Vector2(-26, -9) * k, o + Vector2(0, -9) * k, Color("#E79A82"), 2.5 * k, true)
-	# Kola.
-	for x: float in [-30.0, 30.0]:
-		canvas.draw_circle(o + Vector2(x, 13) * k, 8.0 * k, line)
-		canvas.draw_circle(o + Vector2(x, 13) * k, 3.5 * k, Color("#BBBBBB"))
+## Rysuje Zuka: srodek `o`, szerokosc `width` px.
+static func draw_van(canvas: CanvasItem, o: Vector2, width: float) -> void:
+	var h := width * float(VAN_TEXTURE.get_height()) / float(VAN_TEXTURE.get_width())
+	canvas.draw_texture_rect(VAN_TEXTURE, Rect2(o - Vector2(width, h) / 2.0, Vector2(width, h)), false)
