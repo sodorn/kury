@@ -35,7 +35,8 @@ Od 14.7.0 (AD1) jedno nazewnictwo: LOKALNIE „… tutaj”, INNA FERMA
   PIN-u na fermie….
 - **GLOBALNIE** (złote) — wszystkie fermy, bez wyjątków. Najpierw akcje: Lis
   wszędzie, Zaraza wszędzie (każda ferma raz; ferma, która wejdzie po ponad
-  6 h, już jej nie dostanie), Święta wszędzie, Koniec eventów wszędzie, Wiadomość wszędzie
+  6 h, już jej nie dostanie), Święta wszędzie, Koniec eventów wszędzie, Wiadomość wszędzie,
+  Banner: WYŁ/WŁ (15.2.0)
   (każda ferma pokazuje ją raz, do 7 dni), Dzień wszędzie, Noc wszędzie,
   Dzień i noc: auto wszędzie. Potem gra i serwis: tempo gry, godziny dnia
   i nocy, Wyślij na wszystkie fermy, Przerwa techniczna: WYŁ. / TRWA, Gra:
@@ -187,6 +188,18 @@ Automaty w zakładce **Actions** repozytorium (Run workflow):
 | Kopia zapasowa farm | codzienna kopia tabeli do katalogu kopie/ |
 | Sprawdz zapis warunkowy | próba zapisu warunkowego na prawdziwej bazie |
 | Utrzymaj baze Supabase przy zyciu | codzienne zapytanie, żeby darmowy projekt nie zasnął |
+
+## 1b. Banner u wszystkich graczy (od 15.2.0)
+
+Panel admina → GLOBALNIE → Wiadomości → **Banner: WYŁ**.
+
+- Dotknij, gdy WYŁ: okno z polem tekstu (max 80 znaków, licznik), **Wyślij**,
+  potem **Tak / Anuluj**. Banner widzą wszyscy gracze u góry ekranu:
+  jasnoniebieski pasek, granatowe litery, nie da się go zamknąć.
+- Dotknij, gdy WŁ: pytanie o wyłączenie (**Tak / Anuluj**) — znika wszędzie.
+- Dochodzi jak inne ustawienia globalne (co ok. 15 s gry u gracza).
+- Przykład: „Dziś o 20:00 prace techniczne”.
+- Technicznie: klucz `banner` w wierszu `ustawienia_gry`.
 
 ## 1a. Zatrzymanie gry, blokada logowania, wyłączenie (od 14.1.1)
 

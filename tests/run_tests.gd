@@ -5906,6 +5906,10 @@ func _test_1520() -> void:
 	Game.state = stary
 	# BN1: banner z ustawien globalnych.
 	var old_banner := Czas.banner_text
+	# Test nie moze zostawic swoich ustawien w pamieci urzadzenia (psulo
+	# to tempo w tescie dymnym) - zapamietujemy plik i oddajemy go na koniec.
+	var cache_had := FileAccess.file_exists(Czas.CACHE_PATH)
+	var cache_text := FileAccess.get_file_as_string(Czas.CACHE_PATH) if cache_had else ""
 	var base := Game._settings_payload(now + 5.0)
 	var p1 := base.duplicate(true)
 	p1["banner"] = "  Dzis o 20:00 prace techniczne  "
@@ -5921,3 +5925,9 @@ func _test_1520() -> void:
 	_check(Czas.banner_text.is_empty(), "BN1: brak bannera w ustawieniach = wylaczony")
 	_check(Game._settings_payload(now).has("banner"), "BN1: banner w wierszu ustawien")
 	Czas.banner_text = old_banner
+	if cache_had:
+		var f := FileAccess.open(Czas.CACHE_PATH, FileAccess.WRITE)
+		f.store_string(cache_text)
+		f.close()
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Czas.CACHE_PATH))

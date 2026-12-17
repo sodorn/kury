@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.1.0
+  PODRECZNIK GRACZA *** gra w wersji 15.2.0
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -157,7 +157,9 @@
   znikaja od razu u Ciebie; jesli wysylka sie nie uda, wracaja. Odbiorca
   dostaje przesylke w ciagu minuty, gdy gra (inaczej przy wejsciu, do 7 dni).
   RZUC KLATWE: zaraza na wybranej fermie za 200 zl, raz na dobe. Szczepione
-  kury sie nie zaraza - w pelni zaszczepiona ferma klatwe odbija.
+  kury sie nie zaraza - w pelni zaszczepiona ferma klatwe odbija. Dwie klatwy
+  wyslane naraz nie przepadaja: druga czeka, az skonczy sie zaraza po
+  pierwszej (do 6 godzin od wyslania).
 
   ZAPIS NA SERWERZE (od 13.6.0)
   --------------------------------------------------------------------------
@@ -679,11 +681,11 @@
 ==============================================================================
 
   Gdy na wybiegu leza padle kury, obok LOPATY pojawia sie okragly przycisk
-  PARUVEX (furgonetka z parowka). Dotknij go i zadzwon do Janusza. Niebieski
-  samochod przyjezdza po 20-60 s, staje na wybiegu na 5 min 00 s i laduje
-  zwloki po jednej. Za kazda zabrana kure dostajesz 1 zl. Na koniec gra mowi,
-  ile kur zabral i ile zaplacil. Zwloki, ktore padna w czasie postoju, tez
-  zabiera.
+  PARUVEX (Zuk z parowka). Dotknij go i zadzwon do Janusza. Zolty Zuk z
+  napisem PARUVEX SP. Z O.O. przyjezdza po 20-60 s, staje na wybiegu na 5 min
+  00 s i laduje zwloki po jednej. Za kazda zabrana kure dostajesz 1 zl. Na
+  koniec gra mowi, ile kur zabral i ile zaplacil. Zwloki, ktore padna w czasie
+  postoju, tez zabiera.
 
 ==============================================================================
  19. SWIETA I MAGICZNE STWORZENIA
