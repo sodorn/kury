@@ -23,6 +23,20 @@ OS2. [P2] (właściciel 17.12, 17:03) Osiągnięcia → Rasy: napis „jajo co X
     i rzadkością) - nie mieści się w karcie. Poprawić układ karty, żeby
     napis był w środku, pod rzadkością (zrzut właściciela, ferma 000000).
 
+LJ1. [P2] (właściciel 17.12, 17:07; błąd potwierdzony w kodzie) Wizyta lisa
+    w GRZE AKTYWNEJ nie daje wpisu w dzienniku - wpis „Lis wszedł na wybieg.
+    Zabrał ptaków: N. Pies go przegonił/zagryzł” powstaje tylko dla wizyt
+    rozegranych w tle (Simulation._fox_visit_offline -> _log "fox"). Dodać
+    ten sam wpis na końcu wizyty w grze (liczba porwanych + co zrobił pies).
+    Połowa ofiar znika bez zwłok (fox.carcass_share 0,5), więc bez wpisu
+    gracz nie widzi strat.
+PS3. [do decyzji] Lis przy dobrych psach. Pomiar 17.12 (300 wizyt admina na
+    pies, dzień, gra aktywna): stado 30 / 100 kur ->
+    kundel duży 4,0 / 7,5; owczarek 1,7 / 3,4 (max 3 / 4); kangal 1,0 / 1,4
+    (max 1 / 2); zero kur - 0% wizyt (pierwsza ofiara zawsze przy wejściu).
+    Cel właściciela: kangal ~1, owczarek ~3. Wygląda na spełniony - czekamy
+    na decyzję po poprawce LJ1 (wpis pokaże prawdziwe straty).
+
 ## 15.2.2 (właściciel 17.12, 16:17) - KRZYŻOWANIE - ZROBIONE, wdrożenie na polecenie
 KR1. Jajo zapłodnione to po prostu jajo; cechy pisklęcia losuje WYKLUCIE od
     pary wybranej w tej chwili. Każda cecha: równo prawdopodobnie poziom
