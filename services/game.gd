@@ -718,6 +718,12 @@ func _on_settings_fetched(payload: Dictionary, ok: bool) -> void:
 		if life_days != Czas.bird_life_days:
 			Czas.bird_life_days = life_days
 			changed = true
+		# 15.2.0 (BN1): banner admina.
+		var banner := String(payload.get("banner", "")).strip_edges().left(Czas.BANNER_MAX)
+		if banner != Czas.banner_text:
+			Czas.banner_text = banner
+			Czas.set_switches(Czas.switches)   # zapis w pamieci urzadzenia
+			changed = true
 		# 14.2.0 (KL1, GO1): przelaczniki calej gry.
 		var sw := Czas.normalize_switches(payload.get("przelaczniki", {}))
 		if sw != Czas.switches:
@@ -814,7 +820,8 @@ func _settings_payload(now: float) -> Dictionary:
 			"pauzy": Czas.pauses, "pauza": Czas.paused_flag, "blokada": Czas.blocked,
 			"wylaczona": Czas.shut_down, "przelaczniki": Czas.switches,
 			"akcje": Czas.global_actions, "dzien_noc": Czas.global_day_night,
-			"blokada_wejscia": Czas.entry_blocked, "zycie_dni": Czas.bird_life_days}
+			"blokada_wejscia": Czas.entry_blocked, "zycie_dni": Czas.bird_life_days,
+			"banner": Czas.banner_text}
 
 
 # --- 15.1.0 (KW1, wlasciciel 13-16.12): konkurs pieknosci ----------------
@@ -1645,6 +1652,23 @@ func admin_set_switch(key: String, on: bool) -> void:
 	Events.resources_changed.emit()
 
 
+## 15.2.0 (BN1, wlasciciel 17.12): banner u gory ekranu wszystkich graczy.
+## Pusty tekst = wylaczenie. Dziala OD RAZU (jak przelaczniki).
+func admin_set_banner(text: String) -> void:
+	if not is_admin():
+		return
+	text = text.strip_edges().replace("\n", " ").left(Czas.BANNER_MAX)
+	Czas.banner_text = text
+	Czas.set_switches(Czas.switches)
+	var now := Time.get_unix_time_from_system()
+	_settings_sent_at = now
+	_publishing_draft = false
+	Cloud.save_settings(_settings_payload(now))
+	journal(tr("JOURNAL_BANNER_ON") % text if not text.is_empty() else tr("JOURNAL_BANNER_OFF"))
+	Events.notice.emit(tr("HINT_SWITCH_SAVED"))
+	Events.resources_changed.emit()
+
+
 func admin_global_state() -> Dictionary:
 	return {"pauza": Czas.paused_flag, "blokada": Czas.blocked, "wylaczenie": Czas.shut_down,
 			"wejscie": Czas.entry_blocked}
@@ -2029,8 +2053,8 @@ func _check_fox_order(elapsed: float) -> void:
 		return
 	_fox_order_wait = 60.0
 	if not is_admin():
-		for kind: String in Cloud.ORDER_KINDS:
-			Cloud.check_order(kind)
+		# 15.2.0 (G4): jedno zapytanie o wszystkie rozkazy (kolejka).
+		Cloud.check_orders()
 	# 14.1.0: przelewy i pasza od innych graczy - takze dla admina.
 	Cloud.check_transfers()
 
@@ -2179,6 +2203,10 @@ func _check_curse_end() -> void:
 
 func _on_plague_order(sent_at: float, payload: Dictionary = {}) -> void:
 	if state == null or not order_is_new(sent_at, state.plague_order_done):
+		return
+	# 15.2.0 (G4): drugi urok w czasie trwajacej zarazy CZEKA (nie przepada),
+	# az ta sie skonczy - kazdy zaplacony urok dochodzi (w 6 h od wyslania).
+	if state.outbreak_on and Time.get_unix_time_from_system() - sent_at <= 6.0 * 3600.0:
 		return
 	state.plague_order_done = sent_at
 	if Time.get_unix_time_from_system() - sent_at > 6.0 * 3600.0:

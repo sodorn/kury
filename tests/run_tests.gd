@@ -79,6 +79,7 @@ func _ready() -> void:
 	_test_1504()
 	_test_1505()
 	_test_contest()
+	_test_1520()
 	_test_updater()
 	_test_strings()
 	_test_money_format()
@@ -5875,3 +5876,48 @@ func _test_contest() -> void:
 	_check(Game._pl_time(unix) == "10:00", "KW1: godzina konkursu w czasie polskim")
 	Game.contests = stare
 	Game.state = stary
+
+
+## 15.2.0: G4 (kolejka rozkazow) i BN1 (banner admina).
+func _test_1520() -> void:
+	var rows := [
+		{"player_id": "zaraza_123456_654321_1800000200123", "payload": {"fox_at": 1800000200.0, "curse": true}},
+		{"player_id": "zaraza_123456_111111_1800000100456", "payload": {"fox_at": 1800000100.0, "curse": true}},
+		{"player_id": "lis_123456", "payload": {"fox_at": 1700000000.0}},
+		{"player_id": "koniec_urodzin_123456_000000_1800000300001", "payload": {"fox_at": 1800000300.0}},
+		{"player_id": "zaraza_1234567_x_1", "payload": {"fox_at": 1.0}},
+		{"player_id": "przelew_123456_654321_1", "payload": {"fox_at": 1.0}},
+	]
+	var orders := Cloud.orders_from_rows(rows, "123456")
+	_check(orders.size() == 4, "G4: rozkazy tej fermy - nowe wiersze i stary wiersz, bez cudzych i przelewow")
+	_check(orders.size() == 4 and String(orders[0]["kind"]) == "lis" and String(orders[1]["kind"]) == "zaraza"
+			and float(orders[1]["sent_at"]) == 1800000100.0 and float(orders[2]["sent_at"]) == 1800000200.0
+			and String(orders[3]["kind"]) == "koniec_urodzin",
+			"G4: od najstarszego, dwa uroki osobno, rodzaj z podkreslnikiem rozpoznany")
+	# Drugi urok w trakcie zarazy czeka, nie przepada.
+	var stary := Game.state
+	Game.new_game()
+	var st := Game.state
+	var now := Time.get_unix_time_from_system()
+	st.outbreak_on = true
+	st.plague_order_done = 0.0
+	Game._on_plague_order(now - 60.0, {"curse": true, "from_name": "x"})
+	_check(st.plague_order_done == 0.0, "G4: urok w czasie zarazy czeka (nie jest oznaczony jako zrobiony)")
+	Game.state = stary
+	# BN1: banner z ustawien globalnych.
+	var old_banner := Czas.banner_text
+	var base := Game._settings_payload(now + 5.0)
+	var p1 := base.duplicate(true)
+	p1["banner"] = "  Dzis o 20:00 prace techniczne  "
+	Game._on_settings_fetched(p1, true)
+	_check(Czas.banner_text == "Dzis o 20:00 prace techniczne", "BN1: banner przychodzi z ustawien gry")
+	var p2 := base.duplicate(true)
+	p2["banner"] = "x".repeat(200)
+	Game._on_settings_fetched(p2, true)
+	_check(Czas.banner_text.length() == Czas.BANNER_MAX, "BN1: banner przyciety do 80 znakow")
+	var p3 := base.duplicate(true)
+	p3.erase("banner")
+	Game._on_settings_fetched(p3, true)
+	_check(Czas.banner_text.is_empty(), "BN1: brak bannera w ustawieniach = wylaczony")
+	_check(Game._settings_payload(now).has("banner"), "BN1: banner w wierszu ustawien")
+	Czas.banner_text = old_banner

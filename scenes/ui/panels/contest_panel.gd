@@ -204,6 +204,11 @@ func _refresh_banner() -> void:
 		return
 	var c := Game.banner_contest()
 	banner.visible = not c.is_empty()
+	# 15.2.0 (BN1): pod bannerem admina, gdy wisi.
+	var admin := get_parent().get_node_or_null("AdminBanner") as AdminBanner
+	var shift := admin.used_height() if admin != null else 0.0
+	banner.offset_top = 262 + shift
+	banner.offset_bottom = 362 + shift
 	if c.is_empty():
 		return
 	var now := Time.get_unix_time_from_system()

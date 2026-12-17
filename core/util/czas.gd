@@ -44,6 +44,10 @@ static var entry_blocked := false
 ## 15.0.5 (ZY1, wlasciciel 14.12): najdluzsze zycie NOWYCH ptakow w dniach
 ## zegara ustawione przez admina; 0 = jak w czas.json (ptaki.zycie_max).
 static var bird_life_days := 0
+## 15.2.0 (BN1, wlasciciel 17.12): banner admina u gory ekranu u WSZYSTKICH
+## graczy; pusty = wylaczony.
+static var banner_text := ""
+const BANNER_MAX := 80
 
 
 static func normalize_pauses(raw: Variant) -> Array:
@@ -351,6 +355,7 @@ static func load_cache() -> void:
 		set_switches((json.data as Dictionary).get("przelaczniki", {}), false)
 		entry_blocked = bool((json.data as Dictionary).get("blokada_wejscia", false))
 		bird_life_days = maxi(0, int((json.data as Dictionary).get("zycie_dni", 0)))
+		banner_text = String((json.data as Dictionary).get("banner", "")).strip_edges().left(BANNER_MAX)
 		var acts: Variant = (json.data as Dictionary).get("akcje", {})
 		global_actions = (acts as Dictionary).duplicate() if acts is Dictionary else {}
 		global_day_night = clampi(int((json.data as Dictionary).get("dzien_noc", -1)), -1, 1)
@@ -364,7 +369,7 @@ static func _save_cache() -> void:
 	file.store_string(JSON.stringify({"historia": _history, "godziny": hours, "pauzy": pauses, "pauza": paused_flag,
 			"blokada": blocked, "wylaczona": shut_down, "przelaczniki": switches,
 			"akcje": global_actions, "dzien_noc": global_day_night, "blokada_wejscia": entry_blocked,
-			"zycie_dni": bird_life_days}))
+			"zycie_dni": bird_life_days, "banner": banner_text}))
 	file.close()
 
 
