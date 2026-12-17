@@ -716,6 +716,8 @@ raw("""
                losowo %d-%d.
                ODPORNOSC: kazdy poziom ponad 1 to %.0f%% szansy,
                ze kura nie zlapie zarazy (i juz jej nie zlapie).
+               W STADZIE przy ptaku widac, skad odpornosc: zaszczepiona,
+               przezyla zaraze albo odporna z natury.
 
   PARA         przycisk PARA na karcie koguta i karcie kury tej samej rasy.
                TYLKO KURA Z PARY znosi jaja zaplodnione (ze znakiem plemnika

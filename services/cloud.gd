@@ -74,6 +74,8 @@ signal settings_saved(ok: bool)
 ## admina, wyniki z workflow konkurs-wyniki.yml).
 signal contests_fetched(payload: Dictionary, ok: bool)
 signal contests_saved(ok: bool)
+## 15.2.1 (KW2): zgloszenia do konkursu (z zapisow ferm) - gra sama liczy wyniki.
+signal contest_entries_fetched(contest_id: String, entries: Array, ok: bool)
 const CONTESTS_ID := "konkursy"
 ## Serwer odrzucil zapis, bo ktos zapisal te ferme w miedzyczasie.
 ## `was_insert` = probowalismy zalozyc wiersz, a on juz byl.
@@ -800,6 +802,46 @@ func fetch_contests() -> void:
 	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
 		http.queue_free()
 		contests_fetched.emit({}, false)
+
+
+## 15.2.1 (KW2): zgloszenia do konkursu `cid` - te same pola co skrypt
+## tools/konkurs_wyniki.py: [{"p": kod, "f": nazwa fermy, "bird": {...}}].
+func fetch_contest_entries(cid: String) -> void:
+	if not is_enabled():
+		contest_entries_fetched.emit(cid, [], false)
+		return
+	var url := "%s/rest/v1/%s?select=player_id,name:payload->>farm_name,entry:payload->contest_entry&payload->contest_entry->>c=eq.%s" % [
+			_base_url(), _table(), cid.uri_encode()]
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				http.queue_free()
+				var json := JSON.new()
+				if result != HTTPRequest.RESULT_SUCCESS or status < 200 or status >= 300 \
+						or json.parse(_body_text(body)) != OK or typeof(json.data) != TYPE_ARRAY:
+					contest_entries_fetched.emit(cid, [], false)
+					return
+				contest_entries_fetched.emit(cid, entries_from_rows(cid, json.data as Array), true))
+	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
+		http.queue_free()
+		contest_entries_fetched.emit(cid, [], false)
+
+
+static func entries_from_rows(cid: String, rows: Array) -> Array:
+	var out: Array = []
+	for r: Variant in rows:
+		if not (r is Dictionary):
+			continue
+		var entry: Variant = (r as Dictionary).get("entry")
+		if entry is Dictionary and String((entry as Dictionary).get("c", "")) == cid \
+				and (entry as Dictionary).get("bird") is Dictionary:
+			var name: Variant = (r as Dictionary).get("name")
+			out.append({"p": String((r as Dictionary).get("player_id", "")),
+					"f": String(name) if name != null else "", "bird": entry["bird"]})
+	return out
 
 
 func save_contests(payload: Dictionary) -> void:
