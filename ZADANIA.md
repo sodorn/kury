@@ -15,6 +15,9 @@ release_notes/.
 
 ## PLAN WYDANIA 17.12 (dzisiejsze, po 15.2.0) — 15.2.1, NIE wdrażać bez „zrób deployment”
 
+Stan 17.12 ~14:30: punkty 1-5 zrobione na gałęzi v15.2.1-konkurs, testy OK.
+KW2 A (SQL) czeka na wklejenie przez właściciela.
+
 Plan (12:44):
 1. KW2 B - wyniki liczy gra (pierwsza otwarta po końcu konkursu), ranking
    deterministyczny; ten sam ranking w tools/konkurs_wyniki.py.
@@ -29,10 +32,10 @@ Plan (12:44):
    nie widzą.
 6. Testy, release notes, dokumentacja, wdrożenie po „zrób deployment”.
 
-AD3. [P3] (właściciel 17.12, 12:42) Ustawienie „Życie NOWYCH kur i kogutów”
+ZROBIONE 15.2.1 - AD3. [P3] (właściciel 17.12, 12:42) Ustawienie „Życie NOWYCH kur i kogutów”
     (-5/-1/+1/+5) przenieść z Globalnie do sekcji TEMPO GRY - tam, gdzie
     inne regulacje czasu. Działanie bez zmian.
-KW2. [P1 - przed pierwszym konkursem] WYNIKI KONKURSU NA CZAS. Sprawdzone
+ZROBIONE 15.2.1 (A+B; A = SQL do wklejenia) - KW2. [P1 - przed pierwszym konkursem] WYNIKI KONKURSU NA CZAS. Sprawdzone
     17.12: automat GitHuba „co 10 min” uruchomił się w praktyce 2 razy
     w 13 h (03:16 i 09:57 UTC) - GitHub gubi częste zaplanowane zadania.
     Wyniki mogłyby przyjść kilka godzin po czasie. Do decyzji właściciela:
@@ -902,8 +905,8 @@ ZROBIONE 14.9.0 - DK1. [P3] (właściciel 13.12, 19:43) AKTUALIZACJA CAŁEJ DOKU
 ## SKRZYNKA (nowe zgłoszenia — dopisuj tutaj)
 
 PRZEGLĄD 17.12 (12:46) - co z tej skrzynki jeszcze wisi:
-- Mała robota: opcja „pojedyncze” zbieranie jaj (12.12: 0 ferm jej używa,
-  właściciel: jeśli nikt - wyrzucić) - nadal jest w Opcjach. -> 15.2.1?
+- POMYŁKA w przeglądzie: opcja „pojedyncze” zbieranie jaj została usunięta
+  już w 14.9.0 (JZ2; przycisk i przełącznik admina ukryte).
 - Do decyzji właściciela: rzeź (100% stada) też przy psie?; ceny kur
   rzadkich ras - podnieść?; propozycje 4.12 (ochrona nowej fermy 3 dni,
   zadania z nagrodami na start, lis/koszty rosnące z fermą).

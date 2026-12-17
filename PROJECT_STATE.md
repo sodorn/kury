@@ -10,6 +10,12 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   opisujemy i dopisujemy do ZADANIA.md. Żadnych zmian w kodzie, commitów
   ani wdrożeń bez wyraźnego polecenia „zrób deployment”. Na pytanie
   odpowiadamy, nie zmieniamy nic sami.
+- Wersja **15.2.1** (17.12.2026, gałąź v15.2.1-konkurs): KW2 wyniki konkursu
+  liczone w grze (ContestRules.rank, Game._settle_due_contests), w bazie
+  (docs/sql/15.2.1_kopie_i_konkursy.sql, pg_cron co 5 min - wkleja
+  właściciel) i w skrypcie - ten sam ranking; zmiany listy konkursów na
+  świeżej liście (Game._modify_contests). AD3 życie ptaków w Tempo gry.
+  OD2 Chicken.immune_by („ib”): zaszczepiona / przeżyła / z natury.
 - Wersja **15.2.0** (17.12.2026, wdrożona; okienko Co nowego 15.2.0; propozycje/ usunięte): BN1 banner admina
   (Czas.banner_text, klucz ustawień „banner”, AdminBanner w HUD, panel
   admina Globalnie → Wiadomości), G4 kolejka rozkazów (Cloud.check_orders,
