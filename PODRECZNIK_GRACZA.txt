@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.2.0
+  PODRECZNIK GRACZA *** gra w wersji 15.2.1
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -567,6 +567,8 @@
                losowo 1-3.
                ODPORNOSC: kazdy poziom ponad 1 to 5% szansy,
                ze kura nie zlapie zarazy (i juz jej nie zlapie).
+               W STADZIE przy ptaku widac, skad odpornosc: zaszczepiona,
+               przezyla zaraze albo odporna z natury.
 
   PARA         przycisk PARA na karcie koguta i karcie kury tej samej rasy.
                TYLKO KURA Z PARY znosi jaja zaplodnione (ze znakiem plemnika
