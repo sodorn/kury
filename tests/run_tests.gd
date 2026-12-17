@@ -5449,8 +5449,18 @@ func _test_kw1_birds() -> void:
 		var c := BirdTraits.inherit([3, 3, 3], [3, 3, 3])
 		hist[int(c[1])] = int(hist.get(int(c[1]), 0)) + 1
 	_check(hist.keys().all(func(k: int) -> bool: return k >= 2 and k <= 4)
-			and int(hist.get(3, 0)) > 1000 and int(hist.get(2, 0)) > 250 and int(hist.get(4, 0)) > 250,
-			"KW1: z koguta 3 i kury 3 najczesciej 3, czasem 2 albo 4 (%s)" % str(hist))
+			and int(hist.get(3, 0)) > 550 and int(hist.get(2, 0)) > 550 and int(hist.get(4, 0)) > 550,
+			"15.2.2: z koguta 3 i kury 3: 2, 3, 4 - kazde ok. 1/3 (%s)" % str(hist))
+	var h43 := {}
+	for i in 2000:
+		var c := BirdTraits.inherit([4, 4, 4], [3, 3, 3])
+		h43[int(c[1])] = int(h43.get(int(c[1]), 0)) + 1
+	_check(h43.keys().all(func(k: int) -> bool: return k == 3 or k == 4)
+			and int(h43.get(3, 0)) > 850 and int(h43.get(4, 0)) > 850,
+			"15.2.2: kogut 4 + kura 3: 3 albo 4 po 1/2, nigdy 5 (%s)" % str(h43))
+	_check(BirdTraits.outcomes(4, 4) == [3, 4, 5] and BirdTraits.outcomes(5, 3) == [3, 4, 5]
+			and BirdTraits.outcomes(4, 3) == [3, 4] and BirdTraits.outcomes(1, 1) == [1, 1, 2],
+			"15.2.2: mozliwe wyniki 4+4, 5+3, 4+3, 1+1")
 	var top := true
 	for i in 500:
 		var c := BirdTraits.inherit([10, 10, 1], [10, 10, 1])
@@ -5487,9 +5497,8 @@ func _test_kw1_birds() -> void:
 	_check(int(with_pair.get("fert_laid", 0)) >= 2 and fert_keys == list.size() and fert_keys >= 2,
 			"KW1: kura z pary znosi jaja zaplodnione na wybieg (%d)" % fert_keys)
 	_check(int(with_pair["eggs_laid"]) >= 2, "KW1: druga kura dalej znosi jaja na sprzedaz")
-	var inherited := list.all(func(t: Array) -> bool:
-		return t.all(func(v: int) -> bool: return v >= 4 and v <= 6))
-	_check(inherited, "KW1: cechy jaj po parze 5+5 (4-6)")
+	_check(list.all(func(t: Array) -> bool: return t.is_empty()),
+			"15.2.2: jajo zaplodnione nie niesie cech (losuje je wyklucie)")
 	# Zbieranie zaplodnionego jajka -> magazyn zaplodnionych.
 	var stary := Game.state
 	Game.state = farm
@@ -5503,8 +5512,14 @@ func _test_kw1_birds() -> void:
 	_check(Game.incubate("leghorn") and (farm.incubating[0] as EggBatch).traits == first, "KW1: do inkubatora z cechami")
 	var batch: EggBatch = farm.incubating[0]
 	batch.elapsed = batch.total_seconds()
+	# 15.2.2: liczy sie para z chwili WYKLUCIA (nie ta, ktora zniosla jajo).
+	cock.traits = [8, 8, 8]
+	hens[0].traits = [8, 8, 8]
 	Simulation._advance_incubator(farm, 0.001)
-	_check(farm.chicks.size() == 1 and (farm.chicks[0] as Chick).traits == first, "KW1: piskle ma cechy jajka")
+	_check(farm.chicks.size() == 1 and (farm.chicks[0] as Chick).traits.all(
+			func(v: int) -> bool: return v >= 7 and v <= 9),
+			"15.2.2: piskle po parze z chwili wyklucia (8+8 -> 7-9): %s" % [(farm.chicks[0] as Chick).traits])
+	first = (farm.chicks[0] as Chick).traits.duplicate()
 	var ch: Chick = farm.chicks[0]
 	ch.grown = ch.total_seconds()
 	var ids_before := farm.next_bird_id

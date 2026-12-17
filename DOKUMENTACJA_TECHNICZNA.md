@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 15.2.1 * format zapisu w wersji 14 * Godot 4.7.2
+gra w wersji 15.2.2 * format zapisu w wersji 14 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -670,23 +670,6 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       = 3 [poziom]
       15.0.0 (KW1): jw. - najwyzszy losowany poziom.
       uzycie: BirdTraits.roll_start
-
-  traits.chance_minus
-      = 0.2 [0-1]
-      15.0.0 (KW1): dziedziczenie - szansa, ze cecha pisklecia bedzie o 1
-      nizsza od zaokraglonej sredniej rodzicow.
-      uzycie: BirdTraits.inherit
-
-  traits.chance_plus
-      = 0.2 [0-1]
-      15.0.0 (KW1): dziedziczenie - szansa na +1 (do poziomu 7).
-      uzycie: BirdTraits.inherit
-
-  traits.plus_high
-      = [0.15, 0.1, 0.0] [0-1 x3]
-      15.0.0 (KW1): szansa na +1, gdy wynik ma byc 8, 9, 10 - wysokie poziomy
-      rosna trudniej.
-      uzycie: BirdTraits.inherit
 
   traits.resist_per_level
       = 0.05 [0-1]
@@ -2384,4 +2367,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 15.2.1.
+Koniec dokumentu - wygenerowano z wersji 15.2.2.

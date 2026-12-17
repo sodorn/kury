@@ -28,28 +28,29 @@ static func roll_start() -> Array:
 	return [randi_range(low, high), randi_range(low, high), randi_range(low, high)]
 
 
-## Pisklę z pary: kazda cecha osobno - zaokraglona srednia rodzicow i rzut
-## -1 / 0 / +1. Wysokie poziomy rosna trudniej (plus_high).
+## 15.2.2 (wlasciciel 17.12): pisklę z pary - kazda cecha osobno, losowana
+## przy WYKLUCIU od pary wybranej w tej chwili (jajo to po prostu jajo).
+## Srednia rodzicow m = (a + b) / 2; wynik = rowno prawdopodobna liczba
+## calkowita z przedzialu [m - 1, m + 1]:
+##   rodzice rowni (4 + 4): 3, 4, 5 - kazde 1/3,
+##   rozni o 1   (4 + 3): 3 albo 4 - kazde 1/2 (wiecej niz 4 sie nie da),
+##   rozni o 2   (5 + 3): 3, 4, 5 - kazde 1/3.
+## Wynik w granicach level_min..level_max.
 static func inherit(father: Array, mother: Array) -> Array:
-	var c := cfg()
-	var minus := float(c.get("chance_minus", 0.2))
-	var plus := float(c.get("chance_plus", 0.2))
-	var high: Array = c.get("plus_high", [])
 	var out := []
 	for i in COUNT:
 		var a := int(father[i]) if i < father.size() else 1
 		var b := int(mother[i]) if i < mother.size() else 1
-		var base := int(round((a + b) / 2.0))
-		var p_plus := plus
-		var hi_index := base + 1 - 8
-		if hi_index >= 0 and hi_index < high.size():
-			p_plus = float(high[hi_index])
-		var roll := randf()
-		if roll < minus:
-			base -= 1
-		elif roll < minus + p_plus:
-			base += 1
-		out.append(clampi(base, level_min(), level_max()))
+		out.append(clampi(randi_range(ceili((a + b) / 2.0 - 1.0), floori((a + b) / 2.0 + 1.0)),
+				level_min(), level_max()))
+	return out
+
+
+## Mozliwe wyniki jednej cechy dla rodzicow a i b (do opisow i testow).
+static func outcomes(a: int, b: int) -> Array:
+	var out := []
+	for v in range(ceili((a + b) / 2.0 - 1.0), floori((a + b) / 2.0 + 1.0) + 1):
+		out.append(clampi(v, level_min(), level_max()))
 	return out
 
 

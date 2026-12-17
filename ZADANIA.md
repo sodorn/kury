@@ -13,6 +13,13 @@ Zasady:
 Stan na 2.12.2026: wersja 14.4.0 (etap A wydany; CZ1 -> 14.4.1; BZ1 -> 15.0.0). Co zrobione w każdej wersji:
 release_notes/.
 
+## 15.2.2 (właściciel 17.12, 16:17) - KRZYŻOWANIE - ZROBIONE, wdrożenie na polecenie
+KR1. Jajo zapłodnione to po prostu jajo; cechy pisklęcia losuje WYKLUCIE od
+    pary wybranej w tej chwili. Każda cecha: równo prawdopodobnie poziom
+    z [średnia-1, średnia+1]: rodzice równi (4+4) -> 3/4/5 po 1/3; 4+3 ->
+    3/4 (max 4); 5+3 -> 3/4/5. Błąd 15.0.0: cechy losowane przy zniesieniu
+    i inkubator brał najstarsze jaja (po dawnych parach).
+
 ## PLAN WYDANIA 17.12 (dzisiejsze, po 15.2.0) — 15.2.1, NIE wdrażać bez „zrób deployment”
 
 WDROŻONE 17.12 ok. 15:10 (właściciel 15:01: „zrob deployment”). Stan 17.12 ~14:30: punkty 1-5 zrobione na gałęzi v15.2.1-konkurs, testy OK.
