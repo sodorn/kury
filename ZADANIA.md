@@ -16,7 +16,7 @@ release_notes/.
 ## PLAN NASTĘPNEGO WYDANIA (właściciel 17.12, 01:15) — 15.2.0, NIE wdrażać bez „zrób deployment”
 
 Stan 17.12 02:40: BN1, G4, JB1, DOK zrobione na gałęzi v15.2.0-banner (testy OK);
-BK1 - SQL gotowy, wkleja właściciel; GR2 - arkusze przed/po czekają na akceptację.
+BK1 - SQL gotowy, wkleja właściciel; GR2 zrobione (zaakceptowane 02:49).
 
 
 Kolejność: najpierw to wydanie, DOPIERO POTEM security (BZ1).
@@ -54,7 +54,8 @@ JB1. [P2] (właściciel 17.12, 01:32) ŻUK PARUVEX. Bus Paruvex ma wyglądać
     „PARUVEX SP. Z O.O.” ciemnobrązowy NA BUSIE (nie nad nim). Parówka jak
     na obrazku właściciela, bardziej „artystyczna” (jak logo z reklamy).
     ZROBIONE 15.2.0 (tools/gen_zuk.py).
-GR2. [P2] WYRÓWNANIE GRAFIK. Obrazki są z różnych narzędzi: stare
+ZROBIONE 15.2.0 (właściciel zaakceptował arkusze 17.12, 02:49; tools/gr2_apply.py,
+    49 obrazków; propozycje/ jeszcze NIE usunięte) - GR2. [P2] WYRÓWNANIE GRAFIK. Obrazki są z różnych narzędzi: stare
     (Claude) mają stonowany brązowy kontur, nowe (właściciel) i np. bus
     Januszexu — ostry czarny. Cel: wszystko stonowane, pastelowe,
     jeden kontur (ciemnobrązowy), wyrównane nasycenie i kontrast.
