@@ -61,6 +61,7 @@ func _ready() -> void:
 	Cloud.pin_fetched.connect(_on_pin_fetched)
 	Cloud.settings_saved.connect(_on_settings_saved)
 	Cloud.contests_fetched.connect(_on_contests_fetched)
+	Cloud.contest_entries_fetched.connect(_on_contest_entries_fetched)
 	# 13.7.0: tempo gry z ostatniego pobrania - zanim nadrobimy nieobecnosc.
 	Czas.load_cache()
 	apply_day_hours()
@@ -830,12 +831,79 @@ func _settings_payload(now: float) -> Dictionary:
 var contests: Array = []
 
 
+## 15.2.1 (KW2): zmiany listy konkursow czekajace na SWIEZA liste z serwera
+## (ogloszenie, odwolanie, wyniki) - zeby stara kopia w grze nie nadpisala
+## wynikow zapisanych w miedzyczasie przez baze albo automat.
+var _contest_ops: Array[Callable] = []
+## Konkursy, dla ktorych ta gra juz pyta o zgloszenia (id -> czas).
+var _contest_settling: Dictionary = {}
+
+
 func _on_contests_fetched(payload: Dictionary, ok: bool) -> void:
+	if ok:
+		var list: Variant = payload.get("lista", [])
+		contests = (list as Array).duplicate(true) if list is Array else []
+	elif _contest_ops.is_empty():
+		return
+	# Bez serwera (blad sieci) zmiany ida na liste z gry - jak przed 15.2.1.
+	if not _contest_ops.is_empty():
+		var ops := _contest_ops.duplicate()
+		_contest_ops.clear()
+		var any := false
+		for op: Callable in ops:
+			any = bool(op.call()) or any
+		if any:
+			_save_contests()
+	process_contests()
+	_settle_due_contests()
+
+
+## Zmiana listy konkursow: najpierw swieza lista z serwera, potem `op`
+## (zwraca true, gdy cos zmienila), potem zapis.
+func _modify_contests(op: Callable) -> void:
+	_contest_ops.append(op)
+	Cloud.fetch_contests()
+
+
+## 15.2.1 (KW2): po terminie gra SAMA liczy wyniki (automat GitHuba gubi
+## zaplanowane uruchomienia). Ranking jak w bazie i skrypcie - kilka gier
+## naraz policzy to samo.
+func _settle_due_contests() -> void:
+	if state == null or not Cloud.is_enabled():
+		return
+	var now := Time.get_unix_time_from_system()
+	for c: Variant in contests:
+		if not (c is Dictionary) or not ContestRules.due(c, now):
+			continue
+		var cid := String((c as Dictionary).get("id", ""))
+		if now - float(_contest_settling.get(cid, 0.0)) < 60.0:
+			continue
+		_contest_settling[cid] = now
+		Cloud.fetch_contest_entries(cid)
+
+
+func _on_contest_entries_fetched(cid: String, entries: Array, ok: bool) -> void:
 	if not ok:
 		return
-	var list: Variant = payload.get("lista", [])
-	contests = (list as Array).duplicate(true) if list is Array else []
-	process_contests()
+	var results := ContestRules.rank(cid, entries)
+	_modify_contests(func() -> bool: return contest_set_results(cid, results))
+
+
+## Wpisuje wyniki, jesli konkurs nadal czeka (nikt go jeszcze nie rozstrzygnal).
+func contest_set_results(cid: String, results: Array) -> bool:
+	var c := contest_by_id(cid)
+	if c.is_empty() or not ContestRules.due(c, Time.get_unix_time_from_system(), 0.0):
+		return false
+	c["wyniki"] = results
+	c["status"] = "rozstrzygniety"
+	c["rozstrzygnieto"] = Time.get_unix_time_from_system()
+	journal_admin_contest(cid, results.size())
+	return true
+
+
+func journal_admin_contest(cid: String, n: int) -> void:
+	if is_admin():
+		journal(tr("JOURNAL_CONTEST_SETTLED") % [cid, n])
 
 
 func contest_by_id(contest_id: String) -> Dictionary:
@@ -1045,9 +1113,11 @@ func admin_announce_contest(start: float, cat: String, breed_id: String) -> void
 	var c := {"id": "k%d%s" % [int(start), cat.left(1)], "kat": cat, "rasa": breed_id,
 			"start": start, "koniec": start + ContestRules.duration(), "status": "ogloszony",
 			"ogloszono": Time.get_unix_time_from_system(), "wyniki": []}
-	contests.append(c)
-	_save_contests()
-	process_contests()
+	_modify_contests(func() -> bool:
+		if not contest_by_id(String(c["id"])).is_empty():
+			return false
+		contests.append(c)
+		return true)
 
 
 ## Admin: odwoluje WSZYSTKIE zaplanowane (ogloszone, bez wynikow) konkursy.
@@ -1057,11 +1127,15 @@ func admin_cancel_contests() -> int:
 	var n := 0
 	for c: Variant in contests:
 		if c is Dictionary and String((c as Dictionary).get("status", "")) == "ogloszony":
-			(c as Dictionary)["status"] = "odwolany"
 			n += 1
-	if n > 0:
-		_save_contests()
-		process_contests()
+	# 15.2.1 (KW2): odwolujemy na SWIEZEJ liscie (bez konkursow juz rozstrzygnietych).
+	_modify_contests(func() -> bool:
+		var any := false
+		for c: Variant in contests:
+			if c is Dictionary and String((c as Dictionary).get("status", "")) == "ogloszony":
+				(c as Dictionary)["status"] = "odwolany"
+				any = true
+		return any)
 	return n
 
 
@@ -3296,6 +3370,7 @@ func buy_vaccine() -> bool:
 		if hen.vaccinated or hen.sick:
 			continue
 		hen.vaccinated = true
+		hen.immune_by = "szczep"
 		count += 1
 	Events.resources_changed.emit()
 	Events.notice.emit(tr("HINT_VACCINATED") % count)

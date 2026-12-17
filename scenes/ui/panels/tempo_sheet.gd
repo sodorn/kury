@@ -48,6 +48,11 @@ func _ready() -> void:
 	_example.theme_type_variation = &"NoteLabel"
 	_example.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_example)
+	# 15.2.1 (AD3, wlasciciel 17.12): zycie NOWYCH ptakow - tu, przy innych
+	# regulacjach czasu (dziala od razu, bez przycisku Zapisz).
+	box.add_child(HSeparator.new())
+	box.add_child(_life_row())
+	box.add_child(HSeparator.new())
 	# 15.0.4 (KL1): kalkulator zarobku (przelacznik admina "kalkulator").
 	_calc = Label.new()
 	_calc.name = "Calc"
@@ -313,3 +318,31 @@ static func _fmt(value: float) -> String:
 	if value >= 10.0 or absf(value - round(value)) < 0.01:
 		return str(int(round(value)))
 	return ("%.2f" % value).rstrip("0").rstrip(".").replace(".", ",")
+
+
+## 15.0.5 (ZY1): najdluzsze zycie ptaka w dniach, od razu na wszystkie fermy.
+func _life_row() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "LifeDays"
+	var label := Label.new()
+	label.name = "LifeLabel"
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(label)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var update := func() -> void:
+		label.text = tr("ADMIN_LIFE_DAYS") % [Game.bird_life_max_days(), Game.bird_life_min_days()]
+	for d: int in [-5, -1, 1, 5]:
+		var b := Button.new()
+		b.name = "Life%+d" % d
+		b.text = "%+d" % d
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 92)
+		b.pressed.connect(func() -> void:
+			Game.admin_set_life_days(Game.bird_life_max_days() + d)
+			update.call())
+		row.add_child(b)
+	update.call()
+	return box
