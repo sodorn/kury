@@ -435,6 +435,7 @@ static func _advance_disease(state: FarmState, step: float, out: Dictionary, bud
 					hen.sick = false
 					hen.sick_seconds = 0.0
 					hen.vaccinated = true
+					hen.immune_by = "ozdrow"
 					state.outbreak_saved += 1
 					out["recovered"] = int(out.get("recovered", 0)) + 1
 				elif _losses(out) < budget:
@@ -600,6 +601,7 @@ static func _spread_outbreak(state: FarmState, out: Dictionary, budget: int, rea
 			# 15.0.0 (KW1): odporna kura nie lapie zarazy - i juz nie zlapie
 			# (jak ozdrowiala). Zaraza z klatwy / admina (pierce) przebija.
 			hen.vaccinated = true
+			hen.immune_by = "natura"
 			out["resisted"] = int(out.get("resisted", 0)) + 1
 			state.outbreak_left -= 1
 			state.outbreak_timer += randf_range(rand_min, rand_max) if rand_min > 0.0 else gap

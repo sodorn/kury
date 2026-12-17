@@ -80,6 +80,7 @@ func _ready() -> void:
 	_test_1505()
 	_test_contest()
 	_test_1520()
+	_test_1521()
 	_test_updater()
 	_test_strings()
 	_test_money_format()
@@ -5931,3 +5932,47 @@ func _test_1520() -> void:
 		f.close()
 	else:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Czas.CACHE_PATH))
+
+
+## 15.2.1 (KW2): gra liczy wyniki tak samo jak baza i skrypt (te same dane
+## sprawdzone na Postgresie 16 i w tools/konkurs_wyniki.py).
+func _test_1521() -> void:
+	var rows := [
+		{"player_id": "111111", "name": "Ala", "entry": {"c": "k1t", "fee": 40, "bird": {"id": 5, "t": [3, 7, 2]}}},
+		{"player_id": "222222", "name": "Bob", "entry": {"c": "k1t", "fee": 40, "bird": {"id": 9, "t": [3, 9, 2]}}},
+		{"player_id": "333333", "name": "", "entry": {"c": "k1t", "fee": 40, "bird": {"id": 2, "t": [3, 7, 2]}}},
+		{"player_id": "444444", "name": null, "entry": {"c": "k1t", "fee": 40, "bird": {"id": 12, "t": [1, 7, 1]}}},
+		{"player_id": "555555", "name": "Ewa", "entry": {"c": "k2t", "fee": 40, "bird": {"id": 1, "t": [9, 9, 9]}}},
+		{"player_id": "666666", "name": "Bez", "entry": null},
+	]
+	var entries := Cloud.entries_from_rows("k1t", rows)
+	_check(entries.size() == 4, "KW2: zgloszenia tylko do tego konkursu")
+	var res := ContestRules.rank("k1t", entries)
+	var got := []
+	for r: Dictionary in res:
+		got.append("%s:%s:%d" % [r["p"], r["f"], int(r["m"])])
+	_check(got == ["222222:Bob:1", "444444:444444:2", "333333:333333:3", "111111:Ala:4"],
+			"KW2: ranking gry = ranking bazy i skryptu (remisy tez) %s" % [got])
+	# Wyniki wpisuje tylko raz i tylko po terminie.
+	var old := Game.contests
+	var now := Time.get_unix_time_from_system()
+	Game.contests = [{"id": "kx", "status": "ogloszony", "koniec": now - 10.0, "wyniki": []},
+			{"id": "ky", "status": "ogloszony", "koniec": now + 600.0, "wyniki": []}]
+	_check(Game.contest_set_results("kx", res) and String(Game.contest_by_id("kx")["status"]) == "rozstrzygniety",
+			"KW2: wyniki wpisane po terminie")
+	_check(not Game.contest_set_results("kx", []) and (Game.contest_by_id("kx")["wyniki"] as Array).size() == 4,
+			"KW2: drugi raz nie nadpisuje")
+	_check(not Game.contest_set_results("ky", res), "KW2: przed terminem bez wynikow")
+	_check(ContestRules.due(Game.contest_by_id("ky"), now + 600.0 + 121.0)
+			and not ContestRules.due(Game.contest_by_id("ky"), now + 600.0 + 60.0),
+			"KW2: gra liczy wyniki 2 min po koncu")
+	# Ogloszenie bez serwera dziala jak dawniej (lista z gry).
+	Game.contests = []
+	Game._modify_contests(func() -> bool:
+		Game.contests.append({"id": "kz", "status": "ogloszony", "koniec": now + 600.0})
+		return true)
+	_check(Game.contest_by_id("kz").is_empty(), "KW2: zmiana czeka na swieza liste z serwera")
+	Game._on_contests_fetched({}, false)
+	_check(not Game.contest_by_id("kz").is_empty() and Game._contest_ops.is_empty(),
+			"KW2: zmiana konkursow bez serwera trafia na liste z gry")
+	Game.contests = old

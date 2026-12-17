@@ -15,6 +15,10 @@ var sick_seconds: float = 0.0
 ## Szczepienie chroni do konca zycia, ale tylko kury zyjace w chwili
 ## szczepienia — mlode wyklute pozniej trzeba zaszczepic osobno.
 var vaccinated: bool = false
+## 15.2.1 (OD2, wlasciciel 17.12): skad odpornosc - "szczep" (szczepienie),
+## "ozdrow" (przezyla zaraze), "natura" (odparla zaraze cecha odpornosci),
+## "" = nie wiadomo (ptaki sprzed 15.2.1) albo brak odpornosci.
+var immune_by: String = ""
 ## 15.0.0 (KW1): numer ptaka na fermie (FarmState.next_bird_id), 0 = jeszcze
 ## nienadany. Para rozplodowa i karta ptaka wskazuja ptaka po numerze.
 var id: int = 0
@@ -70,6 +74,7 @@ func to_dict() -> Dictionary:
 		"sick": sick,
 		"sick_s": sick_seconds,
 		"vax": vaccinated,
+		"ib": immune_by,
 		"rooster": is_rooster,
 		"id": id,
 		"t": traits,
@@ -86,6 +91,7 @@ static func from_dict(data: Dictionary) -> Chicken:
 	hen.sick = bool(data.get("sick", false))
 	hen.sick_seconds = float(data.get("sick_s", 0.0))
 	hen.vaccinated = bool(data.get("vax", false))
+	hen.immune_by = String(data.get("ib", "")) if hen.vaccinated else ""
 	# 15.0.0: zapisy v13 nie znaly cech ani wieku - losowe cechy 1-3 i losowy
 	# wiek 0-50% zycia, zeby stare stada nie padly wszystkie naraz.
 	hen.id = maxi(0, int(data.get("id", 0)))
