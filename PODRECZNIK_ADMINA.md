@@ -87,16 +87,26 @@ cechy 1-3 i wiek 0-50% życia; pary nie ma, gracz wybiera sam.
 - **Odwołaj konkursy** - odwołuje WSZYSTKIE ogłoszone (bez wyników);
   zgłoszone ptaki i wpisowe wracają graczom.
 - Nad przyciskami lista ogłoszonych konkursów.
-- Wyniki liczy workflow „Wyniki konkursow pieknosci” (co 10 minut; GitHub
-  potrafi się spóźnić kilka-kilkanaście minut). Ręcznie: Actions → Wyniki
-  konkursow pieknosci → Run workflow („Tylko pokaż” = bez zapisu).
+- Wyniki (od 15.2.1 trzy drogi, każda liczy DOKŁADNIE to samo - remisy
+  rozstrzyga md5 z id konkursu i kodu fermy, nie los):
+  1. baza: funkcja `rozstrzygnij_konkursy()` co 5 minut (pg_cron) - po
+     wklejeniu `docs/sql/15.2.1_kopie_i_konkursy.sql` (rozdział 6);
+  2. gra: pierwsza otwarta gra (admina albo gracza) 2 min po końcu sama
+     liczy i zapisuje wyniki;
+  3. workflow „Wyniki konkursow pieknosci” (GitHub uruchamia go dużo
+     rzadziej niż co 10 min - 17.12: 2 razy w 13 h; tylko zapas). Ręcznie:
+     Actions → Wyniki konkursow pieknosci → Run workflow („Tylko pokaż” =
+     bez zapisu).
+- Od 15.2.1 ogłoszenie / odwołanie najpierw pobiera ŚWIEŻĄ listę konkursów
+  z bazy - stara kopia w grze admina nie nadpisze już wyników.
 - Nagrody (mnożnik ceny ptaka): kury 250x / 100x / 40x ceny kury, koguty
   100x / 40x / 16x ceny koguta - równe kwoty; Ayam Cemani złoto 1 000 000 zł.
   Wpisowe = cena ptaka zaokrąglona w górę do pierwszej cyfry.
 - Tryb automatyczny (losowanie, ogłoszenia dzień po konkursie), Żuk
   i medalista na wybiegu - w następnym wydaniu.
 
-**Nowe w 15.0.5.** Globalnie → Ustawienia gry: „Życie NOWYCH kur
+**Od 15.2.1** suwak życia jest w oknie **Tempo gry** (pod przykładem,
+działa od razu, bez „Zapisz”). **Nowe w 15.0.5.** Globalnie → Ustawienia gry: „Życie NOWYCH kur
 i kogutów” - przyciski -5 / -1 / +1 / +5 dni zmieniają najdłuższe życie
 (najkrótsze = 70%, pełne dni). Działa od razu na wszystkich fermach, tylko
 dla ptaków, które wyrosną albo zostaną kupione po zmianie. Domyślnie 30
@@ -1091,6 +1101,16 @@ select cron.unschedule('snapshot-ferm-co-godzine');
 ```
 
 Źródła: supabase.com/docs/guides/cron, supabase.com/docs/guides/database/extensions/pgcron
+
+### 15.2.1: JEDNO wklejenie - kopie co 15 min + wyniki konkursów co 5 min
+
+Cały SQL jest w pliku `docs/sql/15.2.1_kopie_i_konkursy.sql` (w repo na
+GitHubie: otwórz plik → przycisk **Copy raw file**). Wklej go w **SQL
+Editor** → **New query** → **Run**. Zawiera kroki A-D z sekcji niżej (kopie)
+i funkcję wyników konkursów. Można wkleić drugi raz - nic się nie zdubluje.
+Na końcu wynik: dwa wiersze `konkursy-wyniki-co-5-min` i
+`snapshot-ferm-co-15-min`, oba `true`. Sprawdzone 17.12 na lokalnym
+PostgreSQL 16 (ta sama wersja co Supabase) z atrapą pg_cron.
 
 ### 15.2.0 (BK1): kopie co 15 minut, tylko to, co się zmieniło
 

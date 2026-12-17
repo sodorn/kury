@@ -61,3 +61,36 @@ static func is_open(contest: Dictionary, now: float) -> bool:
 static func eligible(contest: Dictionary, bird: Chicken) -> bool:
 	return bird.breed_id == String(contest.get("rasa", "")) \
 			and bird.is_rooster == is_rooster_cat(contest) and not bird.sick
+
+
+## 15.2.1 (KW2): ranking - TEN SAM w grze, w tools/konkurs_wyniki.py
+## i w funkcji bazy rozstrzygnij_konkursy() (PODRECZNIK_ADMINA.md):
+## uroda (cecha t[1]) malejaco, remis - md5("<id konkursu>:<kod fermy>")
+## rosnaco. Dzieki temu kazde miejsce, ktore liczy wyniki, liczy to samo.
+## entries: [{"p": kod fermy, "f": nazwa, "bird": Chicken.to_dict()}]
+static func rank(contest_id: String, entries: Array) -> Array:
+	var rows: Array = []
+	for e: Variant in entries:
+		if not (e is Dictionary) or not ((e as Dictionary).get("bird") is Dictionary):
+			continue
+		var bird: Dictionary = e["bird"]
+		var traits: Variant = bird.get("t", [1, 1, 1])
+		var beauty := int(float((traits as Array)[1])) if traits is Array and (traits as Array).size() > 1 else 1
+		var p := String((e as Dictionary).get("p", ""))
+		var f := String((e as Dictionary).get("f", ""))
+		rows.append({"p": p, "f": f if not f.is_empty() else p, "id": int(float(bird.get("id", 0))),
+				"u": beauty, "_k": ("%s:%s" % [contest_id, p]).md5_text()})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["u"]) != int(b["u"]):
+			return int(a["u"]) > int(b["u"])
+		return String(a["_k"]) < String(b["_k"]))
+	for i in rows.size():
+		(rows[i] as Dictionary)["m"] = i + 1
+		(rows[i] as Dictionary).erase("_k")
+	return rows
+
+
+## Konkurs po terminie (z zapasem `grace` s na ostatnie zapisy), bez wynikow.
+static func due(contest: Dictionary, now: float, grace: float = 120.0) -> bool:
+	return String(contest.get("status", "")) == "ogloszony" \
+			and float(contest.get("koniec", 0)) + grace <= now

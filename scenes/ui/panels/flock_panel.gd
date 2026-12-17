@@ -349,7 +349,9 @@ func _card(bird: Chicken) -> Control:
 	if bird.sick:
 		marks += " · " + tr("FLOCK_SICK")
 	elif bird.vaccinated:
-		marks += " · " + tr("FLOCK_SAFE")
+		# 15.2.1 (OD2): skad odpornosc (stare ptaki - ogolnie).
+		marks += " · " + tr({"szczep": "FLOCK_SAFE_VAX", "ozdrow": "FLOCK_SAFE_SURVIVED",
+				"natura": "FLOCK_SAFE_NATURAL"}.get(bird.immune_by, "FLOCK_SAFE"))
 	head.text = "%s #%d%s" % [tr("FLOCK_ROOSTER") if bird.is_rooster else tr("FLOCK_HEN"), bird.id, marks]
 	head.theme_type_variation = &"GroupLabel"
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
