@@ -13,6 +13,16 @@ Zasady:
 Stan na 2.12.2026: wersja 14.4.0 (etap A wydany; CZ1 -> 14.4.1; BZ1 -> 15.0.0). Co zrobione w każdej wersji:
 release_notes/.
 
+## ZASADA WDROŻEŃ (właściciel 17.12, 17:03)
+Każde najbliższe wdrożenie zawiera WSZYSTKIE otwarte P1 i P2 - zawsze jako
+pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
+
+## NASTĘPNE WDROŻENIE - otwarte P1/P2
+OS2. [P2] (właściciel 17.12, 17:03) Osiągnięcia → Rasy: napis „jajo co X min”
+    na kartach ras wyjeżdża poza kartę (siedzi na dolnej ramce, pod nazwą
+    i rzadkością) - nie mieści się w karcie. Poprawić układ karty, żeby
+    napis był w środku, pod rzadkością (zrzut właściciela, ferma 000000).
+
 ## 15.2.2 (właściciel 17.12, 16:17) - KRZYŻOWANIE - ZROBIONE, wdrożenie na polecenie
 KR1. Jajo zapłodnione to po prostu jajo; cechy pisklęcia losuje WYKLUCIE od
     pary wybranej w tej chwili. Każda cecha: równo prawdopodobnie poziom
