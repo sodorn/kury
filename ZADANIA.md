@@ -16,7 +16,8 @@ release_notes/.
 ## PLAN WYDANIA 17.12 (dzisiejsze, po 15.2.0) — 15.2.1, NIE wdrażać bez „zrób deployment”
 
 WDROŻONE 17.12 ok. 15:10 (właściciel 15:01: „zrob deployment”). Stan 17.12 ~14:30: punkty 1-5 zrobione na gałęzi v15.2.1-konkurs, testy OK.
-KW2 A (SQL) czeka na wklejenie przez właściciela.
+KW2 A + BK1: SQL wklejony przez właściciela 17.12 15:17 - w cron.job są
+`konkursy-wyniki-co-5-min` i `snapshot-ferm-co-15-min`, oba aktywne.
 
 Plan (12:44):
 1. KW2 B - wyniki liczy gra (pierwsza otwarta po końcu konkursu), ranking
