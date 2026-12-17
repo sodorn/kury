@@ -34,8 +34,8 @@ PS3. [do decyzji] Lis przy dobrych psach. Pomiar 17.12 (300 wizyt admina na
     pies, dzień, gra aktywna): stado 30 / 100 kur ->
     kundel duży 4,0 / 7,5; owczarek 1,7 / 3,4 (max 3 / 4); kangal 1,0 / 1,4
     (max 1 / 2); zero kur - 0% wizyt (pierwsza ofiara zawsze przy wejściu).
-    Cel właściciela: kangal ~1, owczarek ~3. Wygląda na spełniony - czekamy
-    na decyzję po poprawce LJ1 (wpis pokaże prawdziwe straty).
+    Cel właściciela: kangal ~1, owczarek ~3. Wygląda na spełniony.
+    DECYZJA 17.12 17:28: lis i psy bez zmian; wracamy do tematu po LJ1.
 
 ## 15.2.2 (właściciel 17.12, 16:17) - KRZYŻOWANIE - ZROBIONE, wdrożenie na polecenie
 KR1. Jajo zapłodnione to po prostu jajo; cechy pisklęcia losuje WYKLUCIE od
