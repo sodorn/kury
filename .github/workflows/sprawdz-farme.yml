@@ -126,6 +126,19 @@ jobs:
                   print("%-14s %s" % (breed, dict(c)))
               dead = collections.Counter((x.get("cause"), x.get("breed")) for x in p.get("corpses") or [])
               print("zwloki (przyczyna, rasa):", dict(dead))
+              # 15.2.x: cechy ptakow (najwyzsze), pary, jaja.
+              allb = [("dorosly", b) for b in p.get("chickens") or []] + [("piskle", b) for b in p.get("chicks") or []]
+              allb.sort(key=lambda x: -max(x[1].get("t") or [0]))
+              print("NAJWYZSZE CECHY [sila, uroda, odpornosc]:")
+              for k, b in allb[:15]:
+                  print("  %-8s %-12s id=%s t=%s kogut=%s vax=%s ib=%s" % (k, b.get("breed"), b.get("id"), b.get("t"), b.get("rooster"), b.get("vax"), b.get("ib")))
+              print("rozklad max cechy:", dict(collections.Counter(max(b.get("t") or [0]) for _, b in allb)))
+              print("pary:", p.get("breed_pairs"), " next_bird_id:", p.get("next_bird_id"))
+              print("jaja zapl.:", {k: len(v) for k, v in (p.get("fert_eggs") or {}).items()}, " przyklad:", {k: v[:3] for k, v in (p.get("fert_eggs") or {}).items()})
+              print("inkubator:", json.dumps(p.get("incubating"))[:600])
+              print("pieniadze:", p.get("money"), " dziennik (ostatnie):")
+              for e in (p.get("journal") or [])[-25:]:
+                  print("   ", json.dumps(e, ensure_ascii=False)[:200])
           PY
 
       - name: Czy dziala wariant z kluczem w pasku adresu
