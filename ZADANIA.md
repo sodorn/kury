@@ -40,8 +40,10 @@ CZ1. [P1] (właściciel 20.12, 12:37; P1 12:45) OSZUSTWO ZEGAREM.
     nowe pary (pokolenie leghorna ~3 h 15 min zegara). Do zrobienia:
     czas z serwera (nagłówek Date z Supabase / zapytanie o now()), skok
     zegara w przód ponad czas serwera = ignorowany; wpis w dzienniku admina.
-    Pytanie do właściciela: co z fermą 564321 (zostawić / przywrócić kopię
-    sprzed oszustwa / obniżyć cechy).
+    ZROBIONE 20.12 14:50 (decyzja właściciela 14:47): ferma 564321 przywrócona
+    z kopii 20.12 09:00 (5 ptaków, 80 zł; założona ok. 08:56, oszustwo od
+    ~09:15 - dziennik ~9 h w przód). Wysłana wiadomość od admina z
+    wyjaśnieniem. Uwaga: do wdrożenia CZ1 przestawiony zegar dalej działa.
     Dziś: core/save_game.gd liczy elapsed = zegar telefonu - saved_at
     (też zegar telefonu). Plan naprawy:
     1. Zegar serwera: każda odpowiedź Supabase ma nagłówek Date. Cloud
