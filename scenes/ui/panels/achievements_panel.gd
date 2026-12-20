@@ -44,6 +44,9 @@ var _medals_tab := false
 var _viewing_medals: Array = []
 
 
+## 15.3.0 (CZ1): kod fermy -> ile razy wykryto przestawiony zegar (dla admina).
+var _clock_counts: Dictionary = {}
+
 func _ready() -> void:
 	name = "AchievementsPanel"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -344,6 +347,7 @@ func _on_farms_listed(rows: Array, ok: bool) -> void:
 		by_code[String(row.get("player_id", ""))] = row
 		_cached_unlocked[String(row.get("player_id", ""))] = row.get("unlocked", [])
 		_cached_names[String(row.get("player_id", ""))] = str(row.get("name", ""))
+		_clock_counts[String(row.get("player_id", ""))] = int(row.get("clock", 0))
 	var mine := Cloud.my_farms()
 	var total := Game.listed_breeds().size()
 	var title_mine := Label.new()
@@ -389,6 +393,9 @@ func _farm_row(code: String, name: String, have: int, total: int, updated_at: in
 		button.text = tr("ACH_FARM_ROW_CURRENT") % [title, have, total]
 	else:
 		button.text = tr("ACH_FARM_ROW") % [title, have, total, _when(updated_at)]
+	# 15.3.0 (CZ1): admin widzi fermy z przestawianym zegarem.
+	if Game.is_admin() and _clock_counts.get(code, 0) > 0:
+		button.text += " · " + tr("ADMIN_CLOCK_FLAG") % int(_clock_counts[code])
 	button.pressed.connect(func() -> void: _view_farm(code, current))
 	return button
 
@@ -572,6 +579,10 @@ func _card(breed: Dictionary, owned: bool) -> Control:
 		stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		stats.text = "\n".join(Game.breed_stats_lines(breed_id, true))
 		inner.add_child(stats)
+		# 15.3.0 (OS2, wlasciciel 17.12): karta rosnie o linie statystyk -
+		# wczesniej napis wychodzil na dolna ramke i dalej poza karte.
+		var lines := stats.text.count("\n") + 2   # +1 na zawiniecie dlugiej linii
+		card.custom_minimum_size.y += 8.0 + 26.0 * lines
 
 	card.pressed.connect(func() -> void: _open_card(breed_id))
 	return card

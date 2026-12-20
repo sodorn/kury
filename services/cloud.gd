@@ -200,7 +200,7 @@ func push(payload: Dictionary) -> void:
 	if not is_enabled() or _busy_push:
 		return
 	_busy_push = true
-	_push_stamp = maxi(int(Time.get_unix_time_from_system()), base_updated_at + 1)
+	_push_stamp = maxi(int(GameClock.now()), base_updated_at + 1)
 	var err: int
 	_push_was_insert = base_updated_at < 0
 	if _push_was_insert:
@@ -273,6 +273,7 @@ func _pull(who: String) -> void:
 	# Odpowiedz spoznionego zapytania nie moze podmienic wyniku biezacego.
 	http.request_completed.connect(
 			func(result: int, code: int, head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(head)  # 15.3.0 (CZ1)
 				if token != _pull_token:
 					return
 				_on_pull_done(result, code, head, body)
@@ -288,6 +289,7 @@ func _pull(who: String) -> void:
 
 
 func _on_push_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	GameClock.sync_from_headers(_headers)  # 15.3.0 (CZ1)
 	_busy_push = false
 	last_action = "zapis"
 	last_http_code = code
@@ -332,6 +334,7 @@ func stored_base(code: String) -> int:
 
 
 func _on_pull_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	GameClock.sync_from_headers(_headers)  # 15.3.0 (CZ1)
 	last_action = "odczyt"
 	last_http_code = code
 	last_result = result
@@ -439,6 +442,7 @@ func check_code(code: String) -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				var ok := result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300
 				var rows: Variant = JSON.parse_string(_body_text(body)) if ok else null
@@ -472,6 +476,7 @@ func check_name(name: String) -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				var ok := result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300
 				var rows: Variant = JSON.parse_string(_body_text(body)) if ok else null
@@ -501,6 +506,7 @@ func fetch_pin(code: String) -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				var ok := result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300
 				var rows: Variant = JSON.parse_string(_body_text(body)) if ok else null
@@ -578,7 +584,7 @@ func send_order(kind: String, code: String, extra: Dictionary = {}) -> void:
 	if not is_enabled():
 		order_sent.emit(kind, code, false)
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	var order := {"fox_at": now, "by": player_id}
 	order.merge(extra, true)
 	# 15.2.0 (G4): rozkaz = OSOBNY wiersz (jak przelew) - dwa uroki wyslane,
@@ -598,6 +604,7 @@ func send_order(kind: String, code: String, extra: Dictionary = {}) -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, _body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				order_sent.emit(kind, code, result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300))
 	var url := "%s/rest/v1/%s?on_conflict=player_id" % [_base_url(), _table()]
@@ -614,7 +621,7 @@ func send_transfer(kind: String, code: String, payload: Dictionary) -> void:
 	if not is_enabled():
 		transfer_sent.emit(kind, code, false)
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	var order := {"fox_at": now, "by": player_id}
 	order.merge(payload, true)
 	var row_id := "%s_%s_%s_%d%03d" % [kind, code, player_id, int(now), randi() % 1000]
@@ -625,6 +632,7 @@ func send_transfer(kind: String, code: String, payload: Dictionary) -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, _body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				transfer_sent.emit(kind, code, result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300))
 	var url := "%s/rest/v1/%s" % [_base_url(), _table()]
@@ -639,7 +647,7 @@ func send_transfer(kind: String, code: String, payload: Dictionary) -> void:
 func check_transfers() -> void:
 	if not is_enabled() or player_id.is_empty():
 		return
-	var since := int(Time.get_unix_time_from_system()) - 7 * 86400
+	var since := int(GameClock.now()) - 7 * 86400
 	var ors := []
 	for kind: String in TRANSFER_KINDS:
 		ors.append("player_id.like.%s_%s_*" % [kind, player_id])
@@ -651,6 +659,7 @@ func check_transfers() -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				var json := JSON.new()
 				if result != HTTPRequest.RESULT_SUCCESS or status < 200 or status >= 300 \
@@ -683,6 +692,7 @@ func run_snapshot() -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				var ok := result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300
 				snapshot_done.emit(ok, _body_text(body).left(120) if ok else "HTTP %d %s" % [status, _body_text(body).left(120)]))
@@ -703,7 +713,7 @@ func check_orders() -> void:
 	for kind: String in ORDER_KINDS:
 		ors.append("player_id.like.%s_%s*" % [kind, player_id])
 	# Starsze niz 7 dni i tak juz nie dzialaja (Game.ORDER_VALID_DAYS).
-	var since := int(Time.get_unix_time_from_system()) - 7 * 86400
+	var since := int(GameClock.now()) - 7 * 86400
 	var url := "%s/rest/v1/%s?select=player_id,payload&updated_at=gte.%d&or=(%s)&order=updated_at.asc&limit=200" % [
 			_base_url(), _table(), since, ",".join(ors)]
 	var http := HTTPRequest.new()
@@ -712,6 +722,7 @@ func check_orders() -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				var json := JSON.new()
 				if result != HTTPRequest.RESULT_SUCCESS or status < 200 or status >= 300 \
@@ -758,6 +769,7 @@ func fetch_settings() -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				var json := JSON.new()
 				if result != HTTPRequest.RESULT_SUCCESS or status < 200 or status >= 300 \
@@ -787,6 +799,7 @@ func fetch_contests() -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				var json := JSON.new()
 				if result != HTTPRequest.RESULT_SUCCESS or status < 200 or status >= 300 \
@@ -818,6 +831,7 @@ func fetch_contest_entries(cid: String) -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				var json := JSON.new()
 				if result != HTTPRequest.RESULT_SUCCESS or status < 200 or status >= 300 \
@@ -849,13 +863,14 @@ func save_contests(payload: Dictionary) -> void:
 		contests_saved.emit(false)
 		return
 	var body := [{"player_id": CONTESTS_ID, "payload": payload,
-			"updated_at": int(Time.get_unix_time_from_system())}]
+			"updated_at": int(GameClock.now())}]
 	var http := HTTPRequest.new()
 	http.timeout = float(_config.get("timeout_seconds", 8))
 	http.accept_gzip = false
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, _body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				contests_saved.emit(result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300))
 	var url := "%s/rest/v1/%s?on_conflict=player_id" % [_base_url(), _table()]
@@ -876,13 +891,14 @@ func save_settings(payload: Dictionary) -> void:
 		settings_saved.emit(false)
 		return
 	var body := [{"player_id": SETTINGS_ID, "payload": payload,
-			"updated_at": int(Time.get_unix_time_from_system())}]
+			"updated_at": int(GameClock.now())}]
 	var http := HTTPRequest.new()
 	http.timeout = float(_config.get("timeout_seconds", 8))
 	http.accept_gzip = false
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				var ok := result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300
 				last_settings_error = "" if ok else ("HTTP %d %s" % [status, _body_text(body).left(120)]
@@ -909,6 +925,7 @@ func fetch_farm(code: String) -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				var json := JSON.new()
 				if result != HTTPRequest.RESULT_SUCCESS or status < 200 or status >= 300 \
@@ -936,7 +953,7 @@ func list_farms() -> void:
 	var skip := "&player_id=neq.%s&player_id=neq.%s" % [SETTINGS_ID, CONTESTS_ID]
 	for kind: String in ORDER_KINDS + TRANSFER_KINDS + ["pin"]:
 		skip += "&player_id=not.like.%s_*" % kind
-	var url := "%s/rest/v1/%s?select=player_id,updated_at,name:payload->farm_name,unlocked:payload->unlocked,chickens:payload->chickens%s&order=updated_at.desc&limit=500" % [
+	var url := "%s/rest/v1/%s?select=player_id,updated_at,name:payload->farm_name,unlocked:payload->unlocked,chickens:payload->chickens,zegar:payload->zegar%s&order=updated_at.desc&limit=500" % [
 			_base_url(), _table(), skip]
 	var http := HTTPRequest.new()
 	http.timeout = float(_config.get("timeout_seconds", 8))
@@ -944,6 +961,7 @@ func list_farms() -> void:
 	add_child(http)
 	http.request_completed.connect(
 			func(result: int, code: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
 				http.queue_free()
 				if result != HTTPRequest.RESULT_SUCCESS or code < 200 or code >= 300:
 					farms_listed.emit([], false)
@@ -976,6 +994,8 @@ func list_farms() -> void:
 						"updated_at": int(raw.get("updated_at", 0)),
 						"name": String(raw.get("name", "")) if typeof(raw.get("name")) == TYPE_STRING else "",
 						"unlocked": owned,
+						# 15.3.0 (CZ1): ile razy wykryto przestawiony zegar.
+						"clock": (raw.get("zegar") as Array).size() if raw.get("zegar") is Array else 0,
 					})
 				farms_listed.emit(rows, true))
 	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:

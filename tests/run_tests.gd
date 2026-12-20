@@ -81,6 +81,8 @@ func _ready() -> void:
 	_test_contest()
 	_test_1520()
 	_test_1521()
+	_test_1530_clock()
+	_test_1530_fox_journal()
 	_test_updater()
 	_test_strings()
 	_test_money_format()
@@ -5991,3 +5993,87 @@ func _test_1521() -> void:
 	_check(not Game.contest_by_id("kz").is_empty() and Game._contest_ops.is_empty(),
 			"KW2: zmiana konkursow bez serwera trafia na liste z gry")
 	Game.contests = old
+
+
+## 15.3.0 (CZ1): przestawiony zegar w telefonie nie daje czasu gry.
+func _test_1530_clock() -> void:
+	_check(GameClock.parse_http_date("Sun, 20 Dec 2026 13:53:04 GMT") == 1797774784.0,
+			"CZ1: odczyt godziny serwera z naglowka Date")
+	_check(GameClock.parse_http_date("smieci") == 0.0, "CZ1: zly naglowek = 0")
+	var dev := Time.get_unix_time_from_system()
+	GameClock.reset_for_test()
+	GameClock.sync(dev - 100.0)
+	_check(GameClock.synced and GameClock.epoch == 1 and absf(GameClock.now() - (dev - 100.0)) < 1.0
+			and absf(GameClock.skew - 100.0) < 1.0, "CZ1: zegar gry = serwer, roznica zapamietana")
+	GameClock.sync(GameClock.now() + 0.8)
+	_check(GameClock.epoch == 1, "CZ1: drobna roznica (Date ma 1 s) nie przestawia zegara")
+	var old_state := Game.state
+	var old_req := GameClock.require_server
+	var old_fetched: bool = Game._settings_fetched_once
+	GameClock.require_server = true
+	Game._settings_fetched_once = true
+	# A) uczciwy gracz: 6 h nieobecnosci, zegar telefonu dobry.
+	for case: Array in [["uczciwy", -6.0 * 3600.0], ["oszust +9 h", 9.0 * 3600.0]]:
+		GameClock.reset_for_test()
+		var st := FarmState.new()
+		st.money = 100
+		st.feed = 50.0
+		var saved_at := Time.get_unix_time_from_system() + float(case[1])
+		Game.apply_loaded_for_test({"state": st, "elapsed": maxf(0.0, -float(case[1])), "saved_at": saved_at})
+		_check(Game._awaiting_clock, "CZ1 %s: przed odpowiedzia serwera nic nie nadrabia" % case[0])
+		var stamp: float = Game._load_saved_at + Game._accounted - Game._away_seconds
+		_check(absf(stamp - saved_at) < 1.0, "CZ1 %s: zapis przed serwerem ma czas wczytanego zapisu" % case[0])
+		# Serwer mowi: teraz = prawdziwy czas (telefon oszusta byl 9 h do przodu).
+		GameClock.sync(Time.get_unix_time_from_system() - (float(case[1]) if float(case[1]) > 0.0 else 0.0))
+		Game._last_gap = 0.0
+		Game._on_clock_sync(true, GameClock.now(), 0.0)
+		if float(case[1]) < 0.0:
+			_check(not Game._awaiting_clock and absf(Game._last_gap - 6.0 * 3600.0) < 5.0,
+					"CZ1 uczciwy: po odpowiedzi serwera nadrabia 6 h (%.0f s)" % Game._last_gap)
+		else:
+			_check(not Game._awaiting_clock and Game._last_gap == 0.0,
+					"CZ1 oszust: zapis 'z przyszlosci' nic nie nadrabia")
+	# Wykrycie: telefon 9 h przed serwerem -> wpis o zegarze w fermie.
+	GameClock.reset_for_test()
+	Game.state = FarmState.new()
+	GameClock.sync(Time.get_unix_time_from_system() - 9.0 * 3600.0)
+	Game._on_clock_sync(true, GameClock.now(), 0.0)
+	_check(Game.state.clock_flags.size() == 1 and absf(float(Game.state.clock_flags[0][1]) - 32400.0) < 2.0,
+			"CZ1: przestawiony zegar zapisany w fermie (dla admina)")
+	var d := SaveGame.to_dict(Game.state)
+	var back: FarmState = SaveGame.from_dict(JSON.parse_string(JSON.stringify(d)))["state"]
+	_check(back.clock_flags.size() == 1, "CZ1: znacznik zegara przezywa zapis i odczyt")
+	Game._on_clock_sync(false, GameClock.now(), 0.0)
+	_check(Game.state.clock_flags.size() == 1, "CZ1: najwyzej jeden wpis na godzine")
+	GameClock.reset_for_test()
+	GameClock.require_server = old_req
+	Game._settings_fetched_once = old_fetched
+	Game.state = old_state
+
+
+## 15.3.0 (LJ1): wizyta lisa w grze aktywnej zostawia wpis w dzienniku.
+func _test_1530_fox_journal() -> void:
+	var old := Game.state
+	var st := FarmState.new()
+	st.feed = 100000.0
+	for k in 40:
+		st.chickens.append(Chicken.create("leghorn"))
+	st.dog_level = 4
+	st.dog_life = 1e12
+	st.fox_forced = true
+	st.fox_rest_left = 0.0
+	st.fox_lurk_left = 1.0
+	Game.state = st
+	Game._live_fox = false
+	var before := st.journal.size()
+	var took := 0
+	for i in 600:
+		var r := Simulation.advance(st, 0.5)
+		took += int(r.get("fox_took", 0))
+		Game._report(r)
+		if i > 4 and st.fox_visit_left <= 0.0 and st.fox_lurk_left <= 0.0 and not Game._live_fox:
+			break
+	var entries := st.journal.slice(before).filter(func(e: Array) -> bool: return String(e[1]).begins_with("Lis wszed"))
+	_check(entries.size() == 1 and String(entries[0][1]).contains(": %d." % took),
+			"LJ1: wizyta lisa w grze - jeden wpis z liczba ofiar (%d) %s" % [took, str(entries)])
+	Game.state = old

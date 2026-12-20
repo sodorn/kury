@@ -199,6 +199,16 @@ Automaty w zakładce **Actions** repozytorium (Run workflow):
 | Sprawdz zapis warunkowy | próba zapisu warunkowego na prawdziwej bazie |
 | Utrzymaj baze Supabase przy zyciu | codzienne zapytanie, żeby darmowy projekt nie zasnął |
 
+## 1c. Przestawiony zegar w telefonie (od 15.3.0)
+
+Gra liczy czas według serwera, więc przestawienie zegara nic graczowi nie daje.
+Gdy zegar telefonu różni się od serwera o ponad 5 minut, ferma dostaje wpis
+(klucz `zegar` w zapisie, najwyżej 1 na godzinę). Na liście ferm (Inna ferma,
+Osiągnięcia → Pokaż inne fermy) przy takiej fermie jest „⚠ zegar przestawiany
+(N)”. To tylko informacja - bez kar. Czy ferma urosła nieuczciwie przed
+15.3.0, sprawdza workflow „Sprawdz farme” i kopie w bazie (rozdział 6);
+cofnięcie: workflow „Przywroc ferme”.
+
 ## 1b. Banner u wszystkich graczy (od 15.2.0)
 
 Panel admina → GLOBALNIE → Wiadomości → **Banner: WYŁ**.

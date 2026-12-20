@@ -137,7 +137,7 @@ func _refresh() -> void:
 	if c.is_empty():
 		_hide_sheet()
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	var lines: PackedStringArray = [Game.contest_title(c), Game.contest_when(c), ""]
 	lines.append(tr("CONTEST_FEE") % NumberFormat.money(ContestRules.fee(c)))
 	lines.append(tr("CONTEST_PRIZES") % [NumberFormat.money(ContestRules.prize(c, 1)),
@@ -211,7 +211,7 @@ func _refresh_banner() -> void:
 	banner.offset_bottom = 362 + shift
 	if c.is_empty():
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	var status: String
 	if String(Game.state.contest_entry.get("c", "")) == String(c.get("id", "")):
 		status = tr("CONTEST_BANNER_WAIT")

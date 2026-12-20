@@ -12,6 +12,10 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   odpowiadamy, nie zmieniamy nic sami.
 - ZASADA WDROŻEŃ (właściciel 17.12): każde najbliższe wdrożenie zawiera
   WSZYSTKIE otwarte P1 i P2 jako pierwsze (lista w ZADANIA.md).
+- Wersja **15.3.0** (20.12.2026, gałąź v15.3.0-zegar): CZ1 GameClock - czas
+  z serwera (Date) + stoper, nadrabianie czeka na serwer, wykrycie
+  przestawionego zegara (FarmState.clock_flags, klucz „zegar”); LJ1 wpis
+  w dzienniku po wizycie lisa w grze; OS2 wyższe karty ras.
 - Wersja **15.2.2** (17.12.2026): krzyżowanie wg właściciela - cechy losuje
   WYKLUCIE od pary z tej chwili; wynik równo z [średnia-1, średnia+1]
   (4+4: 3/4/5, 4+3: 3/4); jaja zapłodnione bez cech.

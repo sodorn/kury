@@ -350,7 +350,7 @@ func _open_contest_sheet() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.text = tr("ADMIN_CONTEST_ANNOUNCE")
 	box.add_child(title)
-	var today := Daylight.polish_day(Time.get_unix_time_from_system())
+	var today := Daylight.polish_day(GameClock.now())
 	var day := OptionButton.new()
 	day.name = "Day"
 	for k in 7:

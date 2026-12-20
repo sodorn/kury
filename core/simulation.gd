@@ -57,7 +57,7 @@ static func advance(state: FarmState, delta: float, offline: bool = false) -> Di
 	var done := 0.0
 	# 13.7.0: `delta` to sekundy ZEGARA. Nadrabiany odcinek konczy sie TERAZ -
 	# stad zegar poczatku (noc i tempo w danej chwili, Czas.factors_at).
-	_clock_start = Time.get_unix_time_from_system() - remaining
+	_clock_start = GameClock.now() - remaining
 	while remaining > 0.0:
 		var step := minf(remaining, step_size)
 		summary["_t"] = done

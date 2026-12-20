@@ -103,7 +103,7 @@ static func is_night(unix: float) -> bool:
 ## sekund DNIA (noce sie nie licza - kury spia i nie jedza). Krok 10 min,
 ## najwyzej 60 dni do przodu.
 static func clock_for_day_seconds(day_seconds: float) -> float:
-	var t := Time.get_unix_time_from_system()
+	var t := GameClock.now()
 	var start := t
 	var left := day_seconds
 	var step := 600.0
@@ -132,4 +132,4 @@ static func night_key(unix: float) -> int:
 
 
 static func is_night_now() -> bool:
-	return is_night(Time.get_unix_time_from_system())
+	return is_night(GameClock.now())
