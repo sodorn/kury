@@ -18,19 +18,19 @@ Każde najbliższe wdrożenie zawiera WSZYSTKIE otwarte P1 i P2 - zawsze jako
 pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
-OS2. [P2] (właściciel 17.12, 17:03) Osiągnięcia → Rasy: napis „jajo co X min”
+ZROBIONE 15.3.0 - OS2. [P2] (właściciel 17.12, 17:03) Osiągnięcia → Rasy: napis „jajo co X min”
     na kartach ras wyjeżdża poza kartę (siedzi na dolnej ramce, pod nazwą
     i rzadkością) - nie mieści się w karcie. Poprawić układ karty, żeby
     napis był w środku, pod rzadkością (zrzut właściciela, ferma 000000).
 
-LJ1. [P2] (właściciel 17.12, 17:07; błąd potwierdzony w kodzie) Wizyta lisa
+ZROBIONE 15.3.0 - LJ1. [P2] (właściciel 17.12, 17:07; błąd potwierdzony w kodzie) Wizyta lisa
     w GRZE AKTYWNEJ nie daje wpisu w dzienniku - wpis „Lis wszedł na wybieg.
     Zabrał ptaków: N. Pies go przegonił/zagryzł” powstaje tylko dla wizyt
     rozegranych w tle (Simulation._fox_visit_offline -> _log "fox"). Dodać
     ten sam wpis na końcu wizyty w grze (liczba porwanych + co zrobił pies).
     Połowa ofiar znika bez zwłok (fox.carcass_share 0,5), więc bez wpisu
     gracz nie widzi strat.
-CZ1. [P1] (właściciel 20.12, 12:37; P1 12:45) OSZUSTWO ZEGAREM.
+ZROBIONE 15.3.0 - CZ1. [P1] (właściciel 20.12, 12:37; P1 12:45) OSZUSTWO ZEGAREM.
     Ferma 564321 („Ferma Bez Nazwy”, nowy gracz): o 03:41 UTC cechy max 3,
     o 11:39 UTC dorosłe leghorny z cechami 7-10 (3 ptaki z urodą 10).
     Dowód: wpisy w dzienniku mają czas 11:35-17:13 UTC, a serwer zapisał
