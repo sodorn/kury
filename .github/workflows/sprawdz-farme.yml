@@ -244,3 +244,12 @@ jobs:
                                                 "Content-Type": "application/json", "Prefer": "return=minimal"})
           print("wiadomosc wyslana: HTTP", urllib.request.urlopen(req, timeout=30).status, len(text), "znakow")
           PY
+
+      - name: DIAG naglowki CORS (czy przegladarka widzi Date)
+        run: |
+          curl -sS -D - -o /dev/null -H "Origin: https://sodorn.github.io" \
+            -H "apikey: ${{ steps.cfg.outputs.key }}" -H "Authorization: Bearer ${{ steps.cfg.outputs.key }}" \
+            "${{ steps.cfg.outputs.url }}/rest/v1/${{ steps.cfg.outputs.table }}?select=player_id&limit=1" | grep -i -E "^date|access-control|^server"
+          echo "--- preflight"
+          curl -sS -D - -o /dev/null -X OPTIONS -H "Origin: https://sodorn.github.io" -H "Access-Control-Request-Method: GET" \
+            "${{ steps.cfg.outputs.url }}/rest/v1/${{ steps.cfg.outputs.table }}" | grep -i -E "access-control"
