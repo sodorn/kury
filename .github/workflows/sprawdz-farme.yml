@@ -137,8 +137,17 @@ jobs:
               print("jaja zapl.:", {k: len(v) for k, v in (p.get("fert_eggs") or {}).items()}, " przyklad:", {k: v[:3] for k, v in (p.get("fert_eggs") or {}).items()})
               print("inkubator:", json.dumps(p.get("incubating"))[:600])
               print("pieniadze:", p.get("money"), " dziennik (ostatnie):")
-              for e in (p.get("journal") or [])[-25:]:
-                  print("   ", json.dumps(e, ensure_ascii=False)[:200])
+              J = [e for e in (p.get("journal") or []) if "pasza" not in json.dumps(e, ensure_ascii=False)]
+              print("wpisow dziennika:", len(p.get("journal") or []), " bez paszy:", len(J))
+              for e in J[-150:]:
+                  ts = e[0] if isinstance(e, list) else 0
+                  print("   ", datetime.datetime.fromtimestamp(float(ts), datetime.UTC).strftime("%d %H:%M:%S"), json.dumps(e[1] if isinstance(e, list) else e, ensure_ascii=False)[:150])
+              print("PTAKI wg id (id, t, wiek, zycie, kogut):")
+              for b in sorted(p.get("chickens") or [], key=lambda b: b.get("id") or 0):
+                  print("   ", b.get("id"), b.get("t"), round(float(b.get("age") or 0)), round(float(b.get("life") or 0)), b.get("rooster"))
+              for b in sorted(p.get("chicks") or [], key=lambda b: b.get("id") or 0):
+                  print("   piskle", b.get("id"), b.get("t"), b)
+              print("klucze zapisu:", sorted(p.keys()))
           PY
 
       - name: Czy dziala wariant z kluczem w pasku adresu
