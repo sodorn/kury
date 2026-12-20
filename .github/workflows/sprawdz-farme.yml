@@ -197,3 +197,26 @@ jobs:
             -H "Range: 0-0" \
             "${{ steps.cfg.outputs.url }}/rest/v1/${{ steps.cfg.outputs.table }}?select=player_id" \
             | grep -i "content-range" || echo "(brak naglowka content-range)"
+
+      - name: DIAG kopie fermy (os czasu)
+        env:
+          KOD: ${{ inputs.kod }}
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse, datetime
+          cfg = json.load(open("data/backend.json", encoding="utf-8"))
+          url = cfg["url"].rstrip("/"); key = os.environ["SERVICE_KEY"]; kod = os.environ["KOD"]
+          q = urllib.parse.urlencode({"player_id": "eq." + kod, "order": "taken_at.asc", "select": "taken_at,updated_at,payload"})
+          req = urllib.request.Request(url + "/rest/v1/saves_snapshots?" + q, headers={"apikey": key, "Authorization": "Bearer " + key})
+          rows = json.load(urllib.request.urlopen(req, timeout=60))
+          print("kopii:", len(rows))
+          def utc(x): return datetime.datetime.fromtimestamp(float(x), datetime.UTC).strftime("%d %H:%M")
+          for r in rows:
+              p = r["payload"]; birds = (p.get("chickens") or []) + (p.get("chicks") or [])
+              mx = max([max(b.get("t") or [0]) for b in birds] or [0])
+              js = [float(e[0]) for e in (p.get("journal") or []) if isinstance(e, list) and e]
+              jmax = max(js) if js else 0
+              print("kopia %s | zapis(serwer) %s | saved_at %s | dziennik max %s | ptakow %d | max cecha %d | kasa %.0f | id %s" % (
+                  r["taken_at"][5:16], utc(r["updated_at"]), utc(p.get("saved_at") or 0), utc(jmax), len(birds), mx, float(p.get("money") or 0), p.get("next_bird_id")))
+          PY
