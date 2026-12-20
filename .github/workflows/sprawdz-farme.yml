@@ -220,3 +220,27 @@ jobs:
               print("kopia %s | zapis(serwer) %s | saved_at %s | dziennik max %s | ptakow %d | max cecha %d | kasa %.0f | id %s" % (
                   r["taken_at"][5:16], utc(r["updated_at"]), utc(p.get("saved_at") or 0), utc(jmax), len(birds), mx, float(p.get("money") or 0), p.get("next_bird_id")))
           PY
+
+      - name: DIAG wiadomosc admina (tylko gdy nazwa = WYSLIJ_WIADOMOSC)
+        if: ${{ inputs.nazwa == 'WYSLIJ_WIADOMOSC' }}
+        env:
+          KOD: ${{ inputs.kod }}
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, time, random
+          cfg = json.load(open("data/backend.json", encoding="utf-8"))
+          url = cfg["url"].rstrip("/"); key = os.environ["SERVICE_KEY"]; kod = os.environ["KOD"]
+          text = ("Twoja ferma została przywrócona do stanu z 20.12, godz. 9:00. "
+                  "Wykryliśmy, że zegar w Twoim telefonie był przestawiony o kilka godzin do przodu, "
+                  "co dawało hodowli nieuczciwą przewagę nad innymi graczami. "
+                  "Ustaw w telefonie automatyczną datę i godzinę i graj dalej - powodzenia!")
+          now = time.time()
+          row = [{"player_id": "wiadomosc_%s_000000_%d%03d" % (kod, int(now), random.randint(0, 999)),
+                  "payload": {"fox_at": now, "by": "000000", "text": text, "from_name": "od admina gry"},
+                  "updated_at": int(now)}]
+          req = urllib.request.Request(url + "/rest/v1/saves", data=json.dumps(row).encode(), method="POST",
+                                       headers={"apikey": key, "Authorization": "Bearer " + key,
+                                                "Content-Type": "application/json", "Prefer": "return=minimal"})
+          print("wiadomosc wyslana: HTTP", urllib.request.urlopen(req, timeout=30).status, len(text), "znakow")
+          PY
