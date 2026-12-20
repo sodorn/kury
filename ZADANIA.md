@@ -30,6 +30,39 @@ LJ1. [P2] (właściciel 17.12, 17:07; błąd potwierdzony w kodzie) Wizyta lisa
     ten sam wpis na końcu wizyty w grze (liczba porwanych + co zrobił pies).
     Połowa ofiar znika bez zwłok (fox.carcass_share 0,5), więc bez wpisu
     gracz nie widzi strat.
+CZ1. [P1] (właściciel 20.12, 12:37; P1 12:45) OSZUSTWO ZEGAREM.
+    Ferma 564321 („Ferma Bez Nazwy”, nowy gracz): o 03:41 UTC cechy max 3,
+    o 11:39 UTC dorosłe leghorny z cechami 7-10 (3 ptaki z urodą 10).
+    Dowód: wpisy w dzienniku mają czas 11:35-17:13 UTC, a serwer zapisał
+    fermę o 11:37 UTC - zegar urządzenia był ok. 6 h w PRZÓD. Gra liczy
+    nadrabianie nieobecności z zegara telefonu, więc przestawienie zegara
+    = godziny wylęgu i dorastania w chwilę; między skokami gracz wybiera
+    nowe pary (pokolenie leghorna ~3 h 15 min zegara). Do zrobienia:
+    czas z serwera (nagłówek Date z Supabase / zapytanie o now()), skok
+    zegara w przód ponad czas serwera = ignorowany; wpis w dzienniku admina.
+    Pytanie do właściciela: co z fermą 564321 (zostawić / przywrócić kopię
+    sprzed oszustwa / obniżyć cechy).
+    Dziś: core/save_game.gd liczy elapsed = zegar telefonu - saved_at
+    (też zegar telefonu). Plan naprawy:
+    1. Zegar serwera: każda odpowiedź Supabase ma nagłówek Date. Cloud
+       zapamiętuje różnicę serwer - telefon (z odpowiedzi na zapis/odczyt
+       i co ~15 s przy ustawieniach). Game.now() = zegar telefonu + różnica.
+    2. Zapis fermy niesie saved_at w czasie SERWERA. Nadrabianie
+       nieobecności = czas serwera - saved_at; bez połączenia z serwerem
+       nadrabianie czeka, aż serwer odpowie (gra działa, ale nie dolicza
+       godzin „z przyszłości”).
+    3. W trakcie gry symulacja i tak idzie krokami klatek (nie zegarem),
+       więc zmiana zegara w trakcie nic nie daje - do sprawdzenia testem.
+    4. Wykrycie: różnica telefon - serwer > 5 min -> cichy wpis do
+       „podejrzane” w zapisie fermy (czas, różnica); admin widzi to w Inna
+       ferma i w workflow sprawdz-farme. Bez kar automatycznych.
+    5. Testy: przestawiony zegar (+6 h) przy wczytaniu i w trakcie gry ->
+       zero dodatkowych godzin; uczciwa nieobecność liczona dalej dobrze.
+    Ograniczenie: kto umie pisać prosto do bazy, dalej może wszystko - to
+    zamyka dopiero BZ1 (security).
+AD4. [P3 - do potwierdzenia] (właściciel 20.12, 12:37) Panel admina → Inna
+    ferma: przycisk „Nazwij fermę” - admin nadaje albo zmienia nazwę
+    wybranej fermy (pole tekstu, Tak / Anuluj, jak inne akcje admina).
 PS3. [do decyzji] Lis przy dobrych psach. Pomiar 17.12 (300 wizyt admina na
     pies, dzień, gra aktywna): stado 30 / 100 kur ->
     kundel duży 4,0 / 7,5; owczarek 1,7 / 3,4 (max 3 / 4); kangal 1,0 / 1,4
