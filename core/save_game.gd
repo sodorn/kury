@@ -25,7 +25,8 @@ const VERSION := 14
 ## nic, a autozapis co osiem sekund wbijal swiezy stempel. Po przeladowaniu
 ## gra widziala "od ostatniego zapisu minela sekunda" i caly uzbierany czas
 ## przepadal razem z jajami i pieniedzmi z nocy.
-static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary:
+## 15.3.0 (CZ1): `stamp` >= 0 - gotowy czas zapisu (Game.save przed odpowiedzia serwera).
+static func to_dict(state: FarmState, unpaid_seconds: float = 0.0, stamp: float = -1.0) -> Dictionary:
 	var hens := []
 	for hen: Chicken in state.chickens:
 		hens.append(hen.to_dict())
@@ -42,7 +43,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		corpses.append(corpse.to_dict())
 	return {
 		"version": VERSION,
-		"saved_at": Time.get_unix_time_from_system() - maxf(0.0, unpaid_seconds),
+		"saved_at": stamp if stamp >= 0.0 else GameClock.now() - maxf(0.0, unpaid_seconds),
 		"money": state.money,
 		"eggs": state.eggs,
 		"eggs_on_ground": state.eggs_on_ground,
@@ -73,6 +74,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0) -> Dictionary
 		"birthday_name": state.birthday_name,
 		"birthday_since": state.birthday_since,
 		"cursed_by": state.cursed_by,
+		"zegar": state.clock_flags,
 		"fires": state.fires,
 		"xmas_on": state.xmas_on,
 		"xmas_opened": state.xmas_opened,
@@ -189,13 +191,19 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.day_start_hour = clampi(int(data.get("day_start_hour", 7)), 0, 12)
 	state.day_end_hour = clampi(int(data.get("day_end_hour", 20)), 13, 24)
 	if state.founded_day < 0:
-		state.founded_day = FarmState.day_index(Time.get_unix_time_from_system()) - state.days
+		state.founded_day = FarmState.day_index(GameClock.now()) - state.days
 	state.played_real = maxf(0.0, float(data.get("played_real", 0.0)))
 	state.birthday_on = bool(data.get("birthday_on", false))
 	state.birthday_opened = bool(data.get("birthday_opened", false))
 	state.birthday_name = str(data.get("birthday_name", "")).left(30)
 	state.birthday_since = float(data.get("birthday_since", 0.0))
 	state.cursed_by = str(data.get("cursed_by", "")).left(40)
+	state.clock_flags = []
+	var zegar: Variant = data.get("zegar", [])
+	if zegar is Array:
+		for f: Variant in (zegar as Array).slice(-30):
+			if f is Array and (f as Array).size() >= 2:
+				state.clock_flags.append([float(f[0]), float(f[1])])
 	# 14.8.0 (SW1): swieta, tajemnicze jaja, stworzenia.
 	state.xmas_on = bool(data.get("xmas_on", false))
 	state.xmas_opened = bool(data.get("xmas_opened", false))
@@ -475,17 +483,18 @@ static func from_dict(data: Dictionary) -> Dictionary:
 	state.prune_pairs()
 
 	var saved_at := float(data.get("saved_at", 0.0))
-	var elapsed := maxf(0.0, Time.get_unix_time_from_system() - saved_at)
+	var elapsed := maxf(0.0, GameClock.now() - saved_at)
 	return {"state": state, "elapsed": elapsed, "saved_at": saved_at}
 
 
 ## Zapisuje stan do pliku. Zwraca false, jesli zapis sie nie powiodl.
-static func save_state(state: FarmState, path: String = PATH, unpaid_seconds: float = 0.0) -> bool:
+static func save_state(state: FarmState, path: String = PATH, unpaid_seconds: float = 0.0,
+		stamp: float = -1.0) -> bool:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		push_error("SaveGame: nie moge zapisac do %s (blad %d)" % [path, FileAccess.get_open_error()])
 		return false
-	file.store_string(JSON.stringify(to_dict(state, unpaid_seconds)))
+	file.store_string(JSON.stringify(to_dict(state, unpaid_seconds, stamp)))
 	file.close()
 	return true
 

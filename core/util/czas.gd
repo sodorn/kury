@@ -117,14 +117,14 @@ static func paused_at(unix: float) -> bool:
 
 
 static func frozen_now() -> bool:
-	return paused_at(Time.get_unix_time_from_system())
+	return paused_at(GameClock.now())
 
 
 ## Ile sekund z odcinka [a, b] przypada na pauzy (nadrabianie je pomija).
 static func pause_overlap(a: float, b: float) -> float:
 	if b <= a:
 		return 0.0
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	var total := 0.0
 	for item: Array in pauses:
 		var start := maxf(a, float(item[0]))
@@ -239,7 +239,7 @@ static func file_settings() -> Dictionary:
 ## Ustawienia obowiazujace w chwili `unix` (domyslnie teraz).
 static func settings_at(unix: float = -1.0) -> Dictionary:
 	if unix < 0.0:
-		unix = Time.get_unix_time_from_system()
+		unix = GameClock.now()
 	var found: Dictionary = {}
 	for entry: Dictionary in _history:
 		if float(entry.get("od", 0.0)) <= unix:
@@ -327,7 +327,7 @@ static func normalize(raw: Dictionary) -> Dictionary:
 ## Historia z nowym wpisem od teraz (admin zmienia tempo).
 static func history_with(settings: Dictionary, now: float = -1.0) -> Array:
 	if now < 0.0:
-		now = Time.get_unix_time_from_system()
+		now = GameClock.now()
 	var entry := normalize(settings)
 	entry["od"] = now
 	var out := history()

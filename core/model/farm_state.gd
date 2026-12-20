@@ -77,6 +77,8 @@ var birthday_since: float = 0.0
 ## 14.7.0 (KL2, wlasciciel 9.12): kto rzucil klatwe, ktora trwa (nazwa fermy
 ## albo "admin gry"). Pusty = brak klatwy. Znaczek na ekranie do konca zarazy.
 var cursed_by: String = ""
+## 15.3.0 (CZ1): wykryte przestawienia zegara w telefonie: [[czas serwera, roznica s]].
+var clock_flags: Array = []
 ## 14.7.0 (PZ1): pozary w toku. id budynku -> [plonie_jeszcze, straz_jedzie,
 ## gaszenie] - CZAS NATURY (grupa "budowy"); straz_jedzie -1 = 998 nie wezwane.
 var fires: Dictionary = {}
@@ -459,7 +461,7 @@ var win_reason: String = ""
 ## Tworzy stan nowej gry z sekcji "start" pliku data/balance.json.
 static func from_start_config(start: Dictionary) -> FarmState:
 	var state := FarmState.new()
-	state.founded_day = day_index(Time.get_unix_time_from_system())
+	state.founded_day = day_index(GameClock.now())
 	state.money = float(start.get("money", 0))
 	state.feed = float(start.get("feed", 0))
 	for breed_id: String in start.get("hens", []):

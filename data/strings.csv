@@ -1055,3 +1055,4 @@ JOURNAL_CONTEST_SETTLED,"Konkurs %s rozstrzygnięty przez grę (zgłoszeń: %d).
 FLOCK_SAFE_VAX,"zaszczepiona"
 FLOCK_SAFE_SURVIVED,"przeżyła zarazę"
 FLOCK_SAFE_NATURAL,"odporna z natury"
+ADMIN_CLOCK_FLAG,"⚠ zegar przestawiany (%d)"
