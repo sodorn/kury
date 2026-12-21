@@ -275,20 +275,22 @@ static func _advance_incubator(state: FarmState, step: float) -> int:
 	var hatched := 0
 	var still_warming: Array[EggBatch] = []
 	for batch: EggBatch in state.incubating:
-		batch.elapsed += step * speed
+		batch.elapsed = minf(batch.elapsed + step * speed, batch.total_seconds())
 		if batch.elapsed < batch.total_seconds():
 			still_warming.append(batch)
 			continue
 		# 15.2.2 (wlasciciel 17.12): cechy losowane przy WYKLUCIU od pary
-		# wybranej TERAZ (nie od tej, ktora zniosla jajo). Bez pary - jak ptak
-		# kupiony (losowo start_min..start_max).
+		# wybranej TERAZ (nie od tej, ktora zniosla jajo).
+		# 15.3.0 (KR3, wlasciciel 21.12): rozmnaza sie TYLKO para. Bez pary tej
+		# rasy gotowe jajo czeka w inkubatorze, az para znow bedzie.
 		var pair := state.pair_birds(batch.breed_id)
+		if not state.can_breed(batch.breed_id):
+			still_warming.append(batch)
+			continue
 		for i in batch.count:
 			var chick := Chick.create(batch.breed_id, 0.0, Chick.roll_rooster())
 			if pair.size() == 2:
 				chick.traits = BirdTraits.inherit((pair[0] as Chicken).traits, (pair[1] as Chicken).traits)
-			else:
-				chick.traits = BirdTraits.roll_start()
 			state.chicks.append(chick)
 			hatched += 1
 	state.incubating = still_warming

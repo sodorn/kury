@@ -411,6 +411,9 @@ func _build_incubator() -> void:
 					if index >= Game.state.incubating.size():
 						return ""
 					var batch: EggBatch = Game.state.incubating[index]
+					# 15.3.0 (KR3): gotowe jajo bez pary rasy czeka.
+					if batch.progress() >= 1.0 and not Game.state.can_breed(batch.breed_id):
+						return tr("PANEL_WAITS_PAIR")
 					return "%d%% · %s" % [int(batch.progress() * 100.0),
 							_countdown(batch.total_seconds() - batch.elapsed, "inkubacja",
 									Game.state.incubation_speed())])

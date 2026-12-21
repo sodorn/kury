@@ -3831,7 +3831,13 @@ func can_incubate(breed_id: String) -> bool:
 	return not state.is_building("incubator") \
 			and state.incubating.size() < incubator_slots() \
 			and state.coop_free() > 0 \
-			and state.fert_count(breed_id) >= 1
+			and state.fert_count(breed_id) >= 1 \
+			and state.can_breed(breed_id)
+
+
+## 15.3.0 (KR3): jaja sa, miejsce jest, ale rasa nie ma pary rozplodowej.
+func incubation_blocked_by_pair(breed_id: String) -> bool:
+	return state.fert_count(breed_id) >= 1 and not state.can_breed(breed_id)
 
 
 ## Czy wyleg blokuje wylacznie brak miejsca w kurniku. UI pyta o to, zeby
@@ -3844,7 +3850,10 @@ func incubation_blocked_by_coop(breed_id: String) -> bool:
 
 func incubate(breed_id: String) -> bool:
 	if not can_incubate(breed_id):
-		if incubation_blocked_by_coop(breed_id):
+		if incubation_blocked_by_pair(breed_id):
+			Events.alert.emit(tr("ALERT_NO_PAIR_TITLE"),
+					tr("ALERT_NO_PAIR_BODY") % tr(String(GameData.breed(breed_id).get("name", ""))))
+		elif incubation_blocked_by_coop(breed_id):
 			Events.alert.emit(tr("ALERT_COOP_FULL_TITLE"),
 					tr("ALERT_COOP_FULL_BODY") % [state.coop_capacity(),
 							state.coop_occupied(), state.coop_reserved()])

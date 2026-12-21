@@ -565,6 +565,16 @@ func bird_by_id(bird_id: int) -> Chicken:
 	return null
 
 
+## 15.3.0 (KR3): wyleg tylko z pary. Wylaczane WYLACZNIE w starszych testach
+## logiki inkubatora (pisane przed KR3); w grze zawsze true.
+static var pair_required := true
+
+
+## Czy rasa moze teraz wysiadywac (para rozplodowa albo testy sprzed KR3).
+func can_breed(breed_id: String) -> bool:
+	return not pair_required or pair_birds(breed_id).size() == 2
+
+
 ## [kogut, kura] pary rozplodowej rasy albo [] (brak pary / ktos z pary
 ## odszedl - wtedy para sie kasuje).
 func pair_birds(breed_id: String) -> Array:
