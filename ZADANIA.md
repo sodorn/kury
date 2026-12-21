@@ -41,7 +41,7 @@ PLAN WYDANIA 15.3.0 - start 22.12 o 00:00 (właściciel 22:32; wcześniej 23:00)
   rozbudowy na fermie [P2], AD4 „Nazwij fermę” w panelu admina [P3],
   LR1 rzeź po śmierci psa [P2], OC1 ochrona nowej fermy [P2],
   ZM1 zamówienia specjalne [P2];
-  KOLEJNOŚĆ od 00:00: IN1, SO3, KR2, KR3, KP1, LS1, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
+  KOLEJNOŚĆ od 00:00: IN1, SO3, ZG1, KR2, KR3, KP1, LS1, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
   OC1, ZM1 (największe na końcu); po każdym punkcie testy; na końcu test
   dymny, zrzuty, release notes, podręczniki, wdrożenie;
 - DOK2 [P2] (właściciel 20:43): przed wdrożeniem uaktualnić WSZYSTKIE
@@ -65,6 +65,20 @@ SP1. [P2] (właściciel 21.12, 13:38) Przycisk „Sprzedaj 80% kur i kogutów
     (N szt.) za X zł” rozdzielić na dwa: „Sprzedaj 80% kogutów” i „Sprzedaj
     80% kur” (każdy z własną liczbą sztuk i kwotą). (Przywrócone 20:40 -
     wpis wypadł przy edycji 13:49.)
+ZG1. [P2] (właściciel 21.12, 22:41) ZGŁOŚ BŁĄD / POMYSŁ.
+    - Opcje gracza: przycisk „Zgłoś błąd / pomysł” -> okno z polem tekstu
+      (max 1000 znaków) i „Wyślij” / „Anuluj”; potwierdzenie „Dziękujemy”.
+      Limit: najwyżej 5 zgłoszeń na dobę z jednej fermy (ochrona przed spamem).
+    - Zapis w bazie jako osobny wiersz (jak przelewy/wiadomości):
+      „zgloszenie_<kod>_<czas>”, treść + kod + nazwa fermy + czas (serwera)
+      + wersja gry.
+    - Panel admina -> LOKALNIE: przycisk „Zgłoszenia (N)” -> lista
+      (nr, data i godzina, kod i nazwa fermy, początek treści, od
+      najnowszych); dotknięcie otwiera pełną treść; przycisk „Przeczytane”.
+    - Dla Claude: workflow „Zgłoszenia graczy” (ręcznie) wypisuje wszystkie
+      zgłoszenia z bazy - Claude czyta je na prośbę właściciela.
+      NIE do pliku w publicznym repo (zgłoszenia mogą zawierać prywatne
+      rzeczy) - plik dopiero w prywatnym repo kury-kopie po BZ1.
 IN1. [P2] (właściciel 21.12, 22:24-22:27) Inkubator / kurnik - BEZ zmiany
     mechaniki: sprawdzić, że liczenie działa dobrze, i pokazać jasno.
     Przypadek właściciela: licznik u góry 174/270, a inkubator „Wolne miejsca
