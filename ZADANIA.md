@@ -39,6 +39,9 @@ SO2. [P2] (właściciel 21.12, 13:42; ZMIANA 13:49) Stado: przycisk „Ulubione�
     wybranego filtra: Kury + Ulubione = tylko ulubione kury; Koguty +
     Ulubione = tylko ulubione koguty; Wszystkie + Ulubione = ulubione kury
     i koguty. Wyłączony: lista jak dziś.
+NF1. [P2?] (właściciel 21.12, 13:50) Nowa ferma: podanie nazwy fermy
+    OBOWIĄZKOWE przy zakładaniu (bez nazwy nie da się założyć fermy).
+    Te same zasady co dziś przy nazwie (długość, unikalność na serwerze).
 KR2. [P2] (właściciel 21.12, 13:45) Dziedziczenie - skok tylko o jeden
     poziom: pisklę może mieć najwyżej poziom SŁABSZEGO rodzica + 1 (żeby
     dostać urodę 6, oboje rodzice muszą mieć min. 5). Dziś 5+3 może dać 5,
