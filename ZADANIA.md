@@ -35,6 +35,15 @@ PLAN WYDANIA 15.3.0 - dziś 21.12, 23:00 (właściciel 13:42):
   KOLEJNOŚĆ od 23:00: KR2, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
   OC1, ZM1 (największe na końcu); po każdym punkcie testy; na końcu test
   dymny, zrzuty, release notes, podręczniki, wdrożenie;
+- DOK2 [P2] (właściciel 20:43): przed wdrożeniem uaktualnić WSZYSTKIE
+  używane pliki dokumentacji o zmiany z tego wydania:
+  PODRECZNIK_GRACZA.txt (podręcznik w grze, tools/gen_podrecznik.py),
+  PODRECZNIK_ADMINA.md (admin), DOKUMENTACJA_TECHNICZNA.md
+  (tools/gen_dokumentacja.py), README.md, PROJECT_STATE.md, ZADANIA.md,
+  POMYSLY.md (jeśli coś z niego zrobione/zmienione), KONKURSY_WALKI.md
+  (KW3, KR2), SECURITY.md (CZ1 - zegar), release_notes/15.3.0_*.md,
+  data/nowosci.json (okno „Co nowego” - jeśli zmiany są ważne dla graczy);
+  sprawdzić też docs/ - pliki nieaktualne poprawić albo usunąć;
   (szkic SP1/KR2/AD4 i starego SO2 odłożony w git stash, nieprzetestowany);
 - testy logiki + test dymny + zrzuty, release notes, podręczniki;
 - start pracy 23:00 (właściciel 20:35), wdrożenie po zakończeniu i testach
