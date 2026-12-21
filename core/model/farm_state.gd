@@ -79,6 +79,9 @@ var birthday_since: float = 0.0
 var cursed_by: String = ""
 ## 15.3.0 (CZ1): wykryte przestawienia zegara w telefonie: [[czas serwera, roznica s]].
 var clock_flags: Array = []
+## 15.3.0 (ZG1): kiedy gracz wyslal zgloszenie bledu / pomyslu (czas serwera,
+## ostatnie 10) - limit 5 na polski dzien.
+var report_log: Array = []
 ## 14.7.0 (PZ1): pozary w toku. id budynku -> [plonie_jeszcze, straz_jedzie,
 ## gaszenie] - CZAS NATURY (grupa "budowy"); straz_jedzie -1 = 998 nie wezwane.
 var fires: Dictionary = {}

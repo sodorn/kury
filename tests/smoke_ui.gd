@@ -2652,6 +2652,37 @@ func _test_flock() -> void:
 			"SO1: bez sortowania ulubiony na gorze z duza gwiazdka")
 	_check(sort_btn.theme_type_variation != &"PrimaryButton", "SO1: drugie dotkniecie odznacza sortowanie")
 	_shot("stado_ulubiony.png")
+	# 15.3.0 (SO2): gwiazdka obok filtrow - tylko ulubione.
+	var fav_filter := fp.find_child("Filter_fav", true, false) as Button
+	fav_filter.pressed.emit()
+	await _frames(3)
+	var only_fav := true
+	for card in list.get_children():
+		if card.name.begins_with("Bird_") and not Game.state.bird_by_id(int(String(card.name).substr(5))).fav:
+			only_fav = false
+	_check(fav_filter.theme_type_variation == &"PrimaryButton" and only_fav and list.get_child(0).name == "Bird_%d" % fav_id,
+			"SO2: gwiazdka pokazuje tylko ulubione i jest podswietlona")
+	_shot("stado_tylko_ulubione.png")
+	fav_filter.pressed.emit()
+	await _frames(3)
+	_check(list.get_child_count() > 1, "SO2: drugie dotkniecie gwiazdki - wszystkie")
+	# 15.3.0 (PR1): przeciaganie po liscie przewija ja.
+	var sc := fp.find_child("Scroll", true, false) as ScrollContainer
+	var mid := sc.get_global_rect().get_center()
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.position = mid
+	fp._input(ev)
+	var mv := InputEventMouseMotion.new()
+	mv.position = mid - Vector2(0, 200)
+	fp._input(mv)
+	await _frames(3)
+	_check(sc.scroll_vertical > 0 and fp._dragged, "PR1: przeciagniecie listy przewija ja (%d)" % sc.scroll_vertical)
+	ev.pressed = false
+	fp._input(ev)
+	sc.scroll_vertical = 0
+	fp._dragged = false
 	# Sprzedaz konkretnego ptaka: Tak / Anuluj.
 	var sell_id := Game.state.chickens[3].id
 	(list.find_child("Bird_%d" % sell_id, true, false).find_child("Sell", true, false) as Button).pressed.emit()

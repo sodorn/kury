@@ -7,8 +7,7 @@ extends Control
 ## Otwierany z panelu kurnika. Lista po PAGE ptakow (stada do ~300).
 
 const PAGE := 30
-## 15.3.0 (SO2, wlasciciel 21.12): "fav" - ulubione na gorze, potem uroda -> sila -> odpornosc.
-const SORTS := ["fav", "beauty", "strength", "resistance", "age"]
+const SORTS := ["beauty", "strength", "resistance", "age"]
 const FILTERS := ["all", "hens", "roosters"]
 ## 15.0.3 (wlasciciel 14.12): ptak w parze - mocny zielony; ulubiony - zloto.
 const PAIR_BG := Color(0.74, 0.89, 0.58)
@@ -54,6 +53,15 @@ var _breeds: Array[String] = []
 var _breed_index := 0
 var _sort := "beauty"
 var _filter := "all"
+## 15.3.0 (SO2): tylko ulubione w ramach wybranego filtra (gwiazdka obok filtrow).
+var _only_fav := false
+var _fav_filter_button: Button
+## 15.3.0 (PR1): przewijanie listy przeciaganiem w dowolnym miejscu.
+const DRAG_START_PX := 14.0
+var _drag_down := false
+var _drag_from := Vector2.ZERO
+var _drag_scroll0 := 0
+var _dragged := false
 var _shown := PAGE
 
 
@@ -178,6 +186,23 @@ func _build() -> void:
 			_refresh())
 		filters.add_child(b)
 		_filter_buttons[key] = b
+	_fav_filter_button = Button.new()
+	_fav_filter_button.name = "Filter_fav"
+	_fav_filter_button.custom_minimum_size = Vector2(96, 0)
+	_fav_filter_button.tooltip_text = tr("FLOCK_FILTER_FAV")
+	var fstar := FavStarIcon.new(48.0, true)
+	fstar.name = "Star"
+	fstar.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	fstar.offset_left = -24
+	fstar.offset_right = 24
+	fstar.offset_top = -24
+	fstar.offset_bottom = 24
+	_fav_filter_button.add_child(fstar)
+	_fav_filter_button.pressed.connect(func() -> void:
+		_only_fav = not _only_fav
+		_shown = PAGE
+		_refresh())
+	filters.add_child(_fav_filter_button)
 	var sorts := HBoxContainer.new()
 	sorts.add_theme_constant_override("separation", 8)
 	box.add_child(sorts)
@@ -219,6 +244,34 @@ func _build() -> void:
 	box.add_child(close_button)
 
 
+## 15.3.0 (PR1): przyciski na kartach zjadaja dotyk, wiec ScrollContainer
+## nie przewijal sie palcem. Sledzimy przeciagniecie (mysz; dotyk jest
+## emulowany jako mysz) nad lista i sami przewijamy. Po przeciagnieciu
+## puszczenie palca nie klika przycisku (_dragged).
+func _input(event: InputEvent) -> void:
+	if not visible or _scroll == null:
+		return
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var mb := event as InputEventMouseButton
+		if mb.pressed:
+			_dragged = false
+			_drag_down = _scroll.get_global_rect().has_point(mb.position)
+			_drag_from = mb.position
+			_drag_scroll0 = _scroll.scroll_vertical
+		else:
+			_drag_down = false
+	elif event is InputEventMouseMotion and _drag_down:
+		var dy := (event as InputEventMouseMotion).position.y - _drag_from.y
+		if not _dragged and absf(dy) >= DRAG_START_PX:
+			_dragged = true
+		if _dragged:
+			drag_to(dy)
+
+
+func drag_to(dy: float) -> void:
+	_scroll.scroll_vertical = maxi(0, _drag_scroll0 - int(dy))
+
+
 func _step_breed(delta: int) -> void:
 	if _breeds.is_empty():
 		return
@@ -238,26 +291,29 @@ func sorted_birds() -> Array[Chicken]:
 			continue
 		if _filter == "roosters" and not b.is_rooster:
 			continue
+		if _only_fav and not b.fav:
+			continue
 		out.append(b)
 	var keys := sort_keys(_sort)
-	var favs_first := _sort.is_empty() or _sort == "fav"
+	var favs_first := _sort.is_empty()
 	out.sort_custom(func(a: Chicken, b: Chicken) -> bool:
 		return bird_before(a, b, keys, favs_first))
 	return out
 
 
-## 15.0.5 (SO1, wlasciciel 15.12): kolejnosc porownywanych cech - wybrana,
-## potem pozostale w stalej kolejnosci uroda -> sila -> odpornosc.
-## Bez sortowania ("") - uroda, sila, odpornosc.
+## 15.3.0 (SO3, wlasciciel 21.12): kolejnosc porownywanych cech:
+## uroda -> uroda, sila, odpornosc; sila -> sila, uroda, odpornosc;
+## odpornosc -> odpornosc, sila, uroda. Bez sortowania - uroda, sila, odpornosc.
+const SORT_ORDER := {
+	"beauty": ["beauty", "strength", "resistance"],
+	"strength": ["strength", "beauty", "resistance"],
+	"resistance": ["resistance", "strength", "beauty"],
+	"age": ["age", "beauty", "strength", "resistance"],
+}
+
+
 static func sort_keys(sort: String) -> Array:
-	var base := ["beauty", "strength", "resistance"]
-	if sort.is_empty() or sort == "fav":
-		return base
-	var out := [sort]
-	for k: String in base:
-		if k != sort:
-			out.append(k)
-	return out
+	return (SORT_ORDER.get(sort, SORT_ORDER["beauty"]) as Array).duplicate()
 
 
 ## Czy `a` ma stac przed `b`. Cechy malejaco, wiek - najmlodsze wyzej,
@@ -293,6 +349,7 @@ func _refresh() -> void:
 			PAIR_BORDER if not Game.state.pair_birds(breed_id).is_empty() else Color(0.55, 0.3, 0.1))
 	for key: String in _filter_buttons:
 		(_filter_buttons[key] as Button).theme_type_variation = &"PrimaryButton" if key == _filter else &""
+	_fav_filter_button.theme_type_variation = &"PrimaryButton" if _only_fav else &""
 	for key: String in _sort_buttons:
 		(_sort_buttons[key] as Button).theme_type_variation = &"PrimaryButton" if key == _sort else &""
 	for child in _list.get_children():
@@ -382,7 +439,9 @@ func _card(bird: Chicken) -> Control:
 	pair.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pair.disabled = bird.sick and not in_pair
 	var bid := bird.id
-	pair.pressed.connect(func() -> void: Game.toggle_pair(bid))
+	pair.pressed.connect(func() -> void:
+		if not _dragged:
+			Game.toggle_pair(bid))
 	row.add_child(pair)
 	var fav := Button.new()
 	fav.name = "Fav"
@@ -391,7 +450,9 @@ func _card(bird: Chicken) -> Control:
 		fav.theme_type_variation = &"PrimaryButton"
 	fav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fav.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	fav.pressed.connect(func() -> void: Game.toggle_fav(bid))
+	fav.pressed.connect(func() -> void:
+		if not _dragged:
+			Game.toggle_fav(bid))
 	var fav_star := FavStarIcon.new(44.0, bird.fav)
 	fav_star.name = "Star"
 	fav_star.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
@@ -423,6 +484,8 @@ func _card(bird: Chicken) -> Control:
 
 
 func _on_sell_pressed(bid: int, price: float, locked: bool) -> void:
+	if _dragged:
+		return
 	if not locked:
 		_ask_sell(bid, price)
 		return

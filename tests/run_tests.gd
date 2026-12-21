@@ -83,6 +83,7 @@ func _ready() -> void:
 	_test_1521()
 	_test_1530_clock()
 	_test_1530_fox_journal()
+	_test_1530_wieczor()
 	_test_updater()
 	_test_strings()
 	_test_money_format()
@@ -5805,7 +5806,7 @@ func _test_1505() -> void:
 		var l := list.duplicate()
 		var keys := FlockPanel.sort_keys(sort)
 		l.sort_custom(func(x: Chicken, y: Chicken) -> bool:
-			return FlockPanel.bird_before(x, y, keys, sort.is_empty() or sort == "fav"))
+			return FlockPanel.bird_before(x, y, keys, sort.is_empty()))
 		return l.map(func(x: Chicken) -> int: return x.id)
 	_check(order.call("beauty") == [3, 2, 1, 4], "SO1: uroda, potem sila, potem odpornosc (%s)" % str(order.call("beauty")))
 	_check(order.call("strength") == [4, 3, 2, 1], "SO1: sila, potem uroda, potem odpornosc (%s)" % str(order.call("strength")))
@@ -5815,8 +5816,14 @@ func _test_1505() -> void:
 	d.fav = true
 	_check(order.call("") == [3, 4, 2, 1] and order.call("beauty")[0] == 3,
 			"SO1: bez sortowania ulubione, przy sortowaniu tylko cechy (%s)" % str(order.call("")))
-	# 15.3.0 (SO2): "Ulubione" - ulubione na gorze, potem uroda -> sila -> odpornosc.
-	_check(order.call("fav") == [3, 4, 2, 1], "SO2: Ulubione na gorze, potem uroda/sila/odpornosc (%s)" % str(order.call("fav")))
+	# 15.3.0 (SO3): odpornosc -> potem SILA, potem uroda.
+	var sx: Chicken = mk.call([5, 1, 3], false, 1.0, 11)
+	var sy: Chicken = mk.call([1, 5, 3], false, 1.0, 12)
+	var ks := FlockPanel.sort_keys("resistance")
+	_check(ks == ["resistance", "strength", "beauty"] and FlockPanel.bird_before(sx, sy, ks, false),
+			"SO3: odpornosc, potem sila, potem uroda (%s)" % str(ks))
+	_check(FlockPanel.sort_keys("strength") == ["strength", "beauty", "resistance"]
+			and FlockPanel.sort_keys("beauty") == ["beauty", "strength", "resistance"], "SO3: sila i uroda")
 	# ZY1: zycie nowych ptakow w dniach.
 	var keep := Czas.bird_life_days
 	var per_day := float(GameData.balance()["birds"]["life_seconds_max"]) / float(GameData.balance()["birds"]["life_days_max"])
@@ -6098,4 +6105,35 @@ func _test_1530_fox_journal() -> void:
 	var entries := st.journal.slice(before).filter(func(e: Array) -> bool: return String(e[1]).begins_with("Lis wszed"))
 	_check(entries.size() == 1 and String(entries[0][1]).contains(": %d." % took),
 			"LJ1: wizyta lisa w grze - jeden wpis z liczba ofiar (%d) %s" % [took, str(entries)])
+	Game.state = old
+
+
+## 15.3.0 wieczor: IN1, ZG1 (i dalsze punkty planu).
+func _test_1530_wieczor() -> void:
+	var old := Game.state
+	var st := FarmState.new()
+	Game.state = st
+	# IN1: linia kurnika - ptaki + piskleta + jaja, bez podwojnego liczenia.
+	for k in 4:
+		st.chickens.append(Chicken.create("leghorn"))
+	for k in 3:
+		st.chicks.append(Chick.create("leghorn"))
+	st.incubating.append(EggBatch.create("leghorn", 1))
+	var cap := st.coop_capacity()
+	var line := Game.coop_line_text()
+	_check(line.contains("4 ptaki") and line.contains("3 pisklęta") and line.contains("1 jajo")
+			and line.contains("= 8 z %d" % cap), "IN1: linia kurnika (%s)" % line)
+	_check(st.coop_free() == cap - 8, "IN1: wolne miejsca = pojemnosc - ptaki - piskleta - jaja")
+	# ZG1: limit 5 zgloszen na polski dzien, pusty tekst odrzucony.
+	_check(Game.reports_left_today() == 5, "ZG1: 5 zgloszen dziennie")
+	_check(Game.send_report("   ") == tr("REPORT_EMPTY"), "ZG1: pusty tekst odrzucony")
+	var now := GameClock.now()
+	for k in 5:
+		st.report_log.append(now - k)
+	_check(Game.reports_left_today() == 0 and Game.send_report("blad") == tr("REPORT_LIMIT") % 5,
+			"ZG1: po 5 zgloszeniach - limit na dzis")
+	st.report_log = [now - 2.0 * 86400.0]
+	_check(Game.reports_left_today() == 5, "ZG1: wczorajsze zgloszenia sie nie licza")
+	var back: FarmState = SaveGame.from_dict(SaveGame.to_dict(st))["state"]
+	_check(back.report_log.size() == 1, "ZG1: zgloszenia zapisane w stanie")
 	Game.state = old
