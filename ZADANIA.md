@@ -18,6 +18,23 @@ Każde najbliższe wdrożenie zawiera WSZYSTKIE otwarte P1 i P2 - zawsze jako
 pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
+
+PLAN WYDANIA 15.3.0 - dziś 21.12, 23:00 (właściciel 13:42):
+- już gotowe na gałęzi v15.3.0-zegar (testy OK): CZ1 zegar z serwera [P1],
+  LJ1 wpis lisa w dzienniku [P2], OS2 karty ras [P2];
+- do zrobienia dziś: SP1 dwa przyciski sprzedaży 80% [P2], SO2 sortowanie
+  „Ulubione” [P2], AD4 „Nazwij fermę” w panelu admina [P3 - mała rzecz];
+- testy logiki + test dymny + zrzuty, release notes, podręczniki;
+- 23:00 wdrożenie, sprawdzenie version.json.
+Poza wydaniem (czekają na decyzje / większe): BZ1 security (krok 0
+właściciela), rzeź przy psie, ceny rzadkich kur, propozycje 4.12, konkurs
+etap 2, DOK reszta, D1, SIM1.
+
+SO2. [P2] (właściciel 21.12, 13:42) Stado: nowe sortowanie „Ulubione” -
+    ulubione na górze, potem uroda → siła → odporność (malejąco).
+SP1. [P2] (właściciel 21.12, 13:38) Przycisk „Sprzedaj 80% kur i kogutów
+    (N szt.) za X zł” rozdzielić na dwa: „Sprzedaj 80% kogutów” i „Sprzedaj
+    80% kur” (każdy z własną liczbą sztuk i kwotą).
 ZROBIONE 15.3.0 - OS2. [P2] (właściciel 17.12, 17:03) Osiągnięcia → Rasy: napis „jajo co X min”
     na kartach ras wyjeżdża poza kartę (siedzi na dolnej ramce, pod nazwą
     i rzadkością) - nie mieści się w karcie. Poprawić układ karty, żeby
