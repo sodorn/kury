@@ -13,32 +13,221 @@ Zasady:
 Stan na 2.12.2026: wersja 14.4.0 (etap A wydany; CZ1 -> 14.4.1; BZ1 -> 15.0.0). Co zrobione w każdej wersji:
 release_notes/.
 
+## ZASADA PRZERWY PRZY WDROŻENIU (właściciel 21.12, 22:39 - ZAWSZE)
+Na początku KAŻDEGO wdrożenia: zatrzymać czas gry i zablokować wejście
+graczom (jak przycisk admina „blokada logowania”: ustawienia_gry -> blokada
+= true + otwarty odcinek w „pauzy”). Po zakończeniu zmian i sprawdzeniu
+wdrożenia: odblokować wejście i puścić czas (zamknąć odcinek pauzy).
+Narzędzie: workflow z kluczem serwisowym (do zrobienia przy 15.3.0:
+tools/przerwa_techniczna.py + .github/workflows/przerwa-techniczna.yml,
+tryby WŁ / WYŁ / tylko pokaż).
+
 ## ZASADA WDROŻEŃ (właściciel 17.12, 17:03)
 Każde najbliższe wdrożenie zawiera WSZYSTKIE otwarte P1 i P2 - zawsze jako
 pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
-PLAN WYDANIA 15.3.0 - dziś 21.12, 23:00 (właściciel 13:42):
+PLAN WYDANIA 15.3.0 - start 21.12 o 23:20 (właściciel 23:12; wcześniej 00:00 i 23:00):
 - już gotowe na gałęzi v15.3.0-zegar (testy OK): CZ1 zegar z serwera [P1],
   LJ1 wpis lisa w dzienniku [P2], OS2 karty ras [P2];
-- do zrobienia dziś: SP1 dwa przyciski sprzedaży 80% [P2], SO2 sortowanie
-  „Ulubione” [P2], AD4 „Nazwij fermę” w panelu admina [P3 - mała rzecz];
+- do zrobienia WIECZOREM (właściciel 13:49: w dzień tylko zadania, praca
+  i wdrożenie wieczorem; 14:00: wszystko, co nie wymaga właściciela i nie
+  jest bardzo złożone, wchodzi do dzisiejszego wydania):
+  SP1 dwa przyciski sprzedaży 80% [P2], SO2 przycisk-filtr „Ulubione” [P2],
+  KR2 skok dziedziczenia o 1 [P2], NF1 obowiązkowa nazwa nowej fermy [P2],
+  NF2 okno „Nazwij swoją fermę” dla ferm bez nazwy [P2], KW3 nazwy ferm
+  w wynikach konkursu [P2], PR1 przewijanie w Stadzie [P2], RB2 pasek
+  rozbudowy na fermie [P2], AD4 „Nazwij fermę” w panelu admina [P3],
+  LR1 rzeź po śmierci psa [P2], OC1 ochrona nowej fermy [P2],
+  ZM1 zamówienia specjalne [P2];
+  KOLEJNOŚĆ od 23:20: IN1, SO3, ZG1, KR2, KR3, KP1, LS1, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
+  OC1, ZM1 (największe na końcu); po każdym punkcie testy; na końcu test
+  dymny, zrzuty, release notes, podręczniki, wdrożenie;
+- DOK2 [P2] (właściciel 20:43): przed wdrożeniem uaktualnić WSZYSTKIE
+  używane pliki dokumentacji o zmiany z tego wydania:
+  PODRECZNIK_GRACZA.txt (podręcznik w grze, tools/gen_podrecznik.py),
+  PODRECZNIK_ADMINA.md (admin), DOKUMENTACJA_TECHNICZNA.md
+  (tools/gen_dokumentacja.py), README.md, PROJECT_STATE.md, ZADANIA.md,
+  POMYSLY.md (jeśli coś z niego zrobione/zmienione), KONKURSY_WALKI.md
+  (KW3, KR2), SECURITY.md (CZ1 - zegar), release_notes/15.3.0_*.md,
+  data/nowosci.json (okno „Co nowego” - jeśli zmiany są ważne dla graczy);
+  sprawdzić też docs/ - pliki nieaktualne poprawić albo usunąć;
+  (szkic SP1/KR2/AD4 i starego SO2 odłożony w git stash, nieprzetestowany);
 - testy logiki + test dymny + zrzuty, release notes, podręczniki;
-- 23:00 wdrożenie, sprawdzenie version.json.
+- start pracy 23:20 21.12 (właściciel 23:12), wdrożenie po zakończeniu i testach
+  (właściciel 13:45: Claude może wdrożyć sam), sprawdzenie version.json.
 Poza wydaniem (czekają na decyzje / większe): BZ1 security (krok 0
-właściciela), rzeź przy psie, ceny rzadkich kur, propozycje 4.12, konkurs
+właściciela), rzeź przy psie, ceny rzadkich kur, propozycje 4.12 (rozstrzygnięte 21.12: LR1, OC1, ZM1), konkurs
 etap 2, DOK reszta, D1, SIM1.
 
-SO2. [P2] (właściciel 21.12, 13:42) Stado: nowe sortowanie „Ulubione” -
-    ulubione na górze, potem uroda → siła → odporność (malejąco).
 SP1. [P2] (właściciel 21.12, 13:38) Przycisk „Sprzedaj 80% kur i kogutów
     (N szt.) za X zł” rozdzielić na dwa: „Sprzedaj 80% kogutów” i „Sprzedaj
-    80% kur” (każdy z własną liczbą sztuk i kwotą).
-ZROBIONE 15.3.0 - OS2. [P2] (właściciel 17.12, 17:03) Osiągnięcia → Rasy: napis „jajo co X min”
-    na kartach ras wyjeżdża poza kartę (siedzi na dolnej ramce, pod nazwą
-    i rzadkością) - nie mieści się w karcie. Poprawić układ karty, żeby
-    napis był w środku, pod rzadkością (zrzut właściciela, ferma 000000).
+    80% kur” (każdy z własną liczbą sztuk i kwotą). (Przywrócone 20:40 -
+    wpis wypadł przy edycji 13:49.)
+ZG1. [P2] (właściciel 21.12, 22:41) ZGŁOŚ BŁĄD / POMYSŁ.
+    - Opcje gracza: przycisk „Zgłoś błąd / pomysł” -> okno z polem tekstu
+      (max 1000 znaków) i „Wyślij” / „Anuluj”; potwierdzenie „Dziękujemy”.
+      Limit: najwyżej 5 zgłoszeń na dobę z jednej fermy (ochrona przed spamem).
+    - Zapis w bazie jako osobny wiersz (jak przelewy/wiadomości):
+      „zgloszenie_<kod>_<czas>”, treść + kod + nazwa fermy + czas (serwera)
+      + wersja gry.
+    - Panel admina -> LOKALNIE: przycisk „Zgłoszenia (N)” -> lista
+      (nr, data i godzina, kod i nazwa fermy, początek treści, od
+      najnowszych); dotknięcie otwiera pełną treść; przycisk „Przeczytane”.
+    - Dla Claude (właściciel 22:43: najprościej przy obecnym setupie):
+      workflow „Zgłoszenia graczy” co godzinę (i ręcznie) dopisuje nowe
+      zgłoszenia z bazy do pliku ZGLOSZENIA.md w repo (same .md - nie
+      uruchamia wdrożenia gry). Claude czyta plik po git pull. Zabezpieczenie
+      (prywatne repo) razem z BZ1.
+IN1. [P2] (właściciel 21.12, 22:24-22:27) Inkubator / kurnik - BEZ zmiany
+    mechaniki: sprawdzić, że liczenie działa dobrze, i pokazać jasno.
+    Przypadek właściciela: licznik u góry 174/270, a inkubator „Wolne miejsca
+    w kurniku 0 (w drodze: 96)” i przyjmuje tylko kilka jaj; w oknie widać
+    5 jaj i kilka piskląt, resztę zwinięte „Dalsze pisklęta 85” - nie widać,
+    gdzie jest 96. Do zrobienia: (1) test: miejsca w drodze = jaja
+    w inkubatorze + pisklęta na odchowie, bez podwójnego liczenia;
+    (2) licznik u góry pokazuje też pisklęta (np. „174 + 96 / 270”);
+    (3) w Inkubatorze jedna jasna linia: „Kurnik: 174 ptaki + 91 piskląt
+    na odchowie + 5 jaj w inkubatorze = 270 z 270 miejsc”; (4) gdy jaj nie
+    da się włożyć - komunikat z tym rachunkiem; (5) zwinięta lista
+    piskląt z liczbą przy nagłówku.
+KN1. [czeka na „tak” właściciela - bez niego NIE wchodzi] (właściciel 21.12, 22:15) Pojemność kurnika nie pasuje
+    do opisu. Dziś: 4×6 m = 80 miejsc (3,3/m²), 5×6 = 110 (3,7), 5×7 = 150
+    (4,3), 8×8 = 200 (3,1), 10×10 = 270 (2,7), 12×12 = 360 (2,5), 12×20 =
+    500 (2,1) - im większy kurnik, tym luźniej. Norma UE: chów ściółkowy
+    max 9 kur/m², ekologiczny max 6/m². Warianty: A) pojemność wg 6/m²
+    (144, 180, 210, 384, 600, 864, 1440 - duża zmiana ekonomii: więcej jaj,
+    paszy, większe inkubatory/magazyny?), B) zostawić pojemność, zmienić
+    wymiary w nazwach (ok. 6/m²), C) coś pomiędzy.
+    WYBRANE C (właściciel 22:19), propozycja Claude: gęstość rośnie
+    z poziomem (lepsza technika: automaty, woliera, wentylacja), zawsze
+    poniżej normy eko 6/m²; poziomy 1-3 (bez wymiarów) bez zmian:
+    4 garaż 4×6: 80 -> 96 (4,0/m²); 5 płyta 5×6: 110 -> 125 (4,2);
+    6 murowany 5×7: 150 -> 160 (4,6); 7 murowany 8×8: 200 -> 280 (4,4);
+    8 10×10: 270 -> 450 (4,5); 9 12×12: 360 -> 680 (4,7);
+    10 ekoferma 12×20: 500 -> 1200 (5,0).
+    Ceny i czasy budowy bez zmian. Koszt jednego nowego miejsca dalej
+    rośnie z poziomem (poz. 8: 150 000 / 180 nowych = 833 zł; poz. 9:
+    420 000 / 230 = 1826 zł; poz. 10: 1,2 mln / 520 = 2308 zł), więc kolejne
+    poziomy dalej są coraz trudniejsze. Do sprawdzenia przy wdrożeniu:
+    inkubator (270/360 miejsc) - czy nie za mały dla kurnika 450-1200.
+LS1. [P2 - POTWIERDZONE 22:12: A, B, C, D z liczbami poniżej] (właściciel 21.12, 22:07) SILNIEJSZY LIS.
+    A) Płot: poziom 10 (Fort) 90% zamiast 95%, 9 -> 80%, 8 -> 70% ...
+       czyli poziom n = 10*(n-1)%, poziom 1 (płotek z palet) 0%.
+       Kurnik w nocy: poziom 10 95% zamiast 98%, niżej po 10 pkt
+       (9 -> 85%, 8 -> 75%, ..., 1 -> 5%) - interpretacja Claude.
+    B) Lis zabiera więcej przy dobrych psach na dużych fermach: limit ofiar
+       = większe z (dzisiejszy limit sztuk, % stada): duży kundel 4%,
+       owczarek 2,5%, kangal 1% (270 kur: 11 / 7 / 3) - propozycja Claude.
+    C) Noc: szansa lisa 1/3 zamiast 1/6.
+    D) (właściciel 22:11) Noc łagodniej: lis w kurniku zabiera 10-100% kur,
+       rozkład Gaussa - zwykle przeciętnie, 100% bardzo rzadko. Propozycja
+       Claude: średnio 30%, odchylenie 15 pkt, obcięte do 10-100%, plus 1%
+       szansy na pełną rzeź 100% (dziś: 30-100%, średnio 65%, 5% szans na
+       100% i 5% na 30%).
+    Skutki (średnio na tydzień, przed/po) w odpowiedzi z 22:07+ w czacie
+    i do release notes.
+KP1. [P2] (właściciel 21.12, 20:47) Ptaki KUPIONE w sklepie mają zawsze
+    wszystkie cechy na 1 (siła 1, uroda 1, odporność 1) - dziś losowo 1-3.
+    Ptaki już kupione zostają bez zmian. Ptaki STARTOWE nowej fermy też
+    1/1/1 (właściciel 21:01). Po tej zmianie każda cecha powyżej 1 pochodzi
+    wyłącznie z hodowli (para rozpłodowa).
+KR3. [P2] (właściciel 21.12, 20:53) Rozmnaża się TYLKO para rozpłodowa.
+    Jaja zapłodnione znosi tylko kura z pary (OK), ale leżą w magazynie i po
+    rozwiązaniu pary (albo śmierci/sprzedaży ptaka z pary) dalej można je
+    włożyć do inkubatora i wykluć - wtedy pisklę dostaje dziś cechy 1-3.
+    Poprawka: bez pary danej rasy wylęg czeka (inkubator nie przyjmuje jaj
+    tej rasy, a te już w środku stoją), aż gracz wybierze nową parę;
+    cechy zawsze od pary z chwili wyklucia. Napis w inkubatorze/Stadzie.
+LR1. [P2] (właściciel 21.12, 20:35) RZEŹ PO ŚMIERCI PSA. Przy psie nadal
+    nigdy nie ma rzezi. NOWE: gdy pies zdechnie ze starości, a gracz nie
+    kupi nowego przez 6 h (zegar, czas z serwera), w każdej kolejnej pełnej
+    godzinie bez psa losowanie 1/3: lis wchodzi i robi RZEŹ (całe stado,
+    jak dziś rzeź bez psa). Losowanie co godzinę, dopóki nie ma psa; kupno
+    psa kończy. Dotyczy tylko śmierci ze starości (nie fermy, która psa
+    nigdy nie miała). PŁOT CHRONI NORMALNIE (właściciel 20:42): lis musi
+    przejść przez płot jak przy zwykłej wizycie (szansa zatrzymania wg
+    poziomu płotu); zatrzymany - nie ma rzezi. Działa też w tle (gracz poza grą). Wpis
+    w dzienniku. Testy: 6 h bez kary, potem średnio 1/3 godzin z rzezią,
+    nowy pies = koniec.
+OC1. [P2] (właściciel 21.12, 20:35) OCHRONA NOWEJ FERMY: przez pierwsze
+    3 dni (zegar, czas z serwera) od założenia fermy nie ma lisa ani
+    zarazy (zwykłych; admin i uroki od graczy działają). Ochrona kończy się
+    WCZEŚNIEJ, gdy gracz ma jednocześnie psa, kurnik poziom 3+ i płot
+    poziom 3+. Nowe pole: czas założenia fermy (stare fermy go nie mają =
+    bez ochrony). Informacja dla gracza: w dzienniku „Ferma pod ochroną do
+    …” i „Ochrona nowej fermy się skończyła”.
+ZM1. [P2] (właściciel 21.12, 20:35) ZAMÓWIENIA SPECJALNE - nowa zakładka
+    „Zamówienia” w sklepie. Projekt Claude (wymagające, ale realistyczne):
+    - raz na dzień (polski dzień) losowo jedno zamówienie, pojawia się
+      o losowej godzinie 8-20, ważne 24 h; potem przepada;
+    - treść: N ptaków jednej rasy i płci (kury ALBO koguty), z rasy, którą
+      gracz może trzymać (poziom kurnika), z MINIMALNĄ cechą (np. uroda
+      co najmniej L) - kupione w sklepie ptaki mają cechy 1-3, więc trzeba
+      je wyhodować (bez tego zamówienie byłoby kupnem i sprzedażą z zyskiem);
+    - zapłata: 3 × zwykła cena ptaka w sklepie za sztukę;
+    - wielkość zależy od średniego poziomu budynków (kurnik, magazyn,
+      inkubator, płot): N = zaokr(2 + 1,5 × średnia), L = 3 + średnia/3
+      (zaokr. w dół, najwyżej 7); np. średnia 2 -> 5 ptaków z cechą 3+,
+      średnia 6 -> 11 ptaków z cechą 5+;
+    - „Zrealizuj” aktywny, gdy gracz ma tyle pasujących ptaków (zdrowe,
+      nie ulubione, nie z pary); oddaje te z najniższą sumą cech;
+    - wpis w dzienniku (nowe zamówienie, zrealizowane, przepadło); liczby
+      w balance.json (zamowienia.*), opis w podręczniku gracza i admina.
+SKREŚLONE 21.12 (właściciel 20:35): ceny kur rzadkich ras bez zmian.
+SKREŚLONE 21.12 (właściciel 20:35): rzeź przy żywym psie - nie ma (bez zmian).
+ODRZUCONE na razie 21.12: lis/koszty rosnące z wielkością fermy (bez SIM1);
+    zadania z nagrodami na start (zamiast nich ZM1).
+
+SO3. [P2] (właściciel 21.12, 22:30) SORTOWANIE w Stadzie - kolejność cech:
+    Uroda -> uroda, siła, odporność; Siła -> siła, uroda, odporność;
+    Odporność -> odporność, SIŁA, uroda (dziś: odporność, uroda, siła - błąd).
+    Zawsze malejąco (najlepsze na górze). Test dla każdego przycisku.
+SO2. [P2] (właściciel 21.12, 13:42; ZMIANA 13:49) Stado: przycisk „Ulubione”
+    obok filtrów „Kury / Koguty / Wszystkie” - przełącznik (wł./wył.),
+    NIE sortowanie. Włączony: lista pokazuje tylko ulubione w ramach
+    wybranego filtra: Kury + Ulubione = tylko ulubione kury; Koguty +
+    Ulubione = tylko ulubione koguty; Wszystkie + Ulubione = ulubione kury
+    i koguty. Wyłączony: lista jak dziś.
+    WYGLĄD (właściciel 22:31): przycisk BEZ tekstu - tylko gwiazdka, taka sama
+    jak gwiazdka dodawania do ulubionych (FavStarIcon), mały, żeby nie
+    zajmował miejsca; włączony = wyróżniony (jak aktywny filtr).
+RB2. [P2] (właściciel 21.12, 13:58) Trwająca rozbudowa nie ma paska
+    postępu na widoku fermy (z daleka) - widać go tylko w oknie budynku.
+    Zrzuty: okno Kurnik pokazuje „Trwa budowa - jeszcze 2 dni 22 godz.”
+    i pasek, na fermie nad kurnikiem/płotem brak paska.
+    Do sprawdzenia przy okazji: w oknie Kurnik opis budowy to
+    „Fort Kurczakowo: mur, drut kolczasty i reflektory” (= poziom PŁOTU) -
+    albo okno kurnika pokazuje budowę płotu (błąd opisu), albo nazwy
+    poziomów się pomieszały. Pasek na fermie przy budynku, który się
+    buduje (jak przy innych budowach).
+PR1. [P2] (właściciel 21.12, 13:55) Stado (wybór kur i kogutów):
+    przewijanie działa tylko paskiem po prawej. Ma działać też zwykłe
+    przeciągnięcie palcem w dowolnym miejscu listy (jak w innych oknach).
+KW3. [P2] (właściciel 21.12, 13:53) Okno „Wyniki konkursu piękności” -
+    podium niespójne: raz nazwa fermy („ferma FermaKurzaTwarz”), raz kod
+    („ferma 541879”), raz domyślny napis („ferma Ferma Bez Nazwy”).
+    Ma być ZAWSZE tylko nazwa fermy (bez kodu); ferma bez nazwy -> napis
+    „ferma bez nazwy”. Dotyczy okna wyników, wpisu w dzienniku i zakładki
+    Medale. Przyczyna do sprawdzenia wieczorem: „f” w wynikach z bazy /
+    skryptu / gry = nazwa albo kod, gdy pusta (ContestRules.rank,
+    rozstrzygnij_konkursy, konkurs_wyniki.py) - wyświetlanie musi to
+    rozpoznać, a nie wpisywać kod.
+NF2. [P2] (właściciel 21.12, 14:00) Fermy BEZ nazwy: po wejściu do gry
+    (pierwszy raz po wdrożeniu) okno „Nazwij swoją fermę” - pole tekstu
+    i OK, bez zamykania X-em; gracz nie może grać, dopóki nie wpisze nazwy
+    (zasady jak przy nazwie: długość, unikalność na serwerze). Admin 000000
+    też (albo pominięty - do decyzji Claude: pominięty nie jest, ma nazwę).
+NF1. [P2] (właściciel 21.12, 13:50) Nowa ferma: podanie nazwy fermy
+    OBOWIĄZKOWE przy zakładaniu (bez nazwy nie da się założyć fermy).
+    Te same zasady co dziś przy nazwie (długość, unikalność na serwerze).
+KR2. [P2] (właściciel 21.12, 13:45) Dziedziczenie - skok tylko o jeden
+    poziom: pisklę może mieć najwyżej poziom SŁABSZEGO rodzica + 1 (żeby
+    dostać urodę 6, oboje rodzice muszą mieć min. 5). Dziś 5+3 może dać 5,
+    6+4 może dać 6 - błąd. Nowy wzór: od średnia-1 do min(średnia+1,
+    słabszy+1), równo prawdopodobnie (4+4 -> 3/4/5; 5+3 -> 3/4; 6+4 -> 4/5).
+    Test dla wszystkich par 1-10.
 
 ZROBIONE 15.3.0 - LJ1. [P2] (właściciel 17.12, 17:07; błąd potwierdzony w kodzie) Wizyta lisa
     w GRZE AKTYWNEJ nie daje wpisu w dzienniku - wpis „Lis wszedł na wybieg.
@@ -82,7 +271,7 @@ ZROBIONE 15.3.0 - CZ1. [P1] (właściciel 20.12, 12:37; P1 12:45) OSZUSTWO ZEGAR
 AD4. [P3 - do potwierdzenia] (właściciel 20.12, 12:37) Panel admina → Inna
     ferma: przycisk „Nazwij fermę” - admin nadaje albo zmienia nazwę
     wybranej fermy (pole tekstu, Tak / Anuluj, jak inne akcje admina).
-PS3. [do decyzji] Lis przy dobrych psach. Pomiar 17.12 (300 wizyt admina na
+ZASTĄPIONE przez LS1 (21.12) - PS3. Lis przy dobrych psach. Pomiar 17.12 (300 wizyt admina na
     pies, dzień, gra aktywna): stado 30 / 100 kur ->
     kundel duży 4,0 / 7,5; owczarek 1,7 / 3,4 (max 3 / 4); kangal 1,0 / 1,4
     (max 1 / 2); zero kur - 0% wizyt (pierwsza ofiara zawsze przy wejściu).

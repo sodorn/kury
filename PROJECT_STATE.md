@@ -10,6 +10,9 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   opisujemy i dopisujemy do ZADANIA.md. Żadnych zmian w kodzie, commitów
   ani wdrożeń bez wyraźnego polecenia „zrób deployment”. Na pytanie
   odpowiadamy, nie zmieniamy nic sami.
+- ZASADA PRZERWY (właściciel 21.12, zawsze): na początku każdego wdrożenia
+  zatrzymać czas gry i zablokować wejście graczy; po zmianach odblokować
+  i puścić czas (ZADANIA.md, „ZASADA PRZERWY PRZY WDROŻENIU”).
 - ZASADA WDROŻEŃ (właściciel 17.12): każde najbliższe wdrożenie zawiera
   WSZYSTKIE otwarte P1 i P2 jako pierwsze (lista w ZADANIA.md).
 - Wersja **15.3.0** (20.12.2026, gałąź v15.3.0-zegar): CZ1 GameClock - czas
