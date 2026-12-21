@@ -64,6 +64,18 @@ KN1. [do decyzji] (właściciel 21.12, 22:15) Pojemność kurnika nie pasuje
     (144, 180, 210, 384, 600, 864, 1440 - duża zmiana ekonomii: więcej jaj,
     paszy, większe inkubatory/magazyny?), B) zostawić pojemność, zmienić
     wymiary w nazwach (ok. 6/m²), C) coś pomiędzy.
+    WYBRANE C (właściciel 22:19), propozycja Claude: gęstość rośnie
+    z poziomem (lepsza technika: automaty, woliera, wentylacja), zawsze
+    poniżej normy eko 6/m²; poziomy 1-3 (bez wymiarów) bez zmian:
+    4 garaż 4×6: 80 -> 96 (4,0/m²); 5 płyta 5×6: 110 -> 125 (4,2);
+    6 murowany 5×7: 150 -> 160 (4,6); 7 murowany 8×8: 200 -> 280 (4,4);
+    8 10×10: 270 -> 450 (4,5); 9 12×12: 360 -> 680 (4,7);
+    10 ekoferma 12×20: 500 -> 1200 (5,0).
+    Ceny i czasy budowy bez zmian. Koszt jednego nowego miejsca dalej
+    rośnie z poziomem (poz. 8: 150 000 / 180 nowych = 833 zł; poz. 9:
+    420 000 / 230 = 1826 zł; poz. 10: 1,2 mln / 520 = 2308 zł), więc kolejne
+    poziomy dalej są coraz trudniejsze. Do sprawdzenia przy wdrożeniu:
+    inkubator (270/360 miejsc) - czy nie za mały dla kurnika 450-1200.
 LS1. [P2 - POTWIERDZONE 22:12: A, B, C, D z liczbami poniżej] (właściciel 21.12, 22:07) SILNIEJSZY LIS.
     A) Płot: poziom 10 (Fort) 90% zamiast 95%, 9 -> 80%, 8 -> 70% ...
        czyli poziom n = 10*(n-1)%, poziom 1 (płotek z palet) 0%.
