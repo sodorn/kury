@@ -226,6 +226,8 @@ func _build_admin_sheet() -> void:
 		["Message", "ADMIN_BTN_MESSAGE", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_MESSAGE_TITLE", "_ask_message"])],
 		["PinResetOther", "ADMIN_BTN_PIN_RESET", func() -> void:
 			_hud_dialog("_pick_and_confirm", ["ADMIN_PIN_RESET_TITLE", "ADMIN_PIN_RESET_ASK", Game.admin_reset_pin])],
+		# 15.3.0 (AD4): nadaj / zmien nazwe wybranej fermy.
+		["RenameOther", "ADMIN_BTN_RENAME", func() -> void: _hud_dialog("_pick_farm", ["ADMIN_PICK_RENAME_TITLE", "_ask_rename"])],
 	])
 
 	# --- GLOBALNIE: wszystkie fermy ---

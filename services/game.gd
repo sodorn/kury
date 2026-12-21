@@ -1880,6 +1880,55 @@ func set_slider(kind: String, slider: bool) -> void:
 	save()
 
 
+## 15.3.0 (AD4, wlasciciel 20.12): admin nadaje / zmienia nazwe dowolnej fermy
+## (Inna ferma -> Nazwij ferme). Admin moze zawsze - bez sprawdzania
+## unikalnosci. Pobiera wiersz, wpisuje nazwe i wpis do dziennika fermy,
+## zapisuje warunkowo (gdy gracz zapisal w miedzyczasie - prosba o ponowienie).
+var _rename_pending := {}
+
+
+func admin_rename_farm(code: String, raw: String) -> void:
+	if not is_admin():
+		return
+	var clean := FarmState.clean_farm_name(raw)
+	if clean.is_empty():
+		return
+	if code == Cloud.player_id:
+		set_farm_name(clean)
+		return
+	_rename_pending = {"code": code, "name": clean}
+	if not Cloud.farm_fetched.is_connected(_on_rename_fetched):
+		Cloud.farm_fetched.connect(_on_rename_fetched)
+		Cloud.farm_patched.connect(_on_rename_patched)
+	Cloud.fetch_farm(code)
+
+
+func _on_rename_fetched(code: String, payload: Dictionary, updated_at: int, ok: bool) -> void:
+	if _rename_pending.is_empty() or code != String(_rename_pending["code"]):
+		return
+	if not ok or payload.is_empty():
+		_rename_pending = {}
+		Events.notice.emit(tr("HINT_ADMIN_RENAME_FAIL"))
+		return
+	var name := String(_rename_pending["name"])
+	payload["farm_name"] = name
+	var j: Variant = payload.get("journal", [])
+	var journal_list: Array = j if j is Array else []
+	journal_list.append([GameClock.now(), tr("JOURNAL_ADMIN_RENAMED") % name, 1])
+	payload["journal"] = journal_list
+	Cloud.patch_farm(code, payload, updated_at)
+
+
+func _on_rename_patched(code: String, ok: bool) -> void:
+	if _rename_pending.is_empty() or code != String(_rename_pending["code"]):
+		return
+	var name := String(_rename_pending["name"])
+	_rename_pending = {}
+	Events.notice.emit(tr("HINT_ADMIN_RENAMED") % [code, name] if ok else tr("HINT_ADMIN_RENAME_FAIL"))
+	if ok:
+		journal(tr("JOURNAL_ADMIN_RENAMED_OTHER") % [code, name])
+
+
 ## 13.6.0 (wlasciciel 29.11): nazwa fermy z Opcji.
 func set_farm_name(raw: String) -> void:
 	if state == null:
@@ -3160,10 +3209,14 @@ func buy_hen(breed_id: String, rooster: bool = false) -> bool:
 ## 13.1.0 (wlasciciel 29.11): sprzedaje 80% kur i 80% kogutow KAZDEJ rasy,
 ## zostawia co najmniej 3 kury i 1 koguta kazdej rasy. Chore nie ida
 ## (te sa w McDonaldzie). Zwraca [ile ptakow, ile zl].
-func sell_flock_share_plan() -> Dictionary:
+## 15.3.0 (SP1, wlasciciel 21.12): `only` - "" kury i koguty, "h" same
+## kury, "r" same koguty (dwa osobne przyciski).
+func sell_flock_share_plan(only: String = "") -> Dictionary:
 	var plan := {}
 	for breed_id: String in _breeds_owned():
 		for rooster: bool in [false, true]:
+			if (only == "h" and rooster) or (only == "r" and not rooster):
+				continue
 			var total := state.hens_of_breed(breed_id, false, rooster)
 			var healthy := sellable_count(breed_id, rooster)
 			var keep := 1 if rooster else 3
@@ -3173,10 +3226,10 @@ func sell_flock_share_plan() -> Dictionary:
 	return plan
 
 
-func sell_flock_share_value() -> Array:
+func sell_flock_share_value(only: String = "") -> Array:
 	var birds := 0
 	var money := 0.0
-	var plan := sell_flock_share_plan()
+	var plan := sell_flock_share_plan(only)
 	for key: String in plan:
 		var parts := key.split("|")
 		birds += int(plan[key])
@@ -3184,8 +3237,8 @@ func sell_flock_share_value() -> Array:
 	return [birds, money]
 
 
-func sell_flock_share() -> Array:
-	var plan := sell_flock_share_plan()
+func sell_flock_share(only: String = "") -> Array:
+	var plan := sell_flock_share_plan(only)
 	var birds := 0
 	var money := 0.0
 	for key: String in plan:

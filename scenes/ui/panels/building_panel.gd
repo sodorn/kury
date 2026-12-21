@@ -612,14 +612,19 @@ func _build_shop() -> void:
 
 	# 13.1.0 (wlasciciel 29.11): sprzedaj 80% kur i kogutow kazdej rasy
 	# (zostaja min. 3 kury i 1 kogut kazdej rasy). Suwakiem - to cale stado.
-	var sell_flock := _grid_kind("sprzedaz_stada", &"SellButton")
-	sell_flock.name = "SellFlockMost"
-	sell_flock.pressed.connect(_on_sell_flock_share)
-	hens.add_child(sell_flock)
-	_refreshers.append(func() -> void:
-		var plan: Array = Game.sell_flock_share_value()
-		sell_flock.disabled = int(plan[0]) <= 0
-		sell_flock.text = tr("PANEL_SELL_FLOCK_SHARE") % [int(plan[0]), NumberFormat.money(float(plan[1]))])
+	# 15.3.0 (SP1, wlasciciel 21.12): osobno koguty i osobno kury.
+	for part: Array in [["r", "SellFlockRoosters", "PANEL_SELL_ROOSTERS_SHARE"],
+			["h", "SellFlockMost", "PANEL_SELL_HENS_SHARE"]]:
+		var only: String = part[0]
+		var sell_flock := _grid_kind("sprzedaz_stada", &"SellButton")
+		sell_flock.name = part[1]
+		sell_flock.pressed.connect(_on_sell_flock_share.bind(only))
+		hens.add_child(sell_flock)
+		var key: String = part[2]
+		_refreshers.append(func() -> void:
+			var plan: Array = Game.sell_flock_share_value(only)
+			sell_flock.disabled = int(plan[0]) <= 0
+			sell_flock.text = tr(key) % [int(plan[0]), NumberFormat.money(float(plan[1]))])
 
 	# Weterynaria: leku nie ma (12.20) — szczepienie chroni zdrowe stado.
 	# Od 12.25 zwykly przycisk, bez suwaka (wlasciciel 25.11).
@@ -1087,8 +1092,8 @@ func _on_sell_eggs_all() -> void:
 		_flash(tr("PANEL_SOLD") % [NumberFormat.eggs(n), NumberFormat.money(earned)])
 
 
-func _on_sell_flock_share() -> void:
-	var done: Array = Game.sell_flock_share()
+func _on_sell_flock_share(only: String = "") -> void:
+	var done: Array = Game.sell_flock_share(only)
 	if int(done[0]) > 0:
 		_flash(tr("PANEL_FLOCK_SOLD") % [int(done[0]), NumberFormat.money(float(done[1]))])
 

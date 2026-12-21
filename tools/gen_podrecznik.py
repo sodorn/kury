@@ -731,9 +731,10 @@ raw("""
                Kazda cecha osobno, wokol sredniej rodzicow:
                  kogut 4 + kura 4: 3, 4 albo 5 - kazde z szansa 1/3,
                  kogut 4 + kura 3: 3 albo 4 - po 1/2 (5 sie nie da),
-                 kogut 5 + kura 3: 3, 4 albo 5 - po 1/3.
-               Zeby dostac wyzszy poziom, oboje rodzice musza miec
-               najwyzszy, jaki masz. Bez pary pisklę ma cechy 1-3.
+                 kogut 5 + kura 3: 3 albo 4 - po 1/2.
+               Skok tylko o jeden poziom: pisklę ma najwyzej o 1 wiecej
+               niz SLABSZY rodzic. Zeby dostac 6, oboje rodzice musza
+               miec co najmniej 5. Bez pary pisklę ma cechy 1-3.
 
   JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno,
                ale zajmuja miejsce jak zwykle jaja (jedna pojemnosc
