@@ -23,9 +23,13 @@ PLAN WYDANIA 15.3.0 - dziś 21.12, 23:00 (właściciel 13:42):
 - już gotowe na gałęzi v15.3.0-zegar (testy OK): CZ1 zegar z serwera [P1],
   LJ1 wpis lisa w dzienniku [P2], OS2 karty ras [P2];
 - do zrobienia WIECZOREM (właściciel 13:49: w dzień tylko zadania, praca
-  i wdrożenie wieczorem): SP1 dwa przyciski sprzedaży 80% [P2], SO2
-  przycisk-filtr „Ulubione” [P2], KR2 skok dziedziczenia o 1 [P2],
-  AD4 „Nazwij fermę” w panelu admina [P3];
+  i wdrożenie wieczorem; 14:00: wszystko, co nie wymaga właściciela i nie
+  jest bardzo złożone, wchodzi do dzisiejszego wydania):
+  SP1 dwa przyciski sprzedaży 80% [P2], SO2 przycisk-filtr „Ulubione” [P2],
+  KR2 skok dziedziczenia o 1 [P2], NF1 obowiązkowa nazwa nowej fermy [P2],
+  NF2 okno „Nazwij swoją fermę” dla ferm bez nazwy [P2], KW3 nazwy ferm
+  w wynikach konkursu [P2], PR1 przewijanie w Stadzie [P2], RB2 pasek
+  rozbudowy na fermie [P2], AD4 „Nazwij fermę” w panelu admina [P3];
   (szkic SP1/KR2/AD4 i starego SO2 odłożony w git stash, nieprzetestowany);
 - testy logiki + test dymny + zrzuty, release notes, podręczniki;
 - 23:00 wdrożenie (właściciel 13:45: Claude może wdrożyć sam), sprawdzenie version.json.
@@ -39,7 +43,7 @@ SO2. [P2] (właściciel 21.12, 13:42; ZMIANA 13:49) Stado: przycisk „Ulubione�
     wybranego filtra: Kury + Ulubione = tylko ulubione kury; Koguty +
     Ulubione = tylko ulubione koguty; Wszystkie + Ulubione = ulubione kury
     i koguty. Wyłączony: lista jak dziś.
-RB2. [P2?] (właściciel 21.12, 13:58) Trwająca rozbudowa nie ma paska
+RB2. [P2] (właściciel 21.12, 13:58) Trwająca rozbudowa nie ma paska
     postępu na widoku fermy (z daleka) - widać go tylko w oknie budynku.
     Zrzuty: okno Kurnik pokazuje „Trwa budowa - jeszcze 2 dni 22 godz.”
     i pasek, na fermie nad kurnikiem/płotem brak paska.
@@ -48,10 +52,10 @@ RB2. [P2?] (właściciel 21.12, 13:58) Trwająca rozbudowa nie ma paska
     albo okno kurnika pokazuje budowę płotu (błąd opisu), albo nazwy
     poziomów się pomieszały. Pasek na fermie przy budynku, który się
     buduje (jak przy innych budowach).
-PR1. [P2?] (właściciel 21.12, 13:55) Stado (wybór kur i kogutów):
+PR1. [P2] (właściciel 21.12, 13:55) Stado (wybór kur i kogutów):
     przewijanie działa tylko paskiem po prawej. Ma działać też zwykłe
     przeciągnięcie palcem w dowolnym miejscu listy (jak w innych oknach).
-KW3. [P2?] (właściciel 21.12, 13:53) Okno „Wyniki konkursu piękności” -
+KW3. [P2] (właściciel 21.12, 13:53) Okno „Wyniki konkursu piękności” -
     podium niespójne: raz nazwa fermy („ferma FermaKurzaTwarz”), raz kod
     („ferma 541879”), raz domyślny napis („ferma Ferma Bez Nazwy”).
     Ma być ZAWSZE tylko nazwa fermy (bez kodu); ferma bez nazwy -> napis
@@ -60,7 +64,12 @@ KW3. [P2?] (właściciel 21.12, 13:53) Okno „Wyniki konkursu piękności” -
     skryptu / gry = nazwa albo kod, gdy pusta (ContestRules.rank,
     rozstrzygnij_konkursy, konkurs_wyniki.py) - wyświetlanie musi to
     rozpoznać, a nie wpisywać kod.
-NF1. [P2?] (właściciel 21.12, 13:50) Nowa ferma: podanie nazwy fermy
+NF2. [P2] (właściciel 21.12, 14:00) Fermy BEZ nazwy: po wejściu do gry
+    (pierwszy raz po wdrożeniu) okno „Nazwij swoją fermę” - pole tekstu
+    i OK, bez zamykania X-em; gracz nie może grać, dopóki nie wpisze nazwy
+    (zasady jak przy nazwie: długość, unikalność na serwerze). Admin 000000
+    też (albo pominięty - do decyzji Claude: pominięty nie jest, ma nazwę).
+NF1. [P2] (właściciel 21.12, 13:50) Nowa ferma: podanie nazwy fermy
     OBOWIĄZKOWE przy zakładaniu (bez nazwy nie da się założyć fermy).
     Te same zasady co dziś przy nazwie (długość, unikalność na serwerze).
 KR2. [P2] (właściciel 21.12, 13:45) Dziedziczenie - skok tylko o jeden
