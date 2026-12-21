@@ -6002,8 +6002,12 @@ func _test_1521() -> void:
 	var got := []
 	for r: Dictionary in res:
 		got.append("%s:%s:%d" % [r["p"], r["f"], int(r["m"])])
-	_check(got == ["222222:Bob:1", "444444:444444:2", "333333:333333:3", "111111:Ala:4"],
+	_check(got == ["222222:Bob:1", "444444::2", "333333::3", "111111:Ala:4"],
 			"KW2: ranking gry = ranking bazy i skryptu (remisy tez) %s" % [got])
+	# 15.3.0 (KW3): w wynikach tylko nazwy; bez nazwy (takze stary wpis z kodem) - "ferma bez nazwy".
+	_check(Game.contest_farm_name({"p": "444444", "f": ""}) == tr("CONTEST_FARM_NO_NAME")
+			and Game.contest_farm_name({"p": "444444", "f": "444444"}) == tr("CONTEST_FARM_NO_NAME")
+			and Game.contest_farm_name({"p": "222222", "f": "Bob"}) == "Bob", "KW3: wyniki bez kodow ferm")
 	# Wyniki wpisuje tylko raz i tylko po terminie.
 	var old := Game.contests
 	var now := Time.get_unix_time_from_system()

@@ -862,8 +862,9 @@ func _add_upgrade(building_id: String, effect_provider: Callable, kind: String =
 					>= float(Game.state.upgrade_entry(building_id).get("price", 0)),
 			func() -> String:
 				if Game.state.is_building(building_id):
-					return tr("PANEL_BUILDING_BUSY") % NumberFormat.duration(
-							Game.state.construction_left(building_id))
+					# 15.3.0 (RB2): wiadomo, CO sie buduje (plot czy kurnik).
+					return tr("PANEL_BUILDING_BUSY_NAMED") % [tr("BUILD_WHAT_" + building_id.to_upper()),
+							NumberFormat.duration(Game.state.construction_left(building_id))]
 				var blocked := Game.upgrade_block_reason(building_id)
 				if not blocked.is_empty():
 					return blocked

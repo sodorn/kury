@@ -20,6 +20,11 @@ var _version: Label
 var _code: Label
 var _name: Label
 var _rename: PanelContainer
+## 15.3.0 (NF1/NF2, wlasciciel 21.12): ferma bez nazwy dostaje okienko
+## "Nazwij swoja ferme" bez Anuluj - trzeba nadac nazwe. Testy dymne
+## wylaczaja automat (wlaczaja go tylko na swoj test).
+static var auto_name := true
+var _forced_name := false
 var _name_edit: LineEdit
 var _buttons_sheet: ButtonsSheet
 var _tempo_sheet: TempoSheet
@@ -500,8 +505,38 @@ func _hud_dialog(method: String, args: Array) -> void:
 	hud.callv(method, call_args)
 
 
+## 15.3.0 (NF2): czy pora wymusic nazwe fermy.
+func _needs_forced_name() -> bool:
+	if not auto_name or Game.state == null or Game.is_admin() or is_renaming():
+		return false
+	if not Game.state.farm_name.is_empty() or Game.is_new_player:
+		return false
+	var root := get_parent()
+	for panel_name: String in ["StartPanel", "AlertPanel", "AwayReportPanel", "GameOverPanel", "Tutorial", "NewsPanel"]:
+		var panel := root.get_node_or_null(panel_name) as Control
+		if panel != null and panel.visible:
+			for child in panel.get_children():
+				if child is Control and (child as Control).visible:
+					return false
+	return true
+
+
+func open_forced_name() -> void:
+	close()
+	open_rename()
+	_forced_name = true
+	_rename.get_parent().move_child(_rename, -1)
+	get_parent().move_child(self, -1)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	(_rename.find_child("Cancel", true, false) as Button).hide()
+	(_rename.find_child("Title", true, false) as Label).text = tr("NAME_FORCED_TITLE")
+	(_rename.find_child("Hint", true, false) as Label).text = tr("NAME_FORCED_HINT")
+
+
 ## Heksagram tylko na fermie admina (zmiana fermy kodem tez sie liczy).
 func _process(_delta: float) -> void:
+	if Engine.get_process_frames() % 60 == 0 and _needs_forced_name():
+		open_forced_name()
 	if _hex != null:
 		var admin := Game.is_admin()
 		if _hex.visible != admin:
@@ -724,8 +759,10 @@ func _build_rename() -> void:
 	title.theme_type_variation = &"TitleLabel"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.text = tr("RENAME_TITLE")
+	title.name = "Title"
 	box.add_child(title)
 	var hint := Label.new()
+	hint.name = "Hint"
 	hint.theme_type_variation = &"NoteLabel"
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.text = tr("RENAME_HINT")
@@ -1150,6 +1187,10 @@ func open_rename() -> void:
 	if _rename == null:
 		_build_rename()
 	_name_edit.text = Game.state.farm_name if Game.state != null else ""
+	_forced_name = false
+	(_rename.find_child("Cancel", true, false) as Button).show()
+	(_rename.find_child("Title", true, false) as Label).text = tr("RENAME_TITLE")
+	(_rename.find_child("Hint", true, false) as Label).text = tr("RENAME_HINT")
 	_rename.show()
 	_name_edit.grab_focus()
 
@@ -1157,9 +1198,16 @@ func open_rename() -> void:
 func confirm_rename() -> void:
 	if _rename == null:
 		return
+	# 15.3.0 (NF1/NF2): nazwa obowiazkowa - pustej nie przyjmujemy.
+	if FarmState.clean_farm_name(_name_edit.text).is_empty():
+		Events.notice.emit(tr("HINT_NAME_REQUIRED"))
+		return
 	Game.request_farm_name(_name_edit.text, func(named: bool) -> void:
 		if not named:
 			return
+		_forced_name = false
+		if not _sheet.visible and (_admin_sheet == null or not _admin_sheet.visible):
+			mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_rename.hide()
 		_refresh_values()
 		if Game.state.farm_name.is_empty():
@@ -1238,7 +1286,7 @@ func close() -> void:
 	_sheet.hide()
 	if _admin_sheet != null:
 		_admin_sheet.hide()
-	if _rename != null:
+	if _rename != null and not _forced_name:
 		_rename.hide()
 	if _buttons_sheet != null:
 		_buttons_sheet.hide()
@@ -1252,7 +1300,7 @@ func close() -> void:
 		_hours_sheet.hide()
 	if _handbook_sheet != null:
 		_handbook_sheet.hide()
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP if _forced_name else Control.MOUSE_FILTER_IGNORE
 
 
 func is_open() -> bool:
