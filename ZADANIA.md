@@ -13,6 +13,15 @@ Zasady:
 Stan na 2.12.2026: wersja 14.4.0 (etap A wydany; CZ1 -> 14.4.1; BZ1 -> 15.0.0). Co zrobione w każdej wersji:
 release_notes/.
 
+## ZASADA PRZERWY PRZY WDROŻENIU (właściciel 21.12, 22:39 - ZAWSZE)
+Na początku KAŻDEGO wdrożenia: zatrzymać czas gry i zablokować wejście
+graczom (jak przycisk admina „blokada logowania”: ustawienia_gry -> blokada
+= true + otwarty odcinek w „pauzy”). Po zakończeniu zmian i sprawdzeniu
+wdrożenia: odblokować wejście i puścić czas (zamknąć odcinek pauzy).
+Narzędzie: workflow z kluczem serwisowym (do zrobienia przy 15.3.0:
+tools/przerwa_techniczna.py + .github/workflows/przerwa-techniczna.yml,
+tryby WŁ / WYŁ / tylko pokaż).
+
 ## ZASADA WDROŻEŃ (właściciel 17.12, 17:03)
 Każde najbliższe wdrożenie zawiera WSZYSTKIE otwarte P1 i P2 - zawsze jako
 pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
