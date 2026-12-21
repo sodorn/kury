@@ -85,6 +85,9 @@ static func _advance_dog(state: FarmState, nat: float, out: Dictionary) -> void:
 	state.dog_life = 0.0
 	out["dog_died"] = level
 	_log(out, "dog_died", {"level": level})
+	# 15.3.0 (LR1): od teraz liczy sie czas bez psa.
+	state.dog_died_at = _clock_start + float(out.get("_t", 0.0))
+	state.dog_gone_rolls = 0
 
 
 static func _log(out: Dictionary, kind: String, data: Dictionary = {}) -> void:
@@ -814,6 +817,12 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 	if state.chickens.size() < int(fox.get("min_hens", 5)):
 		return
 
+	# 15.3.0 (LR1, wlasciciel 21.12): pies zdechl ze starosci, a gracz nie
+	# kupil nowego. Po 6 h co pelna godzine kostka 1/3: lis wchodzi i robi
+	# RZEZ. Plot (w nocy kurnik) chroni normalnie. Kupno psa konczy.
+	if _dog_gone_raid(state, out, budget, offline):
+		return
+
 	# 13.0.4: lis wygoniony z krzakow wraca na pewno, bez kostki.
 	if state.fox_comeback_left > 0.0:
 		state.fox_comeback_left -= real * tempo
@@ -885,6 +894,38 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 	_fox_at_fence(state, out, budget, offline)
 
 
+## 15.3.0 (LR1): godzinne losowanie rzezi po smierci psa. Zwraca true, gdy
+## lis wlasnie podszedl pod plot.
+static func _dog_gone_raid(state: FarmState, out: Dictionary, budget: int, offline: bool) -> bool:
+	if state.dog_level > 0:
+		state.dog_died_at = 0.0
+		state.dog_gone_rolls = 0
+		return false
+	if state.dog_died_at <= 0.0:
+		return false
+	var cfg: Dictionary = GameData.balance().get("fox", {})
+	var wait := float(cfg.get("dog_gone_wait_seconds", 21600.0))
+	var every := maxf(60.0, float(cfg.get("dog_gone_every_seconds", 3600.0)))
+	var now := _clock_start + float(out.get("_t", 0.0))
+	if now < state.dog_died_at + wait:
+		return false
+	var due := int(floor((now - state.dog_died_at - wait) / every)) + 1
+	var raid := false
+	while state.dog_gone_rolls < due:
+		state.dog_gone_rolls += 1
+		if randf() < float(cfg.get("dog_gone_chance", 1.0 / 3.0)):
+			raid = true
+			state.dog_gone_rolls = due
+	if not raid:
+		return false
+	_log(out, "dog_gone_raid")
+	state.fox_force_massacre = true
+	state.fox_roll_timer = 0.0
+	_fox_at_fence(state, out, budget, offline)
+	state.fox_force_massacre = false
+	return true
+
+
 ## Lis stoi pod plotem. Plot losuje, czy go zawroci; jesli nie, lis wchodzi.
 static func _fox_at_fence(state: FarmState, out: Dictionary, budget: int,
 		offline: bool) -> void:
@@ -936,6 +977,8 @@ static func _fox_arrives(state: FarmState, out: Dictionary, budget: int,
 	state.fox_massacre = not night and state.dog_level <= 0 \
 			and randf() < float(fox.get("massacre_chance", 0.0))
 	if night and quota >= state.chickens.size():
+		state.fox_massacre = true
+	if state.fox_force_massacre:
 		state.fox_massacre = true
 	if state.fox_massacre:
 		quota = state.chickens.size()

@@ -82,6 +82,12 @@ var clock_flags: Array = []
 ## 15.3.0 (ZG1): kiedy gracz wyslal zgloszenie bledu / pomyslu (czas serwera,
 ## ostatnie 10) - limit 5 na polski dzien.
 var report_log: Array = []
+## 15.3.0 (LR1): kiedy pies zdechl ze starosci (czas serwera; 0 = nie dotyczy)
+## i ile godzinnych losowan rzezi juz bylo (od 6 h po smierci).
+var dog_died_at: float = 0.0
+var dog_gone_rolls: int = 0
+## 15.3.0 (LR1): ten lis robi rzez (bez zapisu - ustawiane tuz przed wejsciem).
+var fox_force_massacre := false
 ## 14.7.0 (PZ1): pozary w toku. id budynku -> [plonie_jeszcze, straz_jedzie,
 ## gaszenie] - CZAS NATURY (grupa "budowy"); straz_jedzie -1 = 998 nie wezwane.
 var fires: Dictionary = {}
