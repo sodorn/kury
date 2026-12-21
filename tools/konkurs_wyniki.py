@@ -39,7 +39,7 @@ def rank(cid, entries):
         traits = bird.get("t") or [1, 1, 1]
         beauty = int(float(traits[1])) if len(traits) > 1 else 1
         key = hashlib.md5(("%s:%s" % (cid, e["p"])).encode()).hexdigest()
-        rows.append({"p": e["p"], "f": e.get("f") or e["p"], "id": int(float(bird.get("id") or 0)),
+        rows.append({"p": e["p"], "f": e.get("f") or "", "id": int(float(bird.get("id") or 0)),
                      "u": beauty, "_r": key})
     rows.sort(key=lambda r: (-r["u"], r["_r"]))
     for i, r in enumerate(rows):

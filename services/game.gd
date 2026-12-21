@@ -1139,11 +1139,20 @@ func process_contests() -> void:
 		save()
 
 
+## 15.3.0 (KW3, wlasciciel 21.12): w wynikach tylko NAZWY ferm. Starsze
+## wyniki (serwer wpisywal kod, gdy ferma nie miala nazwy) -> "ferma bez nazwy".
+static func contest_farm_name(r: Dictionary) -> String:
+	var f := FarmState.clean_farm_name(String(r.get("f", "")))
+	if f.is_empty() or f == String(r.get("p", "")) or (f.length() == 6 and f.is_valid_int()):
+		return TranslationServer.translate("CONTEST_FARM_NO_NAME")
+	return f
+
+
 func _podium_text(c: Dictionary) -> String:
 	var lines: PackedStringArray = []
 	for r: Variant in c.get("wyniki", []):
 		if r is Dictionary and int((r as Dictionary).get("m", 0)) in [1, 2, 3]:
-			lines.append(tr("CONTEST_PODIUM_LINE") % [int(r["m"]), String((r as Dictionary).get("f", "")),
+			lines.append(tr("CONTEST_PODIUM_LINE") % [int(r["m"]), contest_farm_name(r),
 					int((r as Dictionary).get("id", 0)), int((r as Dictionary).get("u", 0))])
 	return "\n".join(lines) if not lines.is_empty() else tr("CONTEST_NO_ENTRIES")
 
