@@ -58,8 +58,9 @@ SP1. [P2] (właściciel 21.12, 13:38) Przycisk „Sprzedaj 80% kur i kogutów
     wpis wypadł przy edycji 13:49.)
 KP1. [P2] (właściciel 21.12, 20:47) Ptaki KUPIONE w sklepie mają zawsze
     wszystkie cechy na 1 (siła 1, uroda 1, odporność 1) - dziś losowo 1-3.
-    Ptaki już kupione zostają bez zmian. Do potwierdzenia: ptaki startowe
-    nowej fermy - też 1?
+    Ptaki już kupione zostają bez zmian. Ptaki STARTOWE nowej fermy też
+    1/1/1 (właściciel 21:01). Po tej zmianie każda cecha powyżej 1 pochodzi
+    wyłącznie z hodowli (para rozpłodowa).
 KR3. [P2] (właściciel 21.12, 20:53) Rozmnaża się TYLKO para rozpłodowa.
     Jaja zapłodnione znosi tylko kura z pary (OK), ale leżą w magazynie i po
     rozwiązaniu pary (albo śmierci/sprzedaży ptaka z pary) dalej można je
