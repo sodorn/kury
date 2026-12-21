@@ -39,6 +39,9 @@ SO2. [P2] (właściciel 21.12, 13:42; ZMIANA 13:49) Stado: przycisk „Ulubione�
     wybranego filtra: Kury + Ulubione = tylko ulubione kury; Koguty +
     Ulubione = tylko ulubione koguty; Wszystkie + Ulubione = ulubione kury
     i koguty. Wyłączony: lista jak dziś.
+PR1. [P2?] (właściciel 21.12, 13:55) Stado (wybór kur i kogutów):
+    przewijanie działa tylko paskiem po prawej. Ma działać też zwykłe
+    przeciągnięcie palcem w dowolnym miejscu listy (jak w innych oknach).
 KW3. [P2?] (właściciel 21.12, 13:53) Okno „Wyniki konkursu piękności” -
     podium niespójne: raz nazwa fermy („ferma FermaKurzaTwarz”), raz kod
     („ferma 541879”), raz domyślny napis („ferma Ferma Bez Nazwy”).
