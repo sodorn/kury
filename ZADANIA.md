@@ -65,6 +65,11 @@ LS1. [P2 - liczby do potwierdzenia] (właściciel 21.12, 22:07) SILNIEJSZY LIS.
        = większe z (dzisiejszy limit sztuk, % stada): duży kundel 4%,
        owczarek 2,5%, kangal 1% (270 kur: 11 / 7 / 3) - propozycja Claude.
     C) Noc: szansa lisa 1/3 zamiast 1/6.
+    D) (właściciel 22:11) Noc łagodniej: lis w kurniku zabiera 10-100% kur,
+       rozkład Gaussa - zwykle przeciętnie, 100% bardzo rzadko. Propozycja
+       Claude: średnio 30%, odchylenie 15 pkt, obcięte do 10-100%, plus 1%
+       szansy na pełną rzeź 100% (dziś: 30-100%, średnio 65%, 5% szans na
+       100% i 5% na 30%).
     Skutki (średnio na tydzień, przed/po) w odpowiedzi z 22:07+ w czacie
     i do release notes.
 KP1. [P2] (właściciel 21.12, 20:47) Ptaki KUPIONE w sklepie mają zawsze
