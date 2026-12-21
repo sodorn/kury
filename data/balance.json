@@ -121,15 +121,16 @@
     "approach_seconds": 4.0,
     "massacre_chance": 0.05,
     "massacre_pace_factor": 0.25,
-    "night_chance": 0.1667,
+    "night_chance": 0.3333333333,
       "unguarded_visit_factor": 2.0,
       "min_roll_real_seconds": 1200,
       "min_comeback_real_seconds": 120,
       "max_comebacks": 1,
-    "night_coop_block_max": 0.98,
-    "night_kill_mean": 65,
+    "night_coop_block_max": 0.95,
+    "night_kill_mean": 30,
     "night_kill_sd": 15,
-    "night_kill_edge_chance": 0.05
+    "night_kill_min": 10,
+    "night_kill_full_chance": 0.01
   },
   "win": {
     "_opis": "Jeden cel: pieniadze. Kolekcja ras przestala byc wyzwaniem, gdy zniknely progi odblokowania — po jednej sztuce kazdej rasy da sie kupic w niecale szesc godzin.",

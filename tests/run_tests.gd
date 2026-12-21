@@ -2097,7 +2097,7 @@ func _test_v131_rules() -> void:
 	# --- lis w nocy (13.8.0): najwyzej raz, kostka k6 bez wzgledu na stado ---
 	var f := _herd(30)
 	_past_grace(f)
-	_check(absf(f.night_fox_chance() - 1.0 / 6.0) < 0.001, "noc: szansa lisa 1/6 (k6)")
+	_check(absf(f.night_fox_chance() - 1.0 / 3.0) < 0.001, "LS1 C: noc - szansa lisa 1/3")
 	var duza := _herd(150)
 	_check(is_equal_approx(duza.night_fox_chance(), f.night_fox_chance()), "noc: szansa nie zalezy od stada")
 	_arm_fox(f)
@@ -2124,11 +2124,11 @@ func _test_v131_rules() -> void:
 	Daylight.force = 1
 	# --- kurnik w nocy: 10% na poziom, poziom 10 = 98% ---
 	f.coop_level = 9
-	_check(is_equal_approx(f.night_coop_block(), 0.98), "kurnik poziom 10 chroni w nocy w 98%%")
+	_check(is_equal_approx(f.night_coop_block(), 0.95), "LS1 A: kurnik poziom 10 chroni w nocy w 95%%")
 	f.coop_level = 8
-	_check(is_equal_approx(f.night_coop_block(), 0.9), "kurnik poziom 9 chroni w nocy w 90%%")
+	_check(is_equal_approx(f.night_coop_block(), 0.85), "LS1 A: kurnik poziom 9 chroni w nocy w 85%%")
 	f.coop_level = 0
-	_check(is_equal_approx(f.night_coop_block(), 0.1), "kurnik poziom 1 chroni w nocy w 10%%")
+	_check(is_equal_approx(f.night_coop_block(), 0.05), "LS1 A: kurnik poziom 1 chroni w nocy w 5%%")
 	# Plot w nocy nie dziala: najlepszy plot, kurnik 1 -> lis wchodzi czesto.
 	var p := _herd(30)
 	p.coop_level = 0
@@ -2145,21 +2145,24 @@ func _test_v131_rules() -> void:
 		Simulation.fox_leaves(p)
 		p.chickens = _herd(30).chickens
 	_check(pblok < 50, "noc: plot nie chroni, tylko kurnik 10%% (%d/200 zatrzymanych)" % pblok)
-	# Lup w nocy: 5% rowno 30%, 5% cale stado, reszta posrodku.
-	var ile30 := 0
+	# 15.3.0 (LS1 D): lup w nocy - Gauss ok. 30%, 10-100%, 1% pelnej rzezi.
 	var ile100 := 0
+	var mniej10 := 0
 	var srodek := 0
+	var suma := 0.0
 	for i in 4000:
 		var share := f.roll_night_share()
-		if is_equal_approx(share, 0.3):
-			ile30 += 1
-		elif is_equal_approx(share, 1.0):
+		suma += share
+		if share < 0.1 - 0.0001:
+			mniej10 += 1
+		if is_equal_approx(share, 1.0):
 			ile100 += 1
-		elif share > 0.45 and share < 0.85:
+		elif share > 0.15 and share < 0.45:
 			srodek += 1
-	_check(ile30 > 120 and ile30 < 300 and ile100 > 120 and ile100 < 300,
-			"noc: ok. 5%% na 30%% i 5%% na cale stado (%d / %d z 4000)" % [ile30, ile100])
-	_check(srodek > 2400, "noc: najczesciej lup posrodku (%d z 4000)" % srodek)
+	_check(mniej10 == 0 and ile100 > 15 and ile100 < 90,
+			"LS1 D: noc - lup 10-100%%, ok. 1%% pelnej rzezi (%d z 4000)" % ile100)
+	_check(srodek > 2600 and absf(suma / 4000.0 - 0.31) < 0.03,
+			"LS1 D: noc - zwykle ok. 30%% (srednio %.2f, %d posrodku)" % [suma / 4000.0, srodek])
 	# Pies w nocy spi: owczarek nie rusza, lis zabiera swoje.
 	var psia := _herd(40)
 	psia.dog_level = 4
@@ -2171,10 +2174,10 @@ func _test_v131_rules() -> void:
 	dout["log"] = []
 	GameData.balance()["fox"]["night_coop_block_max"] = 0.0
 	Simulation._fox_arrives(psia, dout, 1 << 30, true)
-	GameData.balance()["fox"]["night_coop_block_max"] = 0.98
+	GameData.balance()["fox"]["night_coop_block_max"] = 0.95
 	_check(int(dout.get("fox_night_raid", 0)) == 1 and int(dout.get("fox_killed", 0)) == 0
-			and int(dout.get("fox_chased", 0)) == 0 and int(dout["fox_took"]) >= 12,
-			"noc: pies spi, lis zabiera co najmniej 30%% (%d z 40)" % int(dout["fox_took"]))
+			and int(dout.get("fox_chased", 0)) == 0 and int(dout["fox_took"]) >= 4,
+			"noc: pies spi, lis zabiera co najmniej 10%% (%d z 40)" % int(dout["fox_took"]))
 	var g := _herd(30)
 	g.coop_level = 9
 	g.guard_level = 0
@@ -5171,7 +5174,7 @@ func _test_real_time_texts() -> void:
 func _test_fox_fence_odds() -> void:
 	var state := FarmState.from_start_config(GameData.balance().get("start", {}))
 	state.guard_level = 4
-	_check(absf(state.fox_block_chance() - 0.5) < 0.001, "LS1: plot poziom 5 = 50%")
+	_check(absf(state.fox_block_chance() - 0.4) < 0.001, "LS1 A (15.3.0): plot poziom 5 = 40%")
 	var trials := 2000
 	for night: int in [0, 1]:
 		Daylight.force = night
@@ -6143,6 +6146,16 @@ func _test_1530_wieczor() -> void:
 	st.breed_pairs.erase("leghorn")
 	_check(Game.incubation_blocked_by_pair("leghorn") == (st.fert_count("leghorn") >= 1),
 			"KR3: brak pary blokuje wklad jaj")
+	# LS1 B: limit ofiar przy dobrych psach = wieksze z (sztuki, % stada).
+	var dogs := FarmState.new()
+	dogs.dog_level = 3
+	var c3 := dogs.dog_fox_cap(270)
+	dogs.dog_level = 4
+	var c4 := dogs.dog_fox_cap(270)
+	dogs.dog_level = 5
+	var c5 := dogs.dog_fox_cap(270)
+	_check(c3 == 11 and c4 == 7 and c5 == 3 and dogs.dog_fox_cap(20) == 1,
+			"LS1 B: 270 kur - duzy kundel 11, owczarek 7, kangal 3; 20 kur - kangal 1 (%d %d %d)" % [c3, c4, c5])
 	# KP1: kupione i startowe ptaki 1/1/1.
 	var ok1 := true
 	for k in 30:

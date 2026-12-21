@@ -271,7 +271,10 @@ func night_coop_block() -> float:
 		return 0.0
 	var fox: Dictionary = GameData.balance().get("fox", {})
 	var per := float(fox.get("night_coop_block_per_level", 0.1))
-	return clampf((coop_level + 1) * per, 0.0, float(fox.get("night_coop_block_max", 0.98)))
+	# 15.3.0 (LS1 A): najwyzszy poziom kurnika night_coop_block_max (95%),
+	# kazdy nizszy o per mniej (9: 85%, ..., 1: 5%).
+	var top := (GameData.balance().get("buildings", {}).get("coop", {}).get("upgrades", []) as Array).size()
+	return clampf(float(fox.get("night_coop_block_max", 0.95)) - per * float(top - coop_level), 0.0, 1.0)
 
 
 ## 13.8.0: szansa lisa na te noc - kostka k6 (1/6), niezaleznie od stada.
@@ -288,12 +291,10 @@ func night_fox_chance() -> float:
 ## inaczej Gauss wokol night_kill_mean, przyciety do 30-100%.
 func roll_night_share() -> float:
 	var fox: Dictionary = GameData.balance().get("fox", {})
-	var low := clampf(float(fox.get("kill_share_min", 30)) / 100.0, 0.0, 1.0)
-	var edge := clampf(float(fox.get("night_kill_edge_chance", 0.05)), 0.0, 0.5)
-	var r := randf()
-	if r < edge:
-		return low
-	if r < edge * 2.0:
+	# 15.3.0 (LS1 D, wlasciciel 21.12): Gauss wokol night_kill_mean (30%),
+	# obciety do night_kill_min..100%, plus night_kill_full_chance (1%) rzezi.
+	var low := clampf(float(fox.get("night_kill_min", 10)) / 100.0, 0.0, 1.0)
+	if randf() < clampf(float(fox.get("night_kill_full_chance", 0.01)), 0.0, 1.0):
 		return 1.0
 	return clampf(randfn(float(fox.get("night_kill_mean", 65)) / 100.0,
 			float(fox.get("night_kill_sd", 15)) / 100.0), low, 1.0)
@@ -348,6 +349,10 @@ func dog_fox_cap(herd: int) -> int:
 	if share >= 0.0:
 		var by_share := int(ceil(share * float(herd)))
 		cap = by_share if cap < 0 else mini(cap, by_share)
+	# 15.3.0 (LS1 B, wlasciciel 21.12): wieksze z (limit sztuk, % stada).
+	var min_share := float(cfg.get("cap_min_share", 0.0))
+	if cap >= 0 and min_share > 0.0:
+		cap = maxi(cap, int(ceil(min_share * float(herd))))
 	return cap
 
 
