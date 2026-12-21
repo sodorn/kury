@@ -88,6 +88,27 @@ var dog_died_at: float = 0.0
 var dog_gone_rolls: int = 0
 ## 15.3.0 (LR1): ten lis robi rzez (bez zapisu - ustawiane tuz przed wejsciem).
 var fox_force_massacre := false
+## 15.3.0 (OC1, wlasciciel 21.12): kiedy ferma powstala (czas serwera; 0 =
+## stara ferma sprzed 15.3.0 - bez ochrony) i czy ochrona juz minela.
+var created_at: float = 0.0
+var protect_over := false
+
+
+## 15.3.0 (OC1): nowa ferma przez 3 dni bez zwyklego lisa i zarazy. Konczy sie
+## wczesniej, gdy ferma ma psa, kurnik od poziomu 3 i plot od poziomu 3.
+## Admin (lis, zaraza) i klatwy dzialaja zawsze.
+func protected_at(now: float) -> bool:
+	if created_at <= 0.0 or protect_over:
+		return false
+	var days := float(GameData.balance().get("start", {}).get("protect_days", 3.0))
+	if now >= created_at + days * 86400.0:
+		return false
+	return not protection_ready()
+
+
+## Ferma gotowa na lisa: pies + kurnik 3+ + plot 3+ (poziomy jak w grze, od 1).
+func protection_ready() -> bool:
+	return dog_level > 0 and coop_level >= 2 and guard_level >= 2
 ## 14.7.0 (PZ1): pozary w toku. id budynku -> [plonie_jeszcze, straz_jedzie,
 ## gaszenie] - CZAS NATURY (grupa "budowy"); straz_jedzie -1 = 998 nie wezwane.
 var fires: Dictionary = {}

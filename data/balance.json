@@ -30,6 +30,7 @@
     "rescue_per_coop_level": 100
   },
   "start": {
+    "protect_days": 3,
     "money": 150,
     "eggs": 0,
     "feed": 20,

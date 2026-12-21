@@ -1200,6 +1200,8 @@ func _test_fox() -> void:
 var _fox_backup: Dictionary = {}
 
 func _arm_fox(state: FarmState) -> void:
+	# 15.3.0 (OC1): ochrona nowej fermy ma wlasny test.
+	state.created_at = 0.0
 	if _fox_backup.is_empty():
 		_fox_backup = _snapshot_event("fox")
 	var fox: Dictionary = GameData.balance().get("fox", {})
@@ -6192,6 +6194,40 @@ func _test_1530_wieczor() -> void:
 	fx["dog_gone_chance"] = keep_ch
 	var back2: FarmState = SaveGame.from_dict(SaveGame.to_dict(lr))["state"]
 	_check(back2.dog_gone_rolls == 3 and back2.dog_died_at > 0.0, "LR1: zapis pamieta smierc psa")
+	# OC1: nowa ferma 3 dni bez zwyklego lisa i zarazy.
+	var oc := FarmState.new()
+	for k in 40:
+		oc.chickens.append(Chicken.create("leghorn"))
+	oc.feed = 100000.0
+	_past_grace(oc)
+	oc.created_at = GameClock.now() - 3600.0
+	_check(oc.protected_at(GameClock.now()), "OC1: nowa ferma chroniona")
+	var fx2: Dictionary = GameData.balance()["fox"]
+	var keep_chance := float(fx2["chance"])
+	fx2["chance"] = 1.0
+	oc.fox_roll_timer = 1e12
+	var ro := Simulation.advance(oc, 2.0)
+	_check(int(ro.get("fox_lurking", 0)) == 0 and int(ro["fox_took"]) == 0 and oc.fox_lurk_left <= 0.0,
+			"OC1: w czasie ochrony lis nie przychodzi")
+	oc.fox_forced = true
+	oc.fox_lurk_left = 0.5
+	var ro2 := Simulation.advance(oc, 1.0)
+	_check(int(ro2["fox_took"]) > 0 or oc.fox_kill_left > 0, "OC1: lis admina dziala mimo ochrony")
+	fx2["chance"] = keep_chance
+	oc.created_at = GameClock.now() - 4.0 * 86400.0
+	var ro3 := Simulation.advance(oc, 1.0)
+	var ended := false
+	for e: Dictionary in ro3.get("log", []):
+		if String(e["kind"]) == "protect_end":
+			ended = true
+	_check(ended and oc.protect_over and not oc.protected_at(GameClock.now()), "OC1: po 3 dniach ochrona sie konczy (wpis)")
+	var oc2 := FarmState.new()
+	oc2.created_at = GameClock.now()
+	oc2.dog_level = 1
+	oc2.coop_level = 2
+	oc2.guard_level = 2
+	_check(not oc2.protected_at(GameClock.now()), "OC1: pies + kurnik 3 + plot 3 konczy ochrone wczesniej")
+	_check(not FarmState.new().protected_at(GameClock.now()), "OC1: stara ferma bez ochrony")
 	# KP1: kupione i startowe ptaki 1/1/1.
 	var ok1 := true
 	for k in 30:

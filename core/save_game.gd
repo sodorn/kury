@@ -77,6 +77,8 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0, stamp: float 
 		"zegar": state.clock_flags,
 		"zgl": state.report_log,
 		"pies_zdechl": state.dog_died_at,
+		"powstala": state.created_at,
+		"ochrona_koniec": state.protect_over,
 		"pies_brak_los": state.dog_gone_rolls,
 		"fires": state.fires,
 		"xmas_on": state.xmas_on,
@@ -208,6 +210,8 @@ static func from_dict(data: Dictionary) -> Dictionary:
 			if f is Array and (f as Array).size() >= 2:
 				state.clock_flags.append([float(f[0]), float(f[1])])
 	state.dog_died_at = maxf(0.0, float(data.get("pies_zdechl", 0.0)))
+	state.created_at = maxf(0.0, float(data.get("powstala", 0.0)))
+	state.protect_over = bool(data.get("ochrona_koniec", false))
 	state.dog_gone_rolls = maxi(0, int(data.get("pies_brak_los", 0)))
 	state.report_log = []
 	var zgl: Variant = data.get("zgl", [])

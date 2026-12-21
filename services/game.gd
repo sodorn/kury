@@ -2821,6 +2821,9 @@ func new_game() -> void:
 	_accounted = 0.0
 	_awaiting_clock = false
 	state = FarmState.from_start_config(GameData.balance().get("start", {}))
+	# 15.3.0 (OC1): nowa ferma - 3 dni ochrony (czas serwera).
+	state.created_at = GameClock.now()
+	journal(tr("JOURNAL_PROTECT_START") % int(GameData.balance().get("start", {}).get("protect_days", 3)))
 	# 13.8.0 (B3): nowa ferma - samouczek pokaze sie sam.
 	state.tutorial_seen = false
 	# 15.0.0: nowa ferma nie dostaje okienka CO NOWEGO (zasady zna z samouczka).
@@ -3019,6 +3022,8 @@ func _log_text(entry: Dictionary) -> String:
 			return tr("LOG_DOG_DIED") % _dog_name(int(entry.get("level", 1)))
 		"dog_gone_raid":
 			return tr("LOG_DOG_GONE_RAID")
+		"protect_end":
+			return tr("LOG_PROTECT_END_READY" if bool(entry.get("ready", false)) else "LOG_PROTECT_END")
 		"corpse_plague":
 			return tr("LOG_CORPSE_PLAGUE")
 		"fire_out":
