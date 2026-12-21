@@ -32,7 +32,7 @@ PLAN WYDANIA 15.3.0 - dziś 21.12, 23:00 (właściciel 13:42):
   rozbudowy na fermie [P2], AD4 „Nazwij fermę” w panelu admina [P3],
   LR1 rzeź po śmierci psa [P2], OC1 ochrona nowej fermy [P2],
   ZM1 zamówienia specjalne [P2];
-  KOLEJNOŚĆ od 23:00: KR2, KR3, KP1, LS1, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
+  KOLEJNOŚĆ od 23:00: IN1, KR2, KR3, KP1, LS1, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
   OC1, ZM1 (największe na końcu); po każdym punkcie testy; na końcu test
   dymny, zrzuty, release notes, podręczniki, wdrożenie;
 - DOK2 [P2] (właściciel 20:43): przed wdrożeniem uaktualnić WSZYSTKIE
@@ -56,7 +56,19 @@ SP1. [P2] (właściciel 21.12, 13:38) Przycisk „Sprzedaj 80% kur i kogutów
     (N szt.) za X zł” rozdzielić na dwa: „Sprzedaj 80% kogutów” i „Sprzedaj
     80% kur” (każdy z własną liczbą sztuk i kwotą). (Przywrócone 20:40 -
     wpis wypadł przy edycji 13:49.)
-KN1. [do decyzji] (właściciel 21.12, 22:15) Pojemność kurnika nie pasuje
+IN1. [P2] (właściciel 21.12, 22:24-22:27) Inkubator / kurnik - BEZ zmiany
+    mechaniki: sprawdzić, że liczenie działa dobrze, i pokazać jasno.
+    Przypadek właściciela: licznik u góry 174/270, a inkubator „Wolne miejsca
+    w kurniku 0 (w drodze: 96)” i przyjmuje tylko kilka jaj; w oknie widać
+    5 jaj i kilka piskląt, resztę zwinięte „Dalsze pisklęta 85” - nie widać,
+    gdzie jest 96. Do zrobienia: (1) test: miejsca w drodze = jaja
+    w inkubatorze + pisklęta na odchowie, bez podwójnego liczenia;
+    (2) licznik u góry pokazuje też pisklęta (np. „174 + 96 / 270”);
+    (3) w Inkubatorze jedna jasna linia: „Kurnik: 174 ptaki + 91 piskląt
+    na odchowie + 5 jaj w inkubatorze = 270 z 270 miejsc”; (4) gdy jaj nie
+    da się włożyć - komunikat z tym rachunkiem; (5) zwinięta lista
+    piskląt z liczbą przy nagłówku.
+KN1. [czeka na „tak” właściciela - bez niego NIE wchodzi] (właściciel 21.12, 22:15) Pojemność kurnika nie pasuje
     do opisu. Dziś: 4×6 m = 80 miejsc (3,3/m²), 5×6 = 110 (3,7), 5×7 = 150
     (4,3), 8×8 = 200 (3,1), 10×10 = 270 (2,7), 12×12 = 360 (2,5), 12×20 =
     500 (2,1) - im większy kurnik, tym luźniej. Norma UE: chów ściółkowy
