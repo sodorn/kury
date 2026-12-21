@@ -32,7 +32,7 @@ PLAN WYDANIA 15.3.0 - dziś 21.12, 23:00 (właściciel 13:42):
   rozbudowy na fermie [P2], AD4 „Nazwij fermę” w panelu admina [P3],
   LR1 rzeź po śmierci psa [P2], OC1 ochrona nowej fermy [P2],
   ZM1 zamówienia specjalne [P2];
-  KOLEJNOŚĆ od 23:00: KR2, KR3, KP1, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
+  KOLEJNOŚĆ od 23:00: KR2, KR3, KP1, LS1, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
   OC1, ZM1 (największe na końcu); po każdym punkcie testy; na końcu test
   dymny, zrzuty, release notes, podręczniki, wdrożenie;
 - DOK2 [P2] (właściciel 20:43): przed wdrożeniem uaktualnić WSZYSTKIE
@@ -56,6 +56,17 @@ SP1. [P2] (właściciel 21.12, 13:38) Przycisk „Sprzedaj 80% kur i kogutów
     (N szt.) za X zł” rozdzielić na dwa: „Sprzedaj 80% kogutów” i „Sprzedaj
     80% kur” (każdy z własną liczbą sztuk i kwotą). (Przywrócone 20:40 -
     wpis wypadł przy edycji 13:49.)
+LS1. [P2 - liczby do potwierdzenia] (właściciel 21.12, 22:07) SILNIEJSZY LIS.
+    A) Płot: poziom 10 (Fort) 90% zamiast 95%, 9 -> 80%, 8 -> 70% ...
+       czyli poziom n = 10*(n-1)%, poziom 1 (płotek z palet) 0%.
+       Kurnik w nocy: poziom 10 95% zamiast 98%, niżej po 10 pkt
+       (9 -> 85%, 8 -> 75%, ..., 1 -> 5%) - interpretacja Claude.
+    B) Lis zabiera więcej przy dobrych psach na dużych fermach: limit ofiar
+       = większe z (dzisiejszy limit sztuk, % stada): duży kundel 4%,
+       owczarek 2,5%, kangal 1% (270 kur: 11 / 7 / 3) - propozycja Claude.
+    C) Noc: szansa lisa 1/3 zamiast 1/6.
+    Skutki (średnio na tydzień, przed/po) w odpowiedzi z 22:07+ w czacie
+    i do release notes.
 KP1. [P2] (właściciel 21.12, 20:47) Ptaki KUPIONE w sklepie mają zawsze
     wszystkie cechy na 1 (siła 1, uroda 1, odporność 1) - dziś losowo 1-3.
     Ptaki już kupione zostają bez zmian. Ptaki STARTOWE nowej fermy też
