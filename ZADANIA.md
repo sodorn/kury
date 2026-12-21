@@ -39,6 +39,15 @@ SO2. [P2] (właściciel 21.12, 13:42; ZMIANA 13:49) Stado: przycisk „Ulubione�
     wybranego filtra: Kury + Ulubione = tylko ulubione kury; Koguty +
     Ulubione = tylko ulubione koguty; Wszystkie + Ulubione = ulubione kury
     i koguty. Wyłączony: lista jak dziś.
+KW3. [P2?] (właściciel 21.12, 13:53) Okno „Wyniki konkursu piękności” -
+    podium niespójne: raz nazwa fermy („ferma FermaKurzaTwarz”), raz kod
+    („ferma 541879”), raz domyślny napis („ferma Ferma Bez Nazwy”).
+    Ma być ZAWSZE tylko nazwa fermy (bez kodu); ferma bez nazwy -> napis
+    „ferma bez nazwy”. Dotyczy okna wyników, wpisu w dzienniku i zakładki
+    Medale. Przyczyna do sprawdzenia wieczorem: „f” w wynikach z bazy /
+    skryptu / gry = nazwa albo kod, gdy pusta (ContestRules.rank,
+    rozstrzygnij_konkursy, konkurs_wyniki.py) - wyświetlanie musi to
+    rozpoznać, a nie wpisywać kod.
 NF1. [P2?] (właściciel 21.12, 13:50) Nowa ferma: podanie nazwy fermy
     OBOWIĄZKOWE przy zakładaniu (bez nazwy nie da się założyć fermy).
     Te same zasady co dziś przy nazwie (długość, unikalność na serwerze).
