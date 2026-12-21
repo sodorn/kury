@@ -32,7 +32,7 @@ PLAN WYDANIA 15.3.0 - dziś 21.12, 23:00 (właściciel 13:42):
   rozbudowy na fermie [P2], AD4 „Nazwij fermę” w panelu admina [P3],
   LR1 rzeź po śmierci psa [P2], OC1 ochrona nowej fermy [P2],
   ZM1 zamówienia specjalne [P2];
-  KOLEJNOŚĆ od 23:00: IN1, KR2, KR3, KP1, LS1, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
+  KOLEJNOŚĆ od 23:00: IN1, SO3, KR2, KR3, KP1, LS1, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
   OC1, ZM1 (największe na końcu); po każdym punkcie testy; na końcu test
   dymny, zrzuty, release notes, podręczniki, wdrożenie;
 - DOK2 [P2] (właściciel 20:43): przed wdrożeniem uaktualnić WSZYSTKIE
@@ -156,6 +156,10 @@ SKREŚLONE 21.12 (właściciel 20:35): rzeź przy żywym psie - nie ma (bez zmia
 ODRZUCONE na razie 21.12: lis/koszty rosnące z wielkością fermy (bez SIM1);
     zadania z nagrodami na start (zamiast nich ZM1).
 
+SO3. [P2] (właściciel 21.12, 22:30) SORTOWANIE w Stadzie - kolejność cech:
+    Uroda -> uroda, siła, odporność; Siła -> siła, uroda, odporność;
+    Odporność -> odporność, SIŁA, uroda (dziś: odporność, uroda, siła - błąd).
+    Zawsze malejąco (najlepsze na górze). Test dla każdego przycisku.
 SO2. [P2] (właściciel 21.12, 13:42; ZMIANA 13:49) Stado: przycisk „Ulubione”
     obok filtrów „Kury / Koguty / Wszystkie” - przełącznik (wł./wył.),
     NIE sortowanie. Włączony: lista pokazuje tylko ulubione w ramach
@@ -240,7 +244,7 @@ ZROBIONE 15.3.0 - CZ1. [P1] (właściciel 20.12, 12:37; P1 12:45) OSZUSTWO ZEGAR
 AD4. [P3 - do potwierdzenia] (właściciel 20.12, 12:37) Panel admina → Inna
     ferma: przycisk „Nazwij fermę” - admin nadaje albo zmienia nazwę
     wybranej fermy (pole tekstu, Tak / Anuluj, jak inne akcje admina).
-PS3. [do decyzji] Lis przy dobrych psach. Pomiar 17.12 (300 wizyt admina na
+ZASTĄPIONE przez LS1 (21.12) - PS3. Lis przy dobrych psach. Pomiar 17.12 (300 wizyt admina na
     pies, dzień, gra aktywna): stado 30 / 100 kur ->
     kundel duży 4,0 / 7,5; owczarek 1,7 / 3,4 (max 3 / 4); kangal 1,0 / 1,4
     (max 1 / 2); zero kur - 0% wizyt (pierwsza ofiara zawsze przy wejściu).
