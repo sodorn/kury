@@ -39,6 +39,15 @@ SO2. [P2] (właściciel 21.12, 13:42; ZMIANA 13:49) Stado: przycisk „Ulubione�
     wybranego filtra: Kury + Ulubione = tylko ulubione kury; Koguty +
     Ulubione = tylko ulubione koguty; Wszystkie + Ulubione = ulubione kury
     i koguty. Wyłączony: lista jak dziś.
+RB2. [P2?] (właściciel 21.12, 13:58) Trwająca rozbudowa nie ma paska
+    postępu na widoku fermy (z daleka) - widać go tylko w oknie budynku.
+    Zrzuty: okno Kurnik pokazuje „Trwa budowa - jeszcze 2 dni 22 godz.”
+    i pasek, na fermie nad kurnikiem/płotem brak paska.
+    Do sprawdzenia przy okazji: w oknie Kurnik opis budowy to
+    „Fort Kurczakowo: mur, drut kolczasty i reflektory” (= poziom PŁOTU) -
+    albo okno kurnika pokazuje budowę płotu (błąd opisu), albo nazwy
+    poziomów się pomieszały. Pasek na fermie przy budynku, który się
+    buduje (jak przy innych budowach).
 PR1. [P2?] (właściciel 21.12, 13:55) Stado (wybór kur i kogutów):
     przewijanie działa tylko paskiem po prawej. Ma działać też zwykłe
     przeciągnięcie palcem w dowolnym miejscu listy (jak w innych oknach).
