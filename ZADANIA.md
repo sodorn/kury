@@ -28,7 +28,7 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
-PLAN WYDANIA 15.3.0 - start 22.12 o 00:00 (właściciel 22:32; wcześniej 23:00):
+PLAN WYDANIA 15.3.0 - start 21.12 o 23:20 (właściciel 23:12; wcześniej 00:00 i 23:00):
 - już gotowe na gałęzi v15.3.0-zegar (testy OK): CZ1 zegar z serwera [P1],
   LJ1 wpis lisa w dzienniku [P2], OS2 karty ras [P2];
 - do zrobienia WIECZOREM (właściciel 13:49: w dzień tylko zadania, praca
@@ -41,7 +41,7 @@ PLAN WYDANIA 15.3.0 - start 22.12 o 00:00 (właściciel 22:32; wcześniej 23:00)
   rozbudowy na fermie [P2], AD4 „Nazwij fermę” w panelu admina [P3],
   LR1 rzeź po śmierci psa [P2], OC1 ochrona nowej fermy [P2],
   ZM1 zamówienia specjalne [P2];
-  KOLEJNOŚĆ od 00:00: IN1, SO3, ZG1, KR2, KR3, KP1, LS1, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
+  KOLEJNOŚĆ od 23:20: IN1, SO3, ZG1, KR2, KR3, KP1, LS1, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
   OC1, ZM1 (największe na końcu); po każdym punkcie testy; na końcu test
   dymny, zrzuty, release notes, podręczniki, wdrożenie;
 - DOK2 [P2] (właściciel 20:43): przed wdrożeniem uaktualnić WSZYSTKIE
@@ -55,7 +55,7 @@ PLAN WYDANIA 15.3.0 - start 22.12 o 00:00 (właściciel 22:32; wcześniej 23:00)
   sprawdzić też docs/ - pliki nieaktualne poprawić albo usunąć;
   (szkic SP1/KR2/AD4 i starego SO2 odłożony w git stash, nieprzetestowany);
 - testy logiki + test dymny + zrzuty, release notes, podręczniki;
-- start pracy 00:00 22.12 (właściciel 22:32; wcześniej 23:00), wdrożenie po zakończeniu i testach
+- start pracy 23:20 21.12 (właściciel 23:12), wdrożenie po zakończeniu i testach
   (właściciel 13:45: Claude może wdrożyć sam), sprawdzenie version.json.
 Poza wydaniem (czekają na decyzje / większe): BZ1 security (krok 0
 właściciela), rzeź przy psie, ceny rzadkich kur, propozycje 4.12 (rozstrzygnięte 21.12: LR1, OC1, ZM1), konkurs
