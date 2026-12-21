@@ -32,7 +32,7 @@ PLAN WYDANIA 15.3.0 - dziś 21.12, 23:00 (właściciel 13:42):
   rozbudowy na fermie [P2], AD4 „Nazwij fermę” w panelu admina [P3],
   LR1 rzeź po śmierci psa [P2], OC1 ochrona nowej fermy [P2],
   ZM1 zamówienia specjalne [P2];
-  KOLEJNOŚĆ od 23:00: KR2, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
+  KOLEJNOŚĆ od 23:00: KR2, KP1, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
   OC1, ZM1 (największe na końcu); po każdym punkcie testy; na końcu test
   dymny, zrzuty, release notes, podręczniki, wdrożenie;
 - DOK2 [P2] (właściciel 20:43): przed wdrożeniem uaktualnić WSZYSTKIE
@@ -56,6 +56,10 @@ SP1. [P2] (właściciel 21.12, 13:38) Przycisk „Sprzedaj 80% kur i kogutów
     (N szt.) za X zł” rozdzielić na dwa: „Sprzedaj 80% kogutów” i „Sprzedaj
     80% kur” (każdy z własną liczbą sztuk i kwotą). (Przywrócone 20:40 -
     wpis wypadł przy edycji 13:49.)
+KP1. [P2] (właściciel 21.12, 20:47) Ptaki KUPIONE w sklepie mają zawsze
+    wszystkie cechy na 1 (siła 1, uroda 1, odporność 1) - dziś losowo 1-3.
+    Ptaki już kupione zostają bez zmian. Do potwierdzenia: pisklę bez pary
+    w chwili wyklucia (dziś losowo 1-3) i ptaki startowe nowej fermy - też 1?
 LR1. [P2] (właściciel 21.12, 20:35) RZEŹ PO ŚMIERCI PSA. Przy psie nadal
     nigdy nie ma rzezi. NOWE: gdy pies zdechnie ze starości, a gracz nie
     kupi nowego przez 6 h (zegar, czas z serwera), w każdej kolejnej pełnej
