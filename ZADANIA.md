@@ -18,6 +18,9 @@ Każde najbliższe wdrożenie zawiera WSZYSTKIE otwarte P1 i P2 - zawsze jako
 pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
+SP1. [P2] (właściciel 21.12, 13:38) Przycisk „Sprzedaj 80% kur i kogutów
+    (N szt.) za X zł” rozdzielić na dwa: „Sprzedaj 80% kogutów” i „Sprzedaj
+    80% kur” (każdy z własną liczbą sztuk i kwotą).
 ZROBIONE 15.3.0 - OS2. [P2] (właściciel 17.12, 17:03) Osiągnięcia → Rasy: napis „jajo co X min”
     na kartach ras wyjeżdża poza kartę (siedzi na dolnej ramce, pod nazwą
     i rzadkością) - nie mieści się w karcie. Poprawić układ karty, żeby
