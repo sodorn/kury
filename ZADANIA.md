@@ -166,6 +166,9 @@ SO2. [P2] (właściciel 21.12, 13:42; ZMIANA 13:49) Stado: przycisk „Ulubione�
     wybranego filtra: Kury + Ulubione = tylko ulubione kury; Koguty +
     Ulubione = tylko ulubione koguty; Wszystkie + Ulubione = ulubione kury
     i koguty. Wyłączony: lista jak dziś.
+    WYGLĄD (właściciel 22:31): przycisk BEZ tekstu - tylko gwiazdka, taka sama
+    jak gwiazdka dodawania do ulubionych (FavStarIcon), mały, żeby nie
+    zajmował miejsca; włączony = wyróżniony (jak aktywny filtr).
 RB2. [P2] (właściciel 21.12, 13:58) Trwająca rozbudowa nie ma paska
     postępu na widoku fermy (z daleka) - widać go tylko w oknie budynku.
     Zrzuty: okno Kurnik pokazuje „Trwa budowa - jeszcze 2 dni 22 godz.”
