@@ -339,13 +339,25 @@ func _build_incubator() -> void:
 	_add_row("PANEL_EGGS_STORED", func() -> String: return "%s / %s" % [
 			NumberFormat.grouped(Game.state.egg_count() + Game.state.fert_total()),
 			NumberFormat.grouped(Game.state.egg_capacity())])
-	# Pisklę nie wyjdzie z inkubatora, dopoki nie ma dla niego miejsca
-	# w kurniku, wiec wolne miejsca licza sie tu razem z tym, co juz w drodze.
-	_add_row("PANEL_COOP_LEFT", func() -> String:
-		var free := maxi(Game.state.coop_free(), 0)
-		if Game.state.coop_reserved() > 0:
-			return tr("PANEL_COOP_LEFT_PENDING") % [free, Game.state.coop_reserved()]
-		return str(free))
+	# 15.3.0 (IN1): jedna jasna linia - kto zajmuje kurnik. Pisklę nie wyjdzie
+	# z inkubatora, dopoki nie ma dla niego miejsca, wiec jaja i piskleta
+	# rezerwuja miejsca juz teraz.
+	_add_row("PANEL_COOP_LEFT", func() -> String: return str(maxi(Game.state.coop_free(), 0)))
+	var coop_line := Label.new()
+	coop_line.name = "CoopLine"
+	coop_line.theme_type_variation = &"NoteLabel"
+	coop_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rows.add_child(coop_line)
+	_refreshers.append(func() -> void: coop_line.text = Game.coop_line_text())
+	var full_note := Label.new()
+	full_note.name = "CoopFullNote"
+	full_note.theme_type_variation = &"NoteLabel"
+	full_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	full_note.add_theme_color_override("font_color", Color(0.7, 0.2, 0.1))
+	full_note.text = tr("PANEL_INCUBATOR_COOP_FULL")
+	_rows.add_child(full_note)
+	_refreshers.append(func() -> void:
+		full_note.visible = Game.state.coop_free() <= 0 and Game.state.fert_total() > 0)
 
 	# Pusty inkubator mowil dotad tylko tyle, ze nic sie nie dzieje. Teraz
 	# pisze, co z tym zrobic.
@@ -403,7 +415,15 @@ func _build_incubator() -> void:
 							_countdown(batch.total_seconds() - batch.elapsed, "inkubacja",
 									Game.state.incubation_speed())])
 
-	_add_group("PANEL_CHICKS_GROUP", func() -> bool: return not Game.state.chicks.is_empty())
+	# 15.3.0 (IN1): naglowek z liczba pisklat; paskow najwyzej 6, reszta zwinieta.
+	var chicks_head := Label.new()
+	chicks_head.name = "ChicksHead"
+	chicks_head.theme_type_variation = &"GroupLabel"
+	chicks_head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bars.add_child(chicks_head)
+	_refreshers.append(func() -> void:
+		chicks_head.visible = not Game.state.chicks.is_empty()
+		chicks_head.text = tr("PANEL_CHICKS_GROUP_N") % Game.state.chicks.size())
 	for slot in 6:
 		var index := slot
 		_add_progress_dynamic(

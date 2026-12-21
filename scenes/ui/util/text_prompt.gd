@@ -82,7 +82,7 @@ static func _edit(field: Control, question: String) -> void:
 	var view := field.get_viewport().get_visible_rect().size
 	var multi := field is TextEdit
 	var current := (field as LineEdit).text if field is LineEdit else (field as TextEdit).text
-	var limit := (field as LineEdit).max_length if field is LineEdit else 0
+	var limit := (field as LineEdit).max_length if field is LineEdit else int(field.get_meta("max_length", 0))
 	JavaScriptBridge.eval(JS_OPEN % [rect.position.x, rect.position.y, rect.size.x, rect.size.y,
 			view.x, "true" if multi else "false", JSON.stringify(current), JSON.stringify(question), limit])
 	var tree := field.get_tree()

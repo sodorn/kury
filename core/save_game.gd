@@ -75,6 +75,7 @@ static func to_dict(state: FarmState, unpaid_seconds: float = 0.0, stamp: float 
 		"birthday_since": state.birthday_since,
 		"cursed_by": state.cursed_by,
 		"zegar": state.clock_flags,
+		"zgl": state.report_log,
 		"fires": state.fires,
 		"xmas_on": state.xmas_on,
 		"xmas_opened": state.xmas_opened,
@@ -204,6 +205,11 @@ static func from_dict(data: Dictionary) -> Dictionary:
 		for f: Variant in (zegar as Array).slice(-30):
 			if f is Array and (f as Array).size() >= 2:
 				state.clock_flags.append([float(f[0]), float(f[1])])
+	state.report_log = []
+	var zgl: Variant = data.get("zgl", [])
+	if zgl is Array:
+		for t: Variant in (zgl as Array).slice(-10):
+			state.report_log.append(float(t))
 	# 14.8.0 (SW1): swieta, tajemnicze jaja, stworzenia.
 	state.xmas_on = bool(data.get("xmas_on", false))
 	state.xmas_opened = bool(data.get("xmas_opened", false))

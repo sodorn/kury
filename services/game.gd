@@ -544,6 +544,100 @@ func _on_push_conflict(was_insert: bool) -> void:
 	Cloud.pull()
 
 
+## 15.3.0 (IN1): "Kurnik: 174 ptaki + 91 piskląt + 5 jaj = 270 z 270 miejsc".
+func coop_line_text() -> String:
+	var used := state.coop_occupied() + state.coop_reserved()
+	return tr("PANEL_COOP_LINE") % [
+			NumberFormat.count(state.coop_occupied(), "ptak", "ptaki", "ptaków"),
+			NumberFormat.count(state.chicks.size(), "pisklę", "pisklęta", "piskląt"),
+			NumberFormat.count(state.incubating.size(), "jajo", "jaja", "jaj"),
+			used, state.coop_capacity()]
+
+
+# --- 15.3.0 (ZG1): zgloszenia bledow i pomyslow ---------------------------
+
+const REPORT_MAX_CHARS := 1000
+const REPORTS_PER_DAY := 5
+signal report_result(ok: bool, text: String)
+## Admin: ostatnio pobrane zgloszenia (najnowsze najpierw).
+var reports: Array = []
+var reports_loaded := false
+var _report_text := ""
+
+
+func reports_left_today() -> int:
+	if state == null:
+		return 0
+	var today := Daylight.polish_day(GameClock.now())
+	var used := 0
+	for t: Variant in state.report_log:
+		if Daylight.polish_day(float(t)) == today:
+			used += 1
+	return maxi(0, REPORTS_PER_DAY - used)
+
+
+## Wysyla zgloszenie. Zwraca "" gdy poszlo do serwera, inaczej powod.
+func send_report(text: String) -> String:
+	var clean := text.strip_edges().left(REPORT_MAX_CHARS)
+	if clean.is_empty():
+		return tr("REPORT_EMPTY")
+	if reports_left_today() <= 0:
+		return tr("REPORT_LIMIT") % REPORTS_PER_DAY
+	if not Cloud.is_enabled():
+		return tr("REPORT_OFFLINE")
+	_report_text = clean
+	if not Cloud.report_sent.is_connected(_on_report_sent):
+		Cloud.report_sent.connect(_on_report_sent)
+	Cloud.send_report({
+		"tekst": clean,
+		"kod": Cloud.player_id,
+		"nazwa": state.farm_name,
+		"czas": GameClock.now(),
+		"zegar_serwera": GameClock.synced,
+		"wersja": GameData.VERSION,
+	})
+	return ""
+
+
+func _on_report_sent(ok: bool) -> void:
+	if ok:
+		state.report_log.append(GameClock.now())
+		state.report_log = state.report_log.slice(-10)
+		journal(tr("JOURNAL_REPORT_SENT"))
+		save()
+	report_result.emit(ok, tr("REPORT_THANKS") if ok else tr("REPORT_FAILED"))
+
+
+func refresh_reports() -> void:
+	if not Cloud.reports_fetched.is_connected(_on_reports_fetched):
+		Cloud.reports_fetched.connect(_on_reports_fetched)
+	Cloud.fetch_reports()
+
+
+func _on_reports_fetched(rows: Array, ok: bool) -> void:
+	if ok:
+		reports = rows
+		reports_loaded = true
+	Events.resources_changed.emit()
+
+
+func reports_unread() -> int:
+	var n := 0
+	for r: Dictionary in reports:
+		if not bool((r["payload"] as Dictionary).get("przeczytane", false)):
+			n += 1
+	return n
+
+
+func admin_mark_report_read(index: int) -> void:
+	if not is_admin() or index < 0 or index >= reports.size():
+		return
+	var r: Dictionary = reports[index]
+	(r["payload"] as Dictionary)["przeczytane"] = true
+	Cloud.mark_report_read(String(r["id"]), r["payload"], int(r["updated_at"]))
+	Events.resources_changed.emit()
+
+
 # --- ferma admina (13.0) -------------------------------------------------
 
 ## Kod fermy do testow (wlasciciel 26.11). Ma dodatkowe przyciski: poziom

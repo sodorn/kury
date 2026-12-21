@@ -143,7 +143,7 @@ func _refresh() -> void:
 	_money.set_value(state.money)
 	_eggs.set_value(state.egg_count())
 	_feed.set_value(floor(state.feed))
-	_animals.set_value_of(state.coop_occupied(), state.coop_capacity())
+	_animals.set_value_of(state.coop_occupied(), state.coop_capacity(), state.coop_reserved())
 
 
 ## 14.2.0 (PA1, wlasciciel 1.12): kazda akcja admina na INNEJ fermie -
@@ -383,6 +383,161 @@ func _ask_rename(code: String, name: String) -> void:
 	cancel.text = tr("DIALOG_CANCEL")
 	cancel.pressed.connect(panel.queue_free)
 	box.add_child(cancel)
+
+
+## 15.3.0 (ZG1): gracz zglasza blad albo pomysl (max 1000 znakow, 5 dziennie).
+func _ask_report() -> void:
+	var left := Game.reports_left_today()
+	var parts := _dialog(tr("REPORT_ASK") % [Game.REPORT_MAX_CHARS, left])
+	var panel: PanelContainer = parts[0]
+	panel.name = "ReportAsk"
+	var box: VBoxContainer = parts[1]
+	var edit := TextEdit.new()
+	edit.name = "ReportEdit"
+	edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	edit.custom_minimum_size = Vector2(0, 360)
+	edit.set_meta("max_length", Game.REPORT_MAX_CHARS)
+	edit.placeholder_text = tr("REPORT_PLACEHOLDER")
+	box.add_child(edit)
+	TextPrompt.attach(edit, tr("REPORT_PLACEHOLDER"))
+	var count := Label.new()
+	count.name = "ReportCount"
+	count.theme_type_variation = &"NoteLabel"
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	box.add_child(count)
+	var status := Label.new()
+	status.name = "ReportStatus"
+	status.theme_type_variation = &"NoteLabel"
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(status)
+	var update := func() -> void:
+		if edit.text.length() > Game.REPORT_MAX_CHARS:
+			edit.text = edit.text.left(Game.REPORT_MAX_CHARS)
+		count.text = "%d / %d" % [edit.text.length(), Game.REPORT_MAX_CHARS]
+	update.call()
+	edit.text_changed.connect(update)
+	var go := Button.new()
+	go.name = "Send"
+	go.theme_type_variation = &"BuyButton"
+	go.text = tr("REPORT_SEND")
+	go.custom_minimum_size = Vector2(0, 100)
+	go.disabled = left <= 0
+	box.add_child(go)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
+	var on_result := func(ok: bool, text: String) -> void:
+		if not is_instance_valid(panel):
+			return
+		if ok:
+			panel.queue_free()
+			_info(text)
+		else:
+			status.text = text
+			go.disabled = false
+	Game.report_result.connect(on_result, CONNECT_ONE_SHOT)
+	go.pressed.connect(func() -> void:
+		var err := Game.send_report(edit.text)
+		if err.is_empty():
+			go.disabled = true
+			status.text = tr("START_LOADING")
+		else:
+			status.text = err)
+
+
+## Okienko z tekstem i przyciskiem Zamknij.
+func _info(text: String) -> PanelContainer:
+	var parts := _dialog(text)
+	var panel: PanelContainer = parts[0]
+	var ok := Button.new()
+	ok.name = "Close"
+	ok.theme_type_variation = &"PrimaryButton"
+	ok.text = tr("OPTIONS_CLOSE")
+	ok.custom_minimum_size = Vector2(0, 100)
+	ok.pressed.connect(panel.queue_free)
+	(parts[1] as VBoxContainer).add_child(ok)
+	return panel
+
+
+## 15.3.0 (ZG1): admin - lista zgloszen (najnowsze najpierw), dotkniecie = caly tekst.
+func _open_reports() -> void:
+	var parts := _dialog(tr("ADMIN_REPORTS_TITLE"))
+	var panel: PanelContainer = parts[0]
+	panel.name = "Reports"
+	var box: VBoxContainer = parts[1]
+	var scroll := ScrollContainer.new()
+	scroll.name = "Scroll"
+	scroll.custom_minimum_size = Vector2(0, 900)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.name = "List"
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 10)
+	scroll.add_child(list)
+	var fill := func() -> void:
+		if not is_instance_valid(list):
+			return
+		for c in list.get_children():
+			c.queue_free()
+		if Game.reports.is_empty():
+			var none := Label.new()
+			none.text = tr("ADMIN_REPORTS_NONE") if Game.reports_loaded else tr("START_LOADING")
+			list.add_child(none)
+		for i in Game.reports.size():
+			var b := Button.new()
+			b.name = "Report_%d" % i
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.text = report_line(i)
+			if not bool((Game.reports[i]["payload"] as Dictionary).get("przeczytane", false)):
+				b.theme_type_variation = &"BuyButton"
+			var idx := i
+			b.pressed.connect(func() -> void: _show_report(idx))
+			list.add_child(b)
+	fill.call()
+	Events.resources_changed.connect(fill)
+	panel.tree_exiting.connect(func() -> void: Events.resources_changed.disconnect(fill))
+	var close_b := Button.new()
+	close_b.name = "Close"
+	close_b.text = tr("OPTIONS_CLOSE")
+	close_b.pressed.connect(panel.queue_free)
+	box.add_child(close_b)
+	Game.refresh_reports()
+
+
+## "3. 21.12 23:40 · 666478 Kurza Wolka · Tekst zgloszenia..."
+static func report_line(i: int) -> String:
+	var r: Dictionary = Game.reports[i]
+	var p: Dictionary = r["payload"]
+	var when := Time.get_datetime_dict_from_unix_time(int(float(p.get("czas", r["updated_at"])) + Daylight.polish_offset(float(p.get("czas", r["updated_at"])))))
+	var head := str(p.get("tekst", "")).replace("\n", " ")
+	if head.length() > 60:
+		head = head.left(60) + "…"
+	return "%d. %02d.%02d %02d:%02d · %s %s · %s" % [Game.reports.size() - i, when["day"], when["month"],
+			when["hour"], when["minute"], str(p.get("kod", "")), str(p.get("nazwa", "")), head]
+
+
+func _show_report(i: int) -> void:
+	if i < 0 or i >= Game.reports.size():
+		return
+	var p: Dictionary = Game.reports[i]["payload"]
+	var panel := _info("%s\n\n%s\n\n%s" % [report_line(i).get_slice(" · ", 0) + " · " + str(p.get("kod", "")) + " " + str(p.get("nazwa", "")),
+			str(p.get("tekst", "")), tr("ADMIN_REPORT_VERSION") % str(p.get("wersja", "?"))])
+	panel.name = "ReportOne"
+	var read := Button.new()
+	read.name = "Read"
+	read.theme_type_variation = &"BuyButton"
+	read.text = tr("ADMIN_REPORT_READ")
+	read.custom_minimum_size = Vector2(0, 100)
+	read.disabled = bool(p.get("przeczytane", false))
+	read.pressed.connect(func() -> void:
+		Game.admin_mark_report_read(i)
+		panel.queue_free())
+	panel.get_child(0).add_child(read)
+	panel.get_child(0).move_child(read, panel.get_child(0).get_child_count() - 2)
 
 
 ## 15.2.0 (BN1): admin wpisuje tekst bannera (max 80 znakow), potem Tak / Anuluj.

@@ -46,6 +46,11 @@ const ORDER_KINDS := ["lis", "zaraza", "naprawa", "prezent", "urodziny", "koniec
 ## 14.1.0: przesylki od graczy (osobny wiersz na kazda).
 ## 14.3.0 (WD1): "wiadomosc" - wiadomosc od admina do jednej fermy.
 const TRANSFER_KINDS := ["przelew", "pasza", "wiadomosc"]
+## 15.3.0 (ZG1): zgloszenia bledow / pomyslow od graczy:
+## wiersz "zgloszenie_<kod>_<czas>" (nie ferma, nie rozkaz).
+const REPORT_KIND := "zgloszenie"
+signal report_sent(ok: bool)
+signal reports_fetched(rows: Array, ok: bool)
 
 const PLAYER_ID_PATH := "user://player_id.txt"
 ## Kody ferm, na ktorych grano na tym urzadzeniu (12.30, wlasciciel 26.11:
@@ -679,6 +684,77 @@ func check_transfers() -> void:
 		http.queue_free()
 
 
+## 15.3.0 (ZG1): zgloszenie bledu / pomyslu - nowy wiersz (nic nie nadpisuje).
+func send_report(payload: Dictionary) -> void:
+	if not is_enabled():
+		report_sent.emit(false)
+		return
+	var now := GameClock.now()
+	var row_id := "%s_%s_%d%03d" % [REPORT_KIND, player_id, int(now), randi() % 1000]
+	_post_row(row_id, payload, int(now), func(ok: bool) -> void: report_sent.emit(ok))
+
+
+## Admin: zgloszenia, najnowsze najpierw. Wynik: [{id, payload, updated_at}].
+func fetch_reports() -> void:
+	if not is_enabled():
+		reports_fetched.emit([], false)
+		return
+	var url := "%s/rest/v1/%s?select=player_id,payload,updated_at&player_id=like.%s_*&order=updated_at.desc&limit=300" % [
+			_base_url(), _table(), REPORT_KIND]
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)
+				http.queue_free()
+				var json := JSON.new()
+				if result != HTTPRequest.RESULT_SUCCESS or status < 200 or status >= 300 \
+						or json.parse(_body_text(body)) != OK or typeof(json.data) != TYPE_ARRAY:
+					reports_fetched.emit([], false)
+					return
+				var rows: Array = []
+				for raw: Variant in json.data:
+					if typeof(raw) == TYPE_DICTIONARY and typeof(raw.get("payload")) == TYPE_DICTIONARY:
+						rows.append({"id": str(raw.get("player_id", "")), "payload": raw["payload"],
+								"updated_at": int(raw.get("updated_at", 0))})
+				reports_fetched.emit(rows, true))
+	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
+		http.queue_free()
+		reports_fetched.emit([], false)
+
+
+## Admin: "Przeczytane" - zapis tego samego wiersza z flaga.
+func mark_report_read(row_id: String, payload: Dictionary, updated_at: int) -> void:
+	if not is_enabled():
+		return
+	var p := payload.duplicate(true)
+	p["przeczytane"] = true
+	_post_row(row_id, p, updated_at, func(_ok: bool) -> void: pass, true)
+
+
+func _post_row(row_id: String, payload: Dictionary, stamp: int, done: Callable, upsert := false) -> void:
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, _body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)
+				http.queue_free()
+				done.call(result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300))
+	var body := [{"player_id": row_id, "payload": payload, "updated_at": stamp}]
+	var url := "%s/rest/v1/%s" % [_base_url(), _table()]
+	var prefer := "Prefer: return=minimal"
+	if upsert:
+		url += "?on_conflict=player_id"
+		prefer = "Prefer: resolution=merge-duplicates,return=minimal"
+	if http.request(url, _headers([prefer]), HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
+		http.queue_free()
+		done.call(false)
+
+
 ## 14.1.1: kopia wszystkich ferm na serwerze (funkcja public.snapshot_ferm
 ## przez RPC). Wymaga jednorazowego SQL (PODRECZNIK_ADMINA.md, rozdzial 6).
 signal snapshot_done(ok: bool, info: String)
@@ -980,7 +1056,7 @@ func list_farms() -> void:
 		return
 	# Wiersze rozkazow lisa (lis_...) to nie fermy - nie pokazujemy ich.
 	var skip := "&player_id=neq.%s&player_id=neq.%s" % [SETTINGS_ID, CONTESTS_ID]
-	for kind: String in ORDER_KINDS + TRANSFER_KINDS + ["pin"]:
+	for kind: String in ORDER_KINDS + TRANSFER_KINDS + ["pin", REPORT_KIND]:
 		skip += "&player_id=not.like.%s_*" % kind
 	var url := "%s/rest/v1/%s?select=player_id,updated_at,name:payload->farm_name,unlocked:payload->unlocked,chickens:payload->chickens,zegar:payload->zegar%s&order=updated_at.desc&limit=500" % [
 			_base_url(), _table(), skip]

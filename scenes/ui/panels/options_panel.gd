@@ -187,6 +187,7 @@ func _build_admin_sheet() -> void:
 		["PinReset", "ADMIN_BTN_PIN_RESET_OWN", func() -> void:
 			_hud_dialog("_confirm", [tr("ADMIN_PIN_RESET_OWN_ASK"), func() -> void: Game.admin_reset_pin(Cloud.player_id)])],
 		["KillDog", "ADMIN_BTN_KILL_DOG", func() -> void: Game.admin_kill_dog()],
+		["Reports", "ADMIN_BTN_REPORTS", func() -> void: _hud_dialog("_open_reports", [])],
 	])
 	_admin_cat("ADMIN_CAT_DAYNIGHT")
 	_admin_grid("LocalDayNight", &"BuyButton", [
@@ -507,12 +508,20 @@ func _process(_delta: float) -> void:
 			_hex.visible = admin
 		if not admin and _admin_sheet.visible:
 			close()
+		# 15.3.0 (ZG1): "Zgloszenia (N)" - N nieprzeczytanych.
+		if admin and _admin_sheet.visible:
+			var rb := _admin_sheet.find_child("Admin_Reports", true, false) as Button
+			if rb != null:
+				var t := tr("ADMIN_BTN_REPORTS") + (" (%d)" % Game.reports_unread() if Game.reports_loaded else "")
+				if rb.text != t:
+					rb.text = t
 
 
 func open_admin() -> void:
 	if not Game.is_admin():
 		return
 	_refresh_values()
+	Game.refresh_reports()
 	_dim.show()
 	_sheet.hide()
 	_admin_sheet.show()
@@ -604,6 +613,14 @@ func _build_sheet() -> void:
 	handbook_button.text = tr("OPTIONS_HANDBOOK")
 	handbook_button.pressed.connect(open_handbook)
 	box.add_child(handbook_button)
+	# 15.3.0 (ZG1, wlasciciel 21.12): zgloszenie bledu albo pomyslu.
+	var report_button := Button.new()
+	report_button.name = "Report"
+	report_button.text = tr("OPTIONS_REPORT")
+	report_button.pressed.connect(func() -> void:
+		close()
+		_hud_dialog("_ask_report", []))
+	box.add_child(report_button)
 	# 13.7.0: suwak czy klik - osobno dla kazdego rodzaju akcji.
 	var buttons_button := Button.new()
 	buttons_button.name = "ButtonModes"
