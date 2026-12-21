@@ -53,8 +53,9 @@ LR1. [P2] (właściciel 21.12, 20:35) RZEŹ PO ŚMIERCI PSA. Przy psie nadal
     godzinie bez psa losowanie 1/3: lis wchodzi i robi RZEŹ (całe stado,
     jak dziś rzeź bez psa). Losowanie co godzinę, dopóki nie ma psa; kupno
     psa kończy. Dotyczy tylko śmierci ze starości (nie fermy, która psa
-    nigdy nie miała). Płot tej rzezi nie zatrzymuje (lis „widział”, że psa
-    nie ma) - decyzja Claude. Działa też w tle (gracz poza grą). Wpis
+    nigdy nie miała). PŁOT CHRONI NORMALNIE (właściciel 20:42): lis musi
+    przejść przez płot jak przy zwykłej wizycie (szansa zatrzymania wg
+    poziomu płotu); zatrzymany - nie ma rzezi. Działa też w tle (gracz poza grą). Wpis
     w dzienniku. Testy: 6 h bez kary, potem średnio 1/3 godzin z rzezią,
     nowy pies = koniec.
 OC1. [P2] (właściciel 21.12, 20:35) OCHRONA NOWEJ FERMY: przez pierwsze
