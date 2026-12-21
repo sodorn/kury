@@ -19,6 +19,8 @@ func _ready() -> void:
 	_check(Cloud.is_test_server(), "testy rozmawiaja tylko z martwym adresem, nie z baza graczy")
 	# 13.7.0: wiekszosc testow pisana w dawnej mierze czasu - patrz _legacy_time.
 	_legacy_time()
+	# 15.3.0 (KR3): starsze testy inkubatora pisane bez pary - KR3 ma osobny test.
+	FarmState.pair_required = false
 	# Gra przy starcie wczytuje zapis; testy maja ruszac od stanu poczatkowego.
 	SaveGame.clear()
 	Game.new_game()
@@ -6112,7 +6114,45 @@ func _test_1530_fox_journal() -> void:
 func _test_1530_wieczor() -> void:
 	var old := Game.state
 	var st := FarmState.new()
+	st.feed = 100000.0
 	Game.state = st
+	FarmState.pair_required = true
+	# KR3: bez pary inkubator nie przyjmuje jaj; gotowe jajo czeka na pare.
+	var cock := Chicken.create("leghorn")
+	cock.is_rooster = true
+	cock.traits = [5, 3, 4]
+	var hen := Chicken.create("leghorn")
+	hen.traits = [3, 3, 4]
+	st.chickens.append(cock)
+	st.chickens.append(hen)
+	st.ensure_bird_ids()
+	st.add_fert("leghorn", [])
+	var batch := EggBatch.create("leghorn", 1)
+	batch.elapsed = batch.total_seconds() - 1.0
+	st.incubating.append(batch)
+	Simulation.advance(st, 50.0)
+	_check(st.incubating.size() == 1 and st.chicks.is_empty(), "KR3: bez pary gotowe jajo czeka w inkubatorze")
+	st.breed_pairs["leghorn"] = [cock.id, hen.id]
+	Simulation.advance(st, 5.0)
+	_check(st.incubating.is_empty() and st.chicks.size() == 1, "KR3: po wybraniu pary pisklę sie wykluwa (%d %d %s %s %s)" % [
+			st.incubating.size(), st.chicks.size(), str(st.pair_birds("leghorn").size()), str(cock.is_rooster), str(hen.is_rooster)])
+	if st.chicks.size() == 1:
+		var t: Array = (st.chicks[0] as Chick).traits
+		_check(int(t[0]) >= 3 and int(t[0]) <= 4 and int(t[1]) >= 2 and int(t[1]) <= 4 and int(t[2]) >= 3 and int(t[2]) <= 5,
+				"KR3/KR2: cechy od pary, najwyzej slabszy rodzic + 1 (%s)" % str(t))
+	st.breed_pairs.erase("leghorn")
+	_check(Game.incubation_blocked_by_pair("leghorn") == (st.fert_count("leghorn") >= 1),
+			"KR3: brak pary blokuje wklad jaj")
+	# KP1: kupione i startowe ptaki 1/1/1.
+	var ok1 := true
+	for k in 30:
+		if Chicken.create("leghorn").traits != [1, 1, 1]:
+			ok1 = false
+	_check(ok1, "KP1: nowy ptak ma cechy 1/1/1")
+	st.chicks.clear()
+	st.chickens.clear()
+	st.incubating.clear()
+	FarmState.pair_required = false
 	# IN1: linia kurnika - ptaki + piskleta + jaja, bez podwojnego liczenia.
 	for k in 4:
 		st.chickens.append(Chicken.create("leghorn"))
