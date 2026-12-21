@@ -75,10 +75,11 @@ ZG1. [P2] (właściciel 21.12, 22:41) ZGŁOŚ BŁĄD / POMYSŁ.
     - Panel admina -> LOKALNIE: przycisk „Zgłoszenia (N)” -> lista
       (nr, data i godzina, kod i nazwa fermy, początek treści, od
       najnowszych); dotknięcie otwiera pełną treść; przycisk „Przeczytane”.
-    - Dla Claude: workflow „Zgłoszenia graczy” (ręcznie) wypisuje wszystkie
-      zgłoszenia z bazy - Claude czyta je na prośbę właściciela.
-      NIE do pliku w publicznym repo (zgłoszenia mogą zawierać prywatne
-      rzeczy) - plik dopiero w prywatnym repo kury-kopie po BZ1.
+    - Dla Claude (właściciel 22:43: najprościej przy obecnym setupie):
+      workflow „Zgłoszenia graczy” co godzinę (i ręcznie) dopisuje nowe
+      zgłoszenia z bazy do pliku ZGLOSZENIA.md w repo (same .md - nie
+      uruchamia wdrożenia gry). Claude czyta plik po git pull. Zabezpieczenie
+      (prywatne repo) razem z BZ1.
 IN1. [P2] (właściciel 21.12, 22:24-22:27) Inkubator / kurnik - BEZ zmiany
     mechaniki: sprawdzić, że liczenie działa dobrze, i pokazać jasno.
     Przypadek właściciela: licznik u góry 174/270, a inkubator „Wolne miejsca
