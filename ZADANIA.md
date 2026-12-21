@@ -29,13 +29,62 @@ PLAN WYDANIA 15.3.0 - dziś 21.12, 23:00 (właściciel 13:42):
   KR2 skok dziedziczenia o 1 [P2], NF1 obowiązkowa nazwa nowej fermy [P2],
   NF2 okno „Nazwij swoją fermę” dla ferm bez nazwy [P2], KW3 nazwy ferm
   w wynikach konkursu [P2], PR1 przewijanie w Stadzie [P2], RB2 pasek
-  rozbudowy na fermie [P2], AD4 „Nazwij fermę” w panelu admina [P3];
+  rozbudowy na fermie [P2], AD4 „Nazwij fermę” w panelu admina [P3],
+  LR1 rzeź po śmierci psa [P2], OC1 ochrona nowej fermy [P2],
+  ZM1 zamówienia specjalne [P2];
+  KOLEJNOŚĆ od 23:00: KR2, SP1, SO2, NF1+NF2, KW3, PR1, RB2, AD4, LR1,
+  OC1, ZM1 (największe na końcu); po każdym punkcie testy; na końcu test
+  dymny, zrzuty, release notes, podręczniki, wdrożenie;
   (szkic SP1/KR2/AD4 i starego SO2 odłożony w git stash, nieprzetestowany);
 - testy logiki + test dymny + zrzuty, release notes, podręczniki;
-- 23:00 wdrożenie (właściciel 13:45: Claude może wdrożyć sam), sprawdzenie version.json.
+- start pracy 23:00 (właściciel 20:35), wdrożenie po zakończeniu i testach
+  (właściciel 13:45: Claude może wdrożyć sam), sprawdzenie version.json.
 Poza wydaniem (czekają na decyzje / większe): BZ1 security (krok 0
-właściciela), rzeź przy psie, ceny rzadkich kur, propozycje 4.12, konkurs
+właściciela), rzeź przy psie, ceny rzadkich kur, propozycje 4.12 (rozstrzygnięte 21.12: LR1, OC1, ZM1), konkurs
 etap 2, DOK reszta, D1, SIM1.
+
+SP1. [P2] (właściciel 21.12, 13:38) Przycisk „Sprzedaj 80% kur i kogutów
+    (N szt.) za X zł” rozdzielić na dwa: „Sprzedaj 80% kogutów” i „Sprzedaj
+    80% kur” (każdy z własną liczbą sztuk i kwotą). (Przywrócone 20:40 -
+    wpis wypadł przy edycji 13:49.)
+LR1. [P2] (właściciel 21.12, 20:35) RZEŹ PO ŚMIERCI PSA. Przy psie nadal
+    nigdy nie ma rzezi. NOWE: gdy pies zdechnie ze starości, a gracz nie
+    kupi nowego przez 6 h (zegar, czas z serwera), w każdej kolejnej pełnej
+    godzinie bez psa losowanie 1/3: lis wchodzi i robi RZEŹ (całe stado,
+    jak dziś rzeź bez psa). Losowanie co godzinę, dopóki nie ma psa; kupno
+    psa kończy. Dotyczy tylko śmierci ze starości (nie fermy, która psa
+    nigdy nie miała). Płot tej rzezi nie zatrzymuje (lis „widział”, że psa
+    nie ma) - decyzja Claude. Działa też w tle (gracz poza grą). Wpis
+    w dzienniku. Testy: 6 h bez kary, potem średnio 1/3 godzin z rzezią,
+    nowy pies = koniec.
+OC1. [P2] (właściciel 21.12, 20:35) OCHRONA NOWEJ FERMY: przez pierwsze
+    3 dni (zegar, czas z serwera) od założenia fermy nie ma lisa ani
+    zarazy (zwykłych; admin i uroki od graczy działają). Ochrona kończy się
+    WCZEŚNIEJ, gdy gracz ma jednocześnie psa, kurnik poziom 3+ i płot
+    poziom 3+. Nowe pole: czas założenia fermy (stare fermy go nie mają =
+    bez ochrony). Informacja dla gracza: w dzienniku „Ferma pod ochroną do
+    …” i „Ochrona nowej fermy się skończyła”.
+ZM1. [P2] (właściciel 21.12, 20:35) ZAMÓWIENIA SPECJALNE - nowa zakładka
+    „Zamówienia” w sklepie. Projekt Claude (wymagające, ale realistyczne):
+    - raz na dzień (polski dzień) losowo jedno zamówienie, pojawia się
+      o losowej godzinie 8-20, ważne 24 h; potem przepada;
+    - treść: N ptaków jednej rasy i płci (kury ALBO koguty), z rasy, którą
+      gracz może trzymać (poziom kurnika), z MINIMALNĄ cechą (np. uroda
+      co najmniej L) - kupione w sklepie ptaki mają cechy 1-3, więc trzeba
+      je wyhodować (bez tego zamówienie byłoby kupnem i sprzedażą z zyskiem);
+    - zapłata: 3 × zwykła cena ptaka w sklepie za sztukę;
+    - wielkość zależy od średniego poziomu budynków (kurnik, magazyn,
+      inkubator, płot): N = zaokr(2 + 1,5 × średnia), L = 3 + średnia/3
+      (zaokr. w dół, najwyżej 7); np. średnia 2 -> 5 ptaków z cechą 3+,
+      średnia 6 -> 11 ptaków z cechą 5+;
+    - „Zrealizuj” aktywny, gdy gracz ma tyle pasujących ptaków (zdrowe,
+      nie ulubione, nie z pary); oddaje te z najniższą sumą cech;
+    - wpis w dzienniku (nowe zamówienie, zrealizowane, przepadło); liczby
+      w balance.json (zamowienia.*), opis w podręczniku gracza i admina.
+SKREŚLONE 21.12 (właściciel 20:35): ceny kur rzadkich ras bez zmian.
+SKREŚLONE 21.12 (właściciel 20:35): rzeź przy żywym psie - nie ma (bez zmian).
+ODRZUCONE na razie 21.12: lis/koszty rosnące z wielkością fermy (bez SIM1);
+    zadania z nagrodami na start (zamiast nich ZM1).
 
 SO2. [P2] (właściciel 21.12, 13:42; ZMIANA 13:49) Stado: przycisk „Ulubione”
     obok filtrów „Kury / Koguty / Wszystkie” - przełącznik (wł./wył.),
