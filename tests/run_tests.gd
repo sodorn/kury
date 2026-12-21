@@ -6160,6 +6160,38 @@ func _test_1530_wieczor() -> void:
 	var c5 := dogs.dog_fox_cap(270)
 	_check(c3 == 11 and c4 == 7 and c5 == 3 and dogs.dog_fox_cap(20) == 1,
 			"LS1 B: 270 kur - duzy kundel 11, owczarek 7, kangal 3; 20 kur - kangal 1 (%d %d %d)" % [c3, c4, c5])
+	# LR1: pies zdechl ze starosci, 6 h bez psa -> co godzine 1/3 na rzez.
+	var lr := FarmState.new()
+	lr.feed = 100000.0
+	for k in 30:
+		lr.chickens.append(Chicken.create("leghorn"))
+	_past_grace(lr)
+	var fx: Dictionary = GameData.balance()["fox"]
+	var keep_ch := float(fx["dog_gone_chance"])
+	fx["dog_gone_chance"] = 1.0
+	lr.dog_died_at = GameClock.now() - 5.0 * 3600.0
+	var r1 := Simulation.advance(lr, 1.0)
+	_check(lr.dog_gone_rolls == 0 and int(r1.get("fox_massacre", 0)) == 0, "LR1: przez 6 h po smierci psa spokoj")
+	lr.dog_died_at = GameClock.now() - 8.5 * 3600.0
+	var r2 := Simulation.advance(lr, 1.0)
+	var raided := false
+	for e: Dictionary in r2.get("log", []):
+		if String(e["kind"]) == "dog_gone_raid":
+			raided = true
+	_check(raided and lr.dog_gone_rolls == 3 and lr.fox_massacre and lr.fox_kill_left == lr.chickens.size(),
+			"LR1: po 6 h bez psa lis wchodzi na rzez (losowania %d, do zabicia %d z %d)" % [lr.dog_gone_rolls, lr.fox_kill_left, lr.chickens.size()])
+	var lr2 := FarmState.new()
+	for k in 30:
+		lr2.chickens.append(Chicken.create("leghorn"))
+	_past_grace(lr2)
+	lr2.dog_died_at = GameClock.now() - 9.0 * 3600.0
+	lr2.dog_level = 1
+	lr2.dog_life = 1e12
+	Simulation.advance(lr2, 1.0)
+	_check(lr2.dog_died_at == 0.0 and not lr2.fox_massacre, "LR1: kupno psa konczy odliczanie")
+	fx["dog_gone_chance"] = keep_ch
+	var back2: FarmState = SaveGame.from_dict(SaveGame.to_dict(lr))["state"]
+	_check(back2.dog_gone_rolls == 3 and back2.dog_died_at > 0.0, "LR1: zapis pamieta smierc psa")
 	# KP1: kupione i startowe ptaki 1/1/1.
 	var ok1 := true
 	for k in 30:

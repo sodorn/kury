@@ -3017,6 +3017,8 @@ func _log_text(entry: Dictionary) -> String:
 			return tr("LOG_BUILT") % building_title(String(entry.get("id", "")))
 		"dog_died":
 			return tr("LOG_DOG_DIED") % _dog_name(int(entry.get("level", 1)))
+		"dog_gone_raid":
+			return tr("LOG_DOG_GONE_RAID")
 		"corpse_plague":
 			return tr("LOG_CORPSE_PLAGUE")
 		"fire_out":
