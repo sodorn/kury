@@ -22,23 +22,29 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 PLAN WYDANIA 15.3.0 - dziś 21.12, 23:00 (właściciel 13:42):
 - już gotowe na gałęzi v15.3.0-zegar (testy OK): CZ1 zegar z serwera [P1],
   LJ1 wpis lisa w dzienniku [P2], OS2 karty ras [P2];
-- do zrobienia dziś: SP1 dwa przyciski sprzedaży 80% [P2], SO2 sortowanie
-  „Ulubione” [P2], AD4 „Nazwij fermę” w panelu admina [P3 - mała rzecz];
+- do zrobienia WIECZOREM (właściciel 13:49: w dzień tylko zadania, praca
+  i wdrożenie wieczorem): SP1 dwa przyciski sprzedaży 80% [P2], SO2
+  przycisk-filtr „Ulubione” [P2], KR2 skok dziedziczenia o 1 [P2],
+  AD4 „Nazwij fermę” w panelu admina [P3];
+  (szkic SP1/KR2/AD4 i starego SO2 odłożony w git stash, nieprzetestowany);
 - testy logiki + test dymny + zrzuty, release notes, podręczniki;
-- 23:00 wdrożenie, sprawdzenie version.json.
+- 23:00 wdrożenie (właściciel 13:45: Claude może wdrożyć sam), sprawdzenie version.json.
 Poza wydaniem (czekają na decyzje / większe): BZ1 security (krok 0
 właściciela), rzeź przy psie, ceny rzadkich kur, propozycje 4.12, konkurs
 etap 2, DOK reszta, D1, SIM1.
 
-SO2. [P2] (właściciel 21.12, 13:42) Stado: nowe sortowanie „Ulubione” -
-    ulubione na górze, potem uroda → siła → odporność (malejąco).
-SP1. [P2] (właściciel 21.12, 13:38) Przycisk „Sprzedaj 80% kur i kogutów
-    (N szt.) za X zł” rozdzielić na dwa: „Sprzedaj 80% kogutów” i „Sprzedaj
-    80% kur” (każdy z własną liczbą sztuk i kwotą).
-ZROBIONE 15.3.0 - OS2. [P2] (właściciel 17.12, 17:03) Osiągnięcia → Rasy: napis „jajo co X min”
-    na kartach ras wyjeżdża poza kartę (siedzi na dolnej ramce, pod nazwą
-    i rzadkością) - nie mieści się w karcie. Poprawić układ karty, żeby
-    napis był w środku, pod rzadkością (zrzut właściciela, ferma 000000).
+SO2. [P2] (właściciel 21.12, 13:42; ZMIANA 13:49) Stado: przycisk „Ulubione”
+    obok filtrów „Kury / Koguty / Wszystkie” - przełącznik (wł./wył.),
+    NIE sortowanie. Włączony: lista pokazuje tylko ulubione w ramach
+    wybranego filtra: Kury + Ulubione = tylko ulubione kury; Koguty +
+    Ulubione = tylko ulubione koguty; Wszystkie + Ulubione = ulubione kury
+    i koguty. Wyłączony: lista jak dziś.
+KR2. [P2] (właściciel 21.12, 13:45) Dziedziczenie - skok tylko o jeden
+    poziom: pisklę może mieć najwyżej poziom SŁABSZEGO rodzica + 1 (żeby
+    dostać urodę 6, oboje rodzice muszą mieć min. 5). Dziś 5+3 może dać 5,
+    6+4 może dać 6 - błąd. Nowy wzór: od średnia-1 do min(średnia+1,
+    słabszy+1), równo prawdopodobnie (4+4 -> 3/4/5; 5+3 -> 3/4; 6+4 -> 4/5).
+    Test dla wszystkich par 1-10.
 
 ZROBIONE 15.3.0 - LJ1. [P2] (właściciel 17.12, 17:07; błąd potwierdzony w kodzie) Wizyta lisa
     w GRZE AKTYWNEJ nie daje wpisu w dzienniku - wpis „Lis wszedł na wybieg.
