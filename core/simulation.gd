@@ -135,6 +135,7 @@ static func _step(state: FarmState, step: float, out: Dictionary, loss_budget: i
 	# Jaja starzeja sie niezaleznie od tego, czy stado jeszcze zyje — stad
 	# miejsce PRZED wyjsciem dla pustej farmy nizej.
 	_advance_egg_spoilage(state, step * float(f["psucie"]), out)
+	_check_protection(state, now, out)
 	_advance_fox(state, step, float(f["lis"]), out, loss_budget, offline)
 
 	# 13.0: w nocy (Daylight) kury spia zamkniete - nie jedza, a glod stoi.
@@ -499,6 +500,10 @@ static func _advance_disease(state: FarmState, step: float, out: Dictionary, bud
 		state.disease_calm = maxf(0.0, state.disease_calm - real)
 		return
 
+	# 15.3.0 (OC1): ochrona nowej fermy - zwykla zaraza nie wybucha.
+	if state.protected_at(_clock_start + float(out.get("_t", 0.0))):
+		state.disease_timer = 0.0
+		return
 	# 4. Karencja na starcie gry (wiek farmy przeliczony na czas natury).
 	if state.played_real * Czas.factor("choroba") < float(disease.get("grace_seconds", 86400.0)):
 		return
@@ -811,6 +816,10 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 		state.fox_comeback_left = 0.0
 		return
 
+	# 15.3.0 (OC1): ochrona nowej fermy - zwykly lis nie przychodzi.
+	if state.protected_at(_clock_start + float(out.get("_t", 0.0))):
+		state.fox_roll_timer = 0.0
+		return
 	# 2. Warunki wstepne: karencja na starcie gry i minimalne stado.
 	if state.played_real * tempo < float(fox.get("grace_seconds", 86400.0)):
 		return
@@ -892,6 +901,14 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 		out["fox_lurking"] = int(out.get("fox_lurking", 0)) + 1
 		return
 	_fox_at_fence(state, out, budget, offline)
+
+
+## 15.3.0 (OC1): koniec ochrony nowej fermy - jeden wpis w dzienniku.
+static func _check_protection(state: FarmState, now: float, out: Dictionary) -> void:
+	if state.created_at <= 0.0 or state.protect_over or state.protected_at(now):
+		return
+	state.protect_over = true
+	_log(out, "protect_end", {"ready": state.protection_ready()})
 
 
 ## 15.3.0 (LR1): godzinne losowanie rzezi po smierci psa. Zwraca true, gdy
