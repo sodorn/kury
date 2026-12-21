@@ -56,7 +56,7 @@ SP1. [P2] (właściciel 21.12, 13:38) Przycisk „Sprzedaj 80% kur i kogutów
     (N szt.) za X zł” rozdzielić na dwa: „Sprzedaj 80% kogutów” i „Sprzedaj
     80% kur” (każdy z własną liczbą sztuk i kwotą). (Przywrócone 20:40 -
     wpis wypadł przy edycji 13:49.)
-LS1. [P2 - liczby do potwierdzenia] (właściciel 21.12, 22:07) SILNIEJSZY LIS.
+LS1. [P2 - POTWIERDZONE 22:12: A, B, C, D z liczbami poniżej] (właściciel 21.12, 22:07) SILNIEJSZY LIS.
     A) Płot: poziom 10 (Fort) 90% zamiast 95%, 9 -> 80%, 8 -> 70% ...
        czyli poziom n = 10*(n-1)%, poziom 1 (płotek z palet) 0%.
        Kurnik w nocy: poziom 10 95% zamiast 98%, niżej po 10 pkt
