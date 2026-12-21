@@ -253,3 +253,45 @@ jobs:
           echo "--- preflight"
           curl -sS -D - -o /dev/null -X OPTIONS -H "Origin: https://sodorn.github.io" -H "Access-Control-Request-Method: GET" \
             "${{ steps.cfg.outputs.url }}/rest/v1/${{ steps.cfg.outputs.table }}" | grep -i -E "access-control"
+
+      - name: PRZERWA techniczna (nazwa = PRZERWA_WL / PRZERWA_WYL / PRZERWA_POKAZ)
+        if: ${{ startsWith(inputs.nazwa, 'PRZERWA_') }}
+        env:
+          TRYB: ${{ inputs.nazwa }}
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request, urllib.parse
+          cfg = json.load(open("data/backend.json", encoding="utf-8"))
+          url = cfg["url"].rstrip("/"); key = os.environ["SERVICE_KEY"]; tryb = os.environ["TRYB"]
+          table = cfg.get("table", "saves")
+          H = {"apikey": key, "Authorization": "Bearer " + key, "Content-Type": "application/json"}
+          q = url + "/rest/v1/%s?player_id=eq.ustawienia_gry&select=payload,updated_at" % table
+          rows = json.load(urllib.request.urlopen(urllib.request.Request(q, headers=H), timeout=30))
+          p = rows[0]["payload"] if rows else {}
+          print("PRZED: blokada=%s pauza=%s wylaczona=%s blokada_wejscia=%s ostatnie pauzy=%s" % (
+              p.get("blokada"), p.get("pauza"), p.get("wylaczona"), p.get("blokada_wejscia"), (p.get("pauzy") or [])[-2:]))
+          if tryb == "PRZERWA_POKAZ":
+              raise SystemExit(0)
+          now = time.time()
+          pauzy = [list(x) for x in (p.get("pauzy") or [])]
+          open_ = bool(pauzy) and float(pauzy[-1][1]) == 0.0
+          if tryb == "PRZERWA_WL":
+              p["blokada"] = True
+              if not open_:
+                  pauzy.append([now, 0.0])
+          elif tryb == "PRZERWA_WYL":
+              p["blokada"] = False
+              freeze = bool(p.get("pauza")) or bool(p.get("wylaczona"))
+              if open_ and not freeze:
+                  pauzy[-1][1] = now
+          else:
+              raise SystemExit("zly tryb " + tryb)
+          p["pauzy"] = pauzy[-50:]
+          p["wyslano"] = now
+          body = json.dumps([{"player_id": "ustawienia_gry", "payload": p, "updated_at": int(now)}]).encode()
+          req = urllib.request.Request(url + "/rest/v1/%s?on_conflict=player_id" % table, data=body, method="POST",
+                                       headers=dict(H, Prefer="resolution=merge-duplicates,return=minimal"))
+          print("ZAPIS HTTP", urllib.request.urlopen(req, timeout=30).status)
+          print("PO: blokada=%s ostatnie pauzy=%s" % (p.get("blokada"), p["pauzy"][-2:]))
+          PY
