@@ -56,6 +56,14 @@ SP1. [P2] (właściciel 21.12, 13:38) Przycisk „Sprzedaj 80% kur i kogutów
     (N szt.) za X zł” rozdzielić na dwa: „Sprzedaj 80% kogutów” i „Sprzedaj
     80% kur” (każdy z własną liczbą sztuk i kwotą). (Przywrócone 20:40 -
     wpis wypadł przy edycji 13:49.)
+KN1. [do decyzji] (właściciel 21.12, 22:15) Pojemność kurnika nie pasuje
+    do opisu. Dziś: 4×6 m = 80 miejsc (3,3/m²), 5×6 = 110 (3,7), 5×7 = 150
+    (4,3), 8×8 = 200 (3,1), 10×10 = 270 (2,7), 12×12 = 360 (2,5), 12×20 =
+    500 (2,1) - im większy kurnik, tym luźniej. Norma UE: chów ściółkowy
+    max 9 kur/m², ekologiczny max 6/m². Warianty: A) pojemność wg 6/m²
+    (144, 180, 210, 384, 600, 864, 1440 - duża zmiana ekonomii: więcej jaj,
+    paszy, większe inkubatory/magazyny?), B) zostawić pojemność, zmienić
+    wymiary w nazwach (ok. 6/m²), C) coś pomiędzy.
 LS1. [P2 - POTWIERDZONE 22:12: A, B, C, D z liczbami poniżej] (właściciel 21.12, 22:07) SILNIEJSZY LIS.
     A) Płot: poziom 10 (Fort) 90% zamiast 95%, 9 -> 80%, 8 -> 70% ...
        czyli poziom n = 10*(n-1)%, poziom 1 (płotek z palet) 0%.
