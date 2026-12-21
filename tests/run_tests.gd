@@ -2214,9 +2214,14 @@ func _test_v131_rules() -> void:
 	var rk := Chicken.create("rhode")
 	rk.is_rooster = true
 	Game.state.chickens.append(rk)
-	var plan: Array = Game.sell_flock_share_value()
-	var done: Array = Game.sell_flock_share()
-	_check(int(done[0]) == int(plan[0]) and float(done[1]) > 0.0, "sprzedaz 80%% zgodna z zapowiedzia (%d)" % int(done[0]))
+	# 15.3.0 (SP1): najpierw same koguty - kury zostaja nietkniete.
+	var plan_r: Array = Game.sell_flock_share_value("r")
+	var done_r: Array = Game.sell_flock_share("r")
+	_check(int(done_r[0]) == int(plan_r[0]) and int(done_r[0]) == 4 and Game.state.hens_of_breed("leghorn") == 20,
+			"SP1: 80%% kogutow - sprzedane 4 koguty, kury bez zmian")
+	var plan: Array = Game.sell_flock_share_value("h")
+	var done: Array = Game.sell_flock_share("h")
+	_check(int(done[0]) == int(plan[0]) and float(done[1]) > 0.0, "SP1: 80%% kur zgodna z zapowiedzia (%d)" % int(done[0]))
 	_check(Game.state.hens_of_breed("leghorn") == 4 and Game.state.hens_of_breed("leghorn", false, true) == 1,
 			"leghorn: z 20 kur zostaja 4, z 5 kogutow 1")
 	_check(Game.state.hens_of_breed("rhode") == 3 and Game.state.hens_of_breed("rhode", false, true) == 1,
@@ -5460,9 +5465,24 @@ func _test_kw1_birds() -> void:
 	_check(h43.keys().all(func(k: int) -> bool: return k == 3 or k == 4)
 			and int(h43.get(3, 0)) > 850 and int(h43.get(4, 0)) > 850,
 			"15.2.2: kogut 4 + kura 3: 3 albo 4 po 1/2, nigdy 5 (%s)" % str(h43))
-	_check(BirdTraits.outcomes(4, 4) == [3, 4, 5] and BirdTraits.outcomes(5, 3) == [3, 4, 5]
-			and BirdTraits.outcomes(4, 3) == [3, 4] and BirdTraits.outcomes(1, 1) == [1, 1, 2],
-			"15.2.2: mozliwe wyniki 4+4, 5+3, 4+3, 1+1")
+	_check(BirdTraits.outcomes(4, 4) == [3, 4, 5] and BirdTraits.outcomes(5, 3) == [3, 4]
+			and BirdTraits.outcomes(4, 3) == [3, 4] and BirdTraits.outcomes(6, 4) == [4, 5]
+			and BirdTraits.outcomes(1, 1) == [1, 1, 2] and BirdTraits.outcomes(10, 10) == [9, 10, 10],
+			"15.3.0: mozliwe wyniki 4+4, 5+3, 4+3, 6+4, 1+1, 10+10")
+	# 15.3.0 (wlasciciel 21.12): skok tylko o 1 - nigdy powyzej slabszego rodzica + 1.
+	var jump_ok := true
+	for a in range(1, 11):
+		for b in range(1, 11):
+			for v: int in BirdTraits.outcomes(a, b):
+				if v > mini(a, b) + 1 or v < 1 or v > 10:
+					jump_ok = false
+	_check(jump_ok, "15.3.0: zadna para nie daje wiecej niz slabszy rodzic + 1")
+	var h53 := {}
+	for i in 2000:
+		var c := BirdTraits.inherit([5, 5, 5], [3, 3, 3])
+		h53[int(c[1])] = int(h53.get(int(c[1]), 0)) + 1
+	_check(h53.keys().all(func(k: int) -> bool: return k == 3 or k == 4),
+			"15.3.0: kogut 5 + kura 3 -> 3 albo 4, nigdy 5 (%s)" % str(h53))
 	var top := true
 	for i in 500:
 		var c := BirdTraits.inherit([10, 10, 1], [10, 10, 1])
@@ -5785,7 +5805,7 @@ func _test_1505() -> void:
 		var l := list.duplicate()
 		var keys := FlockPanel.sort_keys(sort)
 		l.sort_custom(func(x: Chicken, y: Chicken) -> bool:
-			return FlockPanel.bird_before(x, y, keys, sort.is_empty()))
+			return FlockPanel.bird_before(x, y, keys, sort.is_empty() or sort == "fav"))
 		return l.map(func(x: Chicken) -> int: return x.id)
 	_check(order.call("beauty") == [3, 2, 1, 4], "SO1: uroda, potem sila, potem odpornosc (%s)" % str(order.call("beauty")))
 	_check(order.call("strength") == [4, 3, 2, 1], "SO1: sila, potem uroda, potem odpornosc (%s)" % str(order.call("strength")))
@@ -5795,6 +5815,8 @@ func _test_1505() -> void:
 	d.fav = true
 	_check(order.call("") == [3, 4, 2, 1] and order.call("beauty")[0] == 3,
 			"SO1: bez sortowania ulubione, przy sortowaniu tylko cechy (%s)" % str(order.call("")))
+	# 15.3.0 (SO2): "Ulubione" - ulubione na gorze, potem uroda -> sila -> odpornosc.
+	_check(order.call("fav") == [3, 4, 2, 1], "SO2: Ulubione na gorze, potem uroda/sila/odpornosc (%s)" % str(order.call("fav")))
 	# ZY1: zycie nowych ptakow w dniach.
 	var keep := Czas.bird_life_days
 	var per_day := float(GameData.balance()["birds"]["life_seconds_max"]) / float(GameData.balance()["birds"]["life_days_max"])

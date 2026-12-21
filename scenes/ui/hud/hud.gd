@@ -352,6 +352,39 @@ func _ask_message(code: String = "", name: String = "") -> void:
 	box.add_child(cancel)
 
 
+## 15.3.0 (AD4): admin wpisuje nowa nazwe wybranej fermy, potem Tak / Anuluj.
+func _ask_rename(code: String, name: String) -> void:
+	var parts := _dialog(tr("ADMIN_RENAME_ASK") % _farm_line(code, name))
+	var panel: PanelContainer = parts[0]
+	var box: VBoxContainer = parts[1]
+	var edit := LineEdit.new()
+	edit.name = "RenameEdit"
+	edit.max_length = FarmState.FARM_NAME_MAX
+	edit.text = name
+	edit.custom_minimum_size = Vector2(0, 90)
+	box.add_child(edit)
+	TextPrompt.attach(edit, tr("ADMIN_RENAME_PLACEHOLDER"))
+	var send := func() -> void:
+		var clean := FarmState.clean_farm_name(edit.text)
+		if clean.is_empty():
+			Events.notice.emit(tr("HINT_MESSAGE_EMPTY"))
+			return
+		panel.queue_free()
+		_confirm(tr("ADMIN_RENAME_CONFIRM") % [code, clean], func() -> void: Game.admin_rename_farm(code, clean))
+	var go := Button.new()
+	go.name = "Send"
+	go.theme_type_variation = &"BuyButton"
+	go.text = tr("SEND_GO")
+	go.custom_minimum_size = Vector2(0, 100)
+	go.pressed.connect(send)
+	box.add_child(go)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
+
+
 ## 15.2.0 (BN1): admin wpisuje tekst bannera (max 80 znakow), potem Tak / Anuluj.
 func _ask_banner() -> void:
 	var parts := _dialog(tr("ADMIN_BANNER_ASK") % Czas.BANNER_MAX)

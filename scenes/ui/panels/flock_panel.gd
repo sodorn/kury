@@ -7,7 +7,8 @@ extends Control
 ## Otwierany z panelu kurnika. Lista po PAGE ptakow (stada do ~300).
 
 const PAGE := 30
-const SORTS := ["beauty", "strength", "resistance", "age"]
+## 15.3.0 (SO2, wlasciciel 21.12): "fav" - ulubione na gorze, potem uroda -> sila -> odpornosc.
+const SORTS := ["fav", "beauty", "strength", "resistance", "age"]
 const FILTERS := ["all", "hens", "roosters"]
 ## 15.0.3 (wlasciciel 14.12): ptak w parze - mocny zielony; ulubiony - zloto.
 const PAIR_BG := Color(0.74, 0.89, 0.58)
@@ -239,7 +240,7 @@ func sorted_birds() -> Array[Chicken]:
 			continue
 		out.append(b)
 	var keys := sort_keys(_sort)
-	var favs_first := _sort.is_empty()
+	var favs_first := _sort.is_empty() or _sort == "fav"
 	out.sort_custom(func(a: Chicken, b: Chicken) -> bool:
 		return bird_before(a, b, keys, favs_first))
 	return out
@@ -250,7 +251,7 @@ func sorted_birds() -> Array[Chicken]:
 ## Bez sortowania ("") - uroda, sila, odpornosc.
 static func sort_keys(sort: String) -> Array:
 	var base := ["beauty", "strength", "resistance"]
-	if sort.is_empty():
+	if sort.is_empty() or sort == "fav":
 		return base
 	var out := [sort]
 	for k: String in base:

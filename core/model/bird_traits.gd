@@ -28,28 +28,31 @@ static func roll_start() -> Array:
 	return [randi_range(low, high), randi_range(low, high), randi_range(low, high)]
 
 
-## 15.2.2 (wlasciciel 17.12): pisklę z pary - kazda cecha osobno, losowana
-## przy WYKLUCIU od pary wybranej w tej chwili (jajo to po prostu jajo).
-## Srednia rodzicow m = (a + b) / 2; wynik = rowno prawdopodobna liczba
-## calkowita z przedzialu [m - 1, m + 1]:
-##   rodzice rowni (4 + 4): 3, 4, 5 - kazde 1/3,
-##   rozni o 1   (4 + 3): 3 albo 4 - kazde 1/2 (wiecej niz 4 sie nie da),
-##   rozni o 2   (5 + 3): 3, 4, 5 - kazde 1/3.
+## 15.2.2 (wlasciciel 17.12) + 15.3.0 (wlasciciel 21.12): pisklę z pary -
+## kazda cecha osobno, losowana przy WYKLUCIU od pary wybranej w tej chwili.
+## Rowno prawdopodobna liczba calkowita z przedzialu:
+##   od: srednia rodzicow - 1 (w gore do calej),
+##   do: srednia + 1 (w dol do calej), ALE najwyzej slabszy rodzic + 1 -
+##       skok tylko o jeden poziom: zeby dostac 6, OBOJE rodzice musza miec 5+.
+##   4 + 4 -> 3, 4, 5 (po 1/3);  4 + 3 -> 3, 4 (po 1/2);
+##   5 + 3 -> 3, 4 (po 1/2);     6 + 4 -> 4, 5 (po 1/2).
 ## Wynik w granicach level_min..level_max.
 static func inherit(father: Array, mother: Array) -> Array:
 	var out := []
 	for i in COUNT:
 		var a := int(father[i]) if i < father.size() else 1
 		var b := int(mother[i]) if i < mother.size() else 1
-		out.append(clampi(randi_range(ceili((a + b) / 2.0 - 1.0), floori((a + b) / 2.0 + 1.0)),
-				level_min(), level_max()))
+		var opts := outcomes(a, b)
+		out.append(opts[randi() % opts.size()])
 	return out
 
 
-## Mozliwe wyniki jednej cechy dla rodzicow a i b (do opisow i testow).
+## Mozliwe wyniki jednej cechy dla rodzicow a i b (kazdy rowno prawdopodobny).
 static func outcomes(a: int, b: int) -> Array:
+	var lo := ceili((a + b) / 2.0 - 1.0)
+	var hi := mini(floori((a + b) / 2.0 + 1.0), mini(a, b) + 1)
 	var out := []
-	for v in range(ceili((a + b) / 2.0 - 1.0), floori((a + b) / 2.0 + 1.0) + 1):
+	for v in range(lo, hi + 1):
 		out.append(clampi(v, level_min(), level_max()))
 	return out
 

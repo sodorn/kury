@@ -25,6 +25,8 @@ signal farms_listed(rows: Array, ok: bool)
 ## Pelny zapis cudzej fermy do podgladu statystyk (12.31). Nie rusza
 ## sygnalu `pulled`, bo ten przestawia gre na wczytana farme.
 signal farm_fetched(code: String, payload: Dictionary, updated_at: int, ok: bool)
+## 15.3.0 (AD4): admin zmienil cos w cudzej fermie (np. nazwe).
+signal farm_patched(code: String, ok: bool)
 ## 13.0.6: admin wyslal rozkaz na inna ferme (wynik zapisu).
 ## kind: "lis" albo "zaraza" (13.0.7).
 signal order_sent(kind: String, code: String, ok: bool)
@@ -940,6 +942,33 @@ func fetch_farm(code: String) -> void:
 	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
 		http.queue_free()
 		farm_fetched.emit(code, {}, 0, false)
+
+
+## 15.3.0 (AD4): zapis cudzej fermy przez admina - TYLKO jesli wiersz sie nie
+## zmienil od pobrania (updated_at = base). Gra gracza przy nastepnym zapisie
+## zobaczy nowszy wiersz i go pobierze (jak przy przywracaniu).
+func patch_farm(code: String, payload: Dictionary, base: int) -> void:
+	if not is_enabled():
+		farm_patched.emit(code, false)
+		return
+	var url := "%s/rest/v1/%s?player_id=eq.%s&updated_at=eq.%d" % [_base_url(), _table(), code.uri_encode(), base]
+	var http := HTTPRequest.new()
+	http.timeout = float(_config.get("timeout_seconds", 8))
+	http.accept_gzip = false
+	add_child(http)
+	http.request_completed.connect(
+			func(result: int, status: int, _head: PackedStringArray, body: PackedByteArray) -> void:
+				GameClock.sync_from_headers(_head)  # 15.3.0 (CZ1)
+				http.queue_free()
+				var json := JSON.new()
+				var ok := result == HTTPRequest.RESULT_SUCCESS and status >= 200 and status < 300 \
+						and json.parse(_body_text(body)) == OK and json.data is Array and not (json.data as Array).is_empty()
+				farm_patched.emit(code, ok))
+	var stamp := maxi(int(GameClock.now()), base + 1)
+	if http.request(url, _headers(["Prefer: return=representation"]), HTTPClient.METHOD_PATCH,
+			JSON.stringify({"payload": payload, "updated_at": stamp})) != OK:
+		http.queue_free()
+		farm_patched.emit(code, false)
 
 
 ## Pobiera liste WSZYSTKICH ferm z serwera: kod, czas ostatniego zapisu

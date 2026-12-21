@@ -890,7 +890,10 @@ func _test_shop() -> void:
 	var all_eggs := sell_col.get_node_or_null("SellEggsAll") as Button
 	_check(all_eggs != null and all_eggs.text.begins_with("Wszystkie"), "przycisk 'Wszystkie' jaja")
 	var flock := actions.find_child("SellFlockMost", true, false) as Button
-	_check(flock is SlideButton and flock.text.begins_with("Sprzedaj 80% kur"), "suwak 'Sprzedaj 80%% kur'")
+	_check(flock is SlideButton and flock.text.begins_with("Sprzedaj 80% kur ("), "suwak 'Sprzedaj 80%% kur' (%s)" % (flock.text if flock else "brak"))
+	var roosters := actions.find_child("SellFlockRoosters", true, false) as Button
+	_check(roosters is SlideButton and roosters.text.begins_with("Sprzedaj 80% kogutów"),
+			"SP1: osobny suwak 'Sprzedaj 80%% kogutów' (%s)" % (roosters.text if roosters else "brak"))
 	_check(buy_col.get_node("Feed0").theme_type_variation == &"BuyButton"
 			and sell_col.get_node("SellEggs").theme_type_variation == &"SellButton",
 			"kup zielone (BuyButton), sprzedaj zolte (SellButton)")
