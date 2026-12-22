@@ -2230,6 +2230,10 @@ zawsze je zauwaza, takze gdy zmieniles sama cene bez podbijania numeru.
       Kopia zapasowa farm
       uruchamia sie: cron 41 3 * * * (UTC), recznie
 
+  przerwa-techniczna.yml
+      Przerwa techniczna
+      uruchamia sie: recznie
+
   przywroc-ferme.yml
       Przywroc ferme
       uruchamia sie: recznie
