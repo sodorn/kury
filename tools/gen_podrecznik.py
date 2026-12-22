@@ -259,6 +259,7 @@ admin; dawanie prezentow miedzy graczami jest w planach.
 head("OPCJE - ZEBATKA W PRAWYM GORNYM ROGU")
 raw("""
     Wersja gry, kod i nazwa fermy   - do odczytania; NAZWIJ FERME
+                                      (od 15.3.0 nazwa jest obowiazkowa)
     WCZYTAJ FERME Z KODU            - wpisujesz kod INNEJ fermy (np. swojej
                                       z innego telefonu) i przechodzisz na nia
     ? SAMOUCZEK                     - kilka okienek o grze, od jaj do nocy
@@ -566,15 +567,26 @@ raw("""
     wybije CALEGO stada. Ratunek: klikac (do konca paska) albo
     miec psa - przy psie rzezi nie ma wcale.
 
+  RZEZ PO SMIERCI PSA (od 15.3.0)
+    Gdy pies zdechnie ze starosci, a Ty nie kupisz nowego przez %g h,
+    w kazdej kolejnej godzinie lis z szansa %.0f%% podchodzi pod plot,
+    zeby zrobic RZEZ. Plot (w nocy kurnik) chroni normalnie. Dziala tez,
+    gdy nie grasz. Kupno psa konczy odliczanie.
+
+  OCHRONA NOWEJ FERMY (od 15.3.0)
+    Nowa ferma przez %g dni nie ma zwyklego lisa ani zarazy. Ochrona
+    konczy sie wczesniej, gdy ferma ma psa, kurnik na poziomie 3 i plot
+    na poziomie 3 (wpis w dzienniku).
+
   LIS W NOCY
-    przychodzi najwyzej RAZ na noc: rzut kostka k6 - tylko "jedynka"
-    (szansa 1/6), bez wzgledu na wielkosc stada.
+    przychodzi najwyzej RAZ na noc, z szansa %.0f%%, bez wzgledu na
+    wielkosc stada.
     Kury sa w kurniku, wiec PLOT NIE DZIALA, a PIES SPI (w nocy go nie
-    widac). Chroni tylko KURNIK: poziom 1 zatrzymuje lisa w 10%%,
-    poziom 2 w 20%% ... poziom 9 w 90%%, poziom 10 w %.0f%%.
+    widac). Chroni tylko KURNIK: poziom 10 zatrzymuje lisa w %.0f%%,
+    kazdy nizszy o 10 mniej (9: 85%%, 8: 75%% ... 1: 5%%).
     Nawet najlepszy kurnik przepuszcza lisa w %.0f%% nocy.
-    Lis w kurniku zabija od 30%% do 100%% kur - najczesciej okolo
-    polowy; z szansa %.0f%% dokladnie 30%%, z taka sama - WSZYSTKIE.
+    Lis w kurniku zabija od %.0f%% do 100%% kur - najczesciej okolo
+    %.0f%%; z szansa %.0f%% - WSZYSTKIE.
     Z drzwi kurnika sypia sie piora i tryska krew.
 """.rstrip() % (
     fox["roll_minutes"], fox["chance"] * 100,
@@ -586,8 +598,11 @@ raw("""
     fox["visit_max_minutes"], fox.get("unguarded_visit_factor", 2.0),
     fox["hp_min"], fox["hp_max"], fox["hp_mean"], 1.0 / fox["hand_return_factor"],
     fox["massacre_chance"] * 100, round(1.0 / fox["massacre_pace_factor"], 1),
-    fox.get("night_coop_block_max", 0.98) * 100, 100 - fox.get("night_coop_block_max", 0.98) * 100,
-    fox.get("night_kill_edge_chance", 0.05) * 100))
+    fox.get("dog_gone_wait_seconds", 21600) / 3600.0, fox.get("dog_gone_chance", 1 / 3) * 100,
+    BAL["start"].get("protect_days", 3),
+    fox.get("night_chance", 1 / 3) * 100,
+    fox.get("night_coop_block_max", 0.95) * 100, 100 - fox.get("night_coop_block_max", 0.95) * 100,
+    fox.get("night_kill_min", 10), fox.get("night_kill_mean", 30), fox.get("night_kill_full_chance", 0.01) * 100))
 
 title("13. PSY I PLOT")
 dogs = BAL["buildings"]["dog"]["upgrades"]
@@ -598,6 +613,11 @@ for nr, d in enumerate(dogs, start=1):
         extra += ", w %.0f%% wizyt nie slyszy lisa" % (d["deaf_chance"] * 100)
     if d.get("quit_chance", 0) > 0:
         extra += ", w %.0f%% wizyt po %g s ucieka do budy" % (d["quit_chance"] * 100, d["quit_after"])
+    if d.get("cap_hens", -1) >= 0:
+        extra += "; lis zabierze najwyzej %d kur albo %.0f%% stada (mniej z tych dwoch)" % (
+            d["cap_hens"], d.get("cap_share", 1) * 100)
+        if d.get("cap_min_share", 0) > 0:
+            extra += ", ale co najmniej %g%% stada" % round(d["cap_min_share"] * 100, 1)
     raw("  %2d. %s\n      %s - co %g s rzuca sie na lisa, gryzie w %.0f%% prob za %d-%d pkt zycia, "
         "przy zerze %s%s"
         % (nr, d["name"], zl(d["price"]), d["interval"], d["chance"] * 100, d["damage_min"],
@@ -709,11 +729,13 @@ para("""
 W panelu KURNIKA jest przycisk STADO. Pokazuje kazdego ptaka wybranej rasy
 (strzalki < > zmieniaja rase): numer, cechy, ile zostalo mu zycia i stan.
 Liste sortujesz po urodzie, sile, odpornosci albo wieku, a filtrujesz na
-kury i koguty.
+kury i koguty. Gwiazdka obok filtrow pokazuje TYLKO ULUBIONE (w ramach
+wybranego filtra). Liste przewijasz, przeciagajac palcem w dowolnym miejscu.
 """)
 raw("""
-  CECHY        SILA, URODA i ODPORNOSC, poziomy %d-%d. Kupione ptaki maja
-               losowo %d-%d.
+  CECHY        SILA, URODA i ODPORNOSC, poziomy %d-%d. Kupione i startowe
+               ptaki maja %d-%d (od 15.3.0 wszystkie cechy 1) - kazda
+               wyzsza cecha pochodzi wylacznie z hodowli.
                ODPORNOSC: kazdy poziom ponad 1 to %.0f%% szansy,
                ze kura nie zlapie zarazy (i juz jej nie zlapie).
                W STADZIE przy ptaku widac, skad odpornosc: zaszczepiona,
@@ -722,8 +744,9 @@ raw("""
   PARA         przycisk PARA na karcie koguta i karcie kury tej samej rasy.
                TYLKO KURA Z PARY znosi jaja zaplodnione (ze znakiem plemnika
                na wybiegu); pozostale kury - jaja na sprzedaz. Jedna para na
-               rase. Bez pary nie ma pisklat. Para rozpada sie, gdy ktos z niej
-               odejdzie - wtedy wybierz nowa.
+               rase. Bez pary nie ma pisklat: inkubator nie przyjmie jaj
+               rasy bez pary, a gotowe jajo w srodku CZEKA, az wybierzesz
+               nowa pare. Para rozpada sie, gdy ktos z niej odejdzie.
 
   DZIEDZICZENIE  cechy pisklęcia losuja sie przy WYKLUCIU - od pary, ktora
                jest wybrana W TEJ CHWILI (jajo to po prostu jajo; lepsza
@@ -734,7 +757,7 @@ raw("""
                  kogut 5 + kura 3: 3 albo 4 - po 1/2.
                Skok tylko o jeden poziom: pisklę ma najwyzej o 1 wiecej
                niz SLABSZY rodzic. Zeby dostac 6, oboje rodzice musza
-               miec co najmniej 5. Bez pary pisklę ma cechy 1-3.
+               miec co najmniej 5.
 
   JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno,
                ale zajmuja miejsce jak zwykle jaja (jedna pojemnosc
@@ -744,8 +767,10 @@ raw("""
   ULUBIONY     zlota gwiazdka na karcie.
 
   SORTOWANIE   po urodzie, sile, odpornosci albo wieku (najmlodsze na
-               gorze). Przy remisie decyduja kolejne cechy: uroda, sila,
-               odpornosc. Drugie dotkniecie wybranego przycisku wylacza
+               gorze). Przy remisie decyduja kolejne cechy:
+                 uroda -> uroda, sila, odpornosc,
+                 sila -> sila, uroda, odpornosc,
+                 odpornosc -> odpornosc, sila, uroda. Drugie dotkniecie wybranego przycisku wylacza
                sortowanie - wtedy na gorze sa ULUBIONE.
 
   OCHRONA      ptaka w PARZE albo ULUBIONEGO NIE DA SIE SPRZEDAC (takze
@@ -775,6 +800,28 @@ pelnej cenie - wtedy w sklepie widac napis, ile jeszcze dzis. Reszte
 kupuje taniej. Limit rosnie z poziomem magazynu i odnawia sie o polnocy.
 """)
 
+title("15a. ZAMOWIENIA SPECJALNE")
+_zm = BAL["zamowienia"]
+para("""
+Sklep -> zakladka ZAMOWIENIA. Raz dziennie, o losowej godzinie miedzy %d
+a %d, klient zamawia kilka ptakow jednej rasy i plci (kury albo koguty)
+z wyhodowana cecha (np. uroda co najmniej 3). Zamowienie jest wazne %g h,
+potem przepada. Placi %g razy cene ptaka w sklepie za sztuke.
+Wielkosc zalezy od sredniego poziomu kurnika, magazynu, inkubatora i plotu:
+ptakow = zaokr(%g + %g x srednia), cecha = %d + srednia/%g (w dol, najwyzej
+%d). Przy starcie: 4 ptaki z cecha 3+, przy sredniej 6: 11 ptakow z cecha 5+.
+ZREALIZUJ oddaje pasujace ptaki (zdrowe, nie ulubione, nie z pary) -
+najpierw te z najnizsza suma cech.
+""" % (_zm["hour_from"], _zm["hour_to"], _zm["valid_hours"], _zm["price_factor"],
+       _zm["n_base"], _zm["n_per_level"], _zm["min_base"], _zm["min_div"], _zm["min_max"]))
+
+title("15b. ZGLOS BLAD / POMYSL")
+para("""
+Opcje (zebatka) -> "Zglos blad / pomysl": opisz, co sie stalo albo co warto
+dodac (do 1000 znakow, najwyzej 5 zgloszen dziennie z jednej fermy).
+Zgloszenia czyta tworca gry.
+""")
+
 title("16. KONKURS PIEKNOSCI")
 _ct = BAL["contest"]
 para("""
@@ -792,7 +839,8 @@ raw("""
                jury). Ptak wraca na ferme. Nagrody to wielokrotnosc ceny
                ptaka: zloto %dx, srebro %dx, braz %dx ceny kury (u kogutow
                tyle samo zlotych). Najwyzsza nagroda: Ayam Cemani - zloto
-               1 000 000 zl.
+               1 000 000 zl. W wynikach widac tylko NAZWY ferm (ferma
+               bez nazwy: "ferma bez nazwy").
 
   MEDALE       zostaja na zawsze w OSIAGNIECIACH, zakladka "Medale".
 

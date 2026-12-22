@@ -295,8 +295,37 @@ OPISY = {
                             "FarmState.roll_night_share"),
     "fox.night_kill_sd": ("%", "Odchylenie Gaussa nocnego lupu (punkty procentowe).",
                           "FarmState.roll_night_share"),
-    "fox.night_kill_edge_chance": ("ulamek", "Szansa na krance nocnego lupu: tyle na rowno 30% i tyle "
-                                   "samo na 100% stada.", "FarmState.roll_night_share"),
+    "fox.night_kill_min": ("%", "15.3.0 (LS1 D): najmniejszy nocny lup (procent stada); Gauss jest "
+                           "przycinany do night_kill_min..100%.", "FarmState.roll_night_share"),
+    "fox.night_kill_full_chance": ("ulamek", "15.3.0 (LS1 D): szansa, ze lis w kurniku wybije cale stado.",
+                                   "FarmState.roll_night_share"),
+    "fox.dog_gone_wait_seconds": ("s ZEGARA (serwer)", "15.3.0 (LR1): po tylu sekundach od smierci psa ze "
+                                  "starosci (bez nowego psa) zaczynaja sie godzinne losowania rzezi.",
+                                  "Simulation._dog_gone_raid"),
+    "fox.dog_gone_every_seconds": ("s ZEGARA (serwer)", "15.3.0 (LR1): co tyle sekund kolejne losowanie rzezi "
+                                   "na fermie bez psa.", "Simulation._dog_gone_raid"),
+    "fox.dog_gone_chance": ("ulamek", "15.3.0 (LR1): szansa jednego losowania - lis podchodzi pod plot i robi "
+                            "rzez (plot / w nocy kurnik chroni normalnie).", "Simulation._dog_gone_raid"),
+    "start.protect_days": ("dni (serwer)", "15.3.0 (OC1): nowa ferma tyle dni bez zwyklego lisa i zarazy; "
+                           "konczy sie wczesniej przy psie + kurniku 3 + plocie 3.", "FarmState.protected_at"),
+    "zamowienia.on": ("tak/nie", "15.3.0 (ZM1): zamowienia specjalne wlaczone.", "Game.check_special_order"),
+    "zamowienia.hour_from": ("godz.", "15.3.0 (ZM1): najwczesniejsza godzina (czas polski) pojawienia sie "
+                             "zamowienia.", "Game._roll_order"),
+    "zamowienia.hour_to": ("godz.", "15.3.0 (ZM1): zamowienie pojawia sie przed ta godzina.", "Game._roll_order"),
+    "zamowienia.valid_hours": ("h", "15.3.0 (ZM1): ile godzin zamowienie czeka, potem przepada.",
+                               "Game.check_special_order"),
+    "zamowienia.n_base": ("szt", "15.3.0 (ZM1): N = round(n_base + n_per_level * srednia poziomow).",
+                          "Game.order_size"),
+    "zamowienia.n_per_level": ("szt", "15.3.0 (ZM1): przyrost N na poziom sredniej (kurnik, magazyn, "
+                               "inkubator, plot; od 1).", "Game.order_size"),
+    "zamowienia.min_base": ("poziom", "15.3.0 (ZM1): L = min(min_max, min_base + floor(srednia / min_div)).",
+                            "Game.order_size"),
+    "zamowienia.min_div": ("", "15.3.0 (ZM1): dzielnik sredniej we wzorze na L.", "Game.order_size"),
+    "zamowienia.min_max": ("poziom", "15.3.0 (ZM1): najwyzsza wymagana cecha.", "Game.order_size"),
+    "zamowienia.price_factor": ("x", "15.3.0 (ZM1): zaplata = tyle razy cena ptaka w sklepie za sztuke.",
+                                "Game._roll_order"),
+    "zamowienia.rooster_share": ("ulamek", "15.3.0 (ZM1): szansa, ze zamowienie jest na koguty (reszta - kury).",
+                                 "Game._roll_order"),
     "fox.min_roll_real_seconds": ("s ZEGARA", "13.8.2 (L2): kostka lisa idzie z tempem gry, ale nie czesciej "
                                   "niz co tyle sekund zegara (przy tempie 48 bez znaczenia, przy 384 "
                                   "zamiast co 7,5 min - co 20 min).", "FarmState.fox_roll_floor"),
@@ -451,6 +480,9 @@ OPISY_ROZ = {
     "pies[].lis_bierze_max_kur": ("szt", "14.2.7: pies, ktory ruszyl na lisa, w koncu go przegania - lis zabiera "
                                   "najwyzej tyle kur. Bez limitu, gdy pies nie uslyszy, spi (noc) albo stchorzy.",
                                   "FarmState.dog_fox_cap, Simulation._fox_arrives"),
+    "pies[].lis_bierze_min_proc": ("%", "15.3.0 (LS1 B): na duzej fermie lis zabiera co najmniej tyle % stada "
+                                   "(wieksze z limitu sztuk i tego procentu). Duzy kundel 4, owczarek 2,5, kangal 1.",
+                                   "FarmState.dog_fox_cap"),
     "pies[].lis_bierze_max_proc": ("%", "14.2.7: to samo jako % stada (zaokraglone w gore); liczy sie mniejsza "
                                    "z dwoch granic.", "FarmState.dog_fox_cap"),
     "pies[].nie_slyszy_proc": ("%", "Szansa, ze pies w ogole nie uslyszy lisa przy danej wizycie "
