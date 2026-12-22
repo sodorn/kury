@@ -66,6 +66,15 @@ DO ZMIANY: sama lista ferm po „Pokaż inne fermy”:
 - Ranking medali ZOSTAJE (właściciel 22.12, 14:00) - na górze listy, jak teraz.
 - Test dymny + zrzut ekranu.
 
+PWA1. [P3] Instalacja gry jako aplikacja na telefonie (kolega właściciela 22.12).
+Dziś w eksporcie Godota progressive_web_app/enabled=false, więc Chrome nie
+proponuje „Zainstaluj aplikację”, tylko zwykły skrót. Do zrobienia: włączyć PWA
+w export_presets.cfg (display = fullscreen/standalone, orientacja pionowa,
+ikony 144/180/512 w stylu gry), sprawdzić, że aktualizacje wersji nadal
+docierają (service worker nie może trzymać starej wersji - updater),
+test na Androidzie (Chrome, Brave) i iPhonie (Safari: „Dodaj do ekranu
+początkowego”). Gra nadal działa też zwykle w przeglądarce.
+
 BZ1. [P2] Bezpieczeństwo - instrukcja dla właściciela w BEZPIECZENSTWO.md
 (22.12). Start po „gotowe” od właściciela.
 
