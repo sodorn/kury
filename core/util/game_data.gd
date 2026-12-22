@@ -11,7 +11,7 @@ const DATA_DIR := "res://data/"
 ## Numer wersji gry. Jedno miejsce do podbicia przy wydaniu — pokazuje sie
 ## na ekranie powitalnym, zeby bylo widac, czy przegladarka wczytala nowa
 ## wersje, czy podsunela stara z pamieci.
-const VERSION := "15.2.2"
+const VERSION := "15.3.0"
 
 static var _balance: Dictionary = {}
 static var _buildings: Array = []
@@ -270,6 +270,8 @@ static func apply_upgrades(bal: Dictionary, file: Dictionary) -> Array[String]:
 				"reach_seconds": float(lv.get("dobiega_s", -1)),
 				"cap_hens": int(lv.get("lis_bierze_max_kur", -1)),
 				"cap_share": float(lv.get("lis_bierze_max_proc", -100)) / 100.0,
+				# 15.3.0 (LS1 B): na duzej fermie lis bierze co najmniej tyle % stada.
+				"cap_min_share": float(lv.get("lis_bierze_min_proc", 0)) / 100.0,
 				"damage_min": maxi(1, int(lv.get("obrazenia_min", 5))),
 				"damage_max": maxi(1, int(lv.get("obrazenia_max", 5))),
 				# 14.2.6: zycie psa w CZASIE NATURY ("X d zegara" = dni zegara przy

@@ -78,7 +78,7 @@ static func rank(contest_id: String, entries: Array) -> Array:
 		var beauty := int(float((traits as Array)[1])) if traits is Array and (traits as Array).size() > 1 else 1
 		var p := String((e as Dictionary).get("p", ""))
 		var f := String((e as Dictionary).get("f", ""))
-		rows.append({"p": p, "f": f if not f.is_empty() else p, "id": int(float(bird.get("id", 0))),
+		rows.append({"p": p, "f": f, "id": int(float(bird.get("id", 0))),
 				"u": beauty, "_k": ("%s:%s" % [contest_id, p]).md5_text()})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if int(a["u"]) != int(b["u"]):

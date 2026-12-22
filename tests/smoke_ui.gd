@@ -17,6 +17,7 @@ func _ready() -> void:
 	# ma osobny test w _test_options.
 	Tutorial.auto_start = false
 	NewsPanel.auto_start = false
+	OptionsPanel.auto_name = false
 	# Testy NIGDY na prawdziwy serwer (patrz Cloud.use_test_server). Wyjatek:
 	# backend.json wskazuje lokalny udawany serwer - wtedy zostawiamy go.
 	if not Cloud.is_test_server():
@@ -91,6 +92,7 @@ func _run() -> void:
 	await _test_flock()
 	await _test_news()
 	await _test_contest_ui()
+	await _test_1530_ui()
 	await _test_game_over_screen()
 
 	SaveGame.clear()
@@ -243,7 +245,7 @@ func _check_incubator_upgrade(panel: Control) -> void:
 	await _frames(20)
 	_check(Game.state.is_building("incubator"), "przesuniety suwak zaczyna budowe")
 	_check(Game.state.incubator_level == poziom, "w trakcie budowy poziom jeszcze stary")
-	_check(przycisk.disabled and przycisk.text.contains(tr("PANEL_BUILDING_BUSY").split(" —")[0]),
+	_check(przycisk.disabled and przycisk.text.contains(tr("BUILD_WHAT_INCUBATOR") + " w budowie"),
 			"w trakcie budowy suwak mowi, ze trwa budowa (%s)" % przycisk.text)
 	var paski := 0
 	for node in _controls_of_type(actions, "ProgressBar"):
@@ -259,7 +261,8 @@ func _check_incubator_upgrade(panel: Control) -> void:
 	_check(tabliczka != null, "nad inkubatorem wisi tabliczka budowy")
 	if tabliczka != null:
 		var napis := (tabliczka.get_node("Box/Rows/Label") as Label).text
-		_check(napis.contains(":"), "tabliczka odlicza czas (%s)" % napis)
+		_check(napis.contains(":") and napis.begins_with(tr("BUILD_WHAT_INCUBATOR")),
+				"RB2: tabliczka mowi, co sie buduje, i odlicza czas (%s)" % napis)
 	panel.close()
 	await _frames(30)
 	_shot("budowa_na_farmie.png")
@@ -560,7 +563,7 @@ func _test_options() -> void:
 			"AD2: panel admina otwiera sie na zakladce Lokalnie")
 	var n_local := tab_local.find_children("Admin_*", "Button", true, false).size()
 	var n_other := tab_other.find_children("Admin_*", "Button", true, false).size()
-	_check(n_local == 12 and n_other == 11, "AD2: przyciski w zakladkach (lokalnie %d, inna ferma %d)" % [n_local, n_other])
+	_check(n_local == 13 and n_other == 12, "AD2: przyciski w zakladkach (lokalnie %d, inna ferma %d)" % [n_local, n_other])
 	_shot("admin_tab_lokalnie.png")
 	(admin_sheet.find_child("AdminTabButton_other", true, false) as Button).emit_signal("pressed")
 	await _frames(5)
@@ -867,7 +870,7 @@ func _test_shop() -> void:
 	_check(tab_dogs.get_child_count() == 2 + Game.dog_entries().size() + FarmState.MAGIC_KINDS.size()
 			and tab_dogs.get_child(0).name == "DogsHeader",
 			"SZ1: zakladka Psy - naglowek i %d kart psow" % Game.dog_entries().size())
-	_check(tab_hens.get_child_count() == 3 + Game.listed_breeds().size(),
+	_check(tab_hens.get_child_count() == 4 + Game.listed_breeds().size(),
 			"SZ1: zakladka Kury - 80%% kur, szczepienie, notka i karty ras (jest %d)" % tab_hens.get_child_count())
 	(actions.get_node("ShopTabs/TabButton_dogs") as Button).pressed.emit()
 	await _frames(5)
@@ -890,7 +893,10 @@ func _test_shop() -> void:
 	var all_eggs := sell_col.get_node_or_null("SellEggsAll") as Button
 	_check(all_eggs != null and all_eggs.text.begins_with("Wszystkie"), "przycisk 'Wszystkie' jaja")
 	var flock := actions.find_child("SellFlockMost", true, false) as Button
-	_check(flock is SlideButton and flock.text.begins_with("Sprzedaj 80% kur"), "suwak 'Sprzedaj 80%% kur'")
+	_check(flock is SlideButton and flock.text.begins_with("Sprzedaj 80% kur ("), "suwak 'Sprzedaj 80%% kur' (%s)" % (flock.text if flock else "brak"))
+	var roosters := actions.find_child("SellFlockRoosters", true, false) as Button
+	_check(roosters is SlideButton and roosters.text.begins_with("Sprzedaj 80% kogutów"),
+			"SP1: osobny suwak 'Sprzedaj 80%% kogutów' (%s)" % (roosters.text if roosters else "brak"))
 	_check(buy_col.get_node("Feed0").theme_type_variation == &"BuyButton"
 			and sell_col.get_node("SellEggs").theme_type_variation == &"SellButton",
 			"kup zielone (BuyButton), sprzedaj zolte (SellButton)")
@@ -1041,6 +1047,7 @@ func _test_incubator_panel() -> void:
 	Game.state.fert_eggs.clear()
 	Game.state.add_fert("leghorn", [2, 2, 2])
 	Game.state.add_fert("leghorn", [2, 2, 2])
+	_ensure_pair("leghorn")
 	var incubator: Node2D = _main.get_node("Farm/Objects/Incubator")
 	await _tap(_canvas_point(incubator, Vector2(0, -150)))
 	await _frames(30)
@@ -2649,6 +2656,37 @@ func _test_flock() -> void:
 			"SO1: bez sortowania ulubiony na gorze z duza gwiazdka")
 	_check(sort_btn.theme_type_variation != &"PrimaryButton", "SO1: drugie dotkniecie odznacza sortowanie")
 	_shot("stado_ulubiony.png")
+	# 15.3.0 (SO2): gwiazdka obok filtrow - tylko ulubione.
+	var fav_filter := fp.find_child("Filter_fav", true, false) as Button
+	fav_filter.pressed.emit()
+	await _frames(3)
+	var only_fav := true
+	for card in list.get_children():
+		if card.name.begins_with("Bird_") and not Game.state.bird_by_id(int(String(card.name).substr(5))).fav:
+			only_fav = false
+	_check(fav_filter.theme_type_variation == &"PrimaryButton" and only_fav and list.get_child(0).name == "Bird_%d" % fav_id,
+			"SO2: gwiazdka pokazuje tylko ulubione i jest podswietlona")
+	_shot("stado_tylko_ulubione.png")
+	fav_filter.pressed.emit()
+	await _frames(3)
+	_check(list.get_child_count() > 1, "SO2: drugie dotkniecie gwiazdki - wszystkie")
+	# 15.3.0 (PR1): przeciaganie po liscie przewija ja.
+	var sc := fp.find_child("Scroll", true, false) as ScrollContainer
+	var mid := sc.get_global_rect().get_center()
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.position = mid
+	fp._input(ev)
+	var mv := InputEventMouseMotion.new()
+	mv.position = mid - Vector2(0, 200)
+	fp._input(mv)
+	await _frames(3)
+	_check(sc.scroll_vertical > 0 and fp._dragged, "PR1: przeciagniecie listy przewija ja (%d)" % sc.scroll_vertical)
+	ev.pressed = false
+	fp._input(ev)
+	sc.scroll_vertical = 0
+	fp._dragged = false
 	# Sprzedaz konkretnego ptaka: Tak / Anuluj.
 	var sell_id := Game.state.chickens[3].id
 	(list.find_child("Bird_%d" % sell_id, true, false).find_child("Sell", true, false) as Button).pressed.emit()
@@ -2699,7 +2737,7 @@ func _test_news() -> void:
 		NewsPanel.auto_start = false
 		return
 	var body := np.find_child("Body", true, false) as Label
-	_check(body != null and body.text.contains("PARUVEX"), "CO NOWEGO: tekst o Zuku (15.2.0)")
+	_check(body != null and body.text.contains("ZAMÓWIENIA"), "CO NOWEGO: tekst o zamowieniach (15.3.0)")
 	_shot("co_nowego.png")
 	# Dotkniecie obok okienka niczego nie zamyka.
 	_tap(Vector2(20, 20))
@@ -2709,7 +2747,7 @@ func _test_news() -> void:
 	await _frames(5)
 	_check(not np.is_showing() and Game.state.news_seen == NewsPanel.news_version(), "CO NOWEGO: X zamyka i zapamietuje")
 	var last: Array = Game.state.journal[Game.state.journal.size() - 1]
-	_check(Game.state.journal.size() > journal_before and String(last[1]).contains("PARUVEX"),
+	_check(Game.state.journal.size() > journal_before and String(last[1]).contains("ZAMÓWIENIA"),
 			"CO NOWEGO: caly tekst w dzienniku")
 	await _seconds(1.5)
 	_check(not np.is_showing(), "CO NOWEGO: drugi raz sie nie pokazuje")
@@ -2855,3 +2893,94 @@ func _test_contest_ui() -> void:
 	Game.state.medals.clear()
 	Events.resources_changed.emit()
 	await _frames(3)
+
+
+## 15.3.0: NF2 wymuszona nazwa fermy, ZG1 zgloszenie, IN1 linia kurnika.
+func _test_1530_ui() -> void:
+	var opts := _main.get_node_or_null("Hud/Root/OptionsPanel") as OptionsPanel
+	var keep_name := Game.state.farm_name
+	Game.state.farm_name = ""
+	OptionsPanel.auto_name = true
+	await _frames(70)
+	var sheet := opts.find_child("RenameSheet", true, false) as Control
+	_check(sheet != null and sheet.visible and not (sheet.find_child("Cancel", true, false) as Button).visible,
+			"NF2: ferma bez nazwy - okienko Nazwij swoja ferme bez Anuluj")
+	_shot("nazwij_ferme.png")
+	opts.close()
+	await _frames(3)
+	_check(sheet.visible, "NF2: okienka nie da sie zamknac bez nazwy")
+	opts.confirm_rename()
+	await _frames(3)
+	_check(sheet.visible and Game.state.farm_name.is_empty(), "NF2: pusta nazwa odrzucona")
+	(opts.find_child("NameEdit", true, false) as LineEdit).text = "Testowa Zagroda"
+	opts.confirm_rename()
+	await _frames(5)
+	_check(not sheet.visible and Game.state.farm_name == "Testowa Zagroda", "NF2: po nadaniu nazwy okienko znika")
+	OptionsPanel.auto_name = false
+	Game.state.farm_name = keep_name
+	# ZG1: okienko zgloszenia.
+	var hud := _main.get_node("Hud")
+	hud._ask_report()
+	await _frames(3)
+	var ask := hud.find_child("ReportAsk", true, false) as Control
+	_check(ask != null and ask.find_child("ReportEdit", true, false) != null and ask.find_child("Send", true, false) != null
+			and ask.find_child("Cancel", true, false) != null, "ZG1: okienko zgloszenia - pole, Wyslij, Anuluj")
+	if ask != null:
+		(ask.find_child("ReportEdit", true, false) as TextEdit).text = "Przyklad zgloszenia z testu."
+		await _frames(2)
+		_shot("zgloszenie.png")
+		(ask.find_child("Cancel", true, false) as Button).pressed.emit()
+		await _frames(3)
+	# ZM1: zakladka Zamowienia w sklepie.
+	var b1 := Chicken.create("leghorn")
+	b1.traits = [1, 4, 1]
+	var b2 := Chicken.create("leghorn")
+	b2.traits = [2, 3, 1]
+	Game.state.chickens.append(b1)
+	Game.state.chickens.append(b2)
+	Game.state.ensure_bird_ids()
+	Game.state.order = {"day": Daylight.polish_day(GameClock.now()), "at": GameClock.now() - 600.0, "status": "open",
+			"breed": "leghorn", "rooster": false, "n": 2, "trait": 1, "min": 3, "price": 30.0}
+	var shop: Node2D = _main.get_node("Farm/Objects/Shop")
+	await _tap(_canvas_point(shop, Vector2(0, -120)))
+	await _frames(30)
+	var panel := _main.get_node("Hud/Root/BuildingPanel")
+	var tabb := panel.find_child("TabButton_orders", true, false) as Button
+	_check(tabb != null, "ZM1: sklep ma zakladke Zamowienia")
+	if tabb != null:
+		tabb.pressed.emit()
+		await _frames(5)
+		var go := panel.find_child("OrderGo", true, false) as Button
+		_check(go != null and go.visible and not go.disabled, "ZM1: Zrealizuj aktywny przy pasujacych ptakach")
+		_shot("zamowienie.png")
+		var money0 := Game.state.money
+		go.pressed.emit()
+		await _frames(5)
+		_check(String(Game.state.order["status"]) == "done" and Game.state.money > money0, "ZM1: Zrealizuj z panelu sklepu")
+		(panel.find_child("TabButton_hens", true, false) as Button).pressed.emit()
+	panel.close()
+	await _frames(20)
+
+
+## 15.3.0 (KR3): wyleg tylko z pary - testy inkubatora ustawiaja pare.
+func _ensure_pair(breed_id: String) -> void:
+	if Game.state.pair_birds(breed_id).size() == 2:
+		return
+	var cock: Chicken = null
+	var hen: Chicken = null
+	for b: Chicken in Game.state.chickens:
+		if b.breed_id != breed_id:
+			continue
+		if b.is_rooster and cock == null:
+			cock = b
+		elif not b.is_rooster and hen == null:
+			hen = b
+	if cock == null:
+		cock = Chicken.create(breed_id)
+		cock.is_rooster = true
+		Game.state.chickens.append(cock)
+	if hen == null:
+		hen = Chicken.create(breed_id)
+		Game.state.chickens.append(hen)
+	Game.state.ensure_bird_ids()
+	Game.state.breed_pairs[breed_id] = [cock.id, hen.id]

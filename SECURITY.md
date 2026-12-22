@@ -16,6 +16,11 @@ cofający zmiany. Jeśli coś pójdzie źle, wracamy do stanu sprzed zmian
    wysłać zapytanie ręcznie, może przelać pieniądze, których nie ma, albo
    podpisać się cudzą fermą.
 4. **Admin = ferma 000000.** Kto zna kod, ma panel admina.
+5. **Zgłoszenia graczy (15.3.0, ZG1) są w publicznym repo** (`ZGLOSZENIA.md`,
+   z kodami i nazwami ferm) i w tabeli `saves` (każdy może je czytać).
+   Właściciel 21.12, 22:43: najprościej teraz, zabezpieczenie razem z BZ1
+   (prywatne repo jak kopie). Czas gry od 15.3.0 jest z serwera (CZ1) -
+   przestawienie zegara w telefonie nic nie daje.
 
 ## Plan (decyzje właściciela 2.12)
 

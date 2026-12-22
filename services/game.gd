@@ -27,6 +27,16 @@ var _game_over_sent := false
 var game_over_enabled := true
 ## Zegar scienny z poprzedniej klatki.
 var _last_tick := 0.0
+## 15.3.0 (CZ1): zegar odporny na przestawianie (GameClock).
+## Ostatnio widziana epoka zegara - przy PIERWSZYM ustawieniu od serwera skok
+## czasu (zegar telefonu -> serwer) nie jest nadrabiany jako granie.
+var _clock_epoch := 0
+## Czas zapisu wczytanej fermy (-1 = nowa ferma) i sekundy rozliczone od
+## wczytania (gra + czas w tle) - z nich liczymy nadrabianie po odpowiedzi serwera.
+var _load_saved_at := -1.0
+var _accounted := 0.0
+## Wczytana ferma czeka na godzine z serwera, zanim nadrobi nieobecnosc.
+var _awaiting_clock := false
 ## Czas uzbierany, gdy okno bylo nieaktywne. Rozliczany po powrocie.
 var _away_seconds := 0.0
 ## Gracz przepisal kod farmy z innego urzadzenia. Wtedy zapis z serwera
@@ -97,12 +107,21 @@ func _process(delta: float) -> void:
 	# zwalnia petle gry w karcie w tle, a telefon potrafi zamrozic strone
 	# calkiem. Zmierzone w Chrome: po stu sekundach w tle gra naliczala sobie
 	# 21% tego czasu.
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
+	if GameClock.epoch != _clock_epoch:
+		_on_clock_sync(_clock_epoch == 0, now, delta)
 	var elapsed := now - _last_tick
 	_last_tick = now
 	# Cofniety zegar systemowy albo pierwsza klatka: bierzemy delte.
 	if elapsed <= 0.0:
 		elapsed = maxf(delta, 0.0)
+	_accounted += elapsed
+	# 15.3.0 (CZ1): serwer odpowiada, a godziny nie widac (naglowek Date
+	# niedostepny) - po minucie wracamy do zegara urzadzenia, zeby uczciwy
+	# gracz nie stracil nadrabiania. Zostaje slad w Cloud.last_action.
+	if _awaiting_clock and _accounted > 60.0 and Cloud.online and not GameClock.synced:
+		Cloud.last_action = "brak godziny serwera"
+		GameClock.sync(Time.get_unix_time_from_system())
 	if _pending_gap > 0.0:
 		_pending_gap_wait -= elapsed
 		if _pending_gap_wait <= 0.0:
@@ -122,6 +141,7 @@ func _process(delta: float) -> void:
 	_check_paruvex(true)
 	_check_fox_order(elapsed)
 	_check_curse_end()
+	check_special_order()
 
 	var feed_now := int(floor(state.feed))
 	if feed_now != _shown_feed:
@@ -181,7 +201,7 @@ func apply_gap(elapsed: float, focused: bool = DisplayServer.window_is_focused()
 
 ## Zglasza do UI, co przyniosl ostatni krok symulacji.
 func _report(result: Dictionary) -> void:
-	_journal_result(result, Time.get_unix_time_from_system())
+	_journal_result(result, GameClock.now())
 	# Ostrzezenie o braku paszy pokazujemy raz, przy przejsciu w glod,
 	# a nie co klatke.
 	var hungry := bool(result["out_of_feed"]) and not state.chickens.is_empty()
@@ -261,11 +281,17 @@ func _report(result: Dictionary) -> void:
 		Events.fox_repelled.emit()
 	var arrived := int(result["fox_arrived"])
 	if arrived > 0:
+		# 15.3.0 (LJ1): liczymy ofiary wizyty w grze - na koniec wpis w dzienniku.
+		_live_fox = true
+		_live_fox_taken = 0
+		_live_fox_massacre = state.fox_massacre
 		Events.fox_arrived.emit(state.fox_kill_left, state.fox_visit_left)
 		# Gracz ma wiedziec, ze pies pracuje — inaczej 200 zl wyglada
 		# jak wyrzucone w bloto.
 		Events.notice.emit(tr("HINT_FOX_HERE_DOG") if state.dog_level > 0 else tr("HINT_FOX_HERE"))
 	var fox := int(result["fox_took"])
+	if _live_fox:
+		_live_fox_taken += fox
 	if fox > 0:
 		Events.fox_visited.emit(fox)
 		Events.fox_victims.emit(result.get("fox_victims", []))
@@ -304,7 +330,7 @@ func check_subsidy(now: float = -1.0) -> bool:
 	if state == null or not _started or not Czas.switch_on("doplaty"):
 		return false
 	if now < 0.0:
-		now = Time.get_unix_time_from_system()
+		now = GameClock.now()
 	var today := FarmState.day_index(now)
 	var cfg: Dictionary = GameData.balance().get("subsidy", {})
 	var paid := false
@@ -418,7 +444,7 @@ func pause_simulation(paused: bool) -> void:
 	set_process(not paused)
 	if not paused:
 		# Zegar scienny stal w miejscu, wiec zaczynamy liczyc od teraz.
-		_last_tick = Time.get_unix_time_from_system()
+		_last_tick = GameClock.now()
 		_away_seconds = 0.0
 
 
@@ -517,6 +543,229 @@ func _on_push_conflict(was_insert: bool) -> void:
 	_conflict_pull = true
 	_pull_retry_left = PULL_RETRY_SECONDS
 	Cloud.pull()
+
+
+## 15.3.0 (IN1): "Kurnik: 174 ptaki + 91 piskląt + 5 jaj = 270 z 270 miejsc".
+func coop_line_text() -> String:
+	var used := state.coop_occupied() + state.coop_reserved()
+	return tr("PANEL_COOP_LINE") % [
+			NumberFormat.count(state.coop_occupied(), "ptak", "ptaki", "ptaków"),
+			NumberFormat.count(state.chicks.size(), "pisklę", "pisklęta", "piskląt"),
+			NumberFormat.count(state.incubating.size(), "jajo", "jaja", "jaj"),
+			used, state.coop_capacity()]
+
+
+# --- 15.3.0 (ZM1): zamowienia specjalne ------------------------------------
+
+const TRAIT_KEYS := ["strength", "beauty", "resistance"]
+
+
+func _order_cfg() -> Dictionary:
+	return GameData.balance().get("zamowienia", {})
+
+
+## Sredni poziom budynkow (kurnik, magazyn, inkubator, plot; liczone od 1).
+func order_avg_level() -> float:
+	return float(state.coop_level + state.storage_level + state.incubator_level + state.guard_level + 4) / 4.0
+
+
+## [N ptakow, minimalna cecha L] przy obecnych budynkach.
+func order_size() -> Array:
+	var cfg := _order_cfg()
+	var avg := order_avg_level()
+	var n := int(round(float(cfg.get("n_base", 2.0)) + float(cfg.get("n_per_level", 1.5)) * avg))
+	var l := mini(int(cfg.get("min_max", 7)), int(cfg.get("min_base", 3)) + int(floor(avg / float(cfg.get("min_div", 3.0)))))
+	return [n, l]
+
+
+## Raz na dobe (polska) losuje zamowienie na losowa godzine 8-20; wazne 24 h.
+## Wywolywane co klatke i w testach z podanym czasem.
+func check_special_order(now: float = -1.0) -> void:
+	if state == null or not bool(_order_cfg().get("on", true)):
+		return
+	if now < 0.0:
+		now = GameClock.now()
+	var o := state.order
+	# Pokazane zamowienie: przepada po valid_hours.
+	if String(o.get("status", "")) == "open" and now >= float(o.get("at", 0.0)) + float(_order_cfg().get("valid_hours", 24.0)) * 3600.0:
+		o["status"] = "lost"
+		journal(tr("JOURNAL_ORDER_LOST") % order_text(o), float(o.get("at", 0.0)) + float(_order_cfg().get("valid_hours", 24.0)) * 3600.0)
+		Events.resources_changed.emit()
+	var today := Daylight.polish_day(now)
+	if int(o.get("day", -1)) != today and String(o.get("status", "")) != "open":
+		state.order = _roll_order(today)
+		o = state.order
+	if String(o.get("status", "")) == "" and not o.is_empty() and now >= float(o.get("at", 0.0)):
+		o["status"] = "open"
+		journal(tr("JOURNAL_ORDER_NEW") % [order_text(o), NumberFormat.money(float(o["price"]) * int(o["n"]))], float(o["at"]))
+		Events.notice.emit(tr("HINT_ORDER_NEW"))
+		Events.resources_changed.emit()
+
+
+func _roll_order(day: int) -> Dictionary:
+	var breeds: Array = []
+	for b: Dictionary in GameData.breeds():
+		var id := String(b.get("id", ""))
+		if breed_allowed(id) and state.is_unlocked(id):
+			breeds.append(id)
+	if breeds.is_empty():
+		return {"day": day, "status": "none"}
+	var cfg := _order_cfg()
+	var size := order_size()
+	var breed: String = breeds[randi() % breeds.size()]
+	var hour := randi_range(int(cfg.get("hour_from", 8)), int(cfg.get("hour_to", 20)) - 1)
+	return {
+		"day": day,
+		"at": Daylight.polish_unix(day, hour) + randf_range(0.0, 3600.0),
+		"breed": breed,
+		"rooster": randf() < float(cfg.get("rooster_share", 0.3)),
+		"n": int(size[0]),
+		"trait": randi() % 3,
+		"min": int(size[1]),
+		"price": float(GameData.breed(breed).get("price", 0)) * float(cfg.get("price_factor", 3.0)),
+		"status": "",
+	}
+
+
+## "5 kogutów Leghorn z siłą co najmniej 3"
+func order_text(o: Dictionary) -> String:
+	var n := int(o.get("n", 0))
+	var who := NumberFormat.count(n, "kogut", "koguty", "kogutów") if bool(o.get("rooster", false)) \
+			else NumberFormat.count(n, "kura", "kury", "kur")
+	return tr("ORDER_TEXT") % [who, tr(String(GameData.breed(String(o.get("breed", ""))).get("name", ""))),
+			tr("ORDER_TRAIT_" + String(TRAIT_KEYS[int(o.get("trait", 0))]).to_upper()), int(o.get("min", 0))]
+
+
+## Ptaki, ktore pasuja do zamowienia (zdrowe, nie ulubione, nie z pary),
+## od najslabszych (najnizsza suma cech) - te oddajemy.
+func order_matching(o: Dictionary = {}) -> Array:
+	if o.is_empty():
+		o = state.order
+	var out: Array = []
+	if o.is_empty() or not o.has("breed"):
+		return out
+	var idx := int(o.get("trait", 0))
+	for b: Chicken in state.chickens:
+		if b.breed_id != String(o["breed"]) or b.is_rooster != bool(o.get("rooster", false)):
+			continue
+		if b.sick or b.fav or state.in_pair(b) or int(b.traits[idx]) < int(o.get("min", 0)):
+			continue
+		out.append(b)
+	out.sort_custom(func(a: Chicken, b: Chicken) -> bool:
+		var sa := int(a.traits[0]) + int(a.traits[1]) + int(a.traits[2])
+		var sb := int(b.traits[0]) + int(b.traits[1]) + int(b.traits[2])
+		return sa < sb if sa != sb else a.id < b.id)
+	return out
+
+
+func order_open() -> bool:
+	return state != null and String(state.order.get("status", "")) == "open"
+
+
+func fulfil_order() -> bool:
+	if not order_open():
+		return false
+	var o := state.order
+	var birds := order_matching(o)
+	var n := int(o.get("n", 0))
+	if birds.size() < n:
+		return false
+	var pay := float(o.get("price", 0.0)) * n
+	for i in n:
+		var b: Chicken = birds[i]
+		state.clear_pair_member(b)
+		state.chickens.erase(b)
+		Events.hen_removed.emit(b.breed_id)
+	state.money += pay
+	o["status"] = "done"
+	journal(tr("JOURNAL_ORDER_DONE") % [order_text(o), NumberFormat.money(pay)])
+	Events.resources_changed.emit()
+	save()
+	return true
+
+
+# --- 15.3.0 (ZG1): zgloszenia bledow i pomyslow ---------------------------
+
+const REPORT_MAX_CHARS := 1000
+const REPORTS_PER_DAY := 5
+signal report_result(ok: bool, text: String)
+## Admin: ostatnio pobrane zgloszenia (najnowsze najpierw).
+var reports: Array = []
+var reports_loaded := false
+var _report_text := ""
+
+
+func reports_left_today() -> int:
+	if state == null:
+		return 0
+	var today := Daylight.polish_day(GameClock.now())
+	var used := 0
+	for t: Variant in state.report_log:
+		if Daylight.polish_day(float(t)) == today:
+			used += 1
+	return maxi(0, REPORTS_PER_DAY - used)
+
+
+## Wysyla zgloszenie. Zwraca "" gdy poszlo do serwera, inaczej powod.
+func send_report(text: String) -> String:
+	var clean := text.strip_edges().left(REPORT_MAX_CHARS)
+	if clean.is_empty():
+		return tr("REPORT_EMPTY")
+	if reports_left_today() <= 0:
+		return tr("REPORT_LIMIT") % REPORTS_PER_DAY
+	if not Cloud.is_enabled():
+		return tr("REPORT_OFFLINE")
+	_report_text = clean
+	if not Cloud.report_sent.is_connected(_on_report_sent):
+		Cloud.report_sent.connect(_on_report_sent)
+	Cloud.send_report({
+		"tekst": clean,
+		"kod": Cloud.player_id,
+		"nazwa": state.farm_name,
+		"czas": GameClock.now(),
+		"zegar_serwera": GameClock.synced,
+		"wersja": GameData.VERSION,
+	})
+	return ""
+
+
+func _on_report_sent(ok: bool) -> void:
+	if ok:
+		state.report_log.append(GameClock.now())
+		state.report_log = state.report_log.slice(-10)
+		journal(tr("JOURNAL_REPORT_SENT"))
+		save()
+	report_result.emit(ok, tr("REPORT_THANKS") if ok else tr("REPORT_FAILED"))
+
+
+func refresh_reports() -> void:
+	if not Cloud.reports_fetched.is_connected(_on_reports_fetched):
+		Cloud.reports_fetched.connect(_on_reports_fetched)
+	Cloud.fetch_reports()
+
+
+func _on_reports_fetched(rows: Array, ok: bool) -> void:
+	if ok:
+		reports = rows
+		reports_loaded = true
+	Events.resources_changed.emit()
+
+
+func reports_unread() -> int:
+	var n := 0
+	for r: Dictionary in reports:
+		if not bool((r["payload"] as Dictionary).get("przeczytane", false)):
+			n += 1
+	return n
+
+
+func admin_mark_report_read(index: int) -> void:
+	if not is_admin() or index < 0 or index >= reports.size():
+		return
+	var r: Dictionary = reports[index]
+	(r["payload"] as Dictionary)["przeczytane"] = true
+	Cloud.mark_report_read(String(r["id"]), r["payload"], int(r["updated_at"]))
+	Events.resources_changed.emit()
 
 
 # --- ferma admina (13.0) -------------------------------------------------
@@ -797,7 +1046,7 @@ func admin_has_draft() -> bool:
 func admin_publish() -> void:
 	if not is_admin():
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	var hist := Czas.history()
 	if admin_draft.has("tempo"):
 		var current := Czas.current()
@@ -871,7 +1120,7 @@ func _modify_contests(op: Callable) -> void:
 func _settle_due_contests() -> void:
 	if state == null or not Cloud.is_enabled():
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	for c: Variant in contests:
 		if not (c is Dictionary) or not ContestRules.due(c, now):
 			continue
@@ -892,11 +1141,11 @@ func _on_contest_entries_fetched(cid: String, entries: Array, ok: bool) -> void:
 ## Wpisuje wyniki, jesli konkurs nadal czeka (nikt go jeszcze nie rozstrzygnal).
 func contest_set_results(cid: String, results: Array) -> bool:
 	var c := contest_by_id(cid)
-	if c.is_empty() or not ContestRules.due(c, Time.get_unix_time_from_system(), 0.0):
+	if c.is_empty() or not ContestRules.due(c, GameClock.now(), 0.0):
 		return false
 	c["wyniki"] = results
 	c["status"] = "rozstrzygniety"
-	c["rozstrzygnieto"] = Time.get_unix_time_from_system()
+	c["rozstrzygnieto"] = GameClock.now()
 	journal_admin_contest(cid, results.size())
 	return true
 
@@ -915,7 +1164,7 @@ func contest_by_id(contest_id: String) -> Dictionary:
 
 ## Najblizszy ogloszony konkurs (trwajacy albo przyszly) albo {}.
 func next_contest() -> Dictionary:
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	var best := {}
 	for c: Variant in contests:
 		if not (c is Dictionary) or String((c as Dictionary).get("status", "")) != "ogloszony":
@@ -969,7 +1218,7 @@ func _pl_day(unix: float) -> String:
 func process_contests() -> void:
 	if state == null:
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	var changed := false
 	for item: Variant in contests:
 		if not (item is Dictionary):
@@ -1020,11 +1269,20 @@ func process_contests() -> void:
 		save()
 
 
+## 15.3.0 (KW3, wlasciciel 21.12): w wynikach tylko NAZWY ferm. Starsze
+## wyniki (serwer wpisywal kod, gdy ferma nie miala nazwy) -> "ferma bez nazwy".
+static func contest_farm_name(r: Dictionary) -> String:
+	var f := FarmState.clean_farm_name(String(r.get("f", "")))
+	if f.is_empty() or f == String(r.get("p", "")) or (f.length() == 6 and f.is_valid_int()):
+		return TranslationServer.translate("CONTEST_FARM_NO_NAME")
+	return f
+
+
 func _podium_text(c: Dictionary) -> String:
 	var lines: PackedStringArray = []
 	for r: Variant in c.get("wyniki", []):
 		if r is Dictionary and int((r as Dictionary).get("m", 0)) in [1, 2, 3]:
-			lines.append(tr("CONTEST_PODIUM_LINE") % [int(r["m"]), String((r as Dictionary).get("f", "")),
+			lines.append(tr("CONTEST_PODIUM_LINE") % [int(r["m"]), contest_farm_name(r),
 					int((r as Dictionary).get("id", 0)), int((r as Dictionary).get("u", 0))])
 	return "\n".join(lines) if not lines.is_empty() else tr("CONTEST_NO_ENTRIES")
 
@@ -1053,7 +1311,7 @@ func _contest_apply_results(c: Dictionary) -> void:
 	var text := ""
 	if place >= 1 and place <= 3:
 		state.money += prize
-		state.medals.append({"t": float(c.get("koniec", Time.get_unix_time_from_system())),
+		state.medals.append({"t": float(c.get("koniec", GameClock.now())),
 				"kat": String(c.get("kat", "")), "rasa": String(c.get("rasa", "")),
 				"id": bird.id if bird != null else 0, "m": place, "zl": prize})
 		text = tr("CONTEST_WIN_BODY") % [tr("CONTEST_MEDAL_%d" % place), contest_title(c), NumberFormat.money(prize)]
@@ -1074,7 +1332,7 @@ func contest_enter(contest_id: String, bird_id: int) -> bool:
 	var bird := state.bird_by_id(bird_id) if state != null else null
 	if c.is_empty() or bird == null or not state.contest_entry.is_empty():
 		return false
-	if not ContestRules.is_open(c, Time.get_unix_time_from_system()) or not ContestRules.eligible(c, bird):
+	if not ContestRules.is_open(c, GameClock.now()) or not ContestRules.eligible(c, bird):
 		return false
 	var fee := ContestRules.fee(c)
 	if state.money < fee:
@@ -1112,7 +1370,7 @@ func admin_announce_contest(start: float, cat: String, breed_id: String) -> void
 		return
 	var c := {"id": "k%d%s" % [int(start), cat.left(1)], "kat": cat, "rasa": breed_id,
 			"start": start, "koniec": start + ContestRules.duration(), "status": "ogloszony",
-			"ogloszono": Time.get_unix_time_from_system(), "wyniki": []}
+			"ogloszono": GameClock.now(), "wyniki": []}
 	_modify_contests(func() -> bool:
 		if not contest_by_id(String(c["id"])).is_empty():
 			return false
@@ -1143,7 +1401,7 @@ func _save_contests() -> void:
 	# Trzymamy ostatnie 40 konkursow.
 	while contests.size() > 40:
 		contests.pop_front()
-	Cloud.save_contests({"lista": contests, "zapisano": Time.get_unix_time_from_system()})
+	Cloud.save_contests({"lista": contests, "zapisano": GameClock.now()})
 
 
 ## 15.0.5 (ZY1, wlasciciel 14.12): najdluzsze zycie ptaka w dniach zegara
@@ -1163,7 +1421,7 @@ func admin_set_life_days(days: int) -> void:
 	if not is_admin():
 		return
 	Czas.bird_life_days = clampi(days, 2, 365)
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	_settings_sent_at = now
 	_publishing_draft = false
 	Cloud.save_settings(_settings_payload(now))
@@ -1179,7 +1437,7 @@ func admin_set_life_days(days: int) -> void:
 func admin_global_action(kind: String) -> void:
 	if not is_admin():
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	Czas.global_actions[kind] = now
 	Czas.set_switches(Czas.switches)
 	_publish_quick(now)
@@ -1191,7 +1449,7 @@ func admin_global_day_night(mode: int) -> void:
 	Czas.global_day_night = clampi(mode, -1, 1)
 	Daylight.global_force = Czas.global_day_night
 	Czas.set_switches(Czas.switches)
-	_publish_quick(Time.get_unix_time_from_system())
+	_publish_quick(GameClock.now())
 	Events.resources_changed.emit()
 
 
@@ -1205,7 +1463,7 @@ func _publish_quick(now: float) -> void:
 func _run_global_actions() -> void:
 	if state == null or is_admin():
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	for kind: String in ["lis", "zaraza"]:
 		var at := float(Czas.global_actions.get(kind, 0.0))
 		var done := float(state.global_done.get(kind, 0.0))
@@ -1265,7 +1523,7 @@ func birthday_set(on: bool, name: String = "", reset_gift: bool = false) -> void
 		if reset_gift:
 			state.birthday_opened = false
 		state.birthday_name = name.strip_edges().left(30)
-		state.birthday_since = Time.get_unix_time_from_system()
+		state.birthday_since = GameClock.now()
 		if not was_on:
 			journal(tr("JOURNAL_BIRTHDAY_ON") if not state.birthday_opened else tr("JOURNAL_BIRTHDAY_ON_AGAIN"))
 	elif was_on:
@@ -1336,7 +1594,7 @@ func xmas_set(on: bool, reset_gift: bool = false) -> void:
 	if on:
 		if reset_gift:
 			state.xmas_opened = false
-		state.xmas_since = Time.get_unix_time_from_system()
+		state.xmas_since = GameClock.now()
 		if not was_on:
 			journal(tr("JOURNAL_XMAS_ON") if not state.xmas_opened else tr("JOURNAL_XMAS_ON_AGAIN"))
 	elif was_on:
@@ -1697,7 +1955,7 @@ func admin_message_all(text: String) -> void:
 	if text.is_empty():
 		Events.notice.emit(tr("HINT_MESSAGE_EMPTY"))
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	Czas.global_actions["wiadomosc"] = {"at": now, "text": text}
 	Czas.set_switches(Czas.switches)
 	_publish_quick(now)
@@ -1719,7 +1977,7 @@ func admin_set_switch(key: String, on: bool) -> void:
 	var sw := Czas.switches.duplicate()
 	sw[key] = on
 	Czas.set_switches(sw)
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	_settings_sent_at = now
 	_publishing_draft = false
 	Cloud.save_settings(_settings_payload(now))
@@ -1734,7 +1992,7 @@ func admin_set_banner(text: String) -> void:
 	text = text.strip_edges().replace("\n", " ").left(Czas.BANNER_MAX)
 	Czas.banner_text = text
 	Czas.set_switches(Czas.switches)
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	_settings_sent_at = now
 	_publishing_draft = false
 	Cloud.save_settings(_settings_payload(now))
@@ -1751,7 +2009,7 @@ func admin_global_state() -> Dictionary:
 func admin_set_global(what: String, on: bool) -> void:
 	if not is_admin():
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	# 14.9.0 (AD2): blokada wejscia - bez pauz, czas leci.
 	if what == "wejscie":
 		Czas.entry_blocked = on
@@ -1853,6 +2111,55 @@ func set_slider(kind: String, slider: bool) -> void:
 	else:
 		state.button_modes[kind] = slider
 	save()
+
+
+## 15.3.0 (AD4, wlasciciel 20.12): admin nadaje / zmienia nazwe dowolnej fermy
+## (Inna ferma -> Nazwij ferme). Admin moze zawsze - bez sprawdzania
+## unikalnosci. Pobiera wiersz, wpisuje nazwe i wpis do dziennika fermy,
+## zapisuje warunkowo (gdy gracz zapisal w miedzyczasie - prosba o ponowienie).
+var _rename_pending := {}
+
+
+func admin_rename_farm(code: String, raw: String) -> void:
+	if not is_admin():
+		return
+	var clean := FarmState.clean_farm_name(raw)
+	if clean.is_empty():
+		return
+	if code == Cloud.player_id:
+		set_farm_name(clean)
+		return
+	_rename_pending = {"code": code, "name": clean}
+	if not Cloud.farm_fetched.is_connected(_on_rename_fetched):
+		Cloud.farm_fetched.connect(_on_rename_fetched)
+		Cloud.farm_patched.connect(_on_rename_patched)
+	Cloud.fetch_farm(code)
+
+
+func _on_rename_fetched(code: String, payload: Dictionary, updated_at: int, ok: bool) -> void:
+	if _rename_pending.is_empty() or code != String(_rename_pending["code"]):
+		return
+	if not ok or payload.is_empty():
+		_rename_pending = {}
+		Events.notice.emit(tr("HINT_ADMIN_RENAME_FAIL"))
+		return
+	var name := String(_rename_pending["name"])
+	payload["farm_name"] = name
+	var j: Variant = payload.get("journal", [])
+	var journal_list: Array = j if j is Array else []
+	journal_list.append([GameClock.now(), tr("JOURNAL_ADMIN_RENAMED") % name, 1])
+	payload["journal"] = journal_list
+	Cloud.patch_farm(code, payload, updated_at)
+
+
+func _on_rename_patched(code: String, ok: bool) -> void:
+	if _rename_pending.is_empty() or code != String(_rename_pending["code"]):
+		return
+	var name := String(_rename_pending["name"])
+	_rename_pending = {}
+	Events.notice.emit(tr("HINT_ADMIN_RENAMED") % [code, name] if ok else tr("HINT_ADMIN_RENAME_FAIL"))
+	if ok:
+		journal(tr("JOURNAL_ADMIN_RENAMED_OTHER") % [code, name])
 
 
 ## 13.6.0 (wlasciciel 29.11): nazwa fermy z Opcji.
@@ -2066,7 +2373,7 @@ func curse_block_reason(code: String = "") -> String:
 	# 14.2.0 (KL1): admin moze wylaczyc klatwy w calej grze.
 	if not Czas.switch_on("klatwy"):
 		return tr("HINT_CURSES_OFF")
-	if state.curse_day == FarmState.day_index(Time.get_unix_time_from_system()):
+	if state.curse_day == FarmState.day_index(GameClock.now()):
 		return tr("HINT_CURSE_TODAY")
 	if state.money < curse_cost():
 		return tr("HINT_CURSE_NO_MONEY") % NumberFormat.money(curse_cost())
@@ -2091,7 +2398,7 @@ func cast_curse(code: String) -> bool:
 		Events.notice.emit(reason)
 		return false
 	state.money -= curse_cost()
-	state.curse_day = FarmState.day_index(Time.get_unix_time_from_system())
+	state.curse_day = FarmState.day_index(GameClock.now())
 	_pending_curse = code
 	_curse_codes.append(code)
 	Events.resources_changed.emit()
@@ -2176,7 +2483,7 @@ func _take_order(kind: String, sent_at: float) -> bool:
 	if state == null or not order_is_new(sent_at, float(state.orders_done.get(kind, 0.0))):
 		return false
 	state.orders_done[kind] = sent_at
-	if Time.get_unix_time_from_system() - sent_at > ORDER_VALID_DAYS * 86400.0:
+	if GameClock.now() - sent_at > ORDER_VALID_DAYS * 86400.0:
 		save()
 		return false
 	return true
@@ -2257,7 +2564,7 @@ func _on_fox_order(sent_at: float) -> void:
 		return
 	state.fox_order_done = sent_at
 	# Rozkaz starszy niz 6 h przepada - lis nie wyskakuje po tygodniu.
-	if Time.get_unix_time_from_system() - sent_at > 6.0 * 3600.0:
+	if GameClock.now() - sent_at > 6.0 * 3600.0:
 		return
 	if state.fox_visit_left > 0.0 or state.fox_lurk_left > 0.0:
 		return
@@ -2280,10 +2587,10 @@ func _on_plague_order(sent_at: float, payload: Dictionary = {}) -> void:
 		return
 	# 15.2.0 (G4): drugi urok w czasie trwajacej zarazy CZEKA (nie przepada),
 	# az ta sie skonczy - kazdy zaplacony urok dochodzi (w 6 h od wyslania).
-	if state.outbreak_on and Time.get_unix_time_from_system() - sent_at <= 6.0 * 3600.0:
+	if state.outbreak_on and GameClock.now() - sent_at <= 6.0 * 3600.0:
 		return
 	state.plague_order_done = sent_at
-	if Time.get_unix_time_from_system() - sent_at > 6.0 * 3600.0:
+	if GameClock.now() - sent_at > 6.0 * 3600.0:
 		return
 	var from_name := str(payload.get("from_name", ""))
 	var cursed := bool(payload.get("curse", false))
@@ -2477,7 +2784,10 @@ func _apply_loaded(loaded: Dictionary) -> void:
 	_reported_no_feed = false
 	_shown_feed = -1
 	_away_seconds = 0.0
-	_last_tick = Time.get_unix_time_from_system()
+	_last_tick = GameClock.now()
+	_load_saved_at = float(loaded.get("saved_at", 0.0))
+	_accounted = 0.0
+	_awaiting_clock = false
 	# Zapis z dysku nalezy do tego urzadzenia, wiec wolno pod ten kod pisac.
 	if _owned_code.is_empty():
 		_owned_code = Cloud.player_id
@@ -2485,8 +2795,13 @@ func _apply_loaded(loaded: Dictionary) -> void:
 	apply_day_hours()
 	# 13.8.1: przerwe nadrabiamy tempem i godzinami z SERWERA - najpierw
 	# pytamy o ustawienia (najdluzej SETTINGS_WAIT_SECONDS), potem liczymy.
-	_gap_start = Time.get_unix_time_from_system() - _last_gap
-	if Cloud.is_enabled() and not _settings_fetched_once and _last_gap > SETTINGS_WAIT_MIN_GAP:
+	_gap_start = GameClock.now() - _last_gap
+	# 15.3.0 (CZ1): bez godziny z serwera NIE nadrabiamy (zegar telefonu mogl
+	# byc przestawiony) - czekamy na pierwsza odpowiedz serwera.
+	if GameClock.require_server and Cloud.is_enabled() and not GameClock.synced:
+		_awaiting_clock = true
+		_pending_gap = 0.0
+	elif Cloud.is_enabled() and not _settings_fetched_once and _last_gap > SETTINGS_WAIT_MIN_GAP:
 		_pending_gap = _last_gap
 		_pending_gap_wait = SETTINGS_WAIT_SECONDS
 		Cloud.fetch_settings()
@@ -2590,14 +2905,55 @@ func _warn_no_rooster(breed_id: String, breed_name: String) -> void:
 			tr("ALERT_NO_ROOSTER_BODY") % tr(breed_name))
 
 
+## 15.3.0 (CZ1): zegar gry wlasnie ustawil sie od serwera.
+func _on_clock_sync(first: bool, now: float, delta: float) -> void:
+	_clock_epoch = GameClock.epoch
+	if first:
+		# Skok zegar telefonu -> serwer to nie jest czas gry.
+		_last_tick = now - maxf(delta, 0.0)
+	if state == null:
+		return
+	# Podejrzenie: zegar telefonu daleko od serwera (najwyzej wpis na godzine).
+	if absf(GameClock.skew) > GameClock.SKEW_ALERT:
+		var last: float = float((state.clock_flags.back() as Array)[0]) if not state.clock_flags.is_empty() else 0.0
+		if now - last > 3600.0:
+			state.clock_flags.append([now, roundf(GameClock.skew)])
+			if state.clock_flags.size() > 30:
+				state.clock_flags = state.clock_flags.slice(-30)
+	if not _awaiting_clock:
+		return
+	_awaiting_clock = false
+	# Nadrabiamy prawdziwa nieobecnosc: czas serwera - czas zapisu - to, co juz
+	# rozliczone od wczytania. Zapis "z przyszlosci" (dawny przestawiony zegar)
+	# daje zero.
+	var gap := now - _load_saved_at - _accounted
+	if gap <= 1.0:
+		return
+	_last_gap = gap
+	_gap_start = now - gap
+	if not _settings_fetched_once and gap > SETTINGS_WAIT_MIN_GAP:
+		_pending_gap = gap
+		_pending_gap_wait = SETTINGS_WAIT_SECONDS
+		Cloud.fetch_settings()
+	else:
+		_apply_elapsed(_unpaused(gap))
+		Events.resources_changed.emit()
+
+
 func new_game() -> void:
 	_game_over_sent = false
 	_last_gap = 0.0
 	_reported_no_feed = false
 	_shown_feed = -1
 	_away_seconds = 0.0
-	_last_tick = Time.get_unix_time_from_system()
+	_last_tick = GameClock.now()
+	_load_saved_at = -1.0
+	_accounted = 0.0
+	_awaiting_clock = false
 	state = FarmState.from_start_config(GameData.balance().get("start", {}))
+	# 15.3.0 (OC1): nowa ferma - 3 dni ochrony (czas serwera).
+	state.created_at = GameClock.now()
+	journal(tr("JOURNAL_PROTECT_START") % int(GameData.balance().get("start", {}).get("protect_days", 3)))
 	# 13.8.0 (B3): nowa ferma - samouczek pokaze sie sam.
 	state.tutorial_seen = false
 	# 15.0.0: nowa ferma nie dostaje okienka CO NOWEGO (zasady zna z samouczka).
@@ -2613,9 +2969,14 @@ func save() -> void:
 	# `_away_seconds` to czas uzbierany przy nieaktywnym oknie, jeszcze
 	# nierozliczony. Musi pojechac razem z zapisem, inaczej kolejny
 	# autozapis skasuje go na zawsze — tak przepadla wlascicielowi cala noc.
-	SaveGame.save_state(state, SaveGame.PATH, _away_seconds)
+	# 15.3.0 (CZ1): przed godzina z serwera czas zapisu = czas wczytanego zapisu
+	# + to, co rozegrane od wczytania (nie zegar telefonu). Odlozone
+	# nadrabianie tez jest "niezaplacone" - przepadloby przy zamknieciu.
+	var stamp := _load_saved_at + _accounted - _away_seconds if _awaiting_clock else -1.0
+	var unpaid := _away_seconds + _pending_gap
+	SaveGame.save_state(state, SaveGame.PATH, unpaid, stamp)
 	if Cloud.is_enabled() and may_push_to_cloud():
-		Cloud.push(SaveGame.to_dict(state, _away_seconds))
+		Cloud.push(SaveGame.to_dict(state, unpaid, stamp))
 
 
 ## Czy wolno wyslac biezacy stan na serwer. Trzy bezpieczniki, kazdy po
@@ -2680,7 +3041,7 @@ func _apply_elapsed(elapsed: float) -> void:
 		return
 	var flock_before := state.hen_count()
 	var result := Simulation.advance(state, seconds, true)
-	_journal_result(result, Time.get_unix_time_from_system() - seconds)
+	_journal_result(result, GameClock.now() - seconds)
 	# 14.2.0 (A13): Janusz przyjechal, gdy gracza nie bylo - zwloki zabrane.
 	_check_paruvex(false)
 	_check_unlocks()
@@ -2716,7 +3077,7 @@ var last_away_report: Dictionary = {}
 ## przerwy, `flock_before` - stado przed nia. Wpisy dziennika dostaja godzine
 ## zegarka ("02:14").
 func build_away_report(result: Dictionary, real_seconds: float, flock_before: int) -> Dictionary:
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	var start := now - real_seconds
 	var bias := int(Time.get_time_zone_from_system().get("bias", 0)) * 60
 	var log_lines: Array = []
@@ -2789,6 +3150,10 @@ func _log_text(entry: Dictionary) -> String:
 			return tr("LOG_BUILT") % building_title(String(entry.get("id", "")))
 		"dog_died":
 			return tr("LOG_DOG_DIED") % _dog_name(int(entry.get("level", 1)))
+		"dog_gone_raid":
+			return tr("LOG_DOG_GONE_RAID")
+		"protect_end":
+			return tr("LOG_PROTECT_END_READY" if bool(entry.get("ready", false)) else "LOG_PROTECT_END")
 		"corpse_plague":
 			return tr("LOG_CORPSE_PLAGUE")
 		"fire_out":
@@ -2818,7 +3183,21 @@ func building_title(building_id: String) -> String:
 ## wiec gdy symulacja skroci wizyte (pies!), trzeba jej o tym powiedziec —
 ## inaczej zabity albo wygoniony lis dalej siedzi na wybiegu. Na tym samym
 ## bledzie gra juz raz sie wylozyla przy trzech niesmiertelnych lisach.
+## 15.3.0 (LJ1, wlasciciel 17.12): wizyta lisa rozpoczeta w GRZE (nie w tle)
+## - ofiary liczone do wpisu w dzienniku na koniec wizyty.
+var _live_fox := false
+var _live_fox_taken := 0
+var _live_fox_massacre := false
+
+
 func _report_fox_end(result: Dictionary) -> void:
+	if _live_fox and (int(result.get("fox_killed", 0)) > 0 or int(result.get("fox_chased", 0)) > 0
+			or int(result.get("fox_left", 0)) > 0):
+		_live_fox = false
+		var dog := "killed" if int(result.get("fox_killed", 0)) > 0 \
+				else ("chased" if int(result.get("fox_chased", 0)) > 0 else "")
+		journal(_log_text({"kind": "fox", "taken": _live_fox_taken,
+				"massacre": _live_fox_massacre, "dog": dog}))
 	if int(result.get("dog_deaf", 0)) > 0 and int(result.get("fox_arrived", 0)) > 0:
 		Events.notice.emit(tr("HINT_DOG_DEAF"))
 	if int(result.get("dog_fled", 0)) > 0:
@@ -2936,7 +3315,7 @@ func market_limit() -> int:
 func market_left() -> int:
 	if state == null or not market_on():
 		return -1
-	var today := Daylight.polish_day(Time.get_unix_time_from_system())
+	var today := Daylight.polish_day(GameClock.now())
 	var sold := state.market_sold if state.market_day == today else 0
 	return maxi(0, market_limit() - sold)
 
@@ -2967,7 +3346,7 @@ func sale_worth(lot: Dictionary) -> float:
 func _market_take(lot: Dictionary) -> void:
 	if not market_on():
 		return
-	var today := Daylight.polish_day(Time.get_unix_time_from_system())
+	var today := Daylight.polish_day(GameClock.now())
 	if state.market_day != today:
 		state.market_day = today
 		state.market_sold = 0
@@ -3070,10 +3449,14 @@ func buy_hen(breed_id: String, rooster: bool = false) -> bool:
 ## 13.1.0 (wlasciciel 29.11): sprzedaje 80% kur i 80% kogutow KAZDEJ rasy,
 ## zostawia co najmniej 3 kury i 1 koguta kazdej rasy. Chore nie ida
 ## (te sa w McDonaldzie). Zwraca [ile ptakow, ile zl].
-func sell_flock_share_plan() -> Dictionary:
+## 15.3.0 (SP1, wlasciciel 21.12): `only` - "" kury i koguty, "h" same
+## kury, "r" same koguty (dwa osobne przyciski).
+func sell_flock_share_plan(only: String = "") -> Dictionary:
 	var plan := {}
 	for breed_id: String in _breeds_owned():
 		for rooster: bool in [false, true]:
+			if (only == "h" and rooster) or (only == "r" and not rooster):
+				continue
 			var total := state.hens_of_breed(breed_id, false, rooster)
 			var healthy := sellable_count(breed_id, rooster)
 			var keep := 1 if rooster else 3
@@ -3083,10 +3466,10 @@ func sell_flock_share_plan() -> Dictionary:
 	return plan
 
 
-func sell_flock_share_value() -> Array:
+func sell_flock_share_value(only: String = "") -> Array:
 	var birds := 0
 	var money := 0.0
-	var plan := sell_flock_share_plan()
+	var plan := sell_flock_share_plan(only)
 	for key: String in plan:
 		var parts := key.split("|")
 		birds += int(plan[key])
@@ -3094,8 +3477,8 @@ func sell_flock_share_value() -> Array:
 	return [birds, money]
 
 
-func sell_flock_share() -> Array:
-	var plan := sell_flock_share_plan()
+func sell_flock_share(only: String = "") -> Array:
+	var plan := sell_flock_share_plan(only)
 	var birds := 0
 	var money := 0.0
 	for key: String in plan:
@@ -3542,7 +3925,7 @@ func upgrade_block_reason(building_id: String) -> String:
 	# takze w nocy (spalony i zwykle rozbudowy - tylko za dnia).
 	var night_ok := state != null and state.ruin_of(building_id) == "damaged"
 	if building_id != "dog" and not night_ok and Daylight.is_night_now():
-		return tr("PANEL_BUILD_NIGHT") % _clock_text(Daylight.next_day(Time.get_unix_time_from_system()))
+		return tr("PANEL_BUILD_NIGHT") % _clock_text(Daylight.next_day(GameClock.now()))
 	if building_id == "incubator" and not state.incubating.is_empty():
 		return tr("PANEL_INCUBATOR_BUSY")
 	# 13.8.0 (M1, wlasciciel 29.11): magazyn NIE musi byc pusty do rozbudowy.
@@ -3558,7 +3941,7 @@ func _clock_text(unix: float) -> String:
 
 ## 13.1.0: godzina wschodu do napisu nocy ("Kury spia do 7:12").
 func sunrise_text() -> String:
-	return _clock_text(Daylight.next_day(Time.get_unix_time_from_system()))
+	return _clock_text(Daylight.next_day(GameClock.now()))
 
 
 ## Komunikat po skonczonej rozbudowie.
@@ -3594,7 +3977,13 @@ func can_incubate(breed_id: String) -> bool:
 	return not state.is_building("incubator") \
 			and state.incubating.size() < incubator_slots() \
 			and state.coop_free() > 0 \
-			and state.fert_count(breed_id) >= 1
+			and state.fert_count(breed_id) >= 1 \
+			and state.can_breed(breed_id)
+
+
+## 15.3.0 (KR3): jaja sa, miejsce jest, ale rasa nie ma pary rozplodowej.
+func incubation_blocked_by_pair(breed_id: String) -> bool:
+	return state.fert_count(breed_id) >= 1 and not state.can_breed(breed_id)
 
 
 ## Czy wyleg blokuje wylacznie brak miejsca w kurniku. UI pyta o to, zeby
@@ -3607,7 +3996,10 @@ func incubation_blocked_by_coop(breed_id: String) -> bool:
 
 func incubate(breed_id: String) -> bool:
 	if not can_incubate(breed_id):
-		if incubation_blocked_by_coop(breed_id):
+		if incubation_blocked_by_pair(breed_id):
+			Events.alert.emit(tr("ALERT_NO_PAIR_TITLE"),
+					tr("ALERT_NO_PAIR_BODY") % tr(String(GameData.breed(breed_id).get("name", ""))))
+		elif incubation_blocked_by_coop(breed_id):
 			Events.alert.emit(tr("ALERT_COOP_FULL_TITLE"),
 					tr("ALERT_COOP_FULL_BODY") % [state.coop_capacity(),
 							state.coop_occupied(), state.coop_reserved()])
@@ -3661,7 +4053,7 @@ func upgrade_incubator() -> bool:
 func journal(text: String, when: float = -1.0, important: bool = true) -> void:
 	if state == null or text.is_empty():
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	if when < 0.0:
 		when = now
 	var entry := [when, text, 1 if important else 0]
@@ -3690,7 +4082,7 @@ func journal_batch(kind: String, item: String, count: int, money: float, amount:
 	if state == null:
 		return
 	journal_flush_batches()
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	if not state.journal_batch.has(kind):
 		state.journal_batch[kind] = {"t": now, "items": {}, "count": 0, "money": 0.0, "amount": 0.0}
 	var b: Dictionary = state.journal_batch[kind]
@@ -3708,7 +4100,7 @@ func journal_batch(kind: String, item: String, count: int, money: float, amount:
 func journal_flush_batches(force: bool = false) -> void:
 	if state == null or state.journal_batch.is_empty():
 		return
-	var now := Time.get_unix_time_from_system()
+	var now := GameClock.now()
 	for kind: String in state.journal_batch.keys():
 		var b: Dictionary = state.journal_batch[kind]
 		var t := float(b.get("t", now))
@@ -3747,7 +4139,7 @@ func _journal_result(result: Dictionary, start: float) -> void:
 	for entry: Dictionary in result.get("log", []):
 		journal(_log_text(entry), start + float(entry.get("t", 0.0)),
 				not (String(entry.get("kind", "")) in JOURNAL_MINOR_LOG))
-	var end := Time.get_unix_time_from_system()
+	var end := GameClock.now()
 	if int(result.get("died_hunger", 0)) > 0:
 		journal(tr("JOURNAL_HUNGER") % int(result["died_hunger"]), end)
 	if int(result.get("died_old", 0)) > 0:
@@ -3872,7 +4264,7 @@ func _pin_remember(code: String, hash: String) -> void:
 func pin_lock_left(code: String) -> float:
 	var fails: Dictionary = _pin_store().get("fails", {})
 	var entry: Array = fails.get(code, [0, 0.0])
-	return maxf(0.0, float(entry[1]) - Time.get_unix_time_from_system())
+	return maxf(0.0, float(entry[1]) - GameClock.now())
 
 
 func _on_pin_fetched(code: String, pin: Dictionary, ok: bool) -> void:
@@ -3906,7 +4298,7 @@ func submit_pin(code: String, pin: String) -> bool:
 		var count := int(entry[0]) + 1
 		var until := 0.0
 		if count >= PIN_MAX_FAILS:
-			until = Time.get_unix_time_from_system() + PIN_LOCK_SECONDS
+			until = GameClock.now() + PIN_LOCK_SECONDS
 			count = 0
 		fails[code] = [count, until]
 		store["fails"] = fails
@@ -3958,7 +4350,7 @@ func call_paruvex() -> bool:
 	# 14.2.6: czas dojazdu idzie z tempem (sekundy zegara przy domyslnym tempie).
 	var wait := randf_range(float(cfg.get("arrive_min", 600.0)), float(cfg.get("arrive_max", 1800.0))) \
 			* Czas.default_factor("zwloki") / maxf(0.000001, Czas.factor("zwloki"))
-	state.paruvex_eta = Time.get_unix_time_from_system() + wait
+	state.paruvex_eta = GameClock.now() + wait
 	Events.notice.emit(tr("HINT_PARUVEX_CALLED") % NumberFormat.duration(wait))
 	journal(tr("JOURNAL_PARUVEX_CALLED"), -1.0, false)
 	Events.resources_changed.emit()
@@ -3970,13 +4362,13 @@ func call_paruvex() -> bool:
 func paruvex_left() -> float:
 	if state == null or state.paruvex_eta <= 0.0:
 		return 0.0
-	return maxf(0.0, state.paruvex_eta - Time.get_unix_time_from_system())
+	return maxf(0.0, state.paruvex_eta - GameClock.now())
 
 
 ## Gra na zywo: czas minal - furgonetka wjezdza (animacja), po chwili zabiera
 ## wszystko, co lezy na wybiegu. Po powrocie do gry - od razu, bez animacji.
 func _check_paruvex(live: bool) -> void:
-	if state == null or state.paruvex_eta <= 0.0 or Time.get_unix_time_from_system() < state.paruvex_eta:
+	if state == null or state.paruvex_eta <= 0.0 or GameClock.now() < state.paruvex_eta:
 		return
 	state.paruvex_eta = 0.0
 	if not live or not is_inside_tree():

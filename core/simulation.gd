@@ -57,7 +57,7 @@ static func advance(state: FarmState, delta: float, offline: bool = false) -> Di
 	var done := 0.0
 	# 13.7.0: `delta` to sekundy ZEGARA. Nadrabiany odcinek konczy sie TERAZ -
 	# stad zegar poczatku (noc i tempo w danej chwili, Czas.factors_at).
-	_clock_start = Time.get_unix_time_from_system() - remaining
+	_clock_start = GameClock.now() - remaining
 	while remaining > 0.0:
 		var step := minf(remaining, step_size)
 		summary["_t"] = done
@@ -85,6 +85,9 @@ static func _advance_dog(state: FarmState, nat: float, out: Dictionary) -> void:
 	state.dog_life = 0.0
 	out["dog_died"] = level
 	_log(out, "dog_died", {"level": level})
+	# 15.3.0 (LR1): od teraz liczy sie czas bez psa.
+	state.dog_died_at = _clock_start + float(out.get("_t", 0.0))
+	state.dog_gone_rolls = 0
 
 
 static func _log(out: Dictionary, kind: String, data: Dictionary = {}) -> void:
@@ -132,6 +135,7 @@ static func _step(state: FarmState, step: float, out: Dictionary, loss_budget: i
 	# Jaja starzeja sie niezaleznie od tego, czy stado jeszcze zyje — stad
 	# miejsce PRZED wyjsciem dla pustej farmy nizej.
 	_advance_egg_spoilage(state, step * float(f["psucie"]), out)
+	_check_protection(state, now, out)
 	_advance_fox(state, step, float(f["lis"]), out, loss_budget, offline)
 
 	# 13.0: w nocy (Daylight) kury spia zamkniete - nie jedza, a glod stoi.
@@ -275,20 +279,22 @@ static func _advance_incubator(state: FarmState, step: float) -> int:
 	var hatched := 0
 	var still_warming: Array[EggBatch] = []
 	for batch: EggBatch in state.incubating:
-		batch.elapsed += step * speed
+		batch.elapsed = minf(batch.elapsed + step * speed, batch.total_seconds())
 		if batch.elapsed < batch.total_seconds():
 			still_warming.append(batch)
 			continue
 		# 15.2.2 (wlasciciel 17.12): cechy losowane przy WYKLUCIU od pary
-		# wybranej TERAZ (nie od tej, ktora zniosla jajo). Bez pary - jak ptak
-		# kupiony (losowo start_min..start_max).
+		# wybranej TERAZ (nie od tej, ktora zniosla jajo).
+		# 15.3.0 (KR3, wlasciciel 21.12): rozmnaza sie TYLKO para. Bez pary tej
+		# rasy gotowe jajo czeka w inkubatorze, az para znow bedzie.
 		var pair := state.pair_birds(batch.breed_id)
+		if not state.can_breed(batch.breed_id):
+			still_warming.append(batch)
+			continue
 		for i in batch.count:
 			var chick := Chick.create(batch.breed_id, 0.0, Chick.roll_rooster())
 			if pair.size() == 2:
 				chick.traits = BirdTraits.inherit((pair[0] as Chicken).traits, (pair[1] as Chicken).traits)
-			else:
-				chick.traits = BirdTraits.roll_start()
 			state.chicks.append(chick)
 			hatched += 1
 	state.incubating = still_warming
@@ -494,6 +500,10 @@ static func _advance_disease(state: FarmState, step: float, out: Dictionary, bud
 		state.disease_calm = maxf(0.0, state.disease_calm - real)
 		return
 
+	# 15.3.0 (OC1): ochrona nowej fermy - zwykla zaraza nie wybucha.
+	if state.protected_at(_clock_start + float(out.get("_t", 0.0))):
+		state.disease_timer = 0.0
+		return
 	# 4. Karencja na starcie gry (wiek farmy przeliczony na czas natury).
 	if state.played_real * Czas.factor("choroba") < float(disease.get("grace_seconds", 86400.0)):
 		return
@@ -806,10 +816,20 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 		state.fox_comeback_left = 0.0
 		return
 
+	# 15.3.0 (OC1): ochrona nowej fermy - zwykly lis nie przychodzi.
+	if state.protected_at(_clock_start + float(out.get("_t", 0.0))):
+		state.fox_roll_timer = 0.0
+		return
 	# 2. Warunki wstepne: karencja na starcie gry i minimalne stado.
 	if state.played_real * tempo < float(fox.get("grace_seconds", 86400.0)):
 		return
 	if state.chickens.size() < int(fox.get("min_hens", 5)):
+		return
+
+	# 15.3.0 (LR1, wlasciciel 21.12): pies zdechl ze starosci, a gracz nie
+	# kupil nowego. Po 6 h co pelna godzine kostka 1/3: lis wchodzi i robi
+	# RZEZ. Plot (w nocy kurnik) chroni normalnie. Kupno psa konczy.
+	if _dog_gone_raid(state, out, budget, offline):
 		return
 
 	# 13.0.4: lis wygoniony z krzakow wraca na pewno, bez kostki.
@@ -883,6 +903,46 @@ static func _advance_fox(state: FarmState, step: float, tempo: float, out: Dicti
 	_fox_at_fence(state, out, budget, offline)
 
 
+## 15.3.0 (OC1): koniec ochrony nowej fermy - jeden wpis w dzienniku.
+static func _check_protection(state: FarmState, now: float, out: Dictionary) -> void:
+	if state.created_at <= 0.0 or state.protect_over or state.protected_at(now):
+		return
+	state.protect_over = true
+	_log(out, "protect_end", {"ready": state.protection_ready()})
+
+
+## 15.3.0 (LR1): godzinne losowanie rzezi po smierci psa. Zwraca true, gdy
+## lis wlasnie podszedl pod plot.
+static func _dog_gone_raid(state: FarmState, out: Dictionary, budget: int, offline: bool) -> bool:
+	if state.dog_level > 0:
+		state.dog_died_at = 0.0
+		state.dog_gone_rolls = 0
+		return false
+	if state.dog_died_at <= 0.0:
+		return false
+	var cfg: Dictionary = GameData.balance().get("fox", {})
+	var wait := float(cfg.get("dog_gone_wait_seconds", 21600.0))
+	var every := maxf(60.0, float(cfg.get("dog_gone_every_seconds", 3600.0)))
+	var now := _clock_start + float(out.get("_t", 0.0))
+	if now < state.dog_died_at + wait:
+		return false
+	var due := int(floor((now - state.dog_died_at - wait) / every)) + 1
+	var raid := false
+	while state.dog_gone_rolls < due:
+		state.dog_gone_rolls += 1
+		if randf() < float(cfg.get("dog_gone_chance", 1.0 / 3.0)):
+			raid = true
+			state.dog_gone_rolls = due
+	if not raid:
+		return false
+	_log(out, "dog_gone_raid")
+	state.fox_force_massacre = true
+	state.fox_roll_timer = 0.0
+	_fox_at_fence(state, out, budget, offline)
+	state.fox_force_massacre = false
+	return true
+
+
 ## Lis stoi pod plotem. Plot losuje, czy go zawroci; jesli nie, lis wchodzi.
 static func _fox_at_fence(state: FarmState, out: Dictionary, budget: int,
 		offline: bool) -> void:
@@ -934,6 +994,8 @@ static func _fox_arrives(state: FarmState, out: Dictionary, budget: int,
 	state.fox_massacre = not night and state.dog_level <= 0 \
 			and randf() < float(fox.get("massacre_chance", 0.0))
 	if night and quota >= state.chickens.size():
+		state.fox_massacre = true
+	if state.fox_force_massacre:
 		state.fox_massacre = true
 	if state.fox_massacre:
 		quota = state.chickens.size()
