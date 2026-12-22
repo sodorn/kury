@@ -1,0 +1,27 @@
+# 15.3.0: przerwa techniczna przy wdrozeniu (zasada wlasciciela 21.12).
+# Actions -> "Przerwa techniczna" -> Run workflow -> tryb:
+#   WL    - zatrzymuje czas gry i blokuje wejscie graczom (przed wdrozeniem)
+#   WYL   - wpuszcza graczy i puszcza czas (po wdrozeniu i sprawdzeniu)
+#   POKAZ - tylko pokazuje obecny stan
+# Wymaga sekretu SUPABASE_SERVICE_KEY.
+name: Przerwa techniczna
+
+on:
+  workflow_dispatch:
+    inputs:
+      tryb:
+        description: "WL / WYL / POKAZ"
+        required: true
+        default: "POKAZ"
+        type: choice
+        options: ["POKAZ", "WL", "WYL"]
+
+jobs:
+  przerwa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Przerwa techniczna
+        env:
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python3 -I tools/przerwa_techniczna.py "${{ inputs.tryb }}"

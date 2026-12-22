@@ -174,7 +174,10 @@ def apply_upgrades(bal: dict, plik: dict) -> dict:
          "deaf_chance": float(lv["nie_slyszy_proc"]) / 100.0,
          "quit_chance": float(lv["tchorzy_proc"]) / 100.0, "quit_after": float(lv["tchorzy_po_s"]),
          "life_days_min": real("pies", lv["zyje_min"]) / 86400.0,
-         "life_days_max": real("pies", lv["zyje_max"]) / 86400.0}
+         "life_days_max": real("pies", lv["zyje_max"]) / 86400.0,
+         "cap_hens": int(lv.get("lis_bierze_max_kur", -1)),
+         "cap_share": float(lv.get("lis_bierze_max_proc", 100)) / 100.0,
+         "cap_min_share": float(lv.get("lis_bierze_min_proc", 0)) / 100.0}
         for lv in plik["pies"]]
     return bal
 

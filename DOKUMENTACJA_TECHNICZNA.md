@@ -475,13 +475,13 @@ pokazuje panel.
 
 ```
   kiedy:     najwyzej raz na noc (FarmState.fox_night_key = Daylight.night_key)
-             kostka k6: fox.night_chance (0.1667) bez wzgledu na stado
+             kostka k6: fox.night_chance (0.3333) bez wzgledu na stado
   plot:      NIE dziala (kury w kurniku) - Simulation._fox_at_fence
   pies:      spi (dog_off_visit = true, scena chowa psa w nocy)
   kurnik:    zatrzymuje z szansa night_coop_block() =
-             min((coop_level + 1) * 0.1, 0.98)  -> poziom 10 = 0.98
+             min((coop_level + 1) * 0.1, 0.95)  -> poziom 10 = 0.95
   lup:       roll_night_share(): z szansa 0.05 rowno 30%, z taka sama 100%
-             (rzez), inaczej Gauss 65 / 15 % przyciety do 30..100%
+             (rzez), inaczej Gauss 30 / 15 % przyciety do 30..100%
 ```
 
 W dzien wszystko jak w 6.4; dodatkowo (A9) ferma bez psa i bez plotu ma
@@ -667,7 +667,7 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: BirdTraits.roll_start
 
   traits.start_max
-      = 3 [poziom]
+      = 1 [poziom]
       15.0.0 (KW1): jw. - najwyzszy losowany poziom.
       uzycie: BirdTraits.roll_start
 
@@ -707,6 +707,12 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
 ### balance.json -> start
 
 ```
+  start.protect_days
+      = 3 [dni (serwer)]
+      15.3.0 (OC1): nowa ferma tyle dni bez zwyklego lisa i zarazy; konczy sie
+      wczesniej przy psie + kurniku 3 + plocie 3.
+      uzycie: FarmState.protected_at
+
   start.money
       = 150 [zl]
       Pieniadze nowej fermy.
@@ -1167,7 +1173,7 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: Simulation._fox_kill_gap
 
   fox.night_chance
-      = 0.1667 [ulamek]
+      = 0.3333 [ulamek]
       Noc (13.8.0): lis przychodzi najwyzej raz na noc - kostka k6, szansa 1/6
       bez wzgledu na wielkosc stada.
       uzycie: FarmState.night_fox_chance, Simulation._advance_fox
@@ -1197,13 +1203,13 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: Game._fox_comes_back_soon
 
   fox.night_coop_block_max
-      = 0.98 [ulamek]
+      = 0.95 [ulamek]
       Gorna granica ochrony kurnika w nocy (0,98 na poziomie 10 - lis zawsze
       ma 2%).
       uzycie: FarmState.night_coop_block
 
   fox.night_kill_mean
-      = 65 [%]
+      = 30 [%]
       Lis w kurniku w nocy: srodek Gaussa lupu (procent stada).
       uzycie: FarmState.roll_night_share
 
@@ -1212,11 +1218,33 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       Odchylenie Gaussa nocnego lupu (punkty procentowe).
       uzycie: FarmState.roll_night_share
 
-  fox.night_kill_edge_chance
-      = 0.05 [ulamek]
-      Szansa na krance nocnego lupu: tyle na rowno 30% i tyle samo na 100%
-      stada.
+  fox.night_kill_min
+      = 10 [%]
+      15.3.0 (LS1 D): najmniejszy nocny lup (procent stada); Gauss jest
+      przycinany do night_kill_min..100%.
       uzycie: FarmState.roll_night_share
+
+  fox.night_kill_full_chance
+      = 0.01 [ulamek]
+      15.3.0 (LS1 D): szansa, ze lis w kurniku wybije cale stado.
+      uzycie: FarmState.roll_night_share
+
+  fox.dog_gone_wait_seconds
+      = 21600 [s ZEGARA (serwer)]
+      15.3.0 (LR1): po tylu sekundach od smierci psa ze starosci (bez nowego
+      psa) zaczynaja sie godzinne losowania rzezi.
+      uzycie: Simulation._dog_gone_raid
+
+  fox.dog_gone_every_seconds
+      = 3600 [s ZEGARA (serwer)]
+      15.3.0 (LR1): co tyle sekund kolejne losowanie rzezi na fermie bez psa.
+      uzycie: Simulation._dog_gone_raid
+
+  fox.dog_gone_chance
+      = 0.3333 [ulamek]
+      15.3.0 (LR1): szansa jednego losowania - lis podchodzi pod plot i robi
+      rzez (plot / w nocy kurnik chroni normalnie).
+      uzycie: Simulation._dog_gone_raid
 
   fox.roll_minutes
       = 1440.0 [min ZEGARA]
@@ -1278,6 +1306,67 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       = 0.0 [min ZEGARA]
       0 = kod przy KAZDYM wejsciu. Liczba > 0 = dopiero po takiej przerwie.
       uzycie: Game.must_enter_code
+```
+
+### balance.json -> zamowienia
+
+```
+  zamowienia.on
+      = true [tak/nie]
+      15.3.0 (ZM1): zamowienia specjalne wlaczone.
+      uzycie: Game.check_special_order
+
+  zamowienia.hour_from
+      = 8 [godz.]
+      15.3.0 (ZM1): najwczesniejsza godzina (czas polski) pojawienia sie
+      zamowienia.
+      uzycie: Game._roll_order
+
+  zamowienia.hour_to
+      = 20 [godz.]
+      15.3.0 (ZM1): zamowienie pojawia sie przed ta godzina.
+      uzycie: Game._roll_order
+
+  zamowienia.valid_hours
+      = 24 [h]
+      15.3.0 (ZM1): ile godzin zamowienie czeka, potem przepada.
+      uzycie: Game.check_special_order
+
+  zamowienia.n_base
+      = 2 [szt]
+      15.3.0 (ZM1): N = round(n_base + n_per_level * srednia poziomow).
+      uzycie: Game.order_size
+
+  zamowienia.n_per_level
+      = 1.5 [szt]
+      15.3.0 (ZM1): przyrost N na poziom sredniej (kurnik, magazyn, inkubator,
+      plot; od 1).
+      uzycie: Game.order_size
+
+  zamowienia.min_base
+      = 3 [poziom]
+      15.3.0 (ZM1): L = min(min_max, min_base + floor(srednia / min_div)).
+      uzycie: Game.order_size
+
+  zamowienia.min_div
+      = 3 []
+      15.3.0 (ZM1): dzielnik sredniej we wzorze na L.
+      uzycie: Game.order_size
+
+  zamowienia.min_max
+      = 7 [poziom]
+      15.3.0 (ZM1): najwyzsza wymagana cecha.
+      uzycie: Game.order_size
+
+  zamowienia.price_factor
+      = 3 [x]
+      15.3.0 (ZM1): zaplata = tyle razy cena ptaka w sklepie za sztuke.
+      uzycie: Game._roll_order
+
+  zamowienia.rooster_share
+      = 0.3 [ulamek]
+      15.3.0 (ZM1): szansa, ze zamowienie jest na koguty (reszta - kury).
+      uzycie: Game._roll_order
 ```
 
 ### balance.json -> magic
@@ -1507,6 +1596,12 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
       stchorzy.
       uzycie: FarmState.dog_fox_cap, Simulation._fox_arrives
 
+  pies[].lis_bierze_min_proc   [%]
+      15.3.0 (LS1 B): na duzej fermie lis zabiera co najmniej tyle % stada
+      (wieksze z limitu sztuk i tego procentu). Duzy kundel 4, owczarek 2,5,
+      kangal 1.
+      uzycie: FarmState.dog_fox_cap
+
   pies[].lis_bierze_max_proc   [%]
       14.2.7: to samo jako % stada (zaokraglone w gore); liczy sie mniejsza z
       dwoch granic.
@@ -1599,24 +1694,24 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
     jaj, 110000 zl, 2880.0 min
 
   PLOT:
-    0. płotek z palet od szwagra - 0 zl, lis zawraca w 10%, 0.0 min
-    1. płot z trzech desek i dobrych chęci - 50 zl, lis zawraca w 20%, 2.5 min
+    0. płotek z palet od szwagra - 0 zl, lis zawraca w 0%, 0.0 min
+    1. płot z trzech desek i dobrych chęci - 50 zl, lis zawraca w 10%, 2.5 min
     2. siatka na kury rozpięta na kijach od szczotki - 125 zl, lis zawraca w
-    30%, 12.0 min
-    3. sztachety z rozbiórki stodoły wujka - 600 zl, lis zawraca w 40%, 36.0
+    20%, 12.0 min
+    3. sztachety z rozbiórki stodoły wujka - 600 zl, lis zawraca w 30%, 36.0
     min
     4. sztachety pomalowane na zielono jak u sołtysa - 1400 zl, lis zawraca w
-    50%, 96.0 min
-    5. siatka leśna na dębowych słupkach - 3200 zl, lis zawraca w 60%, 360.0
+    40%, 96.0 min
+    5. siatka leśna na dębowych słupkach - 3200 zl, lis zawraca w 50%, 360.0
     min
     6. siatka z pastuchem na akumulator od Malucha - 7500 zl, lis zawraca w
-    70%, 720.0 min
+    60%, 720.0 min
     7. panele ogrodzeniowe na podmurówce, prosto z marketu - 18000 zl, lis
-    zawraca w 80%, 1440.0 min
-    8. mur z siatką i drutem kolczastym - 45000 zl, lis zawraca w 90%, 2880.0
+    zawraca w 70%, 1440.0 min
+    8. mur z siatką i drutem kolczastym - 45000 zl, lis zawraca w 80%, 2880.0
     min
     9. Fort Kurczakowo: mur, drut kolczasty i reflektory - 110000 zl, lis
-    zawraca w 95%, 5760.0 min
+    zawraca w 90%, 5760.0 min
 
   PIES:
     1. stary głuchy kundel - 50 zl, co 9 s, przegania 30%, zagryza 0%
@@ -2158,6 +2253,10 @@ zawsze je zauwaza, takze gdy zmieniles sama cene bez podbijania numeru.
   supabase-keepalive.yml
       Utrzymaj baze Supabase przy zyciu
       uruchamia sie: cron 17 4 * * * (UTC), recznie
+
+  zgloszenia.yml
+      Zgloszenia graczy
+      uruchamia sie: cron 17 * * * * (UTC), recznie
 ```
 
 ### buduj-i-wdroz.yml - kroki
