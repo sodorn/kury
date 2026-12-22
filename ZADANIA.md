@@ -66,6 +66,13 @@ DO ZMIANY: sama lista ferm po „Pokaż inne fermy”:
 - Ranking medali ZOSTAJE (właściciel 22.12, 14:00) - na górze listy, jak teraz.
 - Test dymny + zrzut ekranu.
 
+DR1. [P2] Test odtwarzania z kopii - ferma bota 111111 (właściciel 22.12, 21:41).
+Przy najbliższym wdrożeniu: utworzyć fermę 111111 (docelowo ferma bota
+testowego; 000000 zostaje admina). Potem test: zmiany na fermie → ręczna
+„Kopia calej bazy” → popsucie fermy → odtworzenie z kopii (nowy workflow
+„Odtworz z kopii bazy”: odszyfrowanie, wybór fermy, zapis; tylko na wyraźne
+polecenie właściciela) → porównanie. Opis: BEZPIECZENSTWO.md, punkt 6.3.
+
 PR2. [P3] Zamiana w parze rozpłodowej jednym dotknięciem (właściciel 22.12, 21:34).
 Dziś: gdy para tej rasy ma już kurę (albo koguta), przycisk „Para” przy innym
 ptaku nic nie da - trzeba zjechać, wyjąć starego ptaka z pary i dodać nowego.
@@ -76,7 +83,7 @@ wchodzi. Anuluj = nic się nie zmienia. Test + zrzut ekranu.
 
 KR4. [P3] Cechy do poziomu 20 i coraz trudniej o wyższy poziom
 (właściciel 22.12, 21:34 - kury mają już 8 przy maksimum 10).
-Plan (do akceptacji właściciela):
+Plan ZAAKCEPTOWANY przez właściciela 22.12, 21:41:
 1. Maksimum cech 10 → 20 (siła, uroda, odporność). Siła i uroda liczą się
    tylko w konkursach i zamówieniach - balansu nie psują.
 2. Odporność: do poziomu 10 bez zmian (+5% na poziom, 10 = 45%), dalej

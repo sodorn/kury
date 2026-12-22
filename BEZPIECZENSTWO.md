@@ -155,3 +155,121 @@ Wdrożenie zawsze z przerwą techniczną (czas stoi, wejście zablokowane), jak 
 - Każda zmiana w bazie ma gotowy plik cofający (w `docs/sql/`), uruchamiany workflowem.
 - Fermę z kopii przywraca workflow „Przywroc ferme” (jak przy 564321).
 - Najgorszy przypadek: wracamy do ostatniego działającego wydania gry.
+
+---
+
+## 6. NOTATKI I PLAN (22.12, wieczór) — kopie, odtwarzanie, konta
+
+Tu zbieramy zagadnienia, problemy i pomysły. Czytasz na spokojnie, potem
+razem decydujemy. Nic z tego nie jest jeszcze robione (poza tym, co
+oznaczone „DZIAŁA”).
+
+### 6.1. Supabase — co naprawdę grozi (sprawdzone w dokumentacji)
+
+- Darmowy plan Supabase **usypia (pauzuje)** projekt po **7 dniach** małej
+  aktywności — nie po 1 dniu i **nie kasuje** danych. Uśpiony projekt można
+  obudzić przyciskiem „Resume project” w panelu Supabase — przez 90 dni
+  (część stron dokumentacji podaje nawet rok). Dopiero potem dane z panelu
+  już nie wrócą.
+- U nas usypianie praktycznie nie grozi: gracze grają codziennie, a workflow
+  „Utrzymaj baze Supabase przy zyciu” DZIAŁA i codziennie pyta bazę.
+- **Największe ryzyko jest inne:** darmowy plan **nie ma żadnych kopii
+  zapasowych** po stronie Supabase. Jeśli ktoś skasuje albo popsuje dane
+  (włamanie, błąd w grze, błąd mój), Supabase sam ich nie odtworzy.
+  Dlatego własne kopie są obowiązkowe — tu masz rację w 100%.
+- Plan płatny (Pro, 25 USD/mies.) ma codzienne kopie z 7 dni i nigdy nie
+  usypia. Na razie niepotrzebny — nasze kopie robią to samo za darmo.
+
+### 6.2. Kopie — trzy warstwy (proponuję tak)
+
+1. **Kopie co 15 minut W BAZIE** (tabela `saves_snapshots`) — DZIAŁA.
+   Szybkie cofnięcie JEDNEJ fermy (np. 564321). Ale leżą w tej samej bazie,
+   więc przy włamaniu / skasowaniu bazy znikną razem z nią.
+2. **Codzienna pełna kopia POZA bazą** (GitHub, zaszyfrowana, 30 dni na
+   gałęzi + 90 dni w Actions) — DZIAŁA od 22.12. To jest „ratunek przy
+   katastrofie”.
+3. **Po zabezpieczeniach (BZ1):** kopie lądują w PRYWATNYM repo
+   `kury-kopie` (dalej szyfrowane — podwójna ochrona):
+   - **co godzinę** sama tabela fermy (`saves`, mała — kilka MB),
+     trzymamy 48 godzin → przy katastrofie tracimy najwyżej godzinę gry;
+   - **codziennie** cała baza (z kopiami co 15 min), trzymamy 30 dni.
+
+Twój pomysł „druga prywatna baza / prywatna tabela w Supabase co 15 min”:
+- prywatna TABELA w tej samej bazie — nie chroni przed utratą całego
+  projektu (to samo miejsce, ten sam klucz);
+- DRUGI projekt Supabase (darmowy plan pozwala na 2) — chroni lepiej, ale
+  to druga baza do pilnowania (też usypia, też trzeba ją zabezpieczyć).
+- Moim zdaniem prościej i pewniej: kopia co godzinę do prywatnego repo
+  (pkt 3). Co 15 minut do GitHuba to faktycznie przesada.
+
+### 6.3. Test odtwarzania (disaster recovery) — ferma bota 111111
+
+Kopia, której nikt nie odtworzył, to tylko nadzieja. Plan testu (zadanie
+DR1, przy najbliższym wdrożeniu):
+1. Tworzę fermę **111111** („ferma bota” — później zrobimy z niej
+   prawdziwego bota testowego; 000000 zostaje dla admina).
+2. Na fermie 111111 coś się dzieje (ja albo Ty: kupno kur, wyhodowanie
+   pary, rozbudowa). Zapisuję, jak wyglądała (pieniądze, ptaki, cechy).
+3. Robię kopię „Kopia calej bazy” (ręcznie).
+4. Psuję fermę 111111 (np. kasuję ptaki).
+5. Na Twoje hasło odtwarzam fermę z codziennej kopii (nowy workflow
+   „Odtworz z kopii bazy”: odszyfrowanie → wybór fermy → zapis).
+6. Porównuję: ma być dokładnie tak jak w kroku 2. Wynik dostajesz w czacie.
+7. Potem raz w miesiącu taki test automatycznie (wynik w dzienniku).
+Do zbudowania przy okazji: odtworzenie CAŁEJ bazy (do tego samego albo
+do nowego projektu Supabase), z instrukcją krok po kroku.
+
+### 6.4. Konta graczy zamiast kodu fermy i PIN-u
+
+Dziś: kod fermy (6 cyfr) + PIN (4 cyfry). Słabe, bo:
+- PIN ma tylko 10 000 możliwości, a baza nie blokuje zgadywania;
+- kod fermy jest widoczny w różnych miejscach (lista ferm admina, kopie);
+- i tak każdy, kto zna klucz z gry, może zmienić każdy wiersz w bazie
+  (dziś to największa dziura — PIN tego nie zatrzyma).
+
+Propozycja (najlepsza, jaką widzę — bezpieczna i wygodna):
+1. **Logowanie przez Google** („Zaloguj przez Google”) — główny sposób.
+   Gracz nie wymyśla ani nie pamięta hasła, reset hasła załatwia Google,
+   włamanie praktycznie niemożliwe. Supabase obsługuje to za darmo. Ty raz
+   zakładasz w Google Cloud „klienta OAuth” (instrukcja krok po kroku będzie
+   w tym pliku, ok. 10 minut).
+2. **Nazwa + hasło** — dla kogoś bez konta Google. Hasło co najmniej 8
+   znaków. Supabase sam przechowuje hasła bezpiecznie (zaszyfrowane, nikt
+   ich nie widzi — nawet admin) i ogranicza liczbę prób logowania.
+   Bez e-maila na start (techniczny adres w tle, nic nie jest wysyłane).
+3. **Reset hasła:** na start jak dziś — nie ma automatu; admin resetuje
+   hasło z panelu (albo workflowem). Przy logowaniu przez Google reset nie
+   jest potrzebny. E-mail z linkiem — później, jeśli będzie trzeba (D1).
+4. **Baza:** każda ferma ma właściciela (konto). Zasady w bazie (RLS):
+   fermę czyta i zmienia tylko właściciel; ustawienia gry i konkursy zmienia
+   tylko admin; przelewy, uroki i wiadomości przez funkcję na serwerze
+   (serwer sprawdza nadawcę i pieniądze). Klucz w grze przestaje dawać
+   dostęp do cudzych ferm — to zamyka największą dziurę.
+5. **Admin:** rola admina przypisana do konta (Twojego), nie do kodu 000000.
+
+Jak spiąć istniejące fermy z kontami (bez utraty czyichkolwiek postępów):
+- Po aktualizacji gra z zapamiętaną fermą na telefonie mówi: „Załóż konto
+  albo zaloguj się, żeby zabezpieczyć fermę X” → po zalogowaniu ferma jest
+  przypisana do konta. Raz i na zawsze.
+- Inny telefon / komputer: logujesz się na konto → ferma jest od razu.
+- Ferma, której nikt jeszcze nie przypisał: można ją przejąć kodem + PIN-em
+  przez okres przejściowy (np. 60 dni). Potem tylko przez admina.
+- Jeden gracz może mieć kilka ferm na jednym koncie (jak dziś na telefonie).
+- Ferma 130090 (kolega): kolega sam przypisuje ją do swojego konta.
+
+Kolejność prac (żeby niczego potem nie odkręcać):
+1. Kopie do prywatnego repo + test odtwarzania (DR1) — najpierw pewność,
+   że w razie wpadki wszystko wraca.
+2. Konta (Google + nazwa/hasło) i przypisywanie ferm — przez jakiś czas
+   działa i stare logowanie kodem, i nowe kontem.
+3. Zasady w bazie (RLS) + przelewy przez serwer — dopiero gdy wszyscy
+   aktywni gracze mają konta. To jest moment, od którego baza jest
+   naprawdę zabezpieczona.
+4. Wyłączenie logowania samym kodem + PIN-em.
+
+### 6.5. Do decyzji (razem, na spokojnie)
+
+- Logowanie przez Google — tak / nie? (moja rekomendacja: tak, jako główne)
+- Kopie co godzinę do prywatnego repo czy drugi projekt Supabase?
+- Okres przejściowy na przejęcie ferm kodem + PIN-em: 30 / 60 / 90 dni?
+- Admin: rola na Twoim koncie (666478) czy osobne konto dla 000000?
