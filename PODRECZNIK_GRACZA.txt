@@ -685,6 +685,9 @@
                bez nazwy: "ferma bez nazwy").
 
   MEDALE       zostaja na zawsze w OSIAGNIECIACH, zakladka "Medale".
+               "Pokaz inne fermy" pokazuje RANKING MEDALI wszystkich ferm
+               (najpierw zlote, potem srebrne, brazowe) i liczbe medali
+               przy kazdej fermie; dotkniecie fermy - jej medale.
 
   ODWOLANIE    gdy konkurs zostanie odwolany, ptak i wpisowe wracaja.
 
