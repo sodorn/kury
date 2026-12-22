@@ -69,7 +69,7 @@ begin
              '[]'::jsonb)
         into wyniki
         from (select s.player_id as p,
-                     coalesce(nullif(s.payload->>'farm_name', ''), s.player_id) as f,
+                     coalesce(s.payload->>'farm_name', '') as f,  -- 15.3.0 (KW3): bez kodu
                      coalesce((s.payload->'contest_entry'->'bird'->>'id')::numeric::int, 0) as id,
                      coalesce((s.payload->'contest_entry'->'bird'->'t'->>1)::numeric::int, 1) as u,
                      row_number() over (

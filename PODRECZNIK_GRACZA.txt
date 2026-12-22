@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.2.2
+  PODRECZNIK GRACZA *** gra w wersji 15.3.0
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -17,24 +17,30 @@
   go recznie, bo kolejne uruchomienie skryptu nadpisze zmiany.
 
 ==============================================================================
- CO NOWEGO W WERSJI 15.2.0
+ CO NOWEGO W WERSJI 15.3.0
 ==============================================================================
 
   Co nowego w grze
 
-  NOWY SAMOCHÓD PARUVEX. Po padłe kury przyjeżdża teraz brudnożółty Żuk z
-  napisem PARUVEX SP. Z O.O. i wielką parówką na boku.
+  PISKLĘTA TYLKO Z PARY. Bez pary rozpłodowej danej rasy inkubator nie
+  przyjmie jaj, a gotowe jajo czeka na nową parę. Pisklę ma najwyżej o 1
+  więcej niż słabszy rodzic.
 
-  UROKI JUŻ NIE PRZEPADAJĄ. Gdy dwie osoby rzucą urok na tę samą fermę,
-  dochodzą oba. Jeśli na fermie trwa zaraza, kolejny urok czeka, aż się
-  skończy (najdłużej 6 godzin od wysłania).
+  KUPIONE PTAKI MAJĄ CECHY 1. Każda wyższa cecha pochodzi z hodowli. Twoje
+  obecne ptaki się nie zmieniają.
 
-  SPOKOJNIEJSZE KOLORY. Obrazki kur, smoka, jednorożców i choinki mają teraz
-  brązowe kontury i łagodniejsze kolory, tak jak reszta gry.
+  SILNIEJSZY LIS. Płoty i kurnik chronią słabiej, w nocy lis przychodzi
+  częściej (ale zabiera zwykle ok. 30%), a po śmierci psa bez nowego przez 6
+  godzin grozi rzeź. Nowe fermy mają 3 dni ochrony.
 
-  KOMUNIKATY U GÓRY EKRANU. Admin może wywiesić krótki komunikat na niebieskim
-  pasku u góry ekranu, np. o pracach technicznych. Pasek znika, gdy admin go
-  zdejmie.
+  ZAMÓWIENIA SPECJALNE. Sklep → Zamówienia: raz dziennie klient chce
+  wyhodowane ptaki i płaci 3 razy więcej niż sklep.
+
+  STADO: gwiazdka pokazuje tylko ulubione, listę przewijasz palcem. Sprzedaż
+  80% osobno dla kur i kogutów. Licznik u góry pokazuje też pisklęta.
+
+  NAZWA FERMY jest teraz obowiązkowa. Nowy przycisk w Opcjach: ZGŁOŚ BŁĄD /
+  POMYSŁ.
 
   Wszystko to znajdziesz też w DZIENNIKU GRY i w PODRĘCZNIKU GRACZA (Opcje).
 
@@ -104,6 +110,7 @@
   --------------------------------------------------------------------------
 
     Wersja gry, kod i nazwa fermy   - do odczytania; NAZWIJ FERME
+                                      (od 15.3.0 nazwa jest obowiazkowa)
     WCZYTAJ FERME Z KODU            - wpisujesz kod INNEJ fermy (np. swojej
                                       z innego telefonu) i przechodzisz na nia
     ? SAMOUCZEK                     - kilka okienek o grze, od jaj do nocy
@@ -440,15 +447,26 @@
     wybije CALEGO stada. Ratunek: klikac (do konca paska) albo
     miec psa - przy psie rzezi nie ma wcale.
 
+  RZEZ PO SMIERCI PSA (od 15.3.0)
+    Gdy pies zdechnie ze starosci, a Ty nie kupisz nowego przez 6 h,
+    w kazdej kolejnej godzinie lis z szansa 33% podchodzi pod plot,
+    zeby zrobic RZEZ. Plot (w nocy kurnik) chroni normalnie. Dziala tez,
+    gdy nie grasz. Kupno psa konczy odliczanie.
+
+  OCHRONA NOWEJ FERMY (od 15.3.0)
+    Nowa ferma przez 3 dni nie ma zwyklego lisa ani zarazy. Ochrona
+    konczy sie wczesniej, gdy ferma ma psa, kurnik na poziomie 3 i plot
+    na poziomie 3 (wpis w dzienniku).
+
   LIS W NOCY
-    przychodzi najwyzej RAZ na noc: rzut kostka k6 - tylko "jedynka"
-    (szansa 1/6), bez wzgledu na wielkosc stada.
+    przychodzi najwyzej RAZ na noc, z szansa 33%, bez wzgledu na
+    wielkosc stada.
     Kury sa w kurniku, wiec PLOT NIE DZIALA, a PIES SPI (w nocy go nie
-    widac). Chroni tylko KURNIK: poziom 1 zatrzymuje lisa w 10%,
-    poziom 2 w 20% ... poziom 9 w 90%, poziom 10 w 98%.
-    Nawet najlepszy kurnik przepuszcza lisa w 2% nocy.
-    Lis w kurniku zabija od 30% do 100% kur - najczesciej okolo
-    polowy; z szansa 5% dokladnie 30%, z taka sama - WSZYSTKIE.
+    widac). Chroni tylko KURNIK: poziom 10 zatrzymuje lisa w 95%,
+    kazdy nizszy o 10 mniej (9: 85%, 8: 75% ... 1: 5%).
+    Nawet najlepszy kurnik przepuszcza lisa w 5% nocy.
+    Lis w kurniku zabija od 10% do 100% kur - najczesciej okolo
+    30%; z szansa 1% - WSZYSTKIE.
     Z drzwi kurnika sypia sie piora i tryska krew.
 
 ==============================================================================
@@ -456,15 +474,15 @@
 ==============================================================================
   PSY:
    1. stary głuchy kundel
-      50 zl - co 9 s rzuca sie na lisa, gryzie w 30% prob za 3-6 pkt zycia, przy zerze lis ucieka, w 50% wizyt nie slyszy lisa
+      50 zl - co 9 s rzuca sie na lisa, gryzie w 30% prob za 3-6 pkt zycia, przy zerze lis ucieka, w 50% wizyt nie slyszy lisa; lis zabierze najwyzej 20 kur albo 35% stada (mniej z tych dwoch)
    2. mały tchórzliwy kundel
-      300 zl - co 6 s rzuca sie na lisa, gryzie w 40% prob za 4-8 pkt zycia, przy zerze lis ucieka, w 35% wizyt po 3 s ucieka do budy
+      300 zl - co 6 s rzuca sie na lisa, gryzie w 40% prob za 4-8 pkt zycia, przy zerze lis ucieka, w 35% wizyt po 3 s ucieka do budy; lis zabierze najwyzej 12 kur albo 25% stada (mniej z tych dwoch)
    3. duży agresywny kundel
-      800 zl - co 4 s rzuca sie na lisa, gryzie w 55% prob za 8-14 pkt zycia, przy zerze lis ucieka
+      800 zl - co 4 s rzuca sie na lisa, gryzie w 55% prob za 8-14 pkt zycia, przy zerze lis ucieka; lis zabierze najwyzej 8 kur albo 15% stada (mniej z tych dwoch), ale co najmniej 4% stada
    4. owczarek niemiecki z rodowodem
-      7 000 zl - co 2 s rzuca sie na lisa, gryzie w 75% prob za 12-22 pkt zycia, przy zerze lis ucieka
+      7 000 zl - co 2 s rzuca sie na lisa, gryzie w 75% prob za 12-22 pkt zycia, przy zerze lis ucieka; lis zabierze najwyzej 4 kur albo 8% stada (mniej z tych dwoch), ale co najmniej 2.5% stada
    5. kangal — turecki pogromca wilków
-      22 000 zl - co 1 s rzuca sie na lisa, gryzie w 100% prob za 40-50 pkt zycia, przy zerze zagryza
+      22 000 zl - co 1 s rzuca sie na lisa, gryzie w 100% prob za 40-50 pkt zycia, przy zerze zagryza; lis zabierze najwyzej 2 kur albo 4% stada (mniej z tych dwoch), ale co najmniej 1% stada
 
   Pies pracuje sam, bez twojego udzialu, takze gdy nie patrzysz. Lis ma 5-50
   punktow zycia (zwykle ok. 20) - pasek nad nim. Twoj palec zabiera 1 punkt,
@@ -479,25 +497,25 @@
 
   PLOTY (10 poziomow; poziom 1 stoi od startu, lis zawraca tylko W DZIEN):
    1. płotek z palet od szwagra
-      od startu - lis zawraca w 10% podejsc
+      od startu - lis zawraca w 0% podejsc
    2. płot z trzech desek i dobrych chęci
-      50 zl, budowa 2 min 30 s - lis zawraca w 20% podejsc
+      50 zl, budowa 2 min 30 s - lis zawraca w 10% podejsc
    3. siatka na kury rozpięta na kijach od szczotki
-      125 zl, budowa 12 min 00 s - lis zawraca w 30% podejsc
+      125 zl, budowa 12 min 00 s - lis zawraca w 20% podejsc
    4. sztachety z rozbiórki stodoły wujka
-      600 zl, budowa 36 min 00 s - lis zawraca w 40% podejsc
+      600 zl, budowa 36 min 00 s - lis zawraca w 30% podejsc
    5. sztachety pomalowane na zielono jak u sołtysa
-      1 400 zl, budowa 1 h 36 min - lis zawraca w 50% podejsc
+      1 400 zl, budowa 1 h 36 min - lis zawraca w 40% podejsc
    6. siatka leśna na dębowych słupkach
-      3 200 zl, budowa 6 h 00 min - lis zawraca w 60% podejsc
+      3 200 zl, budowa 6 h 00 min - lis zawraca w 50% podejsc
    7. siatka z pastuchem na akumulator od Malucha
-      7 500 zl, budowa 12 h 00 min - lis zawraca w 70% podejsc
+      7 500 zl, budowa 12 h 00 min - lis zawraca w 60% podejsc
    8. panele ogrodzeniowe na podmurówce, prosto z marketu
-      18 000 zl, budowa 24 h 00 min - lis zawraca w 80% podejsc
+      18 000 zl, budowa 24 h 00 min - lis zawraca w 70% podejsc
    9. mur z siatką i drutem kolczastym
-      45 000 zl, budowa 48 h 00 min - lis zawraca w 90% podejsc
+      45 000 zl, budowa 48 h 00 min - lis zawraca w 80% podejsc
   10. Fort Kurczakowo: mur, drut kolczasty i reflektory
-      110 000 zl, budowa 96 h 00 min - lis zawraca w 95% podejsc
+      110 000 zl, budowa 96 h 00 min - lis zawraca w 90% podejsc
 
   Plot dziala INACZEJ niz pies: nie wygania lisa z wybiegu, tylko z takim
   prawdopodobienstwem w ogole go nie wpuszcza. Plot i pies licza sie osobno,
@@ -561,10 +579,12 @@
   W panelu KURNIKA jest przycisk STADO. Pokazuje kazdego ptaka wybranej rasy
   (strzalki < > zmieniaja rase): numer, cechy, ile zostalo mu zycia i stan.
   Liste sortujesz po urodzie, sile, odpornosci albo wieku, a filtrujesz na
-  kury i koguty.
+  kury i koguty. Gwiazdka obok filtrow pokazuje TYLKO ULUBIONE (w ramach
+  wybranego filtra). Liste przewijasz, przeciagajac palcem w dowolnym miejscu.
 
-  CECHY        SILA, URODA i ODPORNOSC, poziomy 1-10. Kupione ptaki maja
-               losowo 1-3.
+  CECHY        SILA, URODA i ODPORNOSC, poziomy 1-10. Kupione i startowe
+               ptaki maja 1-1 (od 15.3.0 wszystkie cechy 1) - kazda
+               wyzsza cecha pochodzi wylacznie z hodowli.
                ODPORNOSC: kazdy poziom ponad 1 to 5% szansy,
                ze kura nie zlapie zarazy (i juz jej nie zlapie).
                W STADZIE przy ptaku widac, skad odpornosc: zaszczepiona,
@@ -573,8 +593,9 @@
   PARA         przycisk PARA na karcie koguta i karcie kury tej samej rasy.
                TYLKO KURA Z PARY znosi jaja zaplodnione (ze znakiem plemnika
                na wybiegu); pozostale kury - jaja na sprzedaz. Jedna para na
-               rase. Bez pary nie ma pisklat. Para rozpada sie, gdy ktos z niej
-               odejdzie - wtedy wybierz nowa.
+               rase. Bez pary nie ma pisklat: inkubator nie przyjmie jaj
+               rasy bez pary, a gotowe jajo w srodku CZEKA, az wybierzesz
+               nowa pare. Para rozpada sie, gdy ktos z niej odejdzie.
 
   DZIEDZICZENIE  cechy pisklęcia losuja sie przy WYKLUCIU - od pary, ktora
                jest wybrana W TEJ CHWILI (jajo to po prostu jajo; lepsza
@@ -582,9 +603,10 @@
                Kazda cecha osobno, wokol sredniej rodzicow:
                  kogut 4 + kura 4: 3, 4 albo 5 - kazde z szansa 1/3,
                  kogut 4 + kura 3: 3 albo 4 - po 1/2 (5 sie nie da),
-                 kogut 5 + kura 3: 3, 4 albo 5 - po 1/3.
-               Zeby dostac wyzszy poziom, oboje rodzice musza miec
-               najwyzszy, jaki masz. Bez pary pisklę ma cechy 1-3.
+                 kogut 5 + kura 3: 3 albo 4 - po 1/2.
+               Skok tylko o jeden poziom: pisklę ma najwyzej o 1 wiecej
+               niz SLABSZY rodzic. Zeby dostac 6, oboje rodzice musza
+               miec co najmniej 5.
 
   JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno,
                ale zajmuja miejsce jak zwykle jaja (jedna pojemnosc
@@ -594,8 +616,10 @@
   ULUBIONY     zlota gwiazdka na karcie.
 
   SORTOWANIE   po urodzie, sile, odpornosci albo wieku (najmlodsze na
-               gorze). Przy remisie decyduja kolejne cechy: uroda, sila,
-               odpornosc. Drugie dotkniecie wybranego przycisku wylacza
+               gorze). Przy remisie decyduja kolejne cechy:
+                 uroda -> uroda, sila, odpornosc,
+                 sila -> sila, uroda, odpornosc,
+                 odpornosc -> odpornosc, sila, uroda. Drugie dotkniecie wybranego przycisku wylacza
                sortowanie - wtedy na gorze sa ULUBIONE.
 
   OCHRONA      ptaka w PARZE albo ULUBIONEGO NIE DA SIE SPRZEDAC (takze
@@ -619,6 +643,28 @@
   taniej. Limit rosnie z poziomem magazynu i odnawia sie o polnocy.
 
 ==============================================================================
+ 15A. ZAMOWIENIA SPECJALNE
+==============================================================================
+
+  Sklep -> zakladka ZAMOWIENIA. Raz dziennie, o losowej godzinie miedzy 8 a
+  20, klient zamawia kilka ptakow jednej rasy i plci (kury albo koguty) z
+  wyhodowana cecha (np. uroda co najmniej 3). Zamowienie jest wazne 24 h,
+  potem przepada. Placi 3 razy cene ptaka w sklepie za sztuke. Wielkosc zalezy
+  od sredniego poziomu kurnika, magazynu, inkubatora i plotu: ptakow = zaokr(2
+  + 1.5 x srednia), cecha = 3 + srednia/3 (w dol, najwyzej 7). Przy starcie: 4
+  ptaki z cecha 3+, przy sredniej 6: 11 ptakow z cecha 5+. ZREALIZUJ oddaje
+  pasujace ptaki (zdrowe, nie ulubione, nie z pary) - najpierw te z najnizsza
+  suma cech.
+
+==============================================================================
+ 15B. ZGLOS BLAD / POMYSL
+==============================================================================
+
+  Opcje (zebatka) -> "Zglos blad / pomysl": opisz, co sie stalo albo co warto
+  dodac (do 1000 znakow, najwyzej 5 zgloszen dziennie z jednej fermy).
+  Zgloszenia czyta tworca gry.
+
+==============================================================================
  16. KONKURS PIEKNOSCI
 ==============================================================================
 
@@ -635,7 +681,8 @@
                jury). Ptak wraca na ferme. Nagrody to wielokrotnosc ceny
                ptaka: zloto 250x, srebro 100x, braz 40x ceny kury (u kogutow
                tyle samo zlotych). Najwyzsza nagroda: Ayam Cemani - zloto
-               1 000 000 zl.
+               1 000 000 zl. W wynikach widac tylko NAZWY ferm (ferma
+               bez nazwy: "ferma bez nazwy").
 
   MEDALE       zostaja na zawsze w OSIAGNIECIACH, zakladka "Medale".
 

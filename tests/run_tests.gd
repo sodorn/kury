@@ -19,6 +19,8 @@ func _ready() -> void:
 	_check(Cloud.is_test_server(), "testy rozmawiaja tylko z martwym adresem, nie z baza graczy")
 	# 13.7.0: wiekszosc testow pisana w dawnej mierze czasu - patrz _legacy_time.
 	_legacy_time()
+	# 15.3.0 (KR3): starsze testy inkubatora pisane bez pary - KR3 ma osobny test.
+	FarmState.pair_required = false
 	# Gra przy starcie wczytuje zapis; testy maja ruszac od stanu poczatkowego.
 	SaveGame.clear()
 	Game.new_game()
@@ -81,6 +83,9 @@ func _ready() -> void:
 	_test_contest()
 	_test_1520()
 	_test_1521()
+	_test_1530_clock()
+	_test_1530_fox_journal()
+	_test_1530_wieczor()
 	_test_updater()
 	_test_strings()
 	_test_money_format()
@@ -1195,6 +1200,8 @@ func _test_fox() -> void:
 var _fox_backup: Dictionary = {}
 
 func _arm_fox(state: FarmState) -> void:
+	# 15.3.0 (OC1): ochrona nowej fermy ma wlasny test.
+	state.created_at = 0.0
 	if _fox_backup.is_empty():
 		_fox_backup = _snapshot_event("fox")
 	var fox: Dictionary = GameData.balance().get("fox", {})
@@ -2092,7 +2099,7 @@ func _test_v131_rules() -> void:
 	# --- lis w nocy (13.8.0): najwyzej raz, kostka k6 bez wzgledu na stado ---
 	var f := _herd(30)
 	_past_grace(f)
-	_check(absf(f.night_fox_chance() - 1.0 / 6.0) < 0.001, "noc: szansa lisa 1/6 (k6)")
+	_check(absf(f.night_fox_chance() - 1.0 / 3.0) < 0.001, "LS1 C: noc - szansa lisa 1/3")
 	var duza := _herd(150)
 	_check(is_equal_approx(duza.night_fox_chance(), f.night_fox_chance()), "noc: szansa nie zalezy od stada")
 	_arm_fox(f)
@@ -2119,11 +2126,11 @@ func _test_v131_rules() -> void:
 	Daylight.force = 1
 	# --- kurnik w nocy: 10% na poziom, poziom 10 = 98% ---
 	f.coop_level = 9
-	_check(is_equal_approx(f.night_coop_block(), 0.98), "kurnik poziom 10 chroni w nocy w 98%%")
+	_check(is_equal_approx(f.night_coop_block(), 0.95), "LS1 A: kurnik poziom 10 chroni w nocy w 95%%")
 	f.coop_level = 8
-	_check(is_equal_approx(f.night_coop_block(), 0.9), "kurnik poziom 9 chroni w nocy w 90%%")
+	_check(is_equal_approx(f.night_coop_block(), 0.85), "LS1 A: kurnik poziom 9 chroni w nocy w 85%%")
 	f.coop_level = 0
-	_check(is_equal_approx(f.night_coop_block(), 0.1), "kurnik poziom 1 chroni w nocy w 10%%")
+	_check(is_equal_approx(f.night_coop_block(), 0.05), "LS1 A: kurnik poziom 1 chroni w nocy w 5%%")
 	# Plot w nocy nie dziala: najlepszy plot, kurnik 1 -> lis wchodzi czesto.
 	var p := _herd(30)
 	p.coop_level = 0
@@ -2140,21 +2147,24 @@ func _test_v131_rules() -> void:
 		Simulation.fox_leaves(p)
 		p.chickens = _herd(30).chickens
 	_check(pblok < 50, "noc: plot nie chroni, tylko kurnik 10%% (%d/200 zatrzymanych)" % pblok)
-	# Lup w nocy: 5% rowno 30%, 5% cale stado, reszta posrodku.
-	var ile30 := 0
+	# 15.3.0 (LS1 D): lup w nocy - Gauss ok. 30%, 10-100%, 1% pelnej rzezi.
 	var ile100 := 0
+	var mniej10 := 0
 	var srodek := 0
+	var suma := 0.0
 	for i in 4000:
 		var share := f.roll_night_share()
-		if is_equal_approx(share, 0.3):
-			ile30 += 1
-		elif is_equal_approx(share, 1.0):
+		suma += share
+		if share < 0.1 - 0.0001:
+			mniej10 += 1
+		if is_equal_approx(share, 1.0):
 			ile100 += 1
-		elif share > 0.45 and share < 0.85:
+		elif share > 0.15 and share < 0.45:
 			srodek += 1
-	_check(ile30 > 120 and ile30 < 300 and ile100 > 120 and ile100 < 300,
-			"noc: ok. 5%% na 30%% i 5%% na cale stado (%d / %d z 4000)" % [ile30, ile100])
-	_check(srodek > 2400, "noc: najczesciej lup posrodku (%d z 4000)" % srodek)
+	_check(mniej10 == 0 and ile100 > 15 and ile100 < 90,
+			"LS1 D: noc - lup 10-100%%, ok. 1%% pelnej rzezi (%d z 4000)" % ile100)
+	_check(srodek > 2600 and absf(suma / 4000.0 - 0.31) < 0.03,
+			"LS1 D: noc - zwykle ok. 30%% (srednio %.2f, %d posrodku)" % [suma / 4000.0, srodek])
 	# Pies w nocy spi: owczarek nie rusza, lis zabiera swoje.
 	var psia := _herd(40)
 	psia.dog_level = 4
@@ -2166,10 +2176,10 @@ func _test_v131_rules() -> void:
 	dout["log"] = []
 	GameData.balance()["fox"]["night_coop_block_max"] = 0.0
 	Simulation._fox_arrives(psia, dout, 1 << 30, true)
-	GameData.balance()["fox"]["night_coop_block_max"] = 0.98
+	GameData.balance()["fox"]["night_coop_block_max"] = 0.95
 	_check(int(dout.get("fox_night_raid", 0)) == 1 and int(dout.get("fox_killed", 0)) == 0
-			and int(dout.get("fox_chased", 0)) == 0 and int(dout["fox_took"]) >= 12,
-			"noc: pies spi, lis zabiera co najmniej 30%% (%d z 40)" % int(dout["fox_took"]))
+			and int(dout.get("fox_chased", 0)) == 0 and int(dout["fox_took"]) >= 4,
+			"noc: pies spi, lis zabiera co najmniej 10%% (%d z 40)" % int(dout["fox_took"]))
 	var g := _herd(30)
 	g.coop_level = 9
 	g.guard_level = 0
@@ -2212,9 +2222,14 @@ func _test_v131_rules() -> void:
 	var rk := Chicken.create("rhode")
 	rk.is_rooster = true
 	Game.state.chickens.append(rk)
-	var plan: Array = Game.sell_flock_share_value()
-	var done: Array = Game.sell_flock_share()
-	_check(int(done[0]) == int(plan[0]) and float(done[1]) > 0.0, "sprzedaz 80%% zgodna z zapowiedzia (%d)" % int(done[0]))
+	# 15.3.0 (SP1): najpierw same koguty - kury zostaja nietkniete.
+	var plan_r: Array = Game.sell_flock_share_value("r")
+	var done_r: Array = Game.sell_flock_share("r")
+	_check(int(done_r[0]) == int(plan_r[0]) and int(done_r[0]) == 4 and Game.state.hens_of_breed("leghorn") == 20,
+			"SP1: 80%% kogutow - sprzedane 4 koguty, kury bez zmian")
+	var plan: Array = Game.sell_flock_share_value("h")
+	var done: Array = Game.sell_flock_share("h")
+	_check(int(done[0]) == int(plan[0]) and float(done[1]) > 0.0, "SP1: 80%% kur zgodna z zapowiedzia (%d)" % int(done[0]))
 	_check(Game.state.hens_of_breed("leghorn") == 4 and Game.state.hens_of_breed("leghorn", false, true) == 1,
 			"leghorn: z 20 kur zostaja 4, z 5 kogutow 1")
 	_check(Game.state.hens_of_breed("rhode") == 3 and Game.state.hens_of_breed("rhode", false, true) == 1,
@@ -5161,7 +5176,7 @@ func _test_real_time_texts() -> void:
 func _test_fox_fence_odds() -> void:
 	var state := FarmState.from_start_config(GameData.balance().get("start", {}))
 	state.guard_level = 4
-	_check(absf(state.fox_block_chance() - 0.5) < 0.001, "LS1: plot poziom 5 = 50%")
+	_check(absf(state.fox_block_chance() - 0.4) < 0.001, "LS1 A (15.3.0): plot poziom 5 = 40%")
 	var trials := 2000
 	for night: int in [0, 1]:
 		Daylight.force = night
@@ -5458,9 +5473,24 @@ func _test_kw1_birds() -> void:
 	_check(h43.keys().all(func(k: int) -> bool: return k == 3 or k == 4)
 			and int(h43.get(3, 0)) > 850 and int(h43.get(4, 0)) > 850,
 			"15.2.2: kogut 4 + kura 3: 3 albo 4 po 1/2, nigdy 5 (%s)" % str(h43))
-	_check(BirdTraits.outcomes(4, 4) == [3, 4, 5] and BirdTraits.outcomes(5, 3) == [3, 4, 5]
-			and BirdTraits.outcomes(4, 3) == [3, 4] and BirdTraits.outcomes(1, 1) == [1, 1, 2],
-			"15.2.2: mozliwe wyniki 4+4, 5+3, 4+3, 1+1")
+	_check(BirdTraits.outcomes(4, 4) == [3, 4, 5] and BirdTraits.outcomes(5, 3) == [3, 4]
+			and BirdTraits.outcomes(4, 3) == [3, 4] and BirdTraits.outcomes(6, 4) == [4, 5]
+			and BirdTraits.outcomes(1, 1) == [1, 1, 2] and BirdTraits.outcomes(10, 10) == [9, 10, 10],
+			"15.3.0: mozliwe wyniki 4+4, 5+3, 4+3, 6+4, 1+1, 10+10")
+	# 15.3.0 (wlasciciel 21.12): skok tylko o 1 - nigdy powyzej slabszego rodzica + 1.
+	var jump_ok := true
+	for a in range(1, 11):
+		for b in range(1, 11):
+			for v: int in BirdTraits.outcomes(a, b):
+				if v > mini(a, b) + 1 or v < 1 or v > 10:
+					jump_ok = false
+	_check(jump_ok, "15.3.0: zadna para nie daje wiecej niz slabszy rodzic + 1")
+	var h53 := {}
+	for i in 2000:
+		var c := BirdTraits.inherit([5, 5, 5], [3, 3, 3])
+		h53[int(c[1])] = int(h53.get(int(c[1]), 0)) + 1
+	_check(h53.keys().all(func(k: int) -> bool: return k == 3 or k == 4),
+			"15.3.0: kogut 5 + kura 3 -> 3 albo 4, nigdy 5 (%s)" % str(h53))
 	var top := true
 	for i in 500:
 		var c := BirdTraits.inherit([10, 10, 1], [10, 10, 1])
@@ -5672,8 +5702,8 @@ func _test_news() -> void:
 	# Wersja okienka zmienia sie tylko przy nowym tekscie (inaczej gracze
 	# zobaczyliby to samo drugi raz) - nie musi byc rowna wersji gry.
 	_check(not NewsPanel.news_version().is_empty(), "CO NOWEGO: tekst ma wersje")
-	_check(NewsPanel.news_text().contains("PARUVEX") and NewsPanel.news_text().contains("UROKI"),
-			"CO NOWEGO: opisuje Zuka i uroki (15.2.0)")
+	_check(NewsPanel.news_text().contains("ZAMÓWIENIA") and NewsPanel.news_text().contains("PISKLĘTA TYLKO Z PARY"),
+			"CO NOWEGO: opisuje zamowienia i pary (15.3.0)")
 	var stary := Game.state
 	Game.new_game()
 	_check(not NewsPanel.should_show(), "CO NOWEGO: nowa ferma nie dostaje okienka")
@@ -5793,6 +5823,14 @@ func _test_1505() -> void:
 	d.fav = true
 	_check(order.call("") == [3, 4, 2, 1] and order.call("beauty")[0] == 3,
 			"SO1: bez sortowania ulubione, przy sortowaniu tylko cechy (%s)" % str(order.call("")))
+	# 15.3.0 (SO3): odpornosc -> potem SILA, potem uroda.
+	var sx: Chicken = mk.call([5, 1, 3], false, 1.0, 11)
+	var sy: Chicken = mk.call([1, 5, 3], false, 1.0, 12)
+	var ks := FlockPanel.sort_keys("resistance")
+	_check(ks == ["resistance", "strength", "beauty"] and FlockPanel.bird_before(sx, sy, ks, false),
+			"SO3: odpornosc, potem sila, potem uroda (%s)" % str(ks))
+	_check(FlockPanel.sort_keys("strength") == ["strength", "beauty", "resistance"]
+			and FlockPanel.sort_keys("beauty") == ["beauty", "strength", "resistance"], "SO3: sila i uroda")
 	# ZY1: zycie nowych ptakow w dniach.
 	var keep := Czas.bird_life_days
 	var per_day := float(GameData.balance()["birds"]["life_seconds_max"]) / float(GameData.balance()["birds"]["life_days_max"])
@@ -5966,8 +6004,12 @@ func _test_1521() -> void:
 	var got := []
 	for r: Dictionary in res:
 		got.append("%s:%s:%d" % [r["p"], r["f"], int(r["m"])])
-	_check(got == ["222222:Bob:1", "444444:444444:2", "333333:333333:3", "111111:Ala:4"],
+	_check(got == ["222222:Bob:1", "444444::2", "333333::3", "111111:Ala:4"],
 			"KW2: ranking gry = ranking bazy i skryptu (remisy tez) %s" % [got])
+	# 15.3.0 (KW3): w wynikach tylko nazwy; bez nazwy (takze stary wpis z kodem) - "ferma bez nazwy".
+	_check(Game.contest_farm_name({"p": "444444", "f": ""}) == tr("CONTEST_FARM_NO_NAME")
+			and Game.contest_farm_name({"p": "444444", "f": "444444"}) == tr("CONTEST_FARM_NO_NAME")
+			and Game.contest_farm_name({"p": "222222", "f": "Bob"}) == "Bob", "KW3: wyniki bez kodow ferm")
 	# Wyniki wpisuje tylko raz i tylko po terminie.
 	var old := Game.contests
 	var now := Time.get_unix_time_from_system()
@@ -5991,3 +6033,281 @@ func _test_1521() -> void:
 	_check(not Game.contest_by_id("kz").is_empty() and Game._contest_ops.is_empty(),
 			"KW2: zmiana konkursow bez serwera trafia na liste z gry")
 	Game.contests = old
+
+
+## 15.3.0 (CZ1): przestawiony zegar w telefonie nie daje czasu gry.
+func _test_1530_clock() -> void:
+	_check(GameClock.parse_http_date("Sun, 20 Dec 2026 13:53:04 GMT") == 1797774784.0,
+			"CZ1: odczyt godziny serwera z naglowka Date")
+	_check(GameClock.parse_http_date("smieci") == 0.0, "CZ1: zly naglowek = 0")
+	var dev := Time.get_unix_time_from_system()
+	GameClock.reset_for_test()
+	GameClock.sync(dev - 100.0)
+	_check(GameClock.synced and GameClock.epoch == 1 and absf(GameClock.now() - (dev - 100.0)) < 1.0
+			and absf(GameClock.skew - 100.0) < 1.0, "CZ1: zegar gry = serwer, roznica zapamietana")
+	GameClock.sync(GameClock.now() + 0.8)
+	_check(GameClock.epoch == 1, "CZ1: drobna roznica (Date ma 1 s) nie przestawia zegara")
+	var old_state := Game.state
+	var old_req := GameClock.require_server
+	var old_fetched: bool = Game._settings_fetched_once
+	GameClock.require_server = true
+	Game._settings_fetched_once = true
+	# A) uczciwy gracz: 6 h nieobecnosci, zegar telefonu dobry.
+	for case: Array in [["uczciwy", -6.0 * 3600.0], ["oszust +9 h", 9.0 * 3600.0]]:
+		GameClock.reset_for_test()
+		var st := FarmState.new()
+		st.money = 100
+		st.feed = 50.0
+		var saved_at := Time.get_unix_time_from_system() + float(case[1])
+		Game.apply_loaded_for_test({"state": st, "elapsed": maxf(0.0, -float(case[1])), "saved_at": saved_at})
+		_check(Game._awaiting_clock, "CZ1 %s: przed odpowiedzia serwera nic nie nadrabia" % case[0])
+		var stamp: float = Game._load_saved_at + Game._accounted - Game._away_seconds
+		_check(absf(stamp - saved_at) < 1.0, "CZ1 %s: zapis przed serwerem ma czas wczytanego zapisu" % case[0])
+		# Serwer mowi: teraz = prawdziwy czas (telefon oszusta byl 9 h do przodu).
+		GameClock.sync(Time.get_unix_time_from_system() - (float(case[1]) if float(case[1]) > 0.0 else 0.0))
+		Game._last_gap = 0.0
+		Game._on_clock_sync(true, GameClock.now(), 0.0)
+		if float(case[1]) < 0.0:
+			_check(not Game._awaiting_clock and absf(Game._last_gap - 6.0 * 3600.0) < 5.0,
+					"CZ1 uczciwy: po odpowiedzi serwera nadrabia 6 h (%.0f s)" % Game._last_gap)
+		else:
+			_check(not Game._awaiting_clock and Game._last_gap == 0.0,
+					"CZ1 oszust: zapis 'z przyszlosci' nic nie nadrabia")
+	# Wykrycie: telefon 9 h przed serwerem -> wpis o zegarze w fermie.
+	GameClock.reset_for_test()
+	Game.state = FarmState.new()
+	GameClock.sync(Time.get_unix_time_from_system() - 9.0 * 3600.0)
+	Game._on_clock_sync(true, GameClock.now(), 0.0)
+	_check(Game.state.clock_flags.size() == 1 and absf(float(Game.state.clock_flags[0][1]) - 32400.0) < 2.0,
+			"CZ1: przestawiony zegar zapisany w fermie (dla admina)")
+	var d := SaveGame.to_dict(Game.state)
+	var back: FarmState = SaveGame.from_dict(JSON.parse_string(JSON.stringify(d)))["state"]
+	_check(back.clock_flags.size() == 1, "CZ1: znacznik zegara przezywa zapis i odczyt")
+	Game._on_clock_sync(false, GameClock.now(), 0.0)
+	_check(Game.state.clock_flags.size() == 1, "CZ1: najwyzej jeden wpis na godzine")
+	GameClock.reset_for_test()
+	GameClock.require_server = old_req
+	Game._settings_fetched_once = old_fetched
+	Game.state = old_state
+
+
+## 15.3.0 (LJ1): wizyta lisa w grze aktywnej zostawia wpis w dzienniku.
+func _test_1530_fox_journal() -> void:
+	var old := Game.state
+	var st := FarmState.new()
+	st.feed = 100000.0
+	for k in 40:
+		st.chickens.append(Chicken.create("leghorn"))
+	st.dog_level = 4
+	st.dog_life = 1e12
+	st.fox_forced = true
+	st.fox_rest_left = 0.0
+	st.fox_lurk_left = 1.0
+	Game.state = st
+	Game._live_fox = false
+	var before := st.journal.size()
+	var took := 0
+	for i in 600:
+		var r := Simulation.advance(st, 0.5)
+		took += int(r.get("fox_took", 0))
+		Game._report(r)
+		if i > 4 and st.fox_visit_left <= 0.0 and st.fox_lurk_left <= 0.0 and not Game._live_fox:
+			break
+	var entries := st.journal.slice(before).filter(func(e: Array) -> bool: return String(e[1]).begins_with("Lis wszed"))
+	_check(entries.size() == 1 and String(entries[0][1]).contains(": %d." % took),
+			"LJ1: wizyta lisa w grze - jeden wpis z liczba ofiar (%d) %s" % [took, str(entries)])
+	Game.state = old
+
+
+## 15.3.0 wieczor: IN1, ZG1 (i dalsze punkty planu).
+func _test_1530_wieczor() -> void:
+	var old := Game.state
+	var st := FarmState.new()
+	st.feed = 100000.0
+	Game.state = st
+	FarmState.pair_required = true
+	# KR3: bez pary inkubator nie przyjmuje jaj; gotowe jajo czeka na pare.
+	var cock := Chicken.create("leghorn")
+	cock.is_rooster = true
+	cock.traits = [5, 3, 4]
+	var hen := Chicken.create("leghorn")
+	hen.traits = [3, 3, 4]
+	st.chickens.append(cock)
+	st.chickens.append(hen)
+	st.ensure_bird_ids()
+	st.add_fert("leghorn", [])
+	var batch := EggBatch.create("leghorn", 1)
+	batch.elapsed = batch.total_seconds() - 1.0
+	st.incubating.append(batch)
+	Simulation.advance(st, 50.0)
+	_check(st.incubating.size() == 1 and st.chicks.is_empty(), "KR3: bez pary gotowe jajo czeka w inkubatorze")
+	st.breed_pairs["leghorn"] = [cock.id, hen.id]
+	Simulation.advance(st, 5.0)
+	_check(st.incubating.is_empty() and st.chicks.size() == 1, "KR3: po wybraniu pary pisklę sie wykluwa (%d %d %s %s %s)" % [
+			st.incubating.size(), st.chicks.size(), str(st.pair_birds("leghorn").size()), str(cock.is_rooster), str(hen.is_rooster)])
+	if st.chicks.size() == 1:
+		var t: Array = (st.chicks[0] as Chick).traits
+		_check(int(t[0]) >= 3 and int(t[0]) <= 4 and int(t[1]) >= 2 and int(t[1]) <= 4 and int(t[2]) >= 3 and int(t[2]) <= 5,
+				"KR3/KR2: cechy od pary, najwyzej slabszy rodzic + 1 (%s)" % str(t))
+	st.breed_pairs.erase("leghorn")
+	_check(Game.incubation_blocked_by_pair("leghorn") == (st.fert_count("leghorn") >= 1),
+			"KR3: brak pary blokuje wklad jaj")
+	# LS1 B: limit ofiar przy dobrych psach = wieksze z (sztuki, % stada).
+	var dogs := FarmState.new()
+	dogs.dog_level = 3
+	var c3 := dogs.dog_fox_cap(270)
+	dogs.dog_level = 4
+	var c4 := dogs.dog_fox_cap(270)
+	dogs.dog_level = 5
+	var c5 := dogs.dog_fox_cap(270)
+	_check(c3 == 11 and c4 == 7 and c5 == 3 and dogs.dog_fox_cap(20) == 1,
+			"LS1 B: 270 kur - duzy kundel 11, owczarek 7, kangal 3; 20 kur - kangal 1 (%d %d %d)" % [c3, c4, c5])
+	# LR1: pies zdechl ze starosci, 6 h bez psa -> co godzine 1/3 na rzez.
+	var lr := FarmState.new()
+	lr.feed = 100000.0
+	for k in 30:
+		lr.chickens.append(Chicken.create("leghorn"))
+	_past_grace(lr)
+	var fx: Dictionary = GameData.balance()["fox"]
+	var keep_ch := float(fx["dog_gone_chance"])
+	fx["dog_gone_chance"] = 1.0
+	lr.dog_died_at = GameClock.now() - 5.0 * 3600.0
+	var r1 := Simulation.advance(lr, 1.0)
+	_check(lr.dog_gone_rolls == 0 and int(r1.get("fox_massacre", 0)) == 0, "LR1: przez 6 h po smierci psa spokoj")
+	lr.dog_died_at = GameClock.now() - 8.5 * 3600.0
+	var r2 := Simulation.advance(lr, 1.0)
+	var raided := false
+	for e: Dictionary in r2.get("log", []):
+		if String(e["kind"]) == "dog_gone_raid":
+			raided = true
+	_check(raided and lr.dog_gone_rolls == 3 and lr.fox_massacre and lr.fox_kill_left == lr.chickens.size(),
+			"LR1: po 6 h bez psa lis wchodzi na rzez (losowania %d, do zabicia %d z %d)" % [lr.dog_gone_rolls, lr.fox_kill_left, lr.chickens.size()])
+	var lr2 := FarmState.new()
+	for k in 30:
+		lr2.chickens.append(Chicken.create("leghorn"))
+	_past_grace(lr2)
+	lr2.dog_died_at = GameClock.now() - 9.0 * 3600.0
+	lr2.dog_level = 1
+	lr2.dog_life = 1e12
+	Simulation.advance(lr2, 1.0)
+	_check(lr2.dog_died_at == 0.0 and not lr2.fox_massacre, "LR1: kupno psa konczy odliczanie")
+	fx["dog_gone_chance"] = keep_ch
+	var back2: FarmState = SaveGame.from_dict(SaveGame.to_dict(lr))["state"]
+	_check(back2.dog_gone_rolls == 3 and back2.dog_died_at > 0.0, "LR1: zapis pamieta smierc psa")
+	# OC1: nowa ferma 3 dni bez zwyklego lisa i zarazy.
+	var oc := FarmState.new()
+	for k in 40:
+		oc.chickens.append(Chicken.create("leghorn"))
+	oc.feed = 100000.0
+	_past_grace(oc)
+	oc.created_at = GameClock.now() - 3600.0
+	_check(oc.protected_at(GameClock.now()), "OC1: nowa ferma chroniona")
+	var fx2: Dictionary = GameData.balance()["fox"]
+	var keep_chance := float(fx2["chance"])
+	fx2["chance"] = 1.0
+	oc.fox_roll_timer = 1e12
+	var ro := Simulation.advance(oc, 2.0)
+	_check(int(ro.get("fox_lurking", 0)) == 0 and int(ro["fox_took"]) == 0 and oc.fox_lurk_left <= 0.0,
+			"OC1: w czasie ochrony lis nie przychodzi")
+	oc.fox_forced = true
+	oc.fox_lurk_left = 0.5
+	var ro2 := Simulation.advance(oc, 1.0)
+	_check(int(ro2["fox_took"]) > 0 or oc.fox_kill_left > 0, "OC1: lis admina dziala mimo ochrony")
+	fx2["chance"] = keep_chance
+	oc.created_at = GameClock.now() - 4.0 * 86400.0
+	var ro3 := Simulation.advance(oc, 1.0)
+	var ended := false
+	for e: Dictionary in ro3.get("log", []):
+		if String(e["kind"]) == "protect_end":
+			ended = true
+	_check(ended and oc.protect_over and not oc.protected_at(GameClock.now()), "OC1: po 3 dniach ochrona sie konczy (wpis)")
+	var oc2 := FarmState.new()
+	oc2.created_at = GameClock.now()
+	oc2.dog_level = 1
+	oc2.coop_level = 2
+	oc2.guard_level = 2
+	_check(not oc2.protected_at(GameClock.now()), "OC1: pies + kurnik 3 + plot 3 konczy ochrone wczesniej")
+	_check(not FarmState.new().protected_at(GameClock.now()), "OC1: stara ferma bez ochrony")
+	# ZM1: zamowienie specjalne.
+	var zs := FarmState.new()
+	Game.state = zs
+	_check(Game.order_size() == [4, 3], "ZM1: start (srednio 1) - 4 ptaki z cecha 3+ (%s)" % str(Game.order_size()))
+	zs.coop_level = 5
+	zs.storage_level = 5
+	zs.incubator_level = 5
+	zs.guard_level = 5
+	_check(Game.order_size() == [11, 5], "ZM1: srednio 6 - 11 ptakow z cecha 5+ (%s)" % str(Game.order_size()))
+	zs.coop_level = 0
+	zs.storage_level = 0
+	zs.incubator_level = 0
+	zs.guard_level = 0
+	var day0 := Daylight.polish_unix(Daylight.polish_day(GameClock.now()), 0)
+	Game.check_special_order(day0 + 3600.0)
+	var o: Dictionary = zs.order
+	_check(String(o.get("status", "x")) == "" and Game.breed_allowed(String(o.get("breed", "")))
+			and float(o["at"]) >= day0 + 8.0 * 3600.0 and float(o["at"]) < day0 + 20.0 * 3600.0,
+			"ZM1: zamowienie losuje sie na godzine 8-20 (%s)" % str(o))
+	Game.check_special_order(float(o["at"]) + 1.0)
+	_check(Game.order_open(), "ZM1: o swojej godzinie zamowienie sie pojawia")
+	o["n"] = 2
+	o["breed"] = "leghorn"
+	o["rooster"] = false
+	o["trait"] = 1
+	o["min"] = 3
+	o["price"] = 30.0
+	var good: Array = []
+	for t: Array in [[1, 3, 1], [5, 5, 5], [2, 4, 2], [1, 2, 1]]:
+		var b := Chicken.create("leghorn")
+		b.traits = t
+		zs.chickens.append(b)
+		good.append(b)
+	zs.ensure_bird_ids()
+	(good[1] as Chicken).fav = true
+	var m := Game.order_matching()
+	_check(m.size() == 2 and m[0] == good[0] and m[1] == good[2], "ZM1: pasuja zdrowe, nie ulubione, od najslabszych")
+	var money0 := zs.money
+	_check(Game.fulfil_order() and zs.chickens.size() == 2 and is_equal_approx(zs.money - money0, 60.0)
+			and String(zs.order["status"]) == "done", "ZM1: Zrealizuj oddaje ptaki i placi 3x cene")
+	Game.check_special_order(float(o["at"]) + 2.0 * 3600.0)
+	_check(String(zs.order["status"]) == "done", "ZM1: jedno zamowienie na dobe")
+	zs.order = {"day": Daylight.polish_day(GameClock.now()), "at": GameClock.now() - 25.0 * 3600.0, "status": "open",
+			"breed": "leghorn", "rooster": false, "n": 1, "trait": 0, "min": 3, "price": 1.0}
+	Game.check_special_order(GameClock.now())
+	_check(String(zs.order.get("status", "")) != "open", "ZM1: po 24 h zamowienie przepada")
+	var zb: FarmState = SaveGame.from_dict(SaveGame.to_dict(zs))["state"]
+	_check(zb.order.get("day", -1) == zs.order.get("day", -2), "ZM1: zamowienie w zapisie")
+	Game.state = st
+	# KP1: kupione i startowe ptaki 1/1/1.
+	var ok1 := true
+	for k in 30:
+		if Chicken.create("leghorn").traits != [1, 1, 1]:
+			ok1 = false
+	_check(ok1, "KP1: nowy ptak ma cechy 1/1/1")
+	st.chicks.clear()
+	st.chickens.clear()
+	st.incubating.clear()
+	FarmState.pair_required = false
+	# IN1: linia kurnika - ptaki + piskleta + jaja, bez podwojnego liczenia.
+	for k in 4:
+		st.chickens.append(Chicken.create("leghorn"))
+	for k in 3:
+		st.chicks.append(Chick.create("leghorn"))
+	st.incubating.append(EggBatch.create("leghorn", 1))
+	var cap := st.coop_capacity()
+	var line := Game.coop_line_text()
+	_check(line.contains("4 ptaki") and line.contains("3 pisklęta") and line.contains("1 jajo")
+			and line.contains("= 8 z %d" % cap), "IN1: linia kurnika (%s)" % line)
+	_check(st.coop_free() == cap - 8, "IN1: wolne miejsca = pojemnosc - ptaki - piskleta - jaja")
+	# ZG1: limit 5 zgloszen na polski dzien, pusty tekst odrzucony.
+	_check(Game.reports_left_today() == 5, "ZG1: 5 zgloszen dziennie")
+	_check(Game.send_report("   ") == tr("REPORT_EMPTY"), "ZG1: pusty tekst odrzucony")
+	var now := GameClock.now()
+	for k in 5:
+		st.report_log.append(now - k)
+	_check(Game.reports_left_today() == 0 and Game.send_report("blad") == tr("REPORT_LIMIT") % 5,
+			"ZG1: po 5 zgloszeniach - limit na dzis")
+	st.report_log = [now - 2.0 * 86400.0]
+	_check(Game.reports_left_today() == 5, "ZG1: wczorajsze zgloszenia sie nie licza")
+	var back: FarmState = SaveGame.from_dict(SaveGame.to_dict(st))["state"]
+	_check(back.report_log.size() == 1, "ZG1: zgloszenia zapisane w stanie")
+	Game.state = old

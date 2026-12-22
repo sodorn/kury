@@ -794,7 +794,7 @@ func _ensure_fence_parts() -> void:
 		var fence_sign := front.get_node_or_null("BuildSign") as Node2D
 		if fence_sign != null:
 			# Plot nie jest wysrodkowany (x = 0) - tabliczka nad brama.
-			fence_sign.position = Vector2(540.0 - 170.0, -260.0)
+			fence_sign.position = Vector2(540.0 - 200.0, -260.0)
 	for i in FENCE_SIDE_XS.size():
 		var side := Sprite2D.new()
 		side.name = "FenceSide%d" % i
@@ -881,8 +881,10 @@ func _sync_construction(building: Node2D, building_id: String) -> void:
 	if board == null:
 		board = _make_build_sign()
 		building.add_child(board)
-	(board.get_node("Box/Rows/Label") as Label).text = tr("FARM_BUILD_SIGN") \
-			% NumberFormat.clock(Game.state.construction_left(building_id))
+	# 15.3.0 (RB2): na tabliczce tez CO sie buduje ("Płot: budowa 70:21:14") -
+	# plot rozbudowuje sie z okna kurnika, a pasek stoi przy bramie.
+	(board.get_node("Box/Rows/Label") as Label).text = tr("FARM_BUILD_SIGN_NAMED") \
+			% [tr("BUILD_WHAT_" + building_id.to_upper()), NumberFormat.clock(Game.state.construction_left(building_id))]
 	(board.get_node("Box/Rows/Bar") as ProgressBar).value = \
 			Game.state.construction_progress(building_id)
 
@@ -891,7 +893,7 @@ func _make_build_sign() -> Node2D:
 	var board := Node2D.new()
 	board.name = "BuildSign"
 	board.z_index = 60
-	board.position = Vector2(-170, -250)
+	board.position = Vector2(-200, -250)
 	var box := PanelContainer.new()
 	box.name = "Box"
 	var style := StyleBoxFlat.new()
@@ -906,7 +908,7 @@ func _make_build_sign() -> Node2D:
 	style.shadow_color = Color(0, 0, 0, 0.2)
 	style.shadow_size = 6
 	box.add_theme_stylebox_override("panel", style)
-	box.custom_minimum_size = Vector2(340, 0)
+	box.custom_minimum_size = Vector2(400, 0)
 	var rows := VBoxContainer.new()
 	rows.name = "Rows"
 	var label := Label.new()

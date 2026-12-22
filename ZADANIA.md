@@ -28,6 +28,13 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+ZROBIONE 15.3.0 (wdrożenie 22.12 w nocy, przerwa techniczna od 23:21): CZ1, LJ1,
+OS2, IN1, SO2, SO3, PR1, ZG1, KR2, KR3, KP1, LS1, SP1, NF1, NF2, KW3, RB2, AD4,
+LR1, OC1, ZM1, DOK2, workflow „Przerwa techniczna”. Czeka: KN1 (pojemność
+kurnika - decyzja właściciela), BZ1 security, ocena IN1 po wdrożeniu.
+Szczegóły: release_notes/15.3.0_2026-12-22_01-10.md.
+(Dawny plan poniżej - do wglądu.)
+
 PLAN WYDANIA 15.3.0 - start 21.12 o 23:20 (właściciel 23:12; wcześniej 00:00 i 23:00):
 - już gotowe na gałęzi v15.3.0-zegar (testy OK): CZ1 zegar z serwera [P1],
   LJ1 wpis lisa w dzienniku [P2], OS2 karty ras [P2];

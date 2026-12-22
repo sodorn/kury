@@ -287,7 +287,7 @@ func _build_storage() -> void:
 			_refreshers.append(func() -> void:
 				# 14.2.0 (KL1): klatwy wylaczone przez admina - przycisku nie ma.
 				button.visible = Czas.switch_on("klatwy")
-				var today := Game.state.curse_day == FarmState.day_index(Time.get_unix_time_from_system())
+				var today := Game.state.curse_day == FarmState.day_index(GameClock.now())
 				button.disabled = today or Game.state.money < Game.curse_cost()
 				button.text = tr("PANEL_CURSE_DONE") if today else tr("PANEL_CURSE") % NumberFormat.money(Game.curse_cost()))
 		else:
@@ -339,13 +339,25 @@ func _build_incubator() -> void:
 	_add_row("PANEL_EGGS_STORED", func() -> String: return "%s / %s" % [
 			NumberFormat.grouped(Game.state.egg_count() + Game.state.fert_total()),
 			NumberFormat.grouped(Game.state.egg_capacity())])
-	# Pisklę nie wyjdzie z inkubatora, dopoki nie ma dla niego miejsca
-	# w kurniku, wiec wolne miejsca licza sie tu razem z tym, co juz w drodze.
-	_add_row("PANEL_COOP_LEFT", func() -> String:
-		var free := maxi(Game.state.coop_free(), 0)
-		if Game.state.coop_reserved() > 0:
-			return tr("PANEL_COOP_LEFT_PENDING") % [free, Game.state.coop_reserved()]
-		return str(free))
+	# 15.3.0 (IN1): jedna jasna linia - kto zajmuje kurnik. Pisklę nie wyjdzie
+	# z inkubatora, dopoki nie ma dla niego miejsca, wiec jaja i piskleta
+	# rezerwuja miejsca juz teraz.
+	_add_row("PANEL_COOP_LEFT", func() -> String: return str(maxi(Game.state.coop_free(), 0)))
+	var coop_line := Label.new()
+	coop_line.name = "CoopLine"
+	coop_line.theme_type_variation = &"NoteLabel"
+	coop_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rows.add_child(coop_line)
+	_refreshers.append(func() -> void: coop_line.text = Game.coop_line_text())
+	var full_note := Label.new()
+	full_note.name = "CoopFullNote"
+	full_note.theme_type_variation = &"NoteLabel"
+	full_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	full_note.add_theme_color_override("font_color", Color(0.7, 0.2, 0.1))
+	full_note.text = tr("PANEL_INCUBATOR_COOP_FULL")
+	_rows.add_child(full_note)
+	_refreshers.append(func() -> void:
+		full_note.visible = Game.state.coop_free() <= 0 and Game.state.fert_total() > 0)
 
 	# Pusty inkubator mowil dotad tylko tyle, ze nic sie nie dzieje. Teraz
 	# pisze, co z tym zrobic.
@@ -399,11 +411,22 @@ func _build_incubator() -> void:
 					if index >= Game.state.incubating.size():
 						return ""
 					var batch: EggBatch = Game.state.incubating[index]
+					# 15.3.0 (KR3): gotowe jajo bez pary rasy czeka.
+					if batch.progress() >= 1.0 and not Game.state.can_breed(batch.breed_id):
+						return tr("PANEL_WAITS_PAIR")
 					return "%d%% · %s" % [int(batch.progress() * 100.0),
 							_countdown(batch.total_seconds() - batch.elapsed, "inkubacja",
 									Game.state.incubation_speed())])
 
-	_add_group("PANEL_CHICKS_GROUP", func() -> bool: return not Game.state.chicks.is_empty())
+	# 15.3.0 (IN1): naglowek z liczba pisklat; paskow najwyzej 6, reszta zwinieta.
+	var chicks_head := Label.new()
+	chicks_head.name = "ChicksHead"
+	chicks_head.theme_type_variation = &"GroupLabel"
+	chicks_head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bars.add_child(chicks_head)
+	_refreshers.append(func() -> void:
+		chicks_head.visible = not Game.state.chicks.is_empty()
+		chicks_head.text = tr("PANEL_CHICKS_GROUP_N") % Game.state.chicks.size())
 	for slot in 6:
 		var index := slot
 		_add_progress_dynamic(
@@ -492,7 +515,8 @@ func _shop_tabs() -> Dictionary:
 	_actions.add_child(bar)
 	var tabs := {}
 	var buttons := {}
-	for pair: Array in [["hens", "SHOP_TAB_HENS"], ["dogs", "SHOP_TAB_DOGS"], ["other", "SHOP_TAB_OTHER"]]:
+	for pair: Array in [["hens", "SHOP_TAB_HENS"], ["dogs", "SHOP_TAB_DOGS"], ["other", "SHOP_TAB_OTHER"],
+			["orders", "SHOP_TAB_ORDERS"]]:
 		var id: String = pair[0]
 		var page := VBoxContainer.new()
 		page.name = "Tab_" + id
@@ -505,6 +529,8 @@ func _shop_tabs() -> Dictionary:
 		button.toggle_mode = true
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.custom_minimum_size = Vector2(0, 84)
+		# 15.3.0 (ZM1): cztery zakladki - mniejsza czcionka, "Zamowienia" w jednej linii.
+		button.add_theme_font_size_override("font_size", 26)
 		bar.add_child(button)
 		buttons[id] = button
 	var show := func(id: String) -> void:
@@ -525,6 +551,7 @@ func _build_shop() -> void:
 	var other: VBoxContainer = tabs["other"]
 	var hens: VBoxContainer = tabs["hens"]
 	var dogs: VBoxContainer = tabs["dogs"]
+	_build_orders(tabs["orders"])
 	# 13.1.0 (wlasciciel 29.11): dwie kolumny jak przy kurach - KUP po lewej
 	# (zielone), SPRZEDAJ po prawej (zolte), od najmniejszej ilosci u gory.
 	var cols := HBoxContainer.new()
@@ -612,14 +639,19 @@ func _build_shop() -> void:
 
 	# 13.1.0 (wlasciciel 29.11): sprzedaj 80% kur i kogutow kazdej rasy
 	# (zostaja min. 3 kury i 1 kogut kazdej rasy). Suwakiem - to cale stado.
-	var sell_flock := _grid_kind("sprzedaz_stada", &"SellButton")
-	sell_flock.name = "SellFlockMost"
-	sell_flock.pressed.connect(_on_sell_flock_share)
-	hens.add_child(sell_flock)
-	_refreshers.append(func() -> void:
-		var plan: Array = Game.sell_flock_share_value()
-		sell_flock.disabled = int(plan[0]) <= 0
-		sell_flock.text = tr("PANEL_SELL_FLOCK_SHARE") % [int(plan[0]), NumberFormat.money(float(plan[1]))])
+	# 15.3.0 (SP1, wlasciciel 21.12): osobno koguty i osobno kury.
+	for part: Array in [["r", "SellFlockRoosters", "PANEL_SELL_ROOSTERS_SHARE"],
+			["h", "SellFlockMost", "PANEL_SELL_HENS_SHARE"]]:
+		var only: String = part[0]
+		var sell_flock := _grid_kind("sprzedaz_stada", &"SellButton")
+		sell_flock.name = part[1]
+		sell_flock.pressed.connect(_on_sell_flock_share.bind(only))
+		hens.add_child(sell_flock)
+		var key: String = part[2]
+		_refreshers.append(func() -> void:
+			var plan: Array = Game.sell_flock_share_value(only)
+			sell_flock.disabled = int(plan[0]) <= 0
+			sell_flock.text = tr(key) % [int(plan[0]), NumberFormat.money(float(plan[1]))])
 
 	# Weterynaria: leku nie ma (12.20) — szczepienie chroni zdrowe stado.
 	# Od 12.25 zwykly przycisk, bez suwaka (wlasciciel 25.11).
@@ -663,6 +695,59 @@ func _build_shop() -> void:
 	_refreshers.append(func() -> void: magic_head.visible = not Game.state.creatures.is_empty())
 	for kind: String in FarmState.MAGIC_KINDS:
 		_add_creature_card(kind, dogs)
+
+
+## 15.3.0 (ZM1): zakladka "Zamowienia" - dzisiejsze zamowienie specjalne.
+func _build_orders(page: VBoxContainer) -> void:
+	var head := Label.new()
+	head.name = "OrderHead"
+	head.theme_type_variation = &"TitleLabel"
+	head.text = tr("ORDER_HEAD")
+	page.add_child(head)
+	var body := Label.new()
+	body.name = "OrderBody"
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(body)
+	var have := Label.new()
+	have.name = "OrderHave"
+	have.theme_type_variation = &"NoteLabel"
+	have.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(have)
+	var go := Button.new()
+	go.name = "OrderGo"
+	go.theme_type_variation = &"SellButton"
+	go.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	go.custom_minimum_size = Vector2(0, 100)
+	go.pressed.connect(func() -> void:
+		if Game.fulfil_order():
+			_refresh())
+	page.add_child(go)
+	var how := Label.new()
+	how.theme_type_variation = &"NoteLabel"
+	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	how.text = tr("ORDER_HOW")
+	page.add_child(how)
+	_refreshers.append(func() -> void:
+		var o: Dictionary = Game.state.order
+		var status := String(o.get("status", ""))
+		go.visible = status == "open"
+		have.visible = status == "open"
+		if status == "open":
+			var n := int(o.get("n", 0))
+			var price := float(o.get("price", 0.0))
+			var left := float(o.get("at", 0.0)) + float(GameData.balance().get("zamowienia", {}).get("valid_hours", 24.0)) * 3600.0 - GameClock.now()
+			body.text = tr("ORDER_BODY") % [Game.order_text(o), NumberFormat.money(price),
+					NumberFormat.money(price * n), NumberFormat.duration(maxf(0.0, left))]
+			var got := Game.order_matching(o).size()
+			have.text = tr("ORDER_HAVE") % [mini(got, n), n]
+			go.disabled = got < n
+			go.text = tr("ORDER_GO") % [n, NumberFormat.money(price * n)]
+		elif status == "done":
+			body.text = tr("ORDER_DONE_NOTE")
+		elif status == "lost":
+			body.text = tr("ORDER_LOST_NOTE")
+		else:
+			body.text = tr("ORDER_NONE"))
 
 
 ## Stan choroby w jednej linijce: ognisko w toku albo ryzyko wybuchu przy
@@ -834,8 +919,9 @@ func _add_upgrade(building_id: String, effect_provider: Callable, kind: String =
 					>= float(Game.state.upgrade_entry(building_id).get("price", 0)),
 			func() -> String:
 				if Game.state.is_building(building_id):
-					return tr("PANEL_BUILDING_BUSY") % NumberFormat.duration(
-							Game.state.construction_left(building_id))
+					# 15.3.0 (RB2): wiadomo, CO sie buduje (plot czy kurnik).
+					return tr("PANEL_BUILDING_BUSY_NAMED") % [tr("BUILD_WHAT_" + building_id.to_upper()),
+							NumberFormat.duration(Game.state.construction_left(building_id))]
 				var blocked := Game.upgrade_block_reason(building_id)
 				if not blocked.is_empty():
 					return blocked
@@ -1087,8 +1173,8 @@ func _on_sell_eggs_all() -> void:
 		_flash(tr("PANEL_SOLD") % [NumberFormat.eggs(n), NumberFormat.money(earned)])
 
 
-func _on_sell_flock_share() -> void:
-	var done: Array = Game.sell_flock_share()
+func _on_sell_flock_share(only: String = "") -> void:
+	var done: Array = Game.sell_flock_share(only)
 	if int(done[0]) > 0:
 		_flash(tr("PANEL_FLOCK_SOLD") % [int(done[0]), NumberFormat.money(float(done[1]))])
 

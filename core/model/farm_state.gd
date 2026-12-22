@@ -77,6 +77,41 @@ var birthday_since: float = 0.0
 ## 14.7.0 (KL2, wlasciciel 9.12): kto rzucil klatwe, ktora trwa (nazwa fermy
 ## albo "admin gry"). Pusty = brak klatwy. Znaczek na ekranie do konca zarazy.
 var cursed_by: String = ""
+## 15.3.0 (CZ1): wykryte przestawienia zegara w telefonie: [[czas serwera, roznica s]].
+var clock_flags: Array = []
+## 15.3.0 (ZG1): kiedy gracz wyslal zgloszenie bledu / pomyslu (czas serwera,
+## ostatnie 10) - limit 5 na polski dzien.
+var report_log: Array = []
+## 15.3.0 (LR1): kiedy pies zdechl ze starosci (czas serwera; 0 = nie dotyczy)
+## i ile godzinnych losowan rzezi juz bylo (od 6 h po smierci).
+var dog_died_at: float = 0.0
+var dog_gone_rolls: int = 0
+## 15.3.0 (LR1): ten lis robi rzez (bez zapisu - ustawiane tuz przed wejsciem).
+var fox_force_massacre := false
+## 15.3.0 (OC1, wlasciciel 21.12): kiedy ferma powstala (czas serwera; 0 =
+## stara ferma sprzed 15.3.0 - bez ochrony) i czy ochrona juz minela.
+var created_at: float = 0.0
+## 15.3.0 (ZM1): zamowienie specjalne - {day, at, breed, rooster, n, trait,
+## min, price, status ("" czeka / pokazane "open" / "done" / "lost")} albo {}.
+var order: Dictionary = {}
+var protect_over := false
+
+
+## 15.3.0 (OC1): nowa ferma przez 3 dni bez zwyklego lisa i zarazy. Konczy sie
+## wczesniej, gdy ferma ma psa, kurnik od poziomu 3 i plot od poziomu 3.
+## Admin (lis, zaraza) i klatwy dzialaja zawsze.
+func protected_at(now: float) -> bool:
+	if created_at <= 0.0 or protect_over:
+		return false
+	var days := float(GameData.balance().get("start", {}).get("protect_days", 3.0))
+	if now >= created_at + days * 86400.0:
+		return false
+	return not protection_ready()
+
+
+## Ferma gotowa na lisa: pies + kurnik 3+ + plot 3+ (poziomy jak w grze, od 1).
+func protection_ready() -> bool:
+	return dog_level > 0 and coop_level >= 2 and guard_level >= 2
 ## 14.7.0 (PZ1): pozary w toku. id budynku -> [plonie_jeszcze, straz_jedzie,
 ## gaszenie] - CZAS NATURY (grupa "budowy"); straz_jedzie -1 = 998 nie wezwane.
 var fires: Dictionary = {}
@@ -266,7 +301,10 @@ func night_coop_block() -> float:
 		return 0.0
 	var fox: Dictionary = GameData.balance().get("fox", {})
 	var per := float(fox.get("night_coop_block_per_level", 0.1))
-	return clampf((coop_level + 1) * per, 0.0, float(fox.get("night_coop_block_max", 0.98)))
+	# 15.3.0 (LS1 A): najwyzszy poziom kurnika night_coop_block_max (95%),
+	# kazdy nizszy o per mniej (9: 85%, ..., 1: 5%).
+	var top := (GameData.balance().get("buildings", {}).get("coop", {}).get("upgrades", []) as Array).size()
+	return clampf(float(fox.get("night_coop_block_max", 0.95)) - per * float(top - coop_level), 0.0, 1.0)
 
 
 ## 13.8.0: szansa lisa na te noc - kostka k6 (1/6), niezaleznie od stada.
@@ -283,12 +321,10 @@ func night_fox_chance() -> float:
 ## inaczej Gauss wokol night_kill_mean, przyciety do 30-100%.
 func roll_night_share() -> float:
 	var fox: Dictionary = GameData.balance().get("fox", {})
-	var low := clampf(float(fox.get("kill_share_min", 30)) / 100.0, 0.0, 1.0)
-	var edge := clampf(float(fox.get("night_kill_edge_chance", 0.05)), 0.0, 0.5)
-	var r := randf()
-	if r < edge:
-		return low
-	if r < edge * 2.0:
+	# 15.3.0 (LS1 D, wlasciciel 21.12): Gauss wokol night_kill_mean (30%),
+	# obciety do night_kill_min..100%, plus night_kill_full_chance (1%) rzezi.
+	var low := clampf(float(fox.get("night_kill_min", 10)) / 100.0, 0.0, 1.0)
+	if randf() < clampf(float(fox.get("night_kill_full_chance", 0.01)), 0.0, 1.0):
 		return 1.0
 	return clampf(randfn(float(fox.get("night_kill_mean", 65)) / 100.0,
 			float(fox.get("night_kill_sd", 15)) / 100.0), low, 1.0)
@@ -343,6 +379,10 @@ func dog_fox_cap(herd: int) -> int:
 	if share >= 0.0:
 		var by_share := int(ceil(share * float(herd)))
 		cap = by_share if cap < 0 else mini(cap, by_share)
+	# 15.3.0 (LS1 B, wlasciciel 21.12): wieksze z (limit sztuk, % stada).
+	var min_share := float(cfg.get("cap_min_share", 0.0))
+	if cap >= 0 and min_share > 0.0:
+		cap = maxi(cap, int(ceil(min_share * float(herd))))
 	return cap
 
 
@@ -459,7 +499,7 @@ var win_reason: String = ""
 ## Tworzy stan nowej gry z sekcji "start" pliku data/balance.json.
 static func from_start_config(start: Dictionary) -> FarmState:
 	var state := FarmState.new()
-	state.founded_day = day_index(Time.get_unix_time_from_system())
+	state.founded_day = day_index(GameClock.now())
 	state.money = float(start.get("money", 0))
 	state.feed = float(start.get("feed", 0))
 	for breed_id: String in start.get("hens", []):
@@ -558,6 +598,16 @@ func bird_by_id(bird_id: int) -> Chicken:
 		if bird.id == bird_id:
 			return bird
 	return null
+
+
+## 15.3.0 (KR3): wyleg tylko z pary. Wylaczane WYLACZNIE w starszych testach
+## logiki inkubatora (pisane przed KR3); w grze zawsze true.
+static var pair_required := true
+
+
+## Czy rasa moze teraz wysiadywac (para rozplodowa albo testy sprzed KR3).
+func can_breed(breed_id: String) -> bool:
+	return not pair_required or pair_birds(breed_id).size() == 2
 
 
 ## [kogut, kura] pary rozplodowej rasy albo [] (brak pary / ktos z pary

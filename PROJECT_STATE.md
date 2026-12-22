@@ -15,10 +15,19 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   i puścić czas (ZADANIA.md, „ZASADA PRZERWY PRZY WDROŻENIU”).
 - ZASADA WDROŻEŃ (właściciel 17.12): każde najbliższe wdrożenie zawiera
   WSZYSTKIE otwarte P1 i P2 jako pierwsze (lista w ZADANIA.md).
-- Wersja **15.3.0** (20.12.2026, gałąź v15.3.0-zegar): CZ1 GameClock - czas
-  z serwera (Date) + stoper, nadrabianie czeka na serwer, wykrycie
-  przestawionego zegara (FarmState.clock_flags, klucz „zegar”); LJ1 wpis
-  w dzienniku po wizycie lisa w grze; OS2 wyższe karty ras.
+- Wersja **15.3.0** (22.12.2026, wdrożenie z przerwą techniczną): CZ1
+  GameClock (czas z serwera + stoper, wykrycie przestawionego zegara);
+  LJ1 dziennik lisa; OS2; IN1 licznik kurnika z pisklętami i linia
+  w inkubatorze; SO2 gwiazdka-filtr ulubionych; SO3 kolejność sortowania;
+  PR1 przewijanie Stada palcem; ZG1 zgłoszenia graczy (wiersze
+  zgloszenie_*, admin LOKALNIE, workflow → ZGLOSZENIA.md); KR2 dziecko
+  ≤ słabszy rodzic + 1; KR3 wylęg tylko z pary; KP1 kupione/startowe 1/1/1;
+  LS1 silniejszy lis (płot 0..90, kurnik w nocy 95..5, noc 1/3, łup nocny
+  ~30%, psy min. % stada); SP1 80% kur / kogutów osobno; NF1/NF2 nazwa
+  obowiązkowa; KW3 nazwy w wynikach; RB2 tabliczka „Płot: budowa”;
+  AD4 admin „Nazwij fermę”; LR1 rzeź po śmierci psa; OC1 ochrona nowej
+  fermy 3 dni; ZM1 zamówienia specjalne (sklep → Zamówienia); workflow
+  „Przerwa techniczna”. Zapis: VERSION 14, nowe klucze z domyślnymi.
 - Wersja **15.2.2** (17.12.2026): krzyżowanie wg właściciela - cechy losuje
   WYKLUCIE od pary z tej chwili; wynik równo z [średnia-1, średnia+1]
   (4+4: 3/4/5, 4+3: 3/4); jaja zapłodnione bez cech.

@@ -109,6 +109,12 @@ Każdy ptak (kura i kogut) ma trzy cechy, poziomy **1–10**:
 ## 4. Hodowla i dziedziczenie
 
 ### 4.1 Zasada właściciela
+**Stan od 15.3.0 (KR2, KR3, KP1, KW3):** cechy pisklęcia losuje WYKLUCIE
+od pary z tej chwili, każda cecha równo z [średnia−1, średnia+1], ale
+najwyżej słabszy rodzic + 1 (5+3 → 3/4; 6 tylko gdy oboje ≥ 5). Bez pary
+rasy wylęg czeka. Kupione i startowe ptaki 1/1/1. W wynikach konkursu tylko
+nazwy ferm („ferma bez nazwy”). Poniżej - dawny projekt.
+
 Z koguta 3 i kury 3: najczęściej 3, czasem 2, czasem 4.
 
 Propozycja dla każdej cechy osobno:

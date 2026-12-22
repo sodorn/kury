@@ -72,6 +72,9 @@ func show_rows(rows: Array, ok: bool) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(0, 88)
 		button.text = "„%s” · %s" % [Game.farm_label(name), code]
+		# 15.3.0 (CZ1): podejrzenie oszustwa zegarem.
+		if int(row.get("clock", 0)) > 0:
+			button.text += " · " + tr("ADMIN_CLOCK_FLAG") % int(row["clock"])
 		button.pressed.connect(func() -> void:
 			picked.emit(code, name)
 			queue_free())

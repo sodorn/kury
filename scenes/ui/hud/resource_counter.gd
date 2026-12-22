@@ -35,8 +35,14 @@ func set_value(value: float) -> void:
 ## w kurniku na tyle miejsc. Jaja w inkubatorze i pisklęta celowo sie tu NIE
 ## licza — proba pokazania ich jako "33+27/60" skonczyla sie tym, ze pasek
 ## byl nieczytelny. Rezerwacja miejsc widoczna jest w panelu Kurnika.
-func set_value_of(value: int, limit: int) -> void:
-	_set_text(float(value), "%s/%s" % [NumberFormat.grouped(value), NumberFormat.grouped(limit)])
+## 15.3.0 (IN1): `pending` - piskleta i jaja w inkubatorze, ktore juz maja
+## zarezerwowane miejsce w kurniku ("174+96/270").
+func set_value_of(value: int, limit: int, pending: int = 0) -> void:
+	var shown := "%s/%s" % [NumberFormat.grouped(value), NumberFormat.grouped(limit)]
+	if pending > 0:
+		shown = "%s+%s/%s" % [NumberFormat.grouped(value), NumberFormat.grouped(pending), NumberFormat.grouped(limit)]
+	_set_text(float(value), shown)
+	value += pending
 	if value >= limit:
 		_label.add_theme_color_override("font_color", FULL_COLOR)
 	elif value >= limit - 2:

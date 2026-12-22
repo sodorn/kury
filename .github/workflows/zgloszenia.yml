@@ -1,0 +1,41 @@
+# 15.3.0 (ZG1): zgloszenia graczy ("Zglos blad / pomysl" w Opcjach) trafiaja
+# do bazy jako wiersze zgloszenie_<kod>_<czas>. Ten workflow co godzine (i na
+# zadanie: Actions -> "Zgloszenia graczy" -> Run workflow) dopisuje nowe do
+# pliku ZGLOSZENIA.md w repo. Zmiana .md nie wdraza gry.
+name: Zgloszenia graczy
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zgloszenia
+  cancel-in-progress: false
+
+jobs:
+  zgloszenia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dopisz nowe zgloszenia do ZGLOSZENIA.md
+        env:
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python3 -I tools/zgloszenia.py
+
+      - name: Zapisz w repozytorium
+        run: |
+          if [ -z "$(git status --porcelain ZGLOSZENIA.md)" ]; then
+            echo "Brak nowych zgloszen."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ZGLOSZENIA.md
+          git commit -m "Zgloszenia graczy $(date -u +%Y-%m-%d\ %H:%M) UTC"
+          git pull --rebase -q origin main
+          git push
