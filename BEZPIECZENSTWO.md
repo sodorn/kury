@@ -267,9 +267,22 @@ Kolejność prac (żeby niczego potem nie odkręcać):
    naprawdę zabezpieczona.
 4. Wyłączenie logowania samym kodem + PIN-em.
 
-### 6.5. Do decyzji (razem, na spokojnie)
+### 6.5. Decyzje i rekomendacje (23.12, 00:58)
 
-- Logowanie przez Google — tak / nie? (moja rekomendacja: tak, jako główne)
-- Kopie co godzinę do prywatnego repo czy drugi projekt Supabase?
-- Okres przejściowy na przejęcie ferm kodem + PIN-em: 30 / 60 / 90 dni?
-- Admin: rola na Twoim koncie (666478) czy osobne konto dla 000000?
+- **Kopie co godzinę → PRYWATNE REPO `kury-kopie` (rekomendacja Claude).**
+  Dlaczego nie drugi projekt Supabase: to ta sama firma i to samo konto
+  (awaria / blokada konta Supabase zabiera oba), drugi projekt też usypia,
+  trzeba go osobno zabezpieczać i pilnować. Prywatne repo jest u innej firmy
+  (GitHub), darmowe, ma historię zmian, a workflowy już tam piszą.
+  Robimy w NASTĘPNYM wdrożeniu po 15.4.0 (właściciel: „w następnym już
+  musimy”).
+- **Okres przejściowy na przejęcie ferm kodem + PIN-em: 90 dni** (właściciel).
+- **Konta: JEDNO konto na gracza, na koncie WIELE ferm** (właściciel,
+  Claude się zgadza). Gracz loguje się raz, widzi listę swoich ferm, może
+  założyć nową fermę albo przełączyć się na inną — wszystko w ramach konta.
+  Kod fermy zostaje tylko jako numer fermy (np. do przelewów), przestaje
+  być hasłem.
+- **Admin:** rola admina na koncie właściciela (wtedy ferma 000000 to po
+  prostu jedna z jego ferm, a panel admina działa przy każdej jego fermie).
+  Do potwierdzenia przy pracach nad kontami - nie trzeba decydować teraz.
+- **Logowanie przez Google jako główne** - jeszcze do decyzji właściciela.
