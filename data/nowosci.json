@@ -1,12 +1,14 @@
 {
-	"_opis": "Okienko CO NOWEGO: pokazuje sie raz kazdemu graczowi po wejsciu do gry, gdy FarmState.news_seen != version. Zamyka sie TYLKO przyciskiem X. Po zamknieciu caly tekst trafia do dziennika gry. Ten sam tekst jest w podreczniku gracza (tools/gen_podrecznik.py). Nowa ferma nie dostaje okienka (ma samouczek).",
-	"version": "15.2.0",
-	"title": "Co nowego w grze",
-	"body": [
-		"NOWY SAMOCHÓD PARUVEX. Po padłe kury przyjeżdża teraz brudnożółty Żuk z napisem PARUVEX SP. Z O.O. i wielką parówką na boku.",
-		"UROKI JUŻ NIE PRZEPADAJĄ. Gdy dwie osoby rzucą urok na tę samą fermę, dochodzą oba. Jeśli na fermie trwa zaraza, kolejny urok czeka, aż się skończy (najdłużej 6 godzin od wysłania).",
-		"SPOKOJNIEJSZE KOLORY. Obrazki kur, smoka, jednorożców i choinki mają teraz brązowe kontury i łagodniejsze kolory, tak jak reszta gry.",
-		"KOMUNIKATY U GÓRY EKRANU. Admin może wywiesić krótki komunikat na niebieskim pasku u góry ekranu, np. o pracach technicznych. Pasek znika, gdy admin go zdejmie.",
-		"Wszystko to znajdziesz też w DZIENNIKU GRY i w PODRĘCZNIKU GRACZA (Opcje)."
-	]
+ "_opis": "Okienko CO NOWEGO: pokazuje sie raz kazdemu graczowi po wejsciu do gry, gdy FarmState.news_seen != version. Zamyka sie TYLKO przyciskiem X. Po zamknieciu caly tekst trafia do dziennika gry. Ten sam tekst jest w podreczniku gracza (tools/gen_podrecznik.py). Nowa ferma nie dostaje okienka (ma samouczek).",
+ "version": "15.3.0",
+ "title": "Co nowego w grze",
+ "body": [
+  "PISKLĘTA TYLKO Z PARY. Bez pary rozpłodowej danej rasy inkubator nie przyjmie jaj, a gotowe jajo czeka na nową parę. Pisklę ma najwyżej o 1 więcej niż słabszy rodzic.",
+  "KUPIONE PTAKI MAJĄ CECHY 1. Każda wyższa cecha pochodzi z hodowli. Twoje obecne ptaki się nie zmieniają.",
+  "SILNIEJSZY LIS. Płoty i kurnik chronią słabiej, w nocy lis przychodzi częściej (ale zabiera zwykle ok. 30%), a po śmierci psa bez nowego przez 6 godzin grozi rzeź. Nowe fermy mają 3 dni ochrony.",
+  "ZAMÓWIENIA SPECJALNE. Sklep → Zamówienia: raz dziennie klient chce wyhodowane ptaki i płaci 3 razy więcej niż sklep.",
+  "STADO: gwiazdka pokazuje tylko ulubione, listę przewijasz palcem. Sprzedaż 80% osobno dla kur i kogutów. Licznik u góry pokazuje też pisklęta.",
+  "NAZWA FERMY jest teraz obowiązkowa. Nowy przycisk w Opcjach: ZGŁOŚ BŁĄD / POMYSŁ.",
+  "Wszystko to znajdziesz też w DZIENNIKU GRY i w PODRĘCZNIKU GRACZA (Opcje)."
+ ]
 }

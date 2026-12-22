@@ -198,6 +198,31 @@ Automaty w zakładce **Actions** repozytorium (Run workflow):
 | Kopia zapasowa farm | codzienna kopia tabeli do katalogu kopie/ |
 | Sprawdz zapis warunkowy | próba zapisu warunkowego na prawdziwej bazie |
 | Utrzymaj baze Supabase przy zyciu | codzienne zapytanie, żeby darmowy projekt nie zasnął |
+| Zgloszenia graczy | co godzinę (i ręcznie) dopisuje nowe zgłoszenia graczy do ZGLOSZENIA.md (od 15.3.0) |
+| Przerwa techniczna | WL - zatrzymuje czas i blokuje wejście, WYL - odwrotnie, POKAZ - stan (od 15.3.0) |
+
+## 1d. Nowe w 15.3.0 - co admin widzi i może
+
+- **Zgłoszenia graczy.** Gracz: Opcje → „Zgłoś błąd / pomysł” (do 1000 znaków,
+  5 dziennie z fermy). Admin: panel admina → LOKALNIE → „Zgłoszenia (N)”
+  (N = nieprzeczytane). Lista od najnowszych (nr, data i godzina, kod i nazwa
+  fermy, początek treści); dotknięcie - cały tekst i wersja gry; „Przeczytane”
+  zaznacza. Workflow „Zgloszenia graczy” co godzinę dopisuje nowe do
+  ZGLOSZENIA.md w repo (Claude czyta ten plik). Plik w publicznym repo jest
+  widoczny dla każdego - zabezpieczenie razem z BZ1 (SECURITY.md).
+- **Nazwij fermę (Inna ferma).** Panel admina → INNA FERMA → „Nazwij fermę”:
+  wybór fermy z listy, nowa nazwa, Tak / Anuluj. Ferma bez nazwy i tak dostaje
+  u siebie okienko „Nazwij swoją fermę” (nie da się go zamknąć bez nazwy).
+- **Przerwa techniczna przy wdrożeniu (zasada stała).** Przed wdrożeniem:
+  Actions → „Przerwa techniczna” → WL (czas stoi, wejście zablokowane). Po
+  wdrożeniu i sprawdzeniu: WYL. Tak samo działa przycisk admina „Blokada”.
+- **Ochrona nowej fermy.** 3 dni bez zwykłego lisa i zarazy (od założenia,
+  czas serwera). Lis i zaraza z panelu admina oraz klątwy działają mimo to.
+  Stare fermy (sprzed 15.3.0) ochrony nie mają.
+- **Rzeź po śmierci psa.** Pies zdechł ze starości (także „Zabij psa” admina),
+  6 h bez nowego psa → co godzinę 1/3 na rzeź. Płot chroni normalnie.
+- **Zamówienia specjalne.** Liczby w balance.json → `zamowienia`
+  (godziny, ważność, wzory na liczbę ptaków i cechę, mnożnik ceny).
 
 ## 1c. Przestawiony zegar w telefonie (od 15.3.0)
 
