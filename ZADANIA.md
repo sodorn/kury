@@ -30,6 +30,29 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 NASTĘPNE WYDANIE (właściciel 22.12, 12:12):
 
+ZM2. [P1] Zamówienia specjalne - dopasowane do gracza (właściciel 22.12, 13:48:
+"Zamówienia spierdoliłeś całkowicie").
+Błąd: zamówienie liczone tylko ze średniego poziomu budynków. Przykład z
+ekranu: 17 kogutów Sebright złocista z siłą 6+ w 24 h, a gracz nie miał
+żadnego pasującego ptaka - nie da się tego wyhodować ani w czasie, ani
+w jakości.
+Ma być:
+- Rasa i płeć tylko z tych, które gracz realnie ma (ptaki w stadzie, najlepiej
+  rasy z parą rozpłodową) i może trzymać przy obecnym poziomie kurnika.
+- Poziom cechy realny: liczony z jego obecnych ptaków tej rasy i płci
+  (np. najlepsza cecha, jaką już ma, albo +1, jeśli w 24 h zdąży wyhodować
+  jedno pokolenie z obecnej pary - sprawdzić czas wylęgu i odchowu).
+- Liczba ptaków realna: tyle, ile ma pasujących teraz + ile zdąży wyhodować
+  w czasie ważności (pojemność inkubatora, czas wylęgu i dorastania, wolne
+  miejsca w kurniku), z rozsądnym górnym limitem.
+- Gdy gracz nie ma żadnej rasy, z której da się coś zrobić - brak zamówienia
+  tego dnia (komunikat „Dziś brak zamówienia”).
+- Obecne nierealne zamówienia: po wdrożeniu przeliczyć albo anulować.
+- Testy: kilka typowych ferm (nowa, średnia, duża jak na zrzucie: 394/500,
+  14 mln zł) - każde wylosowane zamówienie musi być do zrealizowania.
+- Zaktualizować podręcznik, balance (zamowienia.*), opis wydania.
+Wzór na czas hodowli i limit ustalam wieczorem (analiza wieczorem).
+
 OS3. [P2] Osiągnięcia - nowy, przejrzysty widok cudzych ferm i medali.
 Właściciel: "ten widok jest chujowy" - zakładki Rasy / Medale nad listą ferm
 nic nie zmieniają, ranking i lista zlewają się w jedną ścianę przycisków.
