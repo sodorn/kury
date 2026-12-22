@@ -42,6 +42,8 @@ var _tab_medals: Button
 var _medals: VBoxContainer
 var _medals_tab := false
 var _viewing_medals: Array = []
+## 15.3.0: kod fermy -> [zlote, srebrne, brazowe] z listy ferm.
+var _medal_counts := {}
 
 
 ## 15.3.0 (CZ1): kod fermy -> ile razy wykryto przestawiony zegar (dla admina).
@@ -348,8 +350,48 @@ func _on_farms_listed(rows: Array, ok: bool) -> void:
 		_cached_unlocked[String(row.get("player_id", ""))] = row.get("unlocked", [])
 		_cached_names[String(row.get("player_id", ""))] = str(row.get("name", ""))
 		_clock_counts[String(row.get("player_id", ""))] = int(row.get("clock", 0))
+		_medal_counts[String(row.get("player_id", ""))] = row.get("medals", [0, 0, 0])
+	# Moje medale - zawsze aktualne z gry, nie z serwera.
+	_medal_counts[Cloud.player_id] = Cloud.medal_counts(Game.state.medals)
 	var mine := Cloud.my_farms()
 	var total := Game.listed_breeds().size()
+	# 15.3.0 (wlasciciel 22.12): RANKING MEDALI - kto ma jakie wyniki w konkursach.
+	var ranked: Array = []
+	for code: Variant in _medal_counts:
+		var mc: Array = _medal_counts[code]
+		if int(mc[0]) + int(mc[1]) + int(mc[2]) > 0:
+			ranked.append(String(code))
+	ranked.sort_custom(func(a: String, b: String) -> bool:
+		var ma: Array = _medal_counts[a]
+		var mb: Array = _medal_counts[b]
+		for k in 3:
+			if int(ma[k]) != int(mb[k]):
+				return int(ma[k]) > int(mb[k])
+		return a < b)
+	var title_rank := Label.new()
+	title_rank.name = "MedalRankTitle"
+	title_rank.theme_type_variation = &"GroupLabel"
+	title_rank.text = tr("ACH_MEDAL_RANK")
+	_list.add_child(title_rank)
+	if ranked.is_empty():
+		_list.add_child(_note(tr("ACH_MEDAL_RANK_NONE")))
+	for i in ranked.size():
+		var code: String = ranked[i]
+		var name := Game.state.farm_name if code == Cloud.player_id else str(_cached_names.get(code, ""))
+		var mc: Array = _medal_counts[code]
+		var b := Button.new()
+		b.name = "Rank_" + code
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 90)
+		b.text = tr("ACH_MEDAL_RANK_ROW") % [i + 1, Game.farm_title(code, name, mine.has(code)),
+				int(mc[0]), int(mc[1]), int(mc[2])]
+		var current := code == Cloud.player_id
+		b.pressed.connect(func() -> void:
+			_view_farm(code, current)
+			show_medals_tab(true))
+		_list.add_child(b)
 	var title_mine := Label.new()
 	title_mine.theme_type_variation = &"GroupLabel"
 	title_mine.text = tr("ACH_FARMS_MINE")
@@ -393,6 +435,10 @@ func _farm_row(code: String, name: String, have: int, total: int, updated_at: in
 		button.text = tr("ACH_FARM_ROW_CURRENT") % [title, have, total]
 	else:
 		button.text = tr("ACH_FARM_ROW") % [title, have, total, _when(updated_at)]
+	# 15.3.0 (wlasciciel 22.12): medale przy fermie.
+	var mc: Array = _medal_counts.get(code, [0, 0, 0])
+	if int(mc[0]) + int(mc[1]) + int(mc[2]) > 0:
+		button.text += " · " + tr("ACH_FARM_MEDALS") % [int(mc[0]), int(mc[1]), int(mc[2])]
 	# 15.3.0 (CZ1): admin widzi fermy z przestawianym zegarem.
 	if Game.is_admin() and _clock_counts.get(code, 0) > 0:
 		button.text += " · " + tr("ADMIN_CLOCK_FLAG") % int(_clock_counts[code])

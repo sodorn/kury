@@ -2888,6 +2888,27 @@ func _test_contest_ui() -> void:
 	await _frames(5)
 	_check(ach.find_child("Medal_0", true, false) != null, "KW1: zakladka Medale w Osiagnieciach")
 	_shot("osiagniecia_medale.png")
+	# 15.3.0 (wlasciciel 22.12): ranking medali innych ferm w liscie ferm.
+	if ach.get("_listing"):
+		ach.call("_on_farms_button")
+	ach.call("_on_farms_button")
+	await _frames(2)
+	ach.call("_on_farms_listed", [
+		{"player_id": "222222", "name": "Kurza Wolka", "updated_at": 1, "unlocked": [], "clock": 0, "medals": [2, 1, 0]},
+		{"player_id": "333333", "name": "Bez Medali", "updated_at": 1, "unlocked": [], "clock": 0, "medals": [0, 0, 0]},
+		{"player_id": "444444", "name": "Brazowa", "updated_at": 1, "unlocked": [], "clock": 0, "medals": [0, 0, 3]},
+	], true)
+	await _frames(3)
+	var r1 := ach.find_child("Rank_222222", true, false) as Button
+	var r2 := ach.find_child("Rank_444444", true, false) as Button
+	_check(r1 != null and r2 != null and ach.find_child("Rank_333333", true, false) == null
+			and r1.text.begins_with("1.") and r1.text.contains("Kurza Wolka") and not r1.text.contains("222222"),
+			"MEDALE: ranking innych ferm - najpierw zlote, bez kodow, bez ferm bez medali")
+	var ff := ach.find_child("Farm_222222", true, false) as Button
+	_check(ff != null and ff.text.contains("medale 2/1/0"), "MEDALE: liczba medali przy fermie na liscie")
+	_shot("osiagniecia_ranking_medali.png")
+	ach.call("_on_farms_button")
+	await _frames(3)
 	ach.call("close_panel")
 	Game.contests = []
 	Game.state.medals.clear()

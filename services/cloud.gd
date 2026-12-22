@@ -1058,7 +1058,7 @@ func list_farms() -> void:
 	var skip := "&player_id=neq.%s&player_id=neq.%s" % [SETTINGS_ID, CONTESTS_ID]
 	for kind: String in ORDER_KINDS + TRANSFER_KINDS + ["pin", REPORT_KIND]:
 		skip += "&player_id=not.like.%s_*" % kind
-	var url := "%s/rest/v1/%s?select=player_id,updated_at,name:payload->farm_name,unlocked:payload->unlocked,chickens:payload->chickens,zegar:payload->zegar%s&order=updated_at.desc&limit=500" % [
+	var url := "%s/rest/v1/%s?select=player_id,updated_at,name:payload->farm_name,unlocked:payload->unlocked,chickens:payload->chickens,zegar:payload->zegar,medale:payload->medals%s&order=updated_at.desc&limit=500" % [
 			_base_url(), _table(), skip]
 	var http := HTTPRequest.new()
 	http.timeout = float(_config.get("timeout_seconds", 8))
@@ -1101,11 +1101,25 @@ func list_farms() -> void:
 						"unlocked": owned,
 						# 15.3.0 (CZ1): ile razy wykryto przestawiony zegar.
 						"clock": (raw.get("zegar") as Array).size() if raw.get("zegar") is Array else 0,
+						# 15.3.0 (wlasciciel 22.12): medale innych ferm - [zlote, srebrne, brazowe].
+						"medals": medal_counts(raw.get("medale")),
 					})
 				farms_listed.emit(rows, true))
 	if http.request(url, _headers(), HTTPClient.METHOD_GET) != OK:
 		http.queue_free()
 		farms_listed.emit([], false)
+
+
+## [zlote, srebrne, brazowe] z listy medali fermy (FarmState.medals).
+static func medal_counts(list: Variant) -> Array:
+	var out := [0, 0, 0]
+	if list is Array:
+		for m: Variant in list:
+			if m is Dictionary:
+				var place := int((m as Dictionary).get("m", 0))
+				if place >= 1 and place <= 3:
+					out[place - 1] += 1
+	return out
 
 
 ## Jednozdaniowa diagnoza ostatniej rozmowy z serwerem. Kody HTTP tlumaczymy
