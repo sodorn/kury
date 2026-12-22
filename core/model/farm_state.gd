@@ -91,6 +91,9 @@ var fox_force_massacre := false
 ## 15.3.0 (OC1, wlasciciel 21.12): kiedy ferma powstala (czas serwera; 0 =
 ## stara ferma sprzed 15.3.0 - bez ochrony) i czy ochrona juz minela.
 var created_at: float = 0.0
+## 15.3.0 (ZM1): zamowienie specjalne - {day, at, breed, rooster, n, trait,
+## min, price, status ("" czeka / pokazane "open" / "done" / "lost")} albo {}.
+var order: Dictionary = {}
 var protect_over := false
 
 

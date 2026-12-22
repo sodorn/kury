@@ -2931,6 +2931,35 @@ func _test_1530_ui() -> void:
 		_shot("zgloszenie.png")
 		(ask.find_child("Cancel", true, false) as Button).pressed.emit()
 		await _frames(3)
+	# ZM1: zakladka Zamowienia w sklepie.
+	var b1 := Chicken.create("leghorn")
+	b1.traits = [1, 4, 1]
+	var b2 := Chicken.create("leghorn")
+	b2.traits = [2, 3, 1]
+	Game.state.chickens.append(b1)
+	Game.state.chickens.append(b2)
+	Game.state.ensure_bird_ids()
+	Game.state.order = {"day": Daylight.polish_day(GameClock.now()), "at": GameClock.now() - 600.0, "status": "open",
+			"breed": "leghorn", "rooster": false, "n": 2, "trait": 1, "min": 3, "price": 30.0}
+	var shop: Node2D = _main.get_node("Farm/Objects/Shop")
+	await _tap(_canvas_point(shop, Vector2(0, -120)))
+	await _frames(30)
+	var panel := _main.get_node("Hud/Root/BuildingPanel")
+	var tabb := panel.find_child("TabButton_orders", true, false) as Button
+	_check(tabb != null, "ZM1: sklep ma zakladke Zamowienia")
+	if tabb != null:
+		tabb.pressed.emit()
+		await _frames(5)
+		var go := panel.find_child("OrderGo", true, false) as Button
+		_check(go != null and go.visible and not go.disabled, "ZM1: Zrealizuj aktywny przy pasujacych ptakach")
+		_shot("zamowienie.png")
+		var money0 := Game.state.money
+		go.pressed.emit()
+		await _frames(5)
+		_check(String(Game.state.order["status"]) == "done" and Game.state.money > money0, "ZM1: Zrealizuj z panelu sklepu")
+		(panel.find_child("TabButton_hens", true, false) as Button).pressed.emit()
+	panel.close()
+	await _frames(20)
 
 
 ## 15.3.0 (KR3): wyleg tylko z pary - testy inkubatora ustawiaja pare.
