@@ -66,14 +66,28 @@ DO ZMIANY: sama lista ferm po „Pokaż inne fermy”:
 - Ranking medali ZOSTAJE (właściciel 22.12, 14:00) - na górze listy, jak teraz.
 - Test dymny + zrzut ekranu.
 
-PWA1. [P3] Instalacja gry jako aplikacja na telefonie (kolega właściciela 22.12).
-Dziś w eksporcie Godota progressive_web_app/enabled=false, więc Chrome nie
-proponuje „Zainstaluj aplikację”, tylko zwykły skrót. Do zrobienia: włączyć PWA
-w export_presets.cfg (display = fullscreen/standalone, orientacja pionowa,
-ikony 144/180/512 w stylu gry), sprawdzić, że aktualizacje wersji nadal
-docierają (service worker nie może trzymać starej wersji - updater),
-test na Androidzie (Chrome, Brave) i iPhonie (Safari: „Dodaj do ekranu
-początkowego”). Gra nadal działa też zwykle w przeglądarce.
+PWA1. [P3] Gra jako „aplikacja” z Chrome (PWA) - kolega właściciela 22.12.
+KIEDY: dopiero PO poprawkach bezpieczeństwa (BZ1) - właściciel 22.12, 21:24.
+O co chodzi (prosto): Chrome (i inne przeglądarki) potrafi „zainstalować”
+stronę jak aplikację. To NIE jest aplikacja ze Sklepu Play - to ta sama gra
+ze strony sodorn.github.io/kury, tylko:
+- w Chrome raz: ⋮ → „Zainstaluj aplikację” → na telefonie pojawia się ikona
+  gry obok innych aplikacji,
+- po kliknięciu ikony: ekran z logo, potem gra na PEŁNYM EKRANIE, bez paska
+  adresu i przycisków przeglądarki, jako osobne okno na liście aplikacji
+  (jak na zrzutach kolegi z GitLabem).
+Bez zmian: te same fermy i zapis w bazie, aktualizacje dochodzą same (bez
+sklepu), dalej można grać zwykle w przeglądarce, nie trzeba konta
+dewelopera Google.
+Do zrobienia:
+- export_presets.cfg: progressive_web_app/enabled=true, display fullscreen
+  (albo standalone), orientacja pionowa, kolor tła w stylu gry.
+- Ikony 144x144, 180x180, 512x512 (kurka w stylu gry) + ekran startowy.
+- Sprawdzić, że „zainstalowana” gra dostaje nowe wersje (service worker nie
+  może trzymać starej wersji; updater gry musi dalej działać).
+- Testy: Android (Chrome, Brave), iPhone (Safari: Udostępnij → „Do ekranu
+  początkowego”), komputer (Chrome: ikona instalacji w pasku adresu).
+- Krótka instrukcja „Jak zainstalować grę” w podręczniku gracza i w „Co nowego”.
 
 BZ1. [P2] Bezpieczeństwo - instrukcja dla właściciela w BEZPIECZENSTWO.md
 (22.12). Start po „gotowe” od właściciela.
