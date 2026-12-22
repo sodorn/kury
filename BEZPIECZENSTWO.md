@@ -15,6 +15,36 @@ Ja ich nie potrzebuję widzieć — workflowy na GitHubie same je odczytają.
 
 ---
 
+## 0. Codzienna kopia CAŁEJ bazy (działa od 22.12 — nic nie musisz robić)
+
+- Workflow **„Kopia calej bazy”** codziennie ok. 03:23 (czas polski) robi kopię
+  wszystkich tabel bazy: wszystkie fermy, ustawienia gry, konkursy, rozkazy,
+  wiadomości, zgłoszenia i kopie co 15 minut (`saves` + `saves_snapshots`).
+- Kopia jest **zaszyfrowana** (AES-256). Hasło = klucz serwisowy Supabase
+  (sekret `SUPABASE_SERVICE_KEY`). Bez niego pliku nie da się otworzyć, więc
+  może leżeć w publicznym repo.
+- Gdzie: gałąź **`kopie-bazy`** w repo (30 ostatnich dni) oraz Actions →
+  „Kopia calej bazy” → przebieg → Artifacts (90 dni).
+- Ręcznie: Actions → „Kopia calej bazy” → **Run workflow**.
+- Pierwsza kopia: 22.12, 19:50 (~9 MB po zaszyfrowaniu, 64 MB danych).
+
+**Ważne:** jeśli kiedyś zmienisz (zresetujesz) klucz serwisowy Supabase,
+STARE kopie otwiera się STARYM kluczem. Przed zmianą zapisz stary klucz
+w menedżerze haseł.
+
+Jak otworzyć kopię (tylko gdyby trzeba było odtwarzać bazę — zwykle robię to ja
+workflowem):
+1. Pobierz plik `kopia-RRRR-MM-DD.tar.gz.enc` z gałęzi `kopie-bazy`.
+2. W terminalu (Linux / Mac / Git Bash na Windows):
+   `openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in kopia-RRRR-MM-DD.tar.gz.enc -out kopia.tar.gz`
+   — zapyta o hasło: wklej klucz serwisowy Supabase.
+3. `tar -xzf kopia.tar.gz` → plik `baza.json` (wszystkie tabele).
+
+Uwaga: stara kopia fermy w folderze `kopie/` (od listopada) jest nadal
+NIEZASZYFROWANA w publicznym repo — usunę ją w kroku 2 poniżej (prywatne repo).
+
+---
+
 ## 1. Po co to wszystko (w 4 zdaniach)
 
 1. Dziś każdy, kto zna 6 cyfr kodu fermy, może ją wczytać i nadpisać.
