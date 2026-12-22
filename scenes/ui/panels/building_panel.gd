@@ -515,7 +515,8 @@ func _shop_tabs() -> Dictionary:
 	_actions.add_child(bar)
 	var tabs := {}
 	var buttons := {}
-	for pair: Array in [["hens", "SHOP_TAB_HENS"], ["dogs", "SHOP_TAB_DOGS"], ["other", "SHOP_TAB_OTHER"]]:
+	for pair: Array in [["hens", "SHOP_TAB_HENS"], ["dogs", "SHOP_TAB_DOGS"], ["other", "SHOP_TAB_OTHER"],
+			["orders", "SHOP_TAB_ORDERS"]]:
 		var id: String = pair[0]
 		var page := VBoxContainer.new()
 		page.name = "Tab_" + id
@@ -528,6 +529,8 @@ func _shop_tabs() -> Dictionary:
 		button.toggle_mode = true
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.custom_minimum_size = Vector2(0, 84)
+		# 15.3.0 (ZM1): cztery zakladki - mniejsza czcionka, "Zamowienia" w jednej linii.
+		button.add_theme_font_size_override("font_size", 26)
 		bar.add_child(button)
 		buttons[id] = button
 	var show := func(id: String) -> void:
@@ -548,6 +551,7 @@ func _build_shop() -> void:
 	var other: VBoxContainer = tabs["other"]
 	var hens: VBoxContainer = tabs["hens"]
 	var dogs: VBoxContainer = tabs["dogs"]
+	_build_orders(tabs["orders"])
 	# 13.1.0 (wlasciciel 29.11): dwie kolumny jak przy kurach - KUP po lewej
 	# (zielone), SPRZEDAJ po prawej (zolte), od najmniejszej ilosci u gory.
 	var cols := HBoxContainer.new()
@@ -691,6 +695,59 @@ func _build_shop() -> void:
 	_refreshers.append(func() -> void: magic_head.visible = not Game.state.creatures.is_empty())
 	for kind: String in FarmState.MAGIC_KINDS:
 		_add_creature_card(kind, dogs)
+
+
+## 15.3.0 (ZM1): zakladka "Zamowienia" - dzisiejsze zamowienie specjalne.
+func _build_orders(page: VBoxContainer) -> void:
+	var head := Label.new()
+	head.name = "OrderHead"
+	head.theme_type_variation = &"TitleLabel"
+	head.text = tr("ORDER_HEAD")
+	page.add_child(head)
+	var body := Label.new()
+	body.name = "OrderBody"
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(body)
+	var have := Label.new()
+	have.name = "OrderHave"
+	have.theme_type_variation = &"NoteLabel"
+	have.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(have)
+	var go := Button.new()
+	go.name = "OrderGo"
+	go.theme_type_variation = &"SellButton"
+	go.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	go.custom_minimum_size = Vector2(0, 100)
+	go.pressed.connect(func() -> void:
+		if Game.fulfil_order():
+			_refresh())
+	page.add_child(go)
+	var how := Label.new()
+	how.theme_type_variation = &"NoteLabel"
+	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	how.text = tr("ORDER_HOW")
+	page.add_child(how)
+	_refreshers.append(func() -> void:
+		var o: Dictionary = Game.state.order
+		var status := String(o.get("status", ""))
+		go.visible = status == "open"
+		have.visible = status == "open"
+		if status == "open":
+			var n := int(o.get("n", 0))
+			var price := float(o.get("price", 0.0))
+			var left := float(o.get("at", 0.0)) + float(GameData.balance().get("zamowienia", {}).get("valid_hours", 24.0)) * 3600.0 - GameClock.now()
+			body.text = tr("ORDER_BODY") % [Game.order_text(o), NumberFormat.money(price),
+					NumberFormat.money(price * n), NumberFormat.duration(maxf(0.0, left))]
+			var got := Game.order_matching(o).size()
+			have.text = tr("ORDER_HAVE") % [mini(got, n), n]
+			go.disabled = got < n
+			go.text = tr("ORDER_GO") % [n, NumberFormat.money(price * n)]
+		elif status == "done":
+			body.text = tr("ORDER_DONE_NOTE")
+		elif status == "lost":
+			body.text = tr("ORDER_LOST_NOTE")
+		else:
+			body.text = tr("ORDER_NONE"))
 
 
 ## Stan choroby w jednej linijce: ognisko w toku albo ryzyko wybuchu przy

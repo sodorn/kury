@@ -161,5 +161,19 @@
     "_opis": "require_code: czy ekran powitalny ma wymagac wpisania kodu fermy zamiast pozwalac kliknac 'Graj dalej'. require_code_after_minutes: 0 znaczy ZAWSZE, a liczba wieksza od zera — dopiero gdy od ostatniego zapisu minelo tyle minut realnych. Wlasciciel chce na razie 'zawsze': kazde wejscie ma pobierac caly stan z serwera, zeby bylo pewne, ze wczytywanie dziala i zeby dalo sie przeskakiwac miedzy fermami bez czyszczenia ciasteczek. Gracz, ktory nie ma jeszcze zadnej fermy, nie jest o nic pytany — nie ma czego wczytywac. 14.9.0 (LG1, wlasciciel 13.12): WYLACZONE - kod i PIN tylko na nowym urzadzeniu albo po wyczyszczeniu danych przegladarki; inna ferme wczytuje sie z Opcji.",
     "require_code": false,
     "require_code_after_minutes": 0.0
+  },
+  "zamowienia": {
+    "_opis": "15.3.0 (ZM1, wlasciciel 21.12): zamowienie specjalne raz na polska dobe o losowej godzinie hour_from..hour_to, wazne valid_hours. N ptakow jednej rasy i plci z cecha co najmniej L: N = round(n_base + n_per_level * srednia), L = min(min_max, min_base + floor(srednia / min_div)); srednia = sredni poziom kurnika, magazynu, inkubatora i plotu (od 1). Zaplata price_factor x cena ptaka w sklepie za sztuke.",
+    "on": true,
+    "hour_from": 8,
+    "hour_to": 20,
+    "valid_hours": 24,
+    "n_base": 2,
+    "n_per_level": 1.5,
+    "min_base": 3,
+    "min_div": 3,
+    "min_max": 7,
+    "price_factor": 3,
+    "rooster_share": 0.3
   }
 }

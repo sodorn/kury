@@ -141,6 +141,7 @@ func _process(delta: float) -> void:
 	_check_paruvex(true)
 	_check_fox_order(elapsed)
 	_check_curse_end()
+	check_special_order()
 
 	var feed_now := int(floor(state.feed))
 	if feed_now != _shown_feed:
@@ -552,6 +553,135 @@ func coop_line_text() -> String:
 			NumberFormat.count(state.chicks.size(), "pisklę", "pisklęta", "piskląt"),
 			NumberFormat.count(state.incubating.size(), "jajo", "jaja", "jaj"),
 			used, state.coop_capacity()]
+
+
+# --- 15.3.0 (ZM1): zamowienia specjalne ------------------------------------
+
+const TRAIT_KEYS := ["strength", "beauty", "resistance"]
+
+
+func _order_cfg() -> Dictionary:
+	return GameData.balance().get("zamowienia", {})
+
+
+## Sredni poziom budynkow (kurnik, magazyn, inkubator, plot; liczone od 1).
+func order_avg_level() -> float:
+	return float(state.coop_level + state.storage_level + state.incubator_level + state.guard_level + 4) / 4.0
+
+
+## [N ptakow, minimalna cecha L] przy obecnych budynkach.
+func order_size() -> Array:
+	var cfg := _order_cfg()
+	var avg := order_avg_level()
+	var n := int(round(float(cfg.get("n_base", 2.0)) + float(cfg.get("n_per_level", 1.5)) * avg))
+	var l := mini(int(cfg.get("min_max", 7)), int(cfg.get("min_base", 3)) + int(floor(avg / float(cfg.get("min_div", 3.0)))))
+	return [n, l]
+
+
+## Raz na dobe (polska) losuje zamowienie na losowa godzine 8-20; wazne 24 h.
+## Wywolywane co klatke i w testach z podanym czasem.
+func check_special_order(now: float = -1.0) -> void:
+	if state == null or not bool(_order_cfg().get("on", true)):
+		return
+	if now < 0.0:
+		now = GameClock.now()
+	var o := state.order
+	# Pokazane zamowienie: przepada po valid_hours.
+	if String(o.get("status", "")) == "open" and now >= float(o.get("at", 0.0)) + float(_order_cfg().get("valid_hours", 24.0)) * 3600.0:
+		o["status"] = "lost"
+		journal(tr("JOURNAL_ORDER_LOST") % order_text(o), float(o.get("at", 0.0)) + float(_order_cfg().get("valid_hours", 24.0)) * 3600.0)
+		Events.resources_changed.emit()
+	var today := Daylight.polish_day(now)
+	if int(o.get("day", -1)) != today and String(o.get("status", "")) != "open":
+		state.order = _roll_order(today)
+		o = state.order
+	if String(o.get("status", "")) == "" and not o.is_empty() and now >= float(o.get("at", 0.0)):
+		o["status"] = "open"
+		journal(tr("JOURNAL_ORDER_NEW") % [order_text(o), NumberFormat.money(float(o["price"]) * int(o["n"]))], float(o["at"]))
+		Events.notice.emit(tr("HINT_ORDER_NEW"))
+		Events.resources_changed.emit()
+
+
+func _roll_order(day: int) -> Dictionary:
+	var breeds: Array = []
+	for b: Dictionary in GameData.breeds():
+		var id := String(b.get("id", ""))
+		if breed_allowed(id) and state.is_unlocked(id):
+			breeds.append(id)
+	if breeds.is_empty():
+		return {"day": day, "status": "none"}
+	var cfg := _order_cfg()
+	var size := order_size()
+	var breed: String = breeds[randi() % breeds.size()]
+	var hour := randi_range(int(cfg.get("hour_from", 8)), int(cfg.get("hour_to", 20)) - 1)
+	return {
+		"day": day,
+		"at": Daylight.polish_unix(day, hour) + randf_range(0.0, 3600.0),
+		"breed": breed,
+		"rooster": randf() < float(cfg.get("rooster_share", 0.3)),
+		"n": int(size[0]),
+		"trait": randi() % 3,
+		"min": int(size[1]),
+		"price": float(GameData.breed(breed).get("price", 0)) * float(cfg.get("price_factor", 3.0)),
+		"status": "",
+	}
+
+
+## "5 kogutów Leghorn z siłą co najmniej 3"
+func order_text(o: Dictionary) -> String:
+	var n := int(o.get("n", 0))
+	var who := NumberFormat.count(n, "kogut", "koguty", "kogutów") if bool(o.get("rooster", false)) \
+			else NumberFormat.count(n, "kura", "kury", "kur")
+	return tr("ORDER_TEXT") % [who, tr(String(GameData.breed(String(o.get("breed", ""))).get("name", ""))),
+			tr("ORDER_TRAIT_" + String(TRAIT_KEYS[int(o.get("trait", 0))]).to_upper()), int(o.get("min", 0))]
+
+
+## Ptaki, ktore pasuja do zamowienia (zdrowe, nie ulubione, nie z pary),
+## od najslabszych (najnizsza suma cech) - te oddajemy.
+func order_matching(o: Dictionary = {}) -> Array:
+	if o.is_empty():
+		o = state.order
+	var out: Array = []
+	if o.is_empty() or not o.has("breed"):
+		return out
+	var idx := int(o.get("trait", 0))
+	for b: Chicken in state.chickens:
+		if b.breed_id != String(o["breed"]) or b.is_rooster != bool(o.get("rooster", false)):
+			continue
+		if b.sick or b.fav or state.in_pair(b) or int(b.traits[idx]) < int(o.get("min", 0)):
+			continue
+		out.append(b)
+	out.sort_custom(func(a: Chicken, b: Chicken) -> bool:
+		var sa := int(a.traits[0]) + int(a.traits[1]) + int(a.traits[2])
+		var sb := int(b.traits[0]) + int(b.traits[1]) + int(b.traits[2])
+		return sa < sb if sa != sb else a.id < b.id)
+	return out
+
+
+func order_open() -> bool:
+	return state != null and String(state.order.get("status", "")) == "open"
+
+
+func fulfil_order() -> bool:
+	if not order_open():
+		return false
+	var o := state.order
+	var birds := order_matching(o)
+	var n := int(o.get("n", 0))
+	if birds.size() < n:
+		return false
+	var pay := float(o.get("price", 0.0)) * n
+	for i in n:
+		var b: Chicken = birds[i]
+		state.clear_pair_member(b)
+		state.chickens.erase(b)
+		Events.hen_removed.emit(b.breed_id)
+	state.money += pay
+	o["status"] = "done"
+	journal(tr("JOURNAL_ORDER_DONE") % [order_text(o), NumberFormat.money(pay)])
+	Events.resources_changed.emit()
+	save()
+	return true
 
 
 # --- 15.3.0 (ZG1): zgloszenia bledow i pomyslow ---------------------------
