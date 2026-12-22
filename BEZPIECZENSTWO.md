@@ -1,0 +1,127 @@
+# BEZPIECZEŃSTWO — co masz zrobić dziś wieczorem (instrukcja krok po kroku)
+
+Ten plik jest dla Ciebie (Tomek). Czytasz od góry do dołu i robisz po kolei.
+Szczegóły techniczne planu są w `SECURITY.md` — tam nie musisz zaglądać.
+
+Cała Twoja robota zajmie ok. 15–20 minut. Resztę robię ja (Claude).
+
+---
+
+## Najważniejsza zasada
+
+**Żadnego hasła, tokenu ani adresu bazy NIE wklejasz do czatu ze mną.**
+Wklejasz je TYLKO w GitHubie, w miejscu „Secrets” (opisane niżej).
+Ja ich nie potrzebuję widzieć — workflowy na GitHubie same je odczytają.
+
+---
+
+## 1. Po co to wszystko (w 4 zdaniach)
+
+1. Dziś każdy, kto zna 6 cyfr kodu fermy, może ją wczytać i nadpisać.
+2. Baza pozwala każdemu czytać i zmieniać każdą fermę (klucz w grze jest publiczny — musi być, bo gra działa w przeglądarce).
+3. Kopie ferm i zgłoszenia graczy leżą w publicznym repo — każdy może je pobrać.
+4. Po zmianach: gracz ma konto (nazwa + hasło), swoją fermę zmienia tylko on, kopie leżą w prywatnym repo, a przelewy sprawdza serwer, nie telefon gracza.
+
+---
+
+## 2. Co robisz TY (4 zadania)
+
+Odhaczaj po kolei. Jeśli coś już kiedyś zrobiłeś — sprawdź, czy jest, i idź dalej.
+
+### Zadanie A — prywatne repo na kopie ferm (3 minuty)
+
+1. Wejdź na **github.com** i zaloguj się jako `sodorn`.
+2. Prawy górny róg: kliknij **+** (plusik) → **New repository**.
+3. W polu **Repository name** wpisz: `kury-kopie`
+4. Zaznacz kropkę **Private** (NIE „Public”).
+5. Zaznacz kwadracik **Add a README file**.
+6. Kliknij zielony przycisk **Create repository**.
+
+Sprawdzenie: na stronie nowego repo, obok nazwy, ma być napis **Private**.
+
+Jeśli repo `kury-kopie` już istnieje — sprawdź tylko, czy jest **Private**, i idź do zadania B.
+
+### Zadanie B — klucz dostępu do tego repo, sekret `KOPIE_TOKEN` (5 minut)
+
+1. Kliknij swoje zdjęcie (prawy górny róg GitHuba) → **Settings**.
+2. Lewe menu, na samym dole: **Developer settings**.
+3. **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+4. **Token name:** `kury-kopie`
+5. **Expiration:** wybierz najdłuższy okres (np. 1 rok albo „Custom” na rok).
+6. **Resource owner:** `sodorn`
+7. **Repository access:** zaznacz **Only select repositories** → z listy wybierz `kury-kopie`.
+8. Niżej **Permissions** → **Repository permissions** → znajdź **Contents** → ustaw **Read and write**.
+9. Na dole kliknij **Generate token**.
+10. Pokaże się długi tekst zaczynający się od `github_pat_...` — kliknij ikonkę kopiowania. **Drugi raz go nie zobaczysz**, więc nie zamykaj strony, dopóki nie zrobisz kroków 11–15.
+11. Otwórz repo gry: **github.com/sodorn/kury**.
+12. **Settings** (zakładka na górze repo, z zębatką).
+13. Lewe menu: **Secrets and variables** → **Actions**.
+14. Zielony przycisk **New repository secret**.
+15. **Name:** `KOPIE_TOKEN` (dokładnie tak, wielkimi literami), **Secret:** wklej skopiowany token → **Add secret**.
+
+Sprawdzenie: na liście „Repository secrets” widać `KOPIE_TOKEN`.
+
+### Zadanie C — adres bazy z hasłem, sekret `SUPABASE_DB_URL` (5 minut)
+
+To potrzebne, żebym mógł zmieniać zasady w bazie (RLS) przez workflow, bez wklejania czegokolwiek do czatu.
+
+1. Wejdź na **supabase.com** → **Dashboard** → kliknij projekt gry.
+2. Na górze strony projektu kliknij przycisk **Connect**.
+3. Wybierz **Session pooler** (NIE „Direct connection” — GitHub łączy się tylko przez IPv4, a Session pooler to obsługuje).
+4. Skopiuj adres. Wygląda tak:
+   `postgresql://postgres.XXXXX:[YOUR-PASSWORD]@aws-0-....pooler.supabase.com:5432/postgres`
+5. Wklej go np. do notatnika i zamień `[YOUR-PASSWORD]` (razem z nawiasami kwadratowymi) na hasło bazy.
+   - Nie pamiętasz hasła? W Supabase: **Project Settings** → **Database** → **Reset database password**. Ustaw nowe, zapisz sobie. Gra tego hasła nie używa — reset jej NIE zepsuje.
+6. Repo **sodorn/kury** → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
+7. **Name:** `SUPABASE_DB_URL`, **Secret:** cały adres z hasłem → **Add secret**.
+8. Skasuj adres z notatnika.
+
+Sprawdzenie: na liście sekretów widać `SUPABASE_DB_URL` (obok `SUPABASE_SERVICE_KEY` i `KOPIE_TOKEN`).
+
+Jeśli `SUPABASE_DB_URL` już jest na liście — nic nie rób, idź dalej.
+
+### Zadanie D — logowanie bez potwierdzania maila (1 minuta)
+
+Konta graczy będą bez e-maila (nazwa + hasło), więc Supabase nie może wymagać potwierdzenia maila.
+
+1. Supabase → projekt gry → lewe menu **Authentication**.
+2. **Sign In / Providers** → kliknij **Email**.
+3. Przełącznik **Confirm email** → **wyłącz**.
+4. Kliknij **Save**.
+
+### Na koniec
+
+Napisz mi w czacie jedno słowo: **gotowe** (i ewentualnie, które zadanie się nie udało).
+Jeśli w aplikacji wyskoczy prośba o zgodę na dostęp do repo `kury-kopie` — zatwierdź.
+
+---
+
+## 3. Co robię JA po Twoim „gotowe”
+
+Każdy krok osobno, z kopią wszystkich ferm przed zmianą i gotową drogą powrotu.
+
+1. **Sprawdzenie** — workflow, który tylko łączy się z nowym repo i z bazą. Niczego nie zmienia. Dostaniesz wynik: działa / nie działa.
+2. **Kopie do prywatnego repo** — kopie ferm (co 15 min) i przywracanie ferm zaczną używać `kury-kopie`. Stare kopie przeniosę. Folder `kopie/` zniknie z publicznego repo. Tak samo `ZGLOSZENIA.md` przeniosę do prywatnego repo.
+   - Wymazanie starych kopii z HISTORII publicznego repo robię tylko po Twojej osobnej zgodzie (to przepisanie historii).
+3. **Konta graczy** — ekran startowy „Zaloguj / Załóż konto” (nazwa + hasło). Przy pierwszym wejściu po aktualizacji gra poprosi o założenie konta i przypisze do niego fermę z tego telefonu.
+4. **Zasady w bazie** — fermę czyta i zmienia tylko jej właściciel. Ustawienia gry i konkursy zmienia tylko admin. Wiadomości, przelewy i uroki — każdy może wysłać, czyta tylko adresat.
+5. **Przelewy i uroki przez serwer** — serwer sam zdejmuje pieniądze nadawcy, więc nie da się przelać pieniędzy, których się nie ma.
+6. **Admin** — panel admina tylko dla konta z rolą admina (nie dla każdego, kto zna 000000). Nowy przycisk „Resetuj hasło gracza”.
+7. **Furtki awaryjne** — workflowy „Zresetuj hasło” i „Nadaj admina”, gdyby ktoś (także Ty) stracił dostęp.
+
+Wdrożenie zawsze z przerwą techniczną (czas stoi, wejście zablokowane), jak przy każdym wydaniu.
+
+---
+
+## 4. Co musisz zdecydować (zanim zacznę krok 3)
+
+- Panel admina: osobne konto admina dla fermy 000000, czy rola admina na Twoim koncie (ferma 666478)?
+- Ferma kolegi 130090: kolega sam zakłada konto i przejmuje fermę swoim kodem (tak było ustalone) — potwierdź.
+
+---
+
+## 5. Gdyby coś poszło źle
+
+- Każda zmiana w bazie ma gotowy plik cofający (w `docs/sql/`), uruchamiany workflowem.
+- Fermę z kopii przywraca workflow „Przywroc ferme” (jak przy 564321).
+- Najgorszy przypadek: wracamy do ostatniego działającego wydania gry.

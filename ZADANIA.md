@@ -28,6 +28,31 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+NASTĘPNE WYDANIE (właściciel 22.12, 12:12):
+
+OS3. [P2] Osiągnięcia - nowy, przejrzysty widok cudzych ferm i medali.
+Właściciel: "ten widok jest chujowy" - zakładki Rasy / Medale nad listą ferm
+nic nie zmieniają, ranking i lista zlewają się w jedną ścianę przycisków.
+Koncepcja do zrobienia:
+- Osobny ekran „Fermy graczy” (bez zakładek Rasy / Medale - one dotyczą
+  jednej fermy, nie listy). Na górze dwa przełączniki: „Ranking medali”
+  i „Wszystkie fermy”.
+- Ranking medali: zwarta tabelka-lista, jedna linia na fermę:
+  miejsce · nazwa · trzy kółka w kolorach medali (złote / srebrne /
+  brązowe) z liczbą w środku. Podium (1-3) wyróżnione tłem. Moja ferma
+  podświetlona. Fermy bez nazwy: „ferma bez nazwy”.
+- Wszystkie fermy: krótkie karty - nazwa, karty ras X/18, kółka medali,
+  ostatnio grano. Moje fermy osobno na górze (zwinięte do jednej linii).
+- Dotknięcie fermy = karta fermy: nagłówek (nazwa, medale, karty, kiedy
+  grano), pod nim zakładki Rasy / Medale tej fermy i przycisk „Wróć do
+  listy”. Zakładki pokazują się TYLKO tu.
+- Mój widok Osiągnięć (moje rasy / moje medale) bez zmian, przycisk
+  „Fermy graczy” prowadzi do nowego ekranu.
+- Test dymny + zrzuty ekranu przed wdrożeniem.
+
+BZ1. [P2] Bezpieczeństwo - instrukcja dla właściciela w BEZPIECZENSTWO.md
+(22.12). Start po „gotowe” od właściciela.
+
 ZROBIONE 15.3.0 (wdrożenie 22.12 w nocy, przerwa techniczna od 23:21): CZ1, LJ1,
 OS2, IN1, SO2, SO3, PR1, ZG1, KR2, KR3, KP1, LS1, SP1, NF1, NF2, KW3, RB2, AD4,
 LR1, OC1, ZM1, DOK2, workflow „Przerwa techniczna”. Czeka: KN1 (pojemność
