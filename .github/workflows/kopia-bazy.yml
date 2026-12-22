@@ -4,7 +4,7 @@
 # co moze zostac zhakowane albo zepsute.
 # Plik: galaz "kopie-bazy", kopia-RRRR-MM-DD.tar.gz.enc (AES-256, haslo =
 # sekret SUPABASE_SERVICE_KEY; repo jest publiczne, dlatego szyfrujemy).
-# Trzymamy 60 ostatnich dni. Odszyfrowanie - opis w tools/kopia_bazy.py
+# Trzymamy 30 ostatnich dni na galezi i 90 dni w artefaktach. Odszyfrowanie - opis w tools/kopia_bazy.py
 # i BEZPIECZENSTWO.md.
 name: Kopia calej bazy
 
@@ -49,24 +49,28 @@ jobs:
           ls -la /tmp/kopia-$D.tar.gz.enc
           rm -rf /tmp/kopia /tmp/kopia.tar.gz /tmp/test.tar.gz
 
-      - name: Zapisz na galezi kopie-bazy (60 dni)
+      - name: Zapisz na galezi kopie-bazy (30 ostatnich dni)
         run: |
+          # Galaz ma JEDEN commit z 30 ostatnimi kopiami (bez historii), zeby
+          # repo nie puchlo o ~9 MB dziennie. Starsze kopie: artefakty (90 dni).
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/stare
           if git ls-remote --exit-code --heads origin kopie-bazy >/dev/null; then
             git fetch -q --depth 1 origin kopie-bazy
-            git checkout -q -B kopie-bazy FETCH_HEAD
-          else
-            git checkout -q --orphan kopie-bazy
-            git rm -rqf .
-            printf '%s\n' "# Zaszyfrowane kopie bazy gry (AES-256)." "Odszyfrowanie: tools/kopia_bazy.py na galezi main." > README.md
-            git add README.md
+            git archive FETCH_HEAD | tar -x -C /tmp/stare
           fi
+          git checkout -q --orphan kopie-nowa
+          git rm -rqf .
+          cp /tmp/stare/kopia-*.tar.gz.enc . 2>/dev/null || true
           cp /tmp/kopia-$D.tar.gz.enc .
-          ls kopia-*.tar.gz.enc | sort | head -n -60 | xargs -r git rm -q
-          git add kopia-$D.tar.gz.enc
-          git commit -qm "Kopia bazy $D"
-          git push -q origin kopie-bazy
+          ls kopia-*.tar.gz.enc | sort | head -n -30 | xargs -r rm -f
+          printf '%s\n' "# Zaszyfrowane kopie calej bazy gry (AES-256), 30 ostatnich dni." \
+              "Haslo: klucz serwisowy Supabase (sekret SUPABASE_SERVICE_KEY)." \
+              "Odszyfrowanie: BEZPIECZENSTWO.md na galezi main." > README.md
+          git add -A
+          git commit -qm "Kopie bazy do $D"
+          git push -qf origin kopie-nowa:kopie-bazy
 
       - name: Kopia takze jako artefakt (90 dni)
         uses: actions/upload-artifact@v4
