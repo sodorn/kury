@@ -1,0 +1,76 @@
+# Pelna, ZASZYFROWANA kopia calej bazy gry - codziennie o 03:23 czasu
+# polskiego (zima) i na zadanie (Actions -> "Kopia calej bazy" -> Run).
+# Wlasciciel 22.12: do czasu wdrozenia security (BZ1) kopia wszystkiego,
+# co moze zostac zhakowane albo zepsute.
+# Plik: galaz "kopie-bazy", kopia-RRRR-MM-DD.tar.gz.enc (AES-256, haslo =
+# sekret SUPABASE_SERVICE_KEY; repo jest publiczne, dlatego szyfrujemy).
+# Trzymamy 60 ostatnich dni. Odszyfrowanie - opis w tools/kopia_bazy.py
+# i BEZPIECZENSTWO.md.
+name: Kopia calej bazy
+
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kopia-bazy
+  cancel-in-progress: false
+
+jobs:
+  kopia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Zrzut wszystkich tabel
+        env:
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          mkdir -p /tmp/kopia
+          python3 -I tools/kopia_bazy.py /tmp/kopia/baza.json
+
+      - name: Spakuj i zaszyfruj
+        env:
+          KLUCZ: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          D=$(date -u +%Y-%m-%d)
+          echo "D=$D" >> "$GITHUB_ENV"
+          tar -czf /tmp/kopia.tar.gz -C /tmp/kopia baza.json
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in /tmp/kopia.tar.gz \
+              -out /tmp/kopia-$D.tar.gz.enc -pass env:KLUCZ
+          # Sprawdzenie: odszyfrowanie musi dac ten sam plik.
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in /tmp/kopia-$D.tar.gz.enc \
+              -out /tmp/test.tar.gz -pass env:KLUCZ
+          cmp /tmp/kopia.tar.gz /tmp/test.tar.gz
+          ls -la /tmp/kopia-$D.tar.gz.enc
+          rm -rf /tmp/kopia /tmp/kopia.tar.gz /tmp/test.tar.gz
+
+      - name: Zapisz na galezi kopie-bazy (60 dni)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin kopie-bazy >/dev/null; then
+            git fetch -q --depth 1 origin kopie-bazy
+            git checkout -q -B kopie-bazy FETCH_HEAD
+          else
+            git checkout -q --orphan kopie-bazy
+            git rm -rqf .
+            printf '%s\n' "# Zaszyfrowane kopie bazy gry (AES-256)." "Odszyfrowanie: tools/kopia_bazy.py na galezi main." > README.md
+            git add README.md
+          fi
+          cp /tmp/kopia-$D.tar.gz.enc .
+          ls kopia-*.tar.gz.enc | sort | head -n -60 | xargs -r git rm -q
+          git add kopia-$D.tar.gz.enc
+          git commit -qm "Kopia bazy $D"
+          git push -q origin kopie-bazy
+
+      - name: Kopia takze jako artefakt (90 dni)
+        uses: actions/upload-artifact@v4
+        with:
+          name: kopia-bazy-${{ env.D }}
+          path: /tmp/kopia-${{ env.D }}.tar.gz.enc
+          retention-days: 90
