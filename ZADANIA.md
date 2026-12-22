@@ -63,8 +63,7 @@ DO ZMIANY: sama lista ferm po „Pokaż inne fermy”:
   posortowane wg ostatniej aktywności - najświeższa na górze.
 - Każdy wiersz: nazwa, karty ras X/18, medale, kiedy ostatnio grano.
 - Dotknięcie fermy otwiera jej podgląd (ten dobry widok z Rasy / Medale).
-- Ranking medali jako osobna sekcja znika z listy (medale widać w wierszu
-  i w podglądzie fermy) - chyba że właściciel zechce go z powrotem.
+- Ranking medali ZOSTAJE (właściciel 22.12, 14:00) - na górze listy, jak teraz.
 - Test dymny + zrzut ekranu.
 
 BZ1. [P2] Bezpieczeństwo - instrukcja dla właściciela w BEZPIECZENSTWO.md
