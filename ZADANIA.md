@@ -53,25 +53,19 @@ Ma być:
 - Zaktualizować podręcznik, balance (zamowienia.*), opis wydania.
 Wzór na czas hodowli i limit ustalam wieczorem (analiza wieczorem).
 
-OS3. [P2] Osiągnięcia - nowy, przejrzysty widok cudzych ferm i medali.
-Właściciel: "ten widok jest chujowy" - zakładki Rasy / Medale nad listą ferm
-nic nie zmieniają, ranking i lista zlewają się w jedną ścianę przycisków.
-Koncepcja do zrobienia:
-- Osobny ekran „Fermy graczy” (bez zakładek Rasy / Medale - one dotyczą
-  jednej fermy, nie listy). Na górze dwa przełączniki: „Ranking medali”
-  i „Wszystkie fermy”.
-- Ranking medali: zwarta tabelka-lista, jedna linia na fermę:
-  miejsce · nazwa · trzy kółka w kolorach medali (złote / srebrne /
-  brązowe) z liczbą w środku. Podium (1-3) wyróżnione tłem. Moja ferma
-  podświetlona. Fermy bez nazwy: „ferma bez nazwy”.
-- Wszystkie fermy: krótkie karty - nazwa, karty ras X/18, kółka medali,
-  ostatnio grano. Moje fermy osobno na górze (zwinięte do jednej linii).
-- Dotknięcie fermy = karta fermy: nagłówek (nazwa, medale, karty, kiedy
-  grano), pod nim zakładki Rasy / Medale tej fermy i przycisk „Wróć do
-  listy”. Zakładki pokazują się TYLKO tu.
-- Mój widok Osiągnięć (moje rasy / moje medale) bez zmian, przycisk
-  „Fermy graczy” prowadzi do nowego ekranu.
-- Test dymny + zrzuty ekranu przed wdrożeniem.
+OS3. [P3, na dziś wieczór] Osiągnięcia - lista „Pokaż inne fermy” (właściciel
+22.12, 13:50; zastępuje wcześniejszą koncepcję z 12:12).
+DOBRY (zostaje bez zmian): podgląd jednej fermy - „Podgląd fermy „X””,
+zakładki Rasy / Medale tej fermy, statystyki, karty ras albo medale.
+DO ZMIANY: sama lista ferm po „Pokaż inne fermy”:
+- Bez zakładek Rasy / Medale nad listą (nic tam nie robią).
+- U góry MOJE fermy (z tego telefonu), pod nimi WSZYSTKIE inne fermy
+  posortowane wg ostatniej aktywności - najświeższa na górze.
+- Każdy wiersz: nazwa, karty ras X/18, medale, kiedy ostatnio grano.
+- Dotknięcie fermy otwiera jej podgląd (ten dobry widok z Rasy / Medale).
+- Ranking medali jako osobna sekcja znika z listy (medale widać w wierszu
+  i w podglądzie fermy) - chyba że właściciel zechce go z powrotem.
+- Test dymny + zrzut ekranu.
 
 BZ1. [P2] Bezpieczeństwo - instrukcja dla właściciela w BEZPIECZENSTWO.md
 (22.12). Start po „gotowe” od właściciela.
