@@ -66,6 +66,53 @@ DO ZMIANY: sama lista ferm po „Pokaż inne fermy”:
 - Ranking medali ZOSTAJE (właściciel 22.12, 14:00) - na górze listy, jak teraz.
 - Test dymny + zrzut ekranu.
 
+PR2. [P3] Zamiana w parze rozpłodowej jednym dotknięciem (właściciel 22.12, 21:34).
+Dziś: gdy para tej rasy ma już kurę (albo koguta), przycisk „Para” przy innym
+ptaku nic nie da - trzeba zjechać, wyjąć starego ptaka z pary i dodać nowego.
+Ma być: dotykam „Para” przy innym ptaku tej samej rasy i płci → okienko
+„W parze jest już [kura/kogut] #123 (siła 5, uroda 4, odporność 3).
+Zamienić na #456 (…)?” → Tak / Anuluj. Tak = stary wychodzi z pary, nowy
+wchodzi. Anuluj = nic się nie zmienia. Test + zrzut ekranu.
+
+KR4. [P3] Cechy do poziomu 20 i coraz trudniej o wyższy poziom
+(właściciel 22.12, 21:34 - kury mają już 8 przy maksimum 10).
+Plan (do akceptacji właściciela):
+1. Maksimum cech 10 → 20 (siła, uroda, odporność). Siła i uroda liczą się
+   tylko w konkursach i zamówieniach - balansu nie psują.
+2. Odporność: do poziomu 10 bez zmian (+5% na poziom, 10 = 45%), dalej
+   +4,5% na poziom → poziom 20 = 90% szansy, że kura sama odeprze zarazę.
+3. Zasada zostaje: dziecko najwyżej słabszy rodzic + 1 (6 tylko gdy oboje
+   rodzice mają co najmniej 5) - jest tak od 15.3.0, sprawdzone testem.
+4. Szansa na WYŻSZY poziom (dziecko = słabszy rodzic + 1) maleje równo
+   z poziomem słabszego rodzica: od 1/3 przy 1+1 do 2% przy 19+19:
+     1+1  ->  2: 33.3%
+     2+2  ->  3: 31.6%
+     3+3  ->  4: 29.8%
+     4+4  ->  5: 28.1%
+     5+5  ->  6: 26.3%
+     6+6  ->  7: 24.6%
+     7+7  ->  8: 22.9%
+     8+8  ->  9: 21.1%
+     9+9  -> 10: 19.4%
+    10+10 -> 11: 17.6%
+    11+11 -> 12: 15.9%
+    12+12 -> 13: 14.2%
+    13+13 -> 14: 12.4%
+    14+14 -> 15: 10.7%
+    15+15 -> 16:  9.0%
+    16+16 -> 17:  7.2%
+    17+17 -> 18:  5.5%
+    18+18 -> 19:  3.7%
+    19+19 -> 20:  2.0%
+   Szansa na NIŻSZY poziom (słabszy rodzic − 1): 1/3 jak dziś (przy 1+1
+   niemożliwe). Reszta = taki sam poziom jak słabszy rodzic.
+   Przykład 19+19: 2% → 20, ok. 65% → 19, 33% → 18.
+   Rodzice różni (np. 6+4): wynik powyżej słabszego (5) też liczy się jako
+   „wyższy” i ma szansę z listy dla słabszego (4+4: 28,1%); reszta jak dziś.
+5. Liczby w balance.json (traits.level_max, traits.up_chance_min/max,
+   traits.down_chance, traits.resist_*), podręcznik, testy rozkładu.
+Ptaki, które gracze już mają, się nie zmieniają.
+
 PWA1. [P3] Gra jako „aplikacja” z Chrome (PWA) - kolega właściciela 22.12.
 KIEDY: dopiero PO poprawkach bezpieczeństwa (BZ1) - właściciel 22.12, 21:24.
 O co chodzi (prosto): Chrome (i inne przeglądarki) potrafi „zainstalować”
