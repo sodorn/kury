@@ -185,7 +185,7 @@ func _show_amount(code: String, name: String) -> void:
 	go.custom_minimum_size = Vector2(0, 100)
 	var send := func() -> void:
 		var amount := float(keypad.code()) if keypad.code().is_valid_int() else 0.0
-		if Game.send_transfer(kind, code, amount, title_edit.text):
+		if Game.send_transfer(kind, code, amount, title_edit.text, _farm_text(code, name)):
 			queue_free()
 	go.pressed.connect(send)
 	keypad.submitted.connect(func(_value: String) -> void: send.call())
@@ -203,7 +203,7 @@ func _show_curse(code: String, name: String) -> void:
 	yes.text = tr("DIALOG_YES")
 	yes.custom_minimum_size = Vector2(0, 100)
 	yes.pressed.connect(func() -> void:
-		Game.cast_curse(code)
+		Game.cast_curse(code, _farm_text(code, name))
 		queue_free())
 	_box.add_child(yes)
 	_cancel_button()
