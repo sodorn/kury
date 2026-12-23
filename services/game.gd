@@ -2770,7 +2770,8 @@ func start_new_farm() -> void:
 ## obecny. Wynik: Events.notice + sygnal new_farm_result(ok, text).
 ## Obecna ferma zostaje na serwerze pod starym kodem.
 signal new_farm_result(ok: bool, text: String)
-const RESERVED_CODES := ["000000"]
+## 15.3.1 (DR1): 111111 - ferma testowa (bota).
+const RESERVED_CODES := ["000000", "111111"]
 var _new_farm_code := ""
 
 

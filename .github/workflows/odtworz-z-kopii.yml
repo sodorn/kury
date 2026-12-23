@@ -1,0 +1,59 @@
+# 15.3.1 (DR1): odtworzenie JEDNEJ fermy z codziennej zaszyfrowanej kopii
+# calej bazy (galaz kopie-bazy). Actions -> "Odtworz z kopii bazy" -> Run:
+#   kod         - kod fermy (6 cyfr)
+#   data        - dzien kopii RRRR-MM-DD (puste = najnowsza)
+#   tylko_pokaz - true: tylko pokazuje kopie i obecny stan (nic nie zmienia)
+#   nadrabiaj   - false: gra liczy czas od teraz (zalecane)
+name: Odtworz z kopii bazy
+
+on:
+  workflow_dispatch:
+    inputs:
+      kod:
+        description: "Kod fermy (6 cyfr)"
+        required: true
+        type: string
+      data:
+        description: "Dzien kopii RRRR-MM-DD (puste = najnowsza)"
+        required: false
+        default: ""
+        type: string
+      tylko_pokaz:
+        description: "Tylko pokaz, nic nie zmieniaj"
+        required: true
+        default: true
+        type: boolean
+      nadrabiaj:
+        description: "Po odtworzeniu nadrabiaj czas od godziny kopii"
+        required: true
+        default: false
+        type: boolean
+
+jobs:
+  odtworz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pobierz i odszyfruj kopie
+        env:
+          KLUCZ: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          DATA: ${{ inputs.data }}
+        run: |
+          git fetch -q --depth 1 origin kopie-bazy
+          mkdir -p /tmp/k
+          git archive FETCH_HEAD | tar -x -C /tmp/k
+          if [ -n "$DATA" ]; then F="/tmp/k/kopia-$DATA.tar.gz.enc"; else F=$(ls /tmp/k/kopia-*.tar.gz.enc | sort | tail -1); fi
+          if [ ! -f "$F" ]; then echo "Brak kopii: $F"; ls /tmp/k; exit 1; fi
+          echo "Kopia: $(basename "$F")"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$F" -out /tmp/k/kopia.tar.gz -pass env:KLUCZ
+          tar -xzf /tmp/k/kopia.tar.gz -C /tmp/k
+
+      - name: Odtworz ferme
+        env:
+          KOD: ${{ inputs.kod }}
+          PLIK: /tmp/k/baza.json
+          TYLKO_POKAZ: ${{ inputs.tylko_pokaz }}
+          NADRABIAJ: ${{ inputs.nadrabiaj }}
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python3 tools/odtworz_z_kopii.py
