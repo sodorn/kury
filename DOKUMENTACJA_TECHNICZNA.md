@@ -2335,6 +2335,56 @@ podajesz kod, dostajesz podsumowanie fermy i liste wszystkich farm.
 supabase-keepalive.yml - codzienne zapytanie podtrzymujace darmowy projekt.
 Wszystkie biora adres i klucz z data/backend.json.
 
+### Sekrety repozytorium i ich wymiana (rotacja)
+
+Sekrety leza w repo kury: Settings -> Secrets and variables -> Actions.
+Workflowy czytaja je jako ${{ secrets.NAZWA }}; nikt (takze wlasciciel) nie
+zobaczy ich tresci po zapisaniu - mozna je tylko nadpisac. Nazwa sekretu:
+tylko wielkie litery, cyfry i podkreslenie (bez myslnikow). Tokenow i hasel
+NIE wkleja sie do czatu ani na zrzuty ekranu.
+
+```
+  SUPABASE_SERVICE_KEY - klucz serwisowy Supabase (pelny dostep do bazy;
+    to tez haslo szyfrowania kopii bazy).
+    Skad: Supabase -> Project Settings -> API Keys.
+  KOPIE_TOKEN - token GitHub do prywatnego repo sodorn/kury-backups
+    (Contents: Read and write).
+    Skad: GitHub -> zdjecie -> Settings -> Developer settings ->
+    Personal access tokens -> Fine-grained tokens.
+  SUPABASE_DB_URL - adres bazy z haslem (Session pooler).
+    Skad: Supabase -> Connect -> Session pooler
+    (haslo: Project Settings -> Database).
+
+  WYMIANA KOPIE_TOKEN (gdy wyciekl albo raz na jakis czas):
+  1. GitHub -> zdjecie (prawy gorny rog) -> Settings -> Developer settings ->
+     Personal access tokens -> Fine-grained tokens -> kury-backups.
+  2. "Regenerate token" -> potwierdz -> skopiuj nowy github_pat_... (widac go
+     tylko raz; stary od razu przestaje dzialac).
+  3. Repo kury -> Settings -> Secrets and variables -> Actions -> KOPIE_TOKEN ->
+     olowek (Update) -> wklej nowy -> "Update secret".
+  4. Actions -> "Kopia calej bazy" -> Run workflow -> zielony ptaszek = dziala.
+
+  WYMIANA SUPABASE_DB_URL (nowe haslo bazy):
+  1. Supabase -> projekt -> Project Settings -> Database -> Reset database
+     password -> zapisz nowe haslo (gra go nie uzywa - reset jej nie psuje).
+  2. Supabase -> Connect -> Session pooler -> skopiuj adres, w miejsce
+     [YOUR-PASSWORD] wpisz nowe haslo.
+  3. Repo kury -> Settings -> Secrets and variables -> Actions -> SUPABASE_DB_URL
+     -> Update -> wklej -> "Update secret".
+
+  WYMIANA SUPABASE_SERVICE_KEY (ostroznie - to tez haslo kopii bazy):
+  1. ZANIM zmienisz: zapisz STARY klucz w menedzerze hasel - stare kopie
+     (galaz kopie-bazy, artefakty) otwiera tylko stary klucz.
+  2. Supabase -> Project Settings -> API Keys -> nowy klucz sekretny
+     (sb_secret_...) -> skopiuj; stary wylacz dopiero po kroku 4.
+  3. Repo kury -> Settings -> Secrets and variables -> Actions ->
+     SUPABASE_SERVICE_KEY -> Update -> wklej -> "Update secret".
+  4. Actions -> "Przerwa techniczna" -> POKAZ (sprawdza polaczenie) i
+     "Kopia calej bazy" -> Run workflow; oba zielone = mozna wylaczyc stary.
+  Klucz publikowalny w grze (data/backend.json) to INNY klucz - jego wymiana
+  wymaga wdrozenia gry.
+```
+
 ## 14. Testy i reguly pilnowane w konfiguracji
 
 ```
