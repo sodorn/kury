@@ -314,18 +314,19 @@ OPISY = {
     "zamowienia.hour_to": ("godz.", "15.3.0 (ZM1): zamowienie pojawia sie przed ta godzina.", "Game._roll_order"),
     "zamowienia.valid_hours": ("h", "15.3.0 (ZM1): ile godzin zamowienie czeka, potem przepada.",
                                "Game.check_special_order"),
-    "zamowienia.n_base": ("szt", "15.3.0 (ZM1): N = round(n_base + n_per_level * srednia poziomow).",
+    "zamowienia.n_base": ("szt", "15.3.0 (ZM1): N najwyzej round(n_base + n_per_level * srednia poziomow).",
                           "Game.order_size"),
     "zamowienia.n_per_level": ("szt", "15.3.0 (ZM1): przyrost N na poziom sredniej (kurnik, magazyn, "
                                "inkubator, plot; od 1).", "Game.order_size"),
-    "zamowienia.min_base": ("poziom", "15.3.0 (ZM1): L = min(min_max, min_base + floor(srednia / min_div)).",
-                            "Game.order_size"),
-    "zamowienia.min_div": ("", "15.3.0 (ZM1): dzielnik sredniej we wzorze na L.", "Game.order_size"),
-    "zamowienia.min_max": ("poziom", "15.3.0 (ZM1): najwyzsza wymagana cecha.", "Game.order_size"),
+    "zamowienia.min_max": ("poziom", "15.3.0 (ZM1): najwyzsza wymagana cecha.", "Game.order_options"),
+    "zamowienia.n_min": ("szt", "15.3.1 (ZM2): zamowienie co najmniej na tyle ptakow (mniej - ta rasa/plec odpada).",
+                         "Game.order_options"),
+    "zamowienia.min_level": ("poziom", "15.3.1 (ZM2): najnizsza wymagana cecha (nizsza - zamowienie za latwe, odpada).",
+                             "Game.order_options"),
+    "zamowienia.breed_time_share": ("ulamek", "15.3.1 (ZM2): wyhodowane ptaki licza sie, gdy wyleg + odchow trwa "
+                                    "najwyzej tyle czasu waznosci zamowienia.", "Game.order_production"),
     "zamowienia.price_factor": ("x", "15.3.0 (ZM1): zaplata = tyle razy cena ptaka w sklepie za sztuke.",
                                 "Game._roll_order"),
-    "zamowienia.rooster_share": ("ulamek", "15.3.0 (ZM1): szansa, ze zamowienie jest na koguty (reszta - kury).",
-                                 "Game._roll_order"),
     "fox.min_roll_real_seconds": ("s ZEGARA", "13.8.2 (L2): kostka lisa idzie z tempem gry, ale nie czesciej "
                                   "niz co tyle sekund zegara (przy tempie 48 bez znaczenia, przy 384 "
                                   "zamiast co 7,5 min - co 20 min).", "FarmState.fox_roll_floor"),

@@ -807,13 +807,16 @@ Sklep -> zakladka ZAMOWIENIA. Raz dziennie, o losowej godzinie miedzy %d
 a %d, klient zamawia kilka ptakow jednej rasy i plci (kury albo koguty)
 z wyhodowana cecha (np. uroda co najmniej 3). Zamowienie jest wazne %g h,
 potem przepada. Placi %g razy cene ptaka w sklepie za sztuke.
-Wielkosc zalezy od sredniego poziomu kurnika, magazynu, inkubatora i plotu:
-ptakow = zaokr(%g + %g x srednia), cecha = %d + srednia/%g (w dol, najwyzej
-%d). Przy starcie: 4 ptaki z cecha 3+, przy sredniej 6: 11 ptakow z cecha 5+.
-ZREALIZUJ oddaje pasujace ptaki (zdrowe, nie ulubione, nie z pary) -
-najpierw te z najnizsza suma cech.
+Zamowienie jest dopasowane do TWOJEJ fermy (od 15.3.1): tylko rasa i plec,
+ktore masz, a liczba ptakow i poziom cechy tak, zeby dalo sie je oddac -
+z ptakow, ktore juz masz (zdrowe, nie ulubione, nie z pary), i z tych,
+ktore zdazysz wyhodowac z obecnych jaj zaplodnionych. Wieksza ferma
+(sredni poziom kurnika, magazynu, inkubatora i plotu) = wieksze zamowienie
+(najwyzej %g + %g x srednia ptakow). Gdy nie masz z czego - tego dnia
+zamowienia nie ma.
+ZREALIZUJ oddaje pasujace ptaki - najpierw te z najnizsza suma cech.
 """ % (_zm["hour_from"], _zm["hour_to"], _zm["valid_hours"], _zm["price_factor"],
-       _zm["n_base"], _zm["n_per_level"], _zm["min_base"], _zm["min_div"], _zm["min_max"]))
+       _zm["n_base"], _zm["n_per_level"]))
 
 title("15b. ZGLOS BLAD / POMYSL")
 para("""

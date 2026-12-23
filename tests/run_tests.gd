@@ -6231,20 +6231,79 @@ func _test_1530_wieczor() -> void:
 	# ZM1: zamowienie specjalne.
 	var zs := FarmState.new()
 	Game.state = zs
-	_check(Game.order_size() == [4, 3], "ZM1: start (srednio 1) - 4 ptaki z cecha 3+ (%s)" % str(Game.order_size()))
+	_check(Game.order_size() == 4, "ZM1: start (srednio 1) - najwyzej 4 ptaki (%s)" % str(Game.order_size()))
 	zs.coop_level = 5
 	zs.storage_level = 5
 	zs.incubator_level = 5
 	zs.guard_level = 5
-	_check(Game.order_size() == [11, 5], "ZM1: srednio 6 - 11 ptakow z cecha 5+ (%s)" % str(Game.order_size()))
+	_check(Game.order_size() == 11, "ZM1: srednio 6 - najwyzej 11 ptakow")
 	zs.coop_level = 0
 	zs.storage_level = 0
 	zs.incubator_level = 0
 	zs.guard_level = 0
+	# ZM2: bez ptakow - brak zamowienia; z ptakami - tylko to, co da sie oddac.
+	_check(Game.order_options().is_empty(), "ZM2: pusta ferma - brak zamowienia")
+	for t: Array in [[3, 2, 1], [4, 2, 1], [2, 5, 1], [1, 1, 1]]:
+		var hb := Chicken.create("leghorn")
+		hb.traits = t
+		zs.chickens.append(hb)
+	zs.ensure_bird_ids()
+	var opts := Game.order_options()
+	var all_ok := not opts.is_empty()
+	for op: Dictionary in opts:
+		var have := 0
+		for b2: Chicken in zs.chickens:
+			if b2.breed_id == String(op["breed"]) and b2.is_rooster == bool(op["rooster"]) \
+					and int(b2.traits[int(op["trait"])]) >= int(op["min"]):
+				have += 1
+		if have < int(op["n"]) or int(op["min"]) < 2 or String(op["breed"]) != "leghorn" or bool(op["rooster"]):
+			all_ok = false
+	_check(all_ok, "ZM2: kazda propozycja do zrealizowania z obecnych kur (%s)" % str(opts))
+	var best_strength := 0
+	for op: Dictionary in opts:
+		if int(op["trait"]) == 0 and int(op["n"]) == 2:
+			best_strength = int(op["min"])
+	_check(best_strength == 3, "ZM2: 2 kury z sila 3+ (z 4 i 3) - %d" % best_strength)
+	zs.chickens.clear()
+	# ZM2: ferma jak u wlasciciela (394/500) - 17 kogutow sila 6 bez pasujacych ptakow niemozliwe.
+	for k in 40:
+		var big := Chicken.create("sebright")
+		big.is_rooster = k % 2 == 0
+		big.traits = [randi_range(1, 5), randi_range(1, 8), randi_range(1, 4)]
+		zs.chickens.append(big)
+	zs.coop_level = 8
+	zs.storage_level = 8
+	zs.incubator_level = 8
+	zs.guard_level = 8
+	zs.ensure_bird_ids()
+	var big_ok := true
+	for k in 20:
+		for op: Dictionary in Game.order_options():
+			var have2 := 0
+			for b3: Chicken in zs.chickens:
+				if b3.breed_id == String(op["breed"]) and b3.is_rooster == bool(op["rooster"]) \
+						and int(b3.traits[int(op["trait"])]) >= int(op["min"]):
+					have2 += 1
+			if have2 < int(op["n"]):
+				big_ok = false
+	_check(big_ok, "ZM2: duza ferma - kazde zamowienie do zrealizowania")
+	zs.chickens.clear()
+	zs.coop_level = 0
+	zs.storage_level = 0
+	zs.incubator_level = 0
+	zs.guard_level = 0
+	zs.order = {}
+	var lb := Chicken.create("leghorn")
+	lb.traits = [3, 3, 3]
+	var lb2 := Chicken.create("leghorn")
+	lb2.traits = [3, 3, 3]
+	zs.chickens.append(lb)
+	zs.chickens.append(lb2)
+	zs.ensure_bird_ids()
 	var day0 := Daylight.polish_unix(Daylight.polish_day(GameClock.now()), 0)
 	Game.check_special_order(day0 + 3600.0)
 	var o: Dictionary = zs.order
-	_check(String(o.get("status", "x")) == "" and Game.breed_allowed(String(o.get("breed", "")))
+	_check(String(o.get("status", "x")) == "" and String(o.get("breed", "")) == "leghorn" and int(o.get("v", 0)) == 2
 			and float(o["at"]) >= day0 + 8.0 * 3600.0 and float(o["at"]) < day0 + 20.0 * 3600.0,
 			"ZM1: zamowienie losuje sie na godzine 8-20 (%s)" % str(o))
 	Game.check_special_order(float(o["at"]) + 1.0)
@@ -6255,6 +6314,7 @@ func _test_1530_wieczor() -> void:
 	o["trait"] = 1
 	o["min"] = 3
 	o["price"] = 30.0
+	zs.chickens.clear()
 	var good: Array = []
 	for t: Array in [[1, 3, 1], [5, 5, 5], [2, 4, 2], [1, 2, 1]]:
 		var b := Chicken.create("leghorn")
@@ -6271,9 +6331,15 @@ func _test_1530_wieczor() -> void:
 	Game.check_special_order(float(o["at"]) + 2.0 * 3600.0)
 	_check(String(zs.order["status"]) == "done", "ZM1: jedno zamowienie na dobe")
 	zs.order = {"day": Daylight.polish_day(GameClock.now()), "at": GameClock.now() - 25.0 * 3600.0, "status": "open",
-			"breed": "leghorn", "rooster": false, "n": 1, "trait": 0, "min": 3, "price": 1.0}
+			"breed": "leghorn", "rooster": false, "n": 1, "trait": 0, "min": 3, "price": 1.0, "v": 2}
 	Game.check_special_order(GameClock.now())
 	_check(String(zs.order.get("status", "")) != "open", "ZM1: po 24 h zamowienie przepada")
+	# ZM2: stare (nierealne) otwarte zamowienie zostaje przeliczone.
+	zs.order = {"day": Daylight.polish_day(GameClock.now()), "at": GameClock.now() - 3600.0, "status": "open",
+			"breed": "sebright", "rooster": true, "n": 17, "trait": 0, "min": 6, "price": 450.0}
+	Game.check_special_order(GameClock.now())
+	_check(int(zs.order.get("v", 0)) == 2 and (String(zs.order.get("status", "")) == "none"
+			or int(zs.order.get("n", 99)) <= 2), "ZM2: stare zamowienie przeliczone (%s)" % str(zs.order))
 	var zb: FarmState = SaveGame.from_dict(SaveGame.to_dict(zs))["state"]
 	_check(zb.order.get("day", -1) == zs.order.get("day", -2), "ZM1: zamowienie w zapisie")
 	Game.state = st
