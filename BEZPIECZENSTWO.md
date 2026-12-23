@@ -40,6 +40,12 @@ workflowem):
    — zapyta o hasło: wklej klucz serwisowy Supabase.
 3. `tar -xzf kopia.tar.gz` → plik `baza.json` (wszystkie tabele).
 
+Odtworzenie JEDNEJ fermy z tej kopii bez terminala (od 15.3.1):
+Actions → **„Odtworz z kopii bazy”** → Run workflow → kod fermy, dzień kopii
+(puste = najnowsza), najpierw **tylko_pokaz = true** (pokazuje, co jest
+w kopii i co teraz w bazie), potem to samo z **tylko_pokaz = false**.
+Do ćwiczeń: ferma testowa **111111**, PIN **0000**.
+
 Uwaga: stara kopia fermy w folderze `kopie/` (od listopada) jest nadal
 NIEZASZYFROWANA w publicznym repo — usunę ją w kroku 2 poniżej (prywatne repo).
 

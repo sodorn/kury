@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 15.3.0 * format zapisu w wersji 14 * Godot 4.7.2
+gra w wersji 15.3.1 * format zapisu w wersji 14 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -656,9 +656,40 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       uzycie: BirdTraits
 
   traits.level_max
-      = 10 [poziom]
+      = 20 [poziom]
       15.0.0 (KW1): najwyzszy poziom cechy.
       uzycie: BirdTraits
+
+  traits.up_chance_max
+      = 0.3333 [ulamek]
+      15.3.1 (KR4): szansa na poziom wyzszy niz slabszy rodzic przy 1+1.
+      uzycie: BirdTraits.up_chance
+
+  traits.up_chance_min
+      = 0.02 [ulamek]
+      15.3.1 (KR4): ta sama szansa przy 19+19 (miedzy nimi rowno).
+      uzycie: BirdTraits.up_chance
+
+  traits.down_chance
+      = 0.3333 [ulamek]
+      15.3.1 (KR4): szansa na poziom nizszy o 1 niz slabszy rodzic (gdy
+      mozliwy).
+      uzycie: BirdTraits.weights
+
+  traits.resist_per_level_high
+      = 0.045 [ulamek]
+      15.3.1 (KR4): przyrost odpornosci na poziom od resist_high_from.
+      uzycie: BirdTraits.resist_chance
+
+  traits.resist_high_from
+      = 10 [poziom]
+      15.3.1 (KR4): od tego poziomu odpornosc rosnie o resist_per_level_high.
+      uzycie: BirdTraits.resist_chance
+
+  traits.resist_max
+      = 0.9 [ulamek]
+      15.3.1 (KR4): najwyzsza szansa odporności (poziom 20 = 90%).
+      uzycie: BirdTraits.resist_chance
 
   traits.start_min
       = 1 [poziom]
@@ -1334,7 +1365,7 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
 
   zamowienia.n_base
       = 2 [szt]
-      15.3.0 (ZM1): N = round(n_base + n_per_level * srednia poziomow).
+      15.3.0 (ZM1): N najwyzej round(n_base + n_per_level * srednia poziomow).
       uzycie: Game.order_size
 
   zamowienia.n_per_level
@@ -1343,30 +1374,33 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       plot; od 1).
       uzycie: Game.order_size
 
-  zamowienia.min_base
-      = 3 [poziom]
-      15.3.0 (ZM1): L = min(min_max, min_base + floor(srednia / min_div)).
-      uzycie: Game.order_size
-
-  zamowienia.min_div
-      = 3 []
-      15.3.0 (ZM1): dzielnik sredniej we wzorze na L.
-      uzycie: Game.order_size
-
   zamowienia.min_max
-      = 7 [poziom]
+      = 20 [poziom]
       15.3.0 (ZM1): najwyzsza wymagana cecha.
-      uzycie: Game.order_size
+      uzycie: Game.order_options
 
   zamowienia.price_factor
       = 3 [x]
       15.3.0 (ZM1): zaplata = tyle razy cena ptaka w sklepie za sztuke.
       uzycie: Game._roll_order
 
-  zamowienia.rooster_share
-      = 0.3 [ulamek]
-      15.3.0 (ZM1): szansa, ze zamowienie jest na koguty (reszta - kury).
-      uzycie: Game._roll_order
+  zamowienia.n_min
+      = 2 [szt]
+      15.3.1 (ZM2): zamowienie co najmniej na tyle ptakow (mniej - ta
+      rasa/plec odpada).
+      uzycie: Game.order_options
+
+  zamowienia.min_level
+      = 2 [poziom]
+      15.3.1 (ZM2): najnizsza wymagana cecha (nizsza - zamowienie za latwe,
+      odpada).
+      uzycie: Game.order_options
+
+  zamowienia.breed_time_share
+      = 0.6 [ulamek]
+      15.3.1 (ZM2): wyhodowane ptaki licza sie, gdy wyleg + odchow trwa
+      najwyzej tyle czasu waznosci zamowienia.
+      uzycie: Game.order_production
 ```
 
 ### balance.json -> magic
@@ -2222,13 +2256,25 @@ zawsze je zauwaza, takze gdy zmieniles sama cene bez podbijania numeru.
       Buduj i wdroz gre
       uruchamia sie: push na main, recznie
 
+  ferma-bota.yml
+      Ferma bota
+      uruchamia sie: recznie
+
   konkurs-wyniki.yml
       Wyniki konkursow pieknosci
       uruchamia sie: cron */10 * * * * (UTC), recznie
 
+  kopia-bazy.yml
+      Kopia calej bazy
+      uruchamia sie: cron 23 2 * * * (UTC), recznie
+
   kopia-farm.yml
       Kopia zapasowa farm
       uruchamia sie: cron 41 3 * * * (UTC), recznie
+
+  odtworz-z-kopii.yml
+      Odtworz z kopii bazy
+      uruchamia sie: recznie
 
   przerwa-techniczna.yml
       Przerwa techniczna
@@ -2470,4 +2516,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 15.3.0.
+Koniec dokumentu - wygenerowano z wersji 15.3.1.
