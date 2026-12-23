@@ -55,6 +55,25 @@ kopie nadal są - wymazanie historii tylko za osobną zgodą właściciela).
 
 ---
 
+## 0a. Spis sekretów i kluczy (co trzeba kiedyś odnawiać)
+
+- `KOPIE_TOKEN` (repo kury → Settings → Secrets → Actions) — token GitHub do
+  prywatnego repo `kury-backups`. **Wygasa 22.01.2027.** Przypomnienie
+  (zadanie zaplanowane „UPDATE KURY-BACKUP TOKEN”) przyjdzie 08.01.2027.
+  Najlepiej przy odnowieniu ustawić ważność na rok.
+- `SUPABASE_SERVICE_KEY` — klucz serwisowy Supabase (pełny dostęp do bazy,
+  hasło zaszyfrowanych kopii). Nie wygasa sam; zmieniać tylko po wycieku.
+- `SUPBASE_SERVICE_KEY` (z literówką) — stary duplikat, żaden automat go nie
+  używa. Można usunąć koszem.
+- Klucz publikowalny w grze (`data/backend.json`) — nie wygasa, nie jest
+  tajny (musi być w grze).
+- `GITHUB_TOKEN` — dawany automatom przez GitHub sam, nic nie trzeba robić.
+- `SUPABASE_DB_URL` — jeszcze nie ma; będzie potrzebny przy kontach graczy.
+
+Procedury wymiany: DOKUMENTACJA_TECHNICZNA.md, rozdział 13.
+
+---
+
 ## 1. Po co to wszystko (w 4 zdaniach)
 
 1. Dziś każdy, kto zna 6 cyfr kodu fermy, może ją wczytać i nadpisać.
