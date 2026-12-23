@@ -1,7 +1,8 @@
 """Pelna kopia bazy gry (wszystkie tabele widoczne przez PostgREST) do jednego
 pliku JSON. Uruchamia go workflow "Kopia calej bazy" (codziennie + recznie),
 ktory potem pakuje i SZYFRUJE plik (AES-256, haslo = sekret
-SUPABASE_SERVICE_KEY) i zapisuje na galezi kopie-bazy.
+SUPABASE_SERVICE_KEY) i zapisuje w PRYWATNYM repo sodorn/kury-backups
+(galaz "dzienne"; kopia godzinowa samych ferm - galaz "godzinowe").
 
   SERVICE_KEY=... python3 -I tools/kopia_bazy.py WYJSCIE.json
 
@@ -28,6 +29,10 @@ def main() -> int:
     # Lista tabel z opisu API (OpenAPI) - kopiujemy wszystko, co baza wystawia.
     spec = json.load(urllib.request.urlopen(urllib.request.Request(url + "/rest/v1/", headers=head), timeout=60))
     tables = sorted(p.strip("/") for p in spec.get("paths", {}) if p.count("/") == 1 and p != "/" and not p.startswith("/rpc"))
+    # TABELE=saves - tylko wybrane tabele (kopia godzinowa: same fermy).
+    only = [t for t in os.environ.get("TABELE", "").split(",") if t.strip()]
+    if only:
+        tables = [t for t in tables if t in only]
     dump = {"czas_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()), "url": url, "tabele": {}}
     for t in tables:
         rows = []
