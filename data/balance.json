@@ -13,9 +13,15 @@
     "over_price_share": 0.3
   },
   "traits": {
-    "_opis": "15.0.0 (KW1, wlasciciel 13.12): cechy ptaka - sila, uroda, odpornosc, poziomy level_min..level_max. Kupione i startowe ptaki: start_min..start_max (15.3.0 KP1, wlasciciel 21.12: 1/1/1; ptaki juz posiadane bez zmian). Piskle (15.2.2, wlasciciel 17.12): cechy losowane przy WYKLUCIU od pary wybranej w tej chwili; kazda cecha osobno, rowno prawdopodobna liczba z przedzialu [srednia rodzicow - 1, srednia + 1] (4+4: 3/4/5 po 1/3; 4+3: 3/4 po 1/2), najwyzej slabszy rodzic + 1 (15.3.0: 5+3 -> 3/4). 15.3.0 (KR3): bez pary jajo czeka w inkubatorze. Odpornosc: kazdy poziom ponad 1 daje resist_per_level szansy, ze ptak NIE zlapie zarazy (odporny do konca zycia, jak ozdrowialy).",
+    "_opis": "15.0.0 (KW1, wlasciciel 13.12): cechy ptaka - sila, uroda, odpornosc, poziomy level_min..level_max. Kupione i startowe ptaki: start_min..start_max (15.3.0 KP1, wlasciciel 21.12: 1/1/1; ptaki juz posiadane bez zmian). Piskle (15.2.2, wlasciciel 17.12): cechy losowane przy WYKLUCIU od pary wybranej w tej chwili; kazda cecha osobno, rowno prawdopodobna liczba z przedzialu [srednia rodzicow - 1, srednia + 1] (4+4: 3/4/5 po 1/3; 4+3: 3/4 po 1/2), najwyzej slabszy rodzic + 1 (15.3.0: 5+3 -> 3/4). 15.3.0 (KR3): bez pary jajo czeka w inkubatorze. 15.3.1 (KR4, wlasciciel 22.12): poziomy do 20; szansa na poziom wyzszy niz slabszy rodzic maleje rowno od up_chance_max (1+1) do up_chance_min (19+19), nizszy o 1: down_chance (gdy mozliwy), reszta - jak slabszy rodzic. Odpornosc: kazdy poziom ponad 1 daje resist_per_level szansy (od resist_high_from: resist_per_level_high, najwyzej resist_max), ze ptak NIE zlapie zarazy (odporny do konca zycia, jak ozdrowialy).",
     "level_min": 1,
-    "level_max": 10,
+    "level_max": 20,
+    "up_chance_max": 0.3333333333,
+    "up_chance_min": 0.02,
+    "down_chance": 0.3333333333,
+    "resist_per_level_high": 0.045,
+    "resist_high_from": 10,
+    "resist_max": 0.9,
     "start_min": 1,
     "start_max": 1,
     "resist_per_level": 0.05

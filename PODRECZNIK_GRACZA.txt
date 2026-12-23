@@ -582,11 +582,12 @@
   kury i koguty. Gwiazdka obok filtrow pokazuje TYLKO ULUBIONE (w ramach
   wybranego filtra). Liste przewijasz, przeciagajac palcem w dowolnym miejscu.
 
-  CECHY        SILA, URODA i ODPORNOSC, poziomy 1-10. Kupione i startowe
+  CECHY        SILA, URODA i ODPORNOSC, poziomy 1-20. Kupione i startowe
                ptaki maja 1-1 (od 15.3.0 wszystkie cechy 1) - kazda
                wyzsza cecha pochodzi wylacznie z hodowli.
-               ODPORNOSC: kazdy poziom ponad 1 to 5% szansy,
-               ze kura nie zlapie zarazy (i juz jej nie zlapie).
+               ODPORNOSC: kazdy poziom ponad 1 to 5% szansy (od 10
+               poziomu po 4,5%), ze kura nie zlapie zarazy (i juz jej
+               nie zlapie): poziom 10 = 45%, poziom 20 = 90%.
                W STADZIE przy ptaku widac, skad odpornosc: zaszczepiona,
                przezyla zaraze albo odporna z natury.
 
@@ -600,13 +601,15 @@
   DZIEDZICZENIE  cechy pisklęcia losuja sie przy WYKLUCIU - od pary, ktora
                jest wybrana W TEJ CHWILI (jajo to po prostu jajo; lepsza
                para = lepsze pisklęta takze z jaj zebranych wczesniej).
-               Kazda cecha osobno, wokol sredniej rodzicow:
-                 kogut 4 + kura 4: 3, 4 albo 5 - kazde z szansa 1/3,
-                 kogut 4 + kura 3: 3 albo 4 - po 1/2 (5 sie nie da),
-                 kogut 5 + kura 3: 3 albo 4 - po 1/2.
-               Skok tylko o jeden poziom: pisklę ma najwyzej o 1 wiecej
-               niz SLABSZY rodzic. Zeby dostac 6, oboje rodzice musza
-               miec co najmniej 5.
+               Kazda cecha osobno. Pisklę ma najwyzej o 1 wiecej niz
+               SLABSZY rodzic (zeby dostac 6, oboje rodzice musza miec
+               co najmniej 5). Im wyzszy poziom, tym trudniej o wiecej
+               (od 15.3.1) - szansa na poziom slabszego rodzica + 1:
+                 1+1: 33%   5+5: 26%   10+10: 18%   15+15: 9%
+                 17+17: 5,5%   18+18: 4%   19+19: 2% (20 to maksimum).
+               Szansa na poziom nizszy o 1: 1/3 (przy 1+1 sie nie da).
+               Reszta - taki sam poziom jak slabszy rodzic.
+               Przyklad 19+19: 2% -> 20, ok. 65% -> 19, 33% -> 18.
 
   JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno,
                ale zajmuja miejsce jak zwykle jaja (jedna pojemnosc

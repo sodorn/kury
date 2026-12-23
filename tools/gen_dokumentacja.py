@@ -165,6 +165,18 @@ OPISY = {
                                    "magazynu.", "Game.market_limit"),
     "egg_market.over_price_share": ("0-1", "15.0.4 (SK1): ponad limit skup placi taki ulamek pelnej "
                                     "ceny (najpierw po pelnej ida najdrozsze jaja).", "Game.sale_worth"),
+    "traits.up_chance_max": ("ulamek", "15.3.1 (KR4): szansa na poziom wyzszy niz slabszy rodzic przy 1+1.",
+                             "BirdTraits.up_chance"),
+    "traits.up_chance_min": ("ulamek", "15.3.1 (KR4): ta sama szansa przy 19+19 (miedzy nimi rowno).",
+                             "BirdTraits.up_chance"),
+    "traits.down_chance": ("ulamek", "15.3.1 (KR4): szansa na poziom nizszy o 1 niz slabszy rodzic (gdy mozliwy).",
+                           "BirdTraits.weights"),
+    "traits.resist_per_level_high": ("ulamek", "15.3.1 (KR4): przyrost odpornosci na poziom od resist_high_from.",
+                                     "BirdTraits.resist_chance"),
+    "traits.resist_high_from": ("poziom", "15.3.1 (KR4): od tego poziomu odpornosc rosnie o resist_per_level_high.",
+                                "BirdTraits.resist_chance"),
+    "traits.resist_max": ("ulamek", "15.3.1 (KR4): najwyzsza szansa odporności (poziom 20 = 90%).",
+                          "BirdTraits.resist_chance"),
     "traits.level_min": ("poziom", "15.0.0 (KW1): najnizszy poziom cechy (sila, uroda, odpornosc).", "BirdTraits"),
     "traits.level_max": ("poziom", "15.0.0 (KW1): najwyzszy poziom cechy.", "BirdTraits"),
     "traits.start_min": ("poziom", "15.0.0 (KW1): kupione ptaki i ptaki ze starych zapisow - "
