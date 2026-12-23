@@ -1,7 +1,10 @@
-# 15.3.1 (DR1): odtworzenie JEDNEJ fermy z codziennej zaszyfrowanej kopii
-# calej bazy (galaz kopie-bazy). Actions -> "Odtworz z kopii bazy" -> Run:
+# 15.3.1 (DR1): odtworzenie JEDNEJ fermy z zaszyfrowanej kopii. Od 15.3.2
+# kopie leza w PRYWATNYM repo sodorn/kury-backups (sekret KOPIE_TOKEN).
+# Actions -> "Odtworz z kopii bazy" -> Run:
 #   kod         - kod fermy (6 cyfr)
-#   data        - dzien kopii RRRR-MM-DD (puste = najnowsza)
+#   zrodlo      - godzinowa (co godzine, 48 h) albo dzienna (cala baza, 30 dni)
+#   data        - godzinowa: RRRR-MM-DD-GG (UTC), dzienna: RRRR-MM-DD;
+#                 puste = najnowsza
 #   tylko_pokaz - true: tylko pokazuje kopie i obecny stan (nic nie zmienia)
 #   nadrabiaj   - false: gra liczy czas od teraz (zalecane)
 name: Odtworz z kopii bazy
@@ -13,8 +16,14 @@ on:
         description: "Kod fermy (6 cyfr)"
         required: true
         type: string
+      zrodlo:
+        description: "Ktora kopia"
+        required: true
+        default: "godzinowa"
+        type: choice
+        options: ["godzinowa", "dzienna"]
       data:
-        description: "Dzien kopii RRRR-MM-DD (puste = najnowsza)"
+        description: "Kopia: godzinowa RRRR-MM-DD-GG (UTC), dzienna RRRR-MM-DD (puste = najnowsza)"
         required: false
         default: ""
         type: string
@@ -38,14 +47,20 @@ jobs:
       - name: Pobierz i odszyfruj kopie
         env:
           KLUCZ: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          KOPIE_TOKEN: ${{ secrets.KOPIE_TOKEN }}
           DATA: ${{ inputs.data }}
+          ZRODLO: ${{ inputs.zrodlo }}
         run: |
-          git fetch -q --depth 1 origin kopie-bazy
-          mkdir -p /tmp/k
+          if [ "$ZRODLO" = "dzienna" ]; then GALAZ=dzienne; else GALAZ=godzinowe; fi
+          mkdir -p /tmp/k && cd /tmp/k
+          git init -q r && cd r
+          git remote add origin "https://x-access-token:${KOPIE_TOKEN}@github.com/sodorn/kury-backups.git"
+          git fetch -q --depth 1 origin "$GALAZ"
           git archive FETCH_HEAD | tar -x -C /tmp/k
+          cd /tmp/k
           if [ -n "$DATA" ]; then F="/tmp/k/kopia-$DATA.tar.gz.enc"; else F=$(ls /tmp/k/kopia-*.tar.gz.enc | sort | tail -1); fi
           if [ ! -f "$F" ]; then echo "Brak kopii: $F"; ls /tmp/k; exit 1; fi
-          echo "Kopia: $(basename "$F")"
+          echo "Kopia: $GALAZ/$(basename "$F")"
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$F" -out /tmp/k/kopia.tar.gz -pass env:KLUCZ
           tar -xzf /tmp/k/kopia.tar.gz -C /tmp/k
 

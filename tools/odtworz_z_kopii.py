@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """15.3.1 (DR1): odtworzenie JEDNEJ fermy z codziennej, zaszyfrowanej kopii
-calej bazy (galaz kopie-bazy, workflow "Kopia calej bazy").
+calej bazy albo z kopii godzinowej ferm (prywatne repo sodorn/kury-backups).
 
 Uruchamia go workflow "Odtworz z kopii bazy". Zmienne srodowiska:
   KOD          kod fermy (6 cyfr)

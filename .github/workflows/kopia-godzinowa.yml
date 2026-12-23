@@ -1,0 +1,50 @@
+# 15.3.2: kopia SAMYCH FERM (tabela saves) CO GODZINE, zaszyfrowana, do
+# PRYWATNEGO repo sodorn/kury-backups, galaz "godzinowe" - 48 ostatnich.
+# Przy katastrofie tracimy najwyzej godzine gry. Pelna kopia bazy raz dziennie:
+# "Kopia calej bazy". Odtwarzanie: "Odtworz z kopii bazy" (zrodlo: godzinowa).
+name: Kopia godzinowa ferm
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kopia-godzinowa
+  cancel-in-progress: false
+
+jobs:
+  kopia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Zrzut ferm (tabela saves)
+        env:
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TABELE: saves
+        run: |
+          mkdir -p /tmp/kopia
+          python3 -I tools/kopia_bazy.py /tmp/kopia/baza.json
+
+      - name: Spakuj i zaszyfruj
+        env:
+          KLUCZ: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          G=$(date -u +%Y-%m-%d-%H)
+          echo "G=$G" >> "$GITHUB_ENV"
+          tar -czf /tmp/kopia.tar.gz -C /tmp/kopia baza.json
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in /tmp/kopia.tar.gz \
+              -out /tmp/kopia-$G.tar.gz.enc -pass env:KLUCZ
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in /tmp/kopia-$G.tar.gz.enc \
+              -out /tmp/test.tar.gz -pass env:KLUCZ
+          cmp /tmp/kopia.tar.gz /tmp/test.tar.gz
+          ls -la /tmp/kopia-$G.tar.gz.enc
+
+      - name: Zapisz w prywatnym repo kury-backups (galaz godzinowe, 48)
+        env:
+          KOPIE_TOKEN: ${{ secrets.KOPIE_TOKEN }}
+        run: bash tools/kopia_do_repo.sh /tmp/kopia-$G.tar.gz.enc godzinowe 48
