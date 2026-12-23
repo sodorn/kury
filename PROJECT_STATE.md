@@ -15,6 +15,11 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   i puścić czas (ZADANIA.md, „ZASADA PRZERWY PRZY WDROŻENIU”).
 - ZASADA WDROŻEŃ (właściciel 17.12): każde najbliższe wdrożenie zawiera
   WSZYSTKIE otwarte P1 i P2 jako pierwsze (lista w ZADANIA.md).
+- Wersja **15.3.1** (23.12.2026): ZM2 zamówienia dopasowane do gracza;
+  KR4 cechy do 20, malejąca szansa na wyższy poziom, odporność 20 = 90%;
+  PR2 zamiana w parze (Tak / Anuluj); OS3 lista ferm (bez zakładek, wg
+  aktywności); DR1 ferma bota 111111 (PIN 0000) i workflow „Odtworz
+  z kopii bazy”. Od 22.12 codzienna zaszyfrowana kopia całej bazy.
 - Wersja **15.3.0** (22.12.2026, wdrożenie z przerwą techniczną): CZ1
   GameClock (czas z serwera + stoper, wykrycie przestawionego zegara);
   LJ1 dziennik lisa; OS2; IN1 licznik kurnika z pisklętami i linia

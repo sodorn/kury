@@ -517,6 +517,10 @@ func _on_pair_refused(bird_id: int, holder_id: int) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 16)
 	ask.add_child(box)
+	# Miejsce na czerwony X w rogu, zeby nie zaslanial tekstu.
+	var top := Control.new()
+	top.custom_minimum_size = Vector2(0, 50)
+	box.add_child(top)
 	var text := Label.new()
 	text.name = "Text"
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

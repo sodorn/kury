@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.3.0
+  PODRECZNIK GRACZA *** gra w wersji 15.3.1
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -17,32 +17,24 @@
   go recznie, bo kolejne uruchomienie skryptu nadpisze zmiany.
 
 ==============================================================================
- CO NOWEGO W WERSJI 15.3.0
+ CO NOWEGO W WERSJI 15.3.1
 ==============================================================================
 
   Co nowego w grze
 
-  PISKLĘTA TYLKO Z PARY. Bez pary rozpłodowej danej rasy inkubator nie
-  przyjmie jaj, a gotowe jajo czeka na nową parę. Pisklę ma najwyżej o 1
-  więcej niż słabszy rodzic.
+  ZAMÓWIENIA SPECJALNE są teraz dopasowane do Twojej fermy – tylko rasy i
+  płeć, które masz, i tyle ptaków, ile dasz radę oddać.
 
-  KUPIONE PTAKI MAJĄ CECHY 1. Każda wyższa cecha pochodzi z hodowli. Twoje
-  obecne ptaki się nie zmieniają.
+  CECHY KUR DO POZIOMU 20. Im wyższy poziom rodziców, tym trudniej o lepsze
+  pisklę (1+1: 33%, 19+19: 2%). Odporność 20 = 90%.
 
-  SILNIEJSZY LIS. Płoty i kurnik chronią słabiej, w nocy lis przychodzi
-  częściej (ale zabiera zwykle ok. 30%), a po śmierci psa bez nowego przez 6
-  godzin grozi rzeź. Nowe fermy mają 3 dni ochrony.
+  PARA: dotknij „Para” przy innej kurze albo kogucie – gra zapyta, czy
+  zamienić.
 
-  ZAMÓWIENIA SPECJALNE. Sklep → Zamówienia: raz dziennie klient chce
-  wyhodowane ptaki i płaci 3 razy więcej niż sklep.
+  OSIĄGNIĘCIA → „Pokaż inne fermy”: ranking medali, Twoje fermy, a potem inne
+  – ostatnio aktywne na górze.
 
-  STADO: gwiazdka pokazuje tylko ulubione, listę przewijasz palcem. Sprzedaż
-  80% osobno dla kur i kogutów. Licznik u góry pokazuje też pisklęta.
-
-  NAZWA FERMY jest teraz obowiązkowa. Nowy przycisk w Opcjach: ZGŁOŚ BŁĄD /
-  POMYSŁ.
-
-  Wszystko to znajdziesz też w DZIENNIKU GRY i w PODRĘCZNIKU GRACZA (Opcje).
+  Wszystko to znajdziesz też w PODRĘCZNIKU GRACZA (Opcje).
 
 ==============================================================================
  1. O CO CHODZI W TEJ GRZE
