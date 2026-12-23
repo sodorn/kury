@@ -12,7 +12,8 @@ import pathlib
 import sys
 import urllib.request
 
-OUT = pathlib.Path("ZGLOSZENIA.md")
+# 15.3.2: plik w PRYWATNYM repo kury-backups (sciezka z ZGLOSZENIA_PLIK).
+OUT = pathlib.Path(os.environ.get("ZGLOSZENIA_PLIK", "ZGLOSZENIA.md"))
 HEAD = """# Zgloszenia graczy (bledy i pomysly)
 
 Plik dopisuje automat (workflow "Zgloszenia graczy", co godzine).

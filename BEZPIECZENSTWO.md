@@ -34,7 +34,8 @@ w menedżerze haseł.
 
 Jak otworzyć kopię (tylko gdyby trzeba było odtwarzać bazę — zwykle robię to ja
 workflowem):
-1. Pobierz plik `kopia-RRRR-MM-DD.tar.gz.enc` z gałęzi `kopie-bazy`.
+1. Pobierz plik `kopia-....tar.gz.enc` z prywatnego repo `kury-backups`
+   (gałąź `dzienne` albo `godzinowe`).
 2. W terminalu (Linux / Mac / Git Bash na Windows):
    `openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in kopia-RRRR-MM-DD.tar.gz.enc -out kopia.tar.gz`
    — zapyta o hasło: wklej klucz serwisowy Supabase.
@@ -46,8 +47,11 @@ Actions → **„Odtworz z kopii bazy”** → Run workflow → kod fermy, dzie�
 w kopii i co teraz w bazie), potem to samo z **tylko_pokaz = false**.
 Do ćwiczeń: ferma testowa **111111**, PIN **0000**.
 
-Uwaga: stara kopia fermy w folderze `kopie/` (od listopada) jest nadal
-NIEZASZYFROWANA w publicznym repo — usunę ją w kroku 2 poniżej (prywatne repo).
+Od 15.3.2 (23.12) wszystkie kopie leżą w PRYWATNYM repo `kury-backups`:
+co godzinę kopia ferm (48 ostatnich), codziennie cała baza (30 dni), a stare
+kopie z folderu `kopie/` w `archiwum/kopie/`. Folder `kopie/` i gałąź
+`kopie-bazy` zniknęły z publicznego repo (w historii publicznego repo stare
+kopie nadal są - wymazanie historii tylko za osobną zgodą właściciela).
 
 ---
 

@@ -1,20 +1,25 @@
-# Pelna, ZASZYFROWANA kopia calej bazy gry - codziennie o 03:23 czasu
-# polskiego (zima) i na zadanie (Actions -> "Kopia calej bazy" -> Run).
+# Pelna, ZASZYFROWANA kopia calej bazy gry - codziennie o 04:00 czasu
+# polskiego zima (05:00 latem; GitHub potrafi opoznic start o kilkanascie minut)
+# i na zadanie (Actions -> "Kopia calej bazy" -> Run).
 # Wlasciciel 22.12: do czasu wdrozenia security (BZ1) kopia wszystkiego,
 # co moze zostac zhakowane albo zepsute.
-# Plik: galaz "kopie-bazy", kopia-RRRR-MM-DD.tar.gz.enc (AES-256, haslo =
-# sekret SUPABASE_SERVICE_KEY; repo jest publiczne, dlatego szyfrujemy).
-# Trzymamy 30 ostatnich dni na galezi i 90 dni w artefaktach. Odszyfrowanie - opis w tools/kopia_bazy.py
+# Plik: PRYWATNE repo sodorn/kury-backups, galaz "dzienne",
+# kopia-RRRR-MM-DD.tar.gz.enc (AES-256, haslo = sekret SUPABASE_SERVICE_KEY;
+# szyfrujemy mimo prywatnego repo - podwojna ochrona). Od 15.3.2 (wczesniej
+# galaz kopie-bazy w publicznym repo). W repo najwyzej 90 dni i 120 MB
+# (najstarsze znikaja), w artefaktach 30 dni. Z tabeli kopii co 15 min tylko
+# ostatnie 26 h (starsze sa w kopiach z poprzednich dni).
+# Dostep do kury-backups: sekret KOPIE_TOKEN. Odszyfrowanie - opis w tools/kopia_bazy.py
 # i BEZPIECZENSTWO.md.
 name: Kopia calej bazy
 
 on:
   schedule:
-    - cron: "23 2 * * *"
+    - cron: "0 3 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: kopia-bazy
@@ -29,6 +34,7 @@ jobs:
       - name: Zrzut wszystkich tabel
         env:
           SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SNAPSHOTY_GODZIN: "26"
         run: |
           mkdir -p /tmp/kopia
           python3 -I tools/kopia_bazy.py /tmp/kopia/baza.json
@@ -49,32 +55,17 @@ jobs:
           ls -la /tmp/kopia-$D.tar.gz.enc
           rm -rf /tmp/kopia /tmp/kopia.tar.gz /tmp/test.tar.gz
 
-      - name: Zapisz na galezi kopie-bazy (30 ostatnich dni)
+      - name: Zapisz w prywatnym repo kury-backups (galaz dzienne - 90 dni, najwyzej 120 MB)
+        env:
+          KOPIE_TOKEN: ${{ secrets.KOPIE_TOKEN }}
         run: |
-          # Galaz ma JEDEN commit z 30 ostatnimi kopiami (bez historii), zeby
-          # repo nie puchlo o ~9 MB dziennie. Starsze kopie: artefakty (90 dni).
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p /tmp/stare
-          if git ls-remote --exit-code --heads origin kopie-bazy >/dev/null; then
-            git fetch -q --depth 1 origin kopie-bazy
-            git archive FETCH_HEAD | tar -x -C /tmp/stare
-          fi
-          git checkout -q --orphan kopie-nowa
-          git rm -rqf .
-          cp /tmp/stare/kopia-*.tar.gz.enc . 2>/dev/null || true
-          cp /tmp/kopia-$D.tar.gz.enc .
-          ls kopia-*.tar.gz.enc | sort | head -n -30 | xargs -r rm -f
-          printf '%s\n' "# Zaszyfrowane kopie calej bazy gry (AES-256), 30 ostatnich dni." \
-              "Haslo: klucz serwisowy Supabase (sekret SUPABASE_SERVICE_KEY)." \
-              "Odszyfrowanie: BEZPIECZENSTWO.md na galezi main." > README.md
-          git add -A
-          git commit -qm "Kopie bazy do $D"
-          git push -qf origin kopie-nowa:kopie-bazy
+          bash tools/kopia_do_repo.sh /tmp/kopia-$D.tar.gz.enc dzienne 90 120
+          # Archiwum starych kopii z publicznego repo: znika po 90 dniach.
+          bash tools/kopia_do_repo.sh - archiwum 90 60
 
       - name: Kopia takze jako artefakt (90 dni)
         uses: actions/upload-artifact@v4
         with:
           name: kopia-bazy-${{ env.D }}
           path: /tmp/kopia-${{ env.D }}.tar.gz.enc
-          retention-days: 90
+          retention-days: 30
