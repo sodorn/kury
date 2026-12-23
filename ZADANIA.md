@@ -32,6 +32,27 @@ ZROBIONE 15.3.1 (23.12): ZM2, KR4, PR2, OS3, DR1 (ferma 111111 + workflow odtwar
 test odtwarzania robi właściciel). Opis: release_notes/15.3.1_2026-12-23_01-45.md.
 Czeka: PWA1 (po BZ1), KN1 (decyzja), BZ1 (następne wdrożenie: kopie co godzinę do prywatnego repo).
 
+RO1. [P1] Gra waży za dużo i WYSYŁA GRACZOM KOPIE WSZYSTKICH FERM (23.12, 02:45 -
+właściciel: „gra zajmuje 500 MB”). Sprawdzone w pakiecie 15.3.1 (47 MB):
+- 20,5 MB to folder kopie/ (codzienne kopie wszystkich ferm, z kodami ferm
+  i skrótami PIN-ów) - eksport Godota bierze wszystkie pliki .json jako
+  zasoby. Każdy gracz ściąga to do przeglądarki. To jest i problem wagi,
+  i wyciek danych.
+- 25,5 MB to obrazki; sam arkusz gr2_portrety.jpg ma 5 MB (sprawdzić, czy
+  gra go używa, czy to tylko źródło do wycinania).
+Do zrobienia (najbliższe wdrożenie):
+- export_presets.cfg: exclude_filter += "kopie/*, docs/*, release_notes/*"
+  (albo plik .gdignore w kopie/), sprawdzić rozmiar nowego pakietu i że gra
+  działa (test dymny);
+- usunąć z pakietu nieużywane duże obrazki / zmniejszyć te za duże;
+- test w workflow wdrożenia: pakiet bez kopie/ i nie większy niż np. 30 MB.
+Dlaczego na telefonie 500 MB: każda wersja gry ma pakiet pod nową nazwą
+(pack-<wersja>.txt, ~47 MB), a przeglądarka trzyma stare w pamięci
+podręcznej, aż sama je wyrzuci - ok. 10 wersji = ok. 500 MB. Po
+wyczyszczeniu danych strony gra ściąga raz ok. 57 MB (pakiet 47 + silnik
+10). Po poprawce pakiet ok. 25 MB albo mniej. Sprzątanie starych wersji
+w przeglądarce da się zrobić przy PWA1 (service worker).
+
 NASTĘPNE WYDANIE (właściciel 22.12, 12:12):
 
 ZM2. [P1] Zamówienia specjalne - dopasowane do gracza (właściciel 22.12, 13:48:
