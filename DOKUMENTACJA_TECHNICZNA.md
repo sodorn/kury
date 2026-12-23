@@ -2272,7 +2272,7 @@ zawsze je zauwaza, takze gdy zmieniles sama cene bez podbijania numeru.
 
   kopia-bazy.yml
       Kopia calej bazy
-      uruchamia sie: cron 23 2 * * * (UTC), recznie
+      uruchamia sie: cron 0 3 * * * (UTC), recznie
 
   kopia-godzinowa.yml
       Kopia godzinowa ferm
