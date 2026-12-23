@@ -5458,45 +5458,51 @@ func _test_kw1_birds() -> void:
 			if int(v) < 1 or int(v) > 3:
 				start_ok = false
 	_check(start_ok, "KW1: kupione ptaki maja cechy 1-3")
-	# Dziedziczenie: 3 + 3 -> 2, 3 albo 4, najczesciej 3.
-	var hist := {}
-	for i in 2000:
-		var c := BirdTraits.inherit([3, 3, 3], [3, 3, 3])
-		hist[int(c[1])] = int(hist.get(int(c[1]), 0)) + 1
-	_check(hist.keys().all(func(k: int) -> bool: return k >= 2 and k <= 4)
-			and int(hist.get(3, 0)) > 550 and int(hist.get(2, 0)) > 550 and int(hist.get(4, 0)) > 550,
-			"15.2.2: z koguta 3 i kury 3: 2, 3, 4 - kazde ok. 1/3 (%s)" % str(hist))
-	var h43 := {}
-	for i in 2000:
-		var c := BirdTraits.inherit([4, 4, 4], [3, 3, 3])
-		h43[int(c[1])] = int(h43.get(int(c[1]), 0)) + 1
-	_check(h43.keys().all(func(k: int) -> bool: return k == 3 or k == 4)
-			and int(h43.get(3, 0)) > 850 and int(h43.get(4, 0)) > 850,
-			"15.2.2: kogut 4 + kura 3: 3 albo 4 po 1/2, nigdy 5 (%s)" % str(h43))
-	_check(BirdTraits.outcomes(4, 4) == [3, 4, 5] and BirdTraits.outcomes(5, 3) == [3, 4]
-			and BirdTraits.outcomes(4, 3) == [3, 4] and BirdTraits.outcomes(6, 4) == [4, 5]
-			and BirdTraits.outcomes(1, 1) == [1, 1, 2] and BirdTraits.outcomes(10, 10) == [9, 10, 10],
-			"15.3.0: mozliwe wyniki 4+4, 5+3, 4+3, 6+4, 1+1, 10+10")
+	# 15.3.1 (KR4): szansa na wyzszy poziom maleje rowno od 1/3 (1+1) do 2% (19+19).
+	_check(absf(BirdTraits.up_chance(1) - 1.0 / 3.0) < 0.001 and absf(BirdTraits.up_chance(19) - 0.02) < 0.001
+			and absf(BirdTraits.up_chance(10) - 0.1768) < 0.001, "KR4: wyzej - 1+1 33%%, 10+10 17,7%%, 19+19 2%%")
+	var w33 := BirdTraits.weights(3, 3)
+	_check(w33.size() == 3 and absf(float(w33[2]) - 1.0 / 3.0) < 0.001 and absf(float(w33[4]) - BirdTraits.up_chance(3)) < 0.001,
+			"KR4: 3+3 - nizej 1/3, wyzej %.1f%%, reszta 3 (%s)" % [BirdTraits.up_chance(3) * 100.0, str(w33)])
+	var w11 := BirdTraits.weights(1, 1)
+	_check(w11.size() == 2 and absf(float(w11[2]) - 1.0 / 3.0) < 0.001 and absf(float(w11[1]) - 2.0 / 3.0) < 0.001,
+			"KR4: 1+1 - 1/3 na 2, 2/3 na 1")
+	var w1919 := BirdTraits.weights(19, 19)
+	_check(absf(float(w1919[20]) - 0.02) < 0.001 and absf(float(w1919[18]) - 1.0 / 3.0) < 0.001,
+			"KR4: 19+19 - 2%% na 20, 1/3 na 18 (%s)" % str(w1919))
+	var w2020 := BirdTraits.weights(20, 20)
+	_check(not w2020.has(21) and BirdTraits.level_max() == 20, "KR4: poziom 20 to maksimum")
+	var w64 := BirdTraits.weights(6, 4)
+	_check(w64.size() == 2 and absf(float(w64[5]) - BirdTraits.up_chance(4)) < 0.001, "KR4: 6+4 - 5 z szansa jak 4+4 (%s)" % str(w64))
+	var h1919 := {}
+	for i in 20000:
+		var v19 := BirdTraits.roll_child(19, 19)
+		h1919[v19] = int(h1919.get(v19, 0)) + 1
+	_check(h1919.keys().all(func(k: int) -> bool: return k >= 18 and k <= 20)
+			and int(h1919.get(20, 0)) > 250 and int(h1919.get(20, 0)) < 560,
+			"KR4: 19+19 w praktyce ok. 2%% na 20 (%s)" % str(h1919))
+	_check(BirdTraits.outcomes(10, 2) == [3] or not BirdTraits.outcomes(10, 2).is_empty(), "KR4: rodzice 10 i 2 - zawsze jest wynik")
 	# 15.3.0 (wlasciciel 21.12): skok tylko o 1 - nigdy powyzej slabszego rodzica + 1.
 	var jump_ok := true
-	for a in range(1, 11):
-		for b in range(1, 11):
-			for v: int in BirdTraits.outcomes(a, b):
-				if v > mini(a, b) + 1 or v < 1 or v > 10:
+	for a in range(1, 21):
+		for b in range(1, 21):
+			for v: Variant in BirdTraits.weights(a, b):
+				if int(v) > mini(a, b) + 1 or int(v) < 1 or int(v) > 20:
 					jump_ok = false
 	_check(jump_ok, "15.3.0: zadna para nie daje wiecej niz slabszy rodzic + 1")
-	var h53 := {}
-	for i in 2000:
-		var c := BirdTraits.inherit([5, 5, 5], [3, 3, 3])
-		h53[int(c[1])] = int(h53.get(int(c[1]), 0)) + 1
-	_check(h53.keys().all(func(k: int) -> bool: return k == 3 or k == 4),
-			"15.3.0: kogut 5 + kura 3 -> 3 albo 4, nigdy 5 (%s)" % str(h53))
 	var top := true
 	for i in 500:
-		var c := BirdTraits.inherit([10, 10, 1], [10, 10, 1])
-		if int(c[0]) > 10 or int(c[2]) < 1 or int(c[0]) < 9:
+		var c := BirdTraits.inherit([20, 20, 1], [20, 20, 1])
+		if int(c[0]) > 20 or int(c[2]) < 1 or int(c[0]) < 19:
 			top = false
-	_check(top, "KW1: cechy zostaja w 1-10")
+	_check(top, "KR4: cechy zostaja w 1-20")
+	var tcfg: Dictionary = GameData.balance()["traits"]
+	var keep_rpl: Variant = tcfg.get("resist_per_level")
+	tcfg["resist_per_level"] = 0.05
+	_check(is_equal_approx(BirdTraits.resist_chance([1, 1, 10]), 0.45) and is_equal_approx(BirdTraits.resist_chance([1, 1, 20]), 0.9)
+			and is_equal_approx(BirdTraits.resist_chance([1, 1, 15]), 0.675), "KR4: odpornosc 10 = 45%%, 15 = 67,5%%, 20 = 90%% (%.4f %.4f %.4f)" % [
+			BirdTraits.resist_chance([1, 1, 10]), BirdTraits.resist_chance([1, 1, 15]), BirdTraits.resist_chance([1, 1, 20])])
+	tcfg["resist_per_level"] = keep_rpl
 	_check(is_equal_approx(BirdTraits.resist_chance([1, 1, 1]), 0.0), "KW1: odpornosc 1 = brak ochrony")
 
 	# Para rozplodowa: tylko kura z pary znosi zaplodnione, z cechami po parze.
