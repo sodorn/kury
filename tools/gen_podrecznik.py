@@ -736,8 +736,9 @@ raw("""
   CECHY        SILA, URODA i ODPORNOSC, poziomy %d-%d. Kupione i startowe
                ptaki maja %d-%d (od 15.3.0 wszystkie cechy 1) - kazda
                wyzsza cecha pochodzi wylacznie z hodowli.
-               ODPORNOSC: kazdy poziom ponad 1 to %.0f%% szansy,
-               ze kura nie zlapie zarazy (i juz jej nie zlapie).
+               ODPORNOSC: kazdy poziom ponad 1 to %.0f%% szansy (od 10
+               poziomu po 4,5%%), ze kura nie zlapie zarazy (i juz jej
+               nie zlapie): poziom 10 = 45%%, poziom 20 = 90%%.
                W STADZIE przy ptaku widac, skad odpornosc: zaszczepiona,
                przezyla zaraze albo odporna z natury.
 
@@ -751,13 +752,15 @@ raw("""
   DZIEDZICZENIE  cechy pisklęcia losuja sie przy WYKLUCIU - od pary, ktora
                jest wybrana W TEJ CHWILI (jajo to po prostu jajo; lepsza
                para = lepsze pisklęta takze z jaj zebranych wczesniej).
-               Kazda cecha osobno, wokol sredniej rodzicow:
-                 kogut 4 + kura 4: 3, 4 albo 5 - kazde z szansa 1/3,
-                 kogut 4 + kura 3: 3 albo 4 - po 1/2 (5 sie nie da),
-                 kogut 5 + kura 3: 3 albo 4 - po 1/2.
-               Skok tylko o jeden poziom: pisklę ma najwyzej o 1 wiecej
-               niz SLABSZY rodzic. Zeby dostac 6, oboje rodzice musza
-               miec co najmniej 5.
+               Kazda cecha osobno. Pisklę ma najwyzej o 1 wiecej niz
+               SLABSZY rodzic (zeby dostac 6, oboje rodzice musza miec
+               co najmniej 5). Im wyzszy poziom, tym trudniej o wiecej
+               (od 15.3.1) - szansa na poziom slabszego rodzica + 1:
+                 1+1: 33%%   5+5: 26%%   10+10: 18%%   15+15: 9%%
+                 17+17: 5,5%%   18+18: 4%%   19+19: 2%% (20 to maksimum).
+               Szansa na poziom nizszy o 1: 1/3 (przy 1+1 sie nie da).
+               Reszta - taki sam poziom jak slabszy rodzic.
+               Przyklad 19+19: 2%% -> 20, ok. 65%% -> 19, 33%% -> 18.
 
   JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno,
                ale zajmuja miejsce jak zwykle jaja (jedna pojemnosc
@@ -807,13 +810,16 @@ Sklep -> zakladka ZAMOWIENIA. Raz dziennie, o losowej godzinie miedzy %d
 a %d, klient zamawia kilka ptakow jednej rasy i plci (kury albo koguty)
 z wyhodowana cecha (np. uroda co najmniej 3). Zamowienie jest wazne %g h,
 potem przepada. Placi %g razy cene ptaka w sklepie za sztuke.
-Wielkosc zalezy od sredniego poziomu kurnika, magazynu, inkubatora i plotu:
-ptakow = zaokr(%g + %g x srednia), cecha = %d + srednia/%g (w dol, najwyzej
-%d). Przy starcie: 4 ptaki z cecha 3+, przy sredniej 6: 11 ptakow z cecha 5+.
-ZREALIZUJ oddaje pasujace ptaki (zdrowe, nie ulubione, nie z pary) -
-najpierw te z najnizsza suma cech.
+Zamowienie jest dopasowane do TWOJEJ fermy (od 15.3.1): tylko rasa i plec,
+ktore masz, a liczba ptakow i poziom cechy tak, zeby dalo sie je oddac -
+z ptakow, ktore juz masz (zdrowe, nie ulubione, nie z pary), i z tych,
+ktore zdazysz wyhodowac z obecnych jaj zaplodnionych. Wieksza ferma
+(sredni poziom kurnika, magazynu, inkubatora i plotu) = wieksze zamowienie
+(najwyzej %g + %g x srednia ptakow). Gdy nie masz z czego - tego dnia
+zamowienia nie ma.
+ZREALIZUJ oddaje pasujace ptaki - najpierw te z najnizsza suma cech.
 """ % (_zm["hour_from"], _zm["hour_to"], _zm["valid_hours"], _zm["price_factor"],
-       _zm["n_base"], _zm["n_per_level"], _zm["min_base"], _zm["min_div"], _zm["min_max"]))
+       _zm["n_base"], _zm["n_per_level"]))
 
 title("15b. ZGLOS BLAD / POMYSL")
 para("""

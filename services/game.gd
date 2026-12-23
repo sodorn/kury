@@ -569,13 +569,11 @@ func order_avg_level() -> float:
 	return float(state.coop_level + state.storage_level + state.incubator_level + state.guard_level + 4) / 4.0
 
 
-## [N ptakow, minimalna cecha L] przy obecnych budynkach.
-func order_size() -> Array:
+## Najwieksze zamowienie przy obecnych budynkach (N); prawdziwe N jest
+## mniejsze, gdy gracz nie ma tylu ptakow (15.3.1, ZM2).
+func order_size() -> int:
 	var cfg := _order_cfg()
-	var avg := order_avg_level()
-	var n := int(round(float(cfg.get("n_base", 2.0)) + float(cfg.get("n_per_level", 1.5)) * avg))
-	var l := mini(int(cfg.get("min_max", 7)), int(cfg.get("min_base", 3)) + int(floor(avg / float(cfg.get("min_div", 3.0)))))
-	return [n, l]
+	return int(round(float(cfg.get("n_base", 2.0)) + float(cfg.get("n_per_level", 1.5)) * order_avg_level()))
 
 
 ## Raz na dobe (polska) losuje zamowienie na losowa godzine 8-20; wazne 24 h.
@@ -585,6 +583,7 @@ func check_special_order(now: float = -1.0) -> void:
 		return
 	if now < 0.0:
 		now = GameClock.now()
+	_fix_old_order()
 	var o := state.order
 	# Pokazane zamowienie: przepada po valid_hours.
 	if String(o.get("status", "")) == "open" and now >= float(o.get("at", 0.0)) + float(_order_cfg().get("valid_hours", 24.0)) * 3600.0:
@@ -602,29 +601,117 @@ func check_special_order(now: float = -1.0) -> void:
 		Events.resources_changed.emit()
 
 
-func _roll_order(day: int) -> Dictionary:
-	var breeds: Array = []
-	for b: Dictionary in GameData.breeds():
-		var id := String(b.get("id", ""))
-		if breed_allowed(id) and state.is_unlocked(id):
-			breeds.append(id)
-	if breeds.is_empty():
-		return {"day": day, "status": "none"}
+## 15.3.1 (ZM2, wlasciciel 22.12): zamowienie liczone z TEGO, co gracz ma.
+## Ile sekund prawdziwego czasu trwa wyklucie + odchow pisklecia tej rasy.
+func order_breed_seconds(breed_id: String) -> float:
+	var b := GameData.breed(breed_id)
+	return Czas.to_real("inkubacja", float(b.get("incubate_seconds", 180.0))) / maxf(0.001, state.incubation_speed()) \
+			+ Czas.to_real("dorastanie", float(b.get("grow_seconds", 240.0)))
+
+
+## Ile ptakow tej rasy i plci gracz zdazy wyhodowac w czasie zamowienia
+## (ostroznie: z jaj zaplodnionych, ktore juz ma, polowa to dana plec)
+## i na jakim najnizszym poziomie cechy `idx` (slabszy rodzic - 1).
+func order_production(breed_id: String, idx: int) -> Array:
+	var pair := state.pair_birds(breed_id)
+	if pair.size() != 2:
+		return [0, 0]
+	var window := float(_order_cfg().get("valid_hours", 24.0)) * 3600.0
+	if order_breed_seconds(breed_id) > window * float(_order_cfg().get("breed_time_share", 0.6)):
+		return [0, 0]
+	var eggs := mini(mini(state.fert_count(breed_id), incubator_slots()), maxi(0, state.coop_free()))
+	var weaker := mini(int((pair[0] as Chicken).traits[idx]), int((pair[1] as Chicken).traits[idx]))
+	return [eggs / 2, maxi(1, weaker - 1)]
+
+
+## Mozliwe zamowienia: [{breed, rooster, trait, n, min}] - kazde da sie
+## zrealizowac ptakami, ktore gracz ma, plus tymi, ktore zdazy wyhodowac.
+func order_options() -> Array:
 	var cfg := _order_cfg()
-	var size := order_size()
-	var breed: String = breeds[randi() % breeds.size()]
+	var n_max := order_size()
+	var groups := {}
+	for b: Chicken in state.chickens:
+		if not breed_allowed(b.breed_id):
+			continue
+		var key := "%s|%d" % [b.breed_id, int(b.is_rooster)]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(b)
+	var out: Array = []
+	for key: String in groups:
+		var breed := key.get_slice("|", 0)
+		var rooster := key.get_slice("|", 1) == "1"
+		for idx in 3:
+			var levels: Array = []
+			for b: Chicken in groups[key]:
+				if not b.sick and not b.fav and not state.in_pair(b):
+					levels.append(int(b.traits[idx]))
+			var prod: Array = order_production(breed, idx)
+			var made := int(prod[0])
+			var total := levels.size() + made
+			levels.sort()
+			levels.reverse()
+			# Dwie propozycje na ceche: najwiecej ptakow (z cecha co najmniej
+			# min_level) i najmniej ptakow (n_min) z najwyzsza cecha.
+			var seen := {}
+			for n: int in [mini(n_max, total), int(cfg.get("n_min", 2))]:
+				while n >= int(cfg.get("n_min", 2)):
+					var need := _order_need(levels, prod, n)
+					if need >= int(cfg.get("min_level", 2)):
+						break
+					n -= 1
+				if n < int(cfg.get("n_min", 2)) or seen.has(n):
+					continue
+				seen[n] = true
+				out.append({"breed": breed, "rooster": rooster, "trait": idx, "n": n,
+						"min": mini(_order_need(levels, prod, n), int(cfg.get("min_max", 20)))})
+	return out
+
+
+## Cecha zamowienia na n ptakow: poziom n-tego najlepszego ptaka; gdy
+## brakuje, dochodza wyhodowane (slabszy rodzic - 1). 0 = nie da sie.
+func _order_need(levels: Array, prod: Array, n: int) -> int:
+	if n <= levels.size():
+		return int(levels[n - 1])
+	if n > levels.size() + int(prod[0]):
+		return 0
+	return int(prod[1]) if levels.is_empty() else mini(int(levels[levels.size() - 1]), int(prod[1]))
+
+
+func _roll_order(day: int) -> Dictionary:
+	var options := order_options()
+	if options.is_empty():
+		return {"day": day, "status": "none", "v": 2}
+	var cfg := _order_cfg()
+	var pick: Dictionary = options[randi() % options.size()]
 	var hour := randi_range(int(cfg.get("hour_from", 8)), int(cfg.get("hour_to", 20)) - 1)
-	return {
-		"day": day,
-		"at": Daylight.polish_unix(day, hour) + randf_range(0.0, 3600.0),
-		"breed": breed,
-		"rooster": randf() < float(cfg.get("rooster_share", 0.3)),
-		"n": int(size[0]),
-		"trait": randi() % 3,
-		"min": int(size[1]),
-		"price": float(GameData.breed(breed).get("price", 0)) * float(cfg.get("price_factor", 3.0)),
-		"status": "",
-	}
+	var o := pick.duplicate()
+	o["day"] = day
+	o["at"] = Daylight.polish_unix(day, hour) + randf_range(0.0, 3600.0)
+	o["price"] = float(GameData.breed(String(pick["breed"])).get("price", 0)) * float(cfg.get("price_factor", 3.0))
+	o["status"] = ""
+	o["v"] = 2
+	return o
+
+
+## 15.3.1 (ZM2): zamowienie sprzed poprawki (bez "v") - przeliczone na nowo
+## (otwarte zostaje otwarte, z ta sama godzina konca).
+func _fix_old_order() -> void:
+	var o := state.order
+	if o.is_empty() or int(o.get("v", 1)) >= 2:
+		return
+	var status := String(o.get("status", ""))
+	if status != "open" and status != "":
+		o["v"] = 2
+		return
+	var fresh := _roll_order(int(o.get("day", Daylight.polish_day(GameClock.now()))))
+	if status == "open" and String(fresh.get("status", "")) == "":
+		fresh["at"] = float(o.get("at", GameClock.now()))
+		fresh["status"] = "open"
+		journal(tr("JOURNAL_ORDER_FIXED") % order_text(fresh))
+	elif status == "open":
+		journal(tr("JOURNAL_ORDER_CANCELLED"))
+	state.order = fresh
 
 
 ## "5 kogutów Leghorn z siłą co najmniej 3"
@@ -2683,7 +2770,8 @@ func start_new_farm() -> void:
 ## obecny. Wynik: Events.notice + sygnal new_farm_result(ok, text).
 ## Obecna ferma zostaje na serwerze pod starym kodem.
 signal new_farm_result(ok: bool, text: String)
-const RESERVED_CODES := ["000000"]
+## 15.3.1 (DR1): 111111 - ferma testowa (bota).
+const RESERVED_CODES := ["000000", "111111"]
 var _new_farm_code := ""
 
 
@@ -3615,6 +3703,17 @@ func toggle_pair(bird_id: int) -> bool:
 	Events.resources_changed.emit()
 	save()
 	return now_in
+
+
+## 15.3.1 (PR2): zamiana w parze - obecny kogut / kura wychodzi, ten wchodzi.
+func swap_pair(bird_id: int) -> bool:
+	var bird := state.bird_by_id(bird_id)
+	if bird == null or state.in_pair(bird):
+		return false
+	var holder := pair_holder(bird)
+	if holder != null:
+		state.clear_pair_member(holder)
+	return toggle_pair(bird_id)
 
 
 # --- 15.0.4 (OS1, wlasciciel 14.12): ochrona pary i ulubionych -----------

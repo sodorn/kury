@@ -1,0 +1,16 @@
+# 15.3.1 (DR1): zalozenie fermy testowej (bota) 111111 z PIN-em 0000.
+# Jednorazowo: Actions -> "Ferma bota" -> Run. Gdy ferma istnieje - nic.
+name: Ferma bota
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ferma:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zaloz ferme 111111
+        env:
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python3 tools/ferma_bota.py

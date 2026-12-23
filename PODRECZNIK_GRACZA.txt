@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.3.0
+  PODRECZNIK GRACZA *** gra w wersji 15.3.1
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -17,32 +17,24 @@
   go recznie, bo kolejne uruchomienie skryptu nadpisze zmiany.
 
 ==============================================================================
- CO NOWEGO W WERSJI 15.3.0
+ CO NOWEGO W WERSJI 15.3.1
 ==============================================================================
 
   Co nowego w grze
 
-  PISKLĘTA TYLKO Z PARY. Bez pary rozpłodowej danej rasy inkubator nie
-  przyjmie jaj, a gotowe jajo czeka na nową parę. Pisklę ma najwyżej o 1
-  więcej niż słabszy rodzic.
+  ZAMÓWIENIA SPECJALNE są teraz dopasowane do Twojej fermy – tylko rasy i
+  płeć, które masz, i tyle ptaków, ile dasz radę oddać.
 
-  KUPIONE PTAKI MAJĄ CECHY 1. Każda wyższa cecha pochodzi z hodowli. Twoje
-  obecne ptaki się nie zmieniają.
+  CECHY KUR DO POZIOMU 20. Im wyższy poziom rodziców, tym trudniej o lepsze
+  pisklę (1+1: 33%, 19+19: 2%). Odporność 20 = 90%.
 
-  SILNIEJSZY LIS. Płoty i kurnik chronią słabiej, w nocy lis przychodzi
-  częściej (ale zabiera zwykle ok. 30%), a po śmierci psa bez nowego przez 6
-  godzin grozi rzeź. Nowe fermy mają 3 dni ochrony.
+  PARA: dotknij „Para” przy innej kurze albo kogucie – gra zapyta, czy
+  zamienić.
 
-  ZAMÓWIENIA SPECJALNE. Sklep → Zamówienia: raz dziennie klient chce
-  wyhodowane ptaki i płaci 3 razy więcej niż sklep.
+  OSIĄGNIĘCIA → „Pokaż inne fermy”: ranking medali, Twoje fermy, a potem inne
+  – ostatnio aktywne na górze.
 
-  STADO: gwiazdka pokazuje tylko ulubione, listę przewijasz palcem. Sprzedaż
-  80% osobno dla kur i kogutów. Licznik u góry pokazuje też pisklęta.
-
-  NAZWA FERMY jest teraz obowiązkowa. Nowy przycisk w Opcjach: ZGŁOŚ BŁĄD /
-  POMYSŁ.
-
-  Wszystko to znajdziesz też w DZIENNIKU GRY i w PODRĘCZNIKU GRACZA (Opcje).
+  Wszystko to znajdziesz też w PODRĘCZNIKU GRACZA (Opcje).
 
 ==============================================================================
  1. O CO CHODZI W TEJ GRZE
@@ -582,11 +574,12 @@
   kury i koguty. Gwiazdka obok filtrow pokazuje TYLKO ULUBIONE (w ramach
   wybranego filtra). Liste przewijasz, przeciagajac palcem w dowolnym miejscu.
 
-  CECHY        SILA, URODA i ODPORNOSC, poziomy 1-10. Kupione i startowe
+  CECHY        SILA, URODA i ODPORNOSC, poziomy 1-20. Kupione i startowe
                ptaki maja 1-1 (od 15.3.0 wszystkie cechy 1) - kazda
                wyzsza cecha pochodzi wylacznie z hodowli.
-               ODPORNOSC: kazdy poziom ponad 1 to 5% szansy,
-               ze kura nie zlapie zarazy (i juz jej nie zlapie).
+               ODPORNOSC: kazdy poziom ponad 1 to 5% szansy (od 10
+               poziomu po 4,5%), ze kura nie zlapie zarazy (i juz jej
+               nie zlapie): poziom 10 = 45%, poziom 20 = 90%.
                W STADZIE przy ptaku widac, skad odpornosc: zaszczepiona,
                przezyla zaraze albo odporna z natury.
 
@@ -600,13 +593,15 @@
   DZIEDZICZENIE  cechy pisklęcia losuja sie przy WYKLUCIU - od pary, ktora
                jest wybrana W TEJ CHWILI (jajo to po prostu jajo; lepsza
                para = lepsze pisklęta takze z jaj zebranych wczesniej).
-               Kazda cecha osobno, wokol sredniej rodzicow:
-                 kogut 4 + kura 4: 3, 4 albo 5 - kazde z szansa 1/3,
-                 kogut 4 + kura 3: 3 albo 4 - po 1/2 (5 sie nie da),
-                 kogut 5 + kura 3: 3 albo 4 - po 1/2.
-               Skok tylko o jeden poziom: pisklę ma najwyzej o 1 wiecej
-               niz SLABSZY rodzic. Zeby dostac 6, oboje rodzice musza
-               miec co najmniej 5.
+               Kazda cecha osobno. Pisklę ma najwyzej o 1 wiecej niz
+               SLABSZY rodzic (zeby dostac 6, oboje rodzice musza miec
+               co najmniej 5). Im wyzszy poziom, tym trudniej o wiecej
+               (od 15.3.1) - szansa na poziom slabszego rodzica + 1:
+                 1+1: 33%   5+5: 26%   10+10: 18%   15+15: 9%
+                 17+17: 5,5%   18+18: 4%   19+19: 2% (20 to maksimum).
+               Szansa na poziom nizszy o 1: 1/3 (przy 1+1 sie nie da).
+               Reszta - taki sam poziom jak slabszy rodzic.
+               Przyklad 19+19: 2% -> 20, ok. 65% -> 19, 33% -> 18.
 
   JAJA ZAPLODNIONE  zbierasz palcem jak zwykle; w magazynie leza osobno,
                ale zajmuja miejsce jak zwykle jaja (jedna pojemnosc
@@ -649,12 +644,14 @@
   Sklep -> zakladka ZAMOWIENIA. Raz dziennie, o losowej godzinie miedzy 8 a
   20, klient zamawia kilka ptakow jednej rasy i plci (kury albo koguty) z
   wyhodowana cecha (np. uroda co najmniej 3). Zamowienie jest wazne 24 h,
-  potem przepada. Placi 3 razy cene ptaka w sklepie za sztuke. Wielkosc zalezy
-  od sredniego poziomu kurnika, magazynu, inkubatora i plotu: ptakow = zaokr(2
-  + 1.5 x srednia), cecha = 3 + srednia/3 (w dol, najwyzej 7). Przy starcie: 4
-  ptaki z cecha 3+, przy sredniej 6: 11 ptakow z cecha 5+. ZREALIZUJ oddaje
-  pasujace ptaki (zdrowe, nie ulubione, nie z pary) - najpierw te z najnizsza
-  suma cech.
+  potem przepada. Placi 3 razy cene ptaka w sklepie za sztuke. Zamowienie jest
+  dopasowane do TWOJEJ fermy (od 15.3.1): tylko rasa i plec, ktore masz, a
+  liczba ptakow i poziom cechy tak, zeby dalo sie je oddac - z ptakow, ktore
+  juz masz (zdrowe, nie ulubione, nie z pary), i z tych, ktore zdazysz
+  wyhodowac z obecnych jaj zaplodnionych. Wieksza ferma (sredni poziom
+  kurnika, magazynu, inkubatora i plotu) = wieksze zamowienie (najwyzej 2 +
+  1.5 x srednia ptakow). Gdy nie masz z czego - tego dnia zamowienia nie ma.
+  ZREALIZUJ oddaje pasujace ptaki - najpierw te z najnizsza suma cech.
 
 ==============================================================================
  15B. ZGLOS BLAD / POMYSL

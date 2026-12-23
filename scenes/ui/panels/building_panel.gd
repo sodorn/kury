@@ -746,6 +746,8 @@ func _build_orders(page: VBoxContainer) -> void:
 			body.text = tr("ORDER_DONE_NOTE")
 		elif status == "lost":
 			body.text = tr("ORDER_LOST_NOTE")
+		elif status == "none":
+			body.text = tr("ORDER_NONE_TODAY")
 		else:
 			body.text = tr("ORDER_NONE"))
 
