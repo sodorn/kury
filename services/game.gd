@@ -3704,6 +3704,17 @@ func toggle_pair(bird_id: int) -> bool:
 	return now_in
 
 
+## 15.3.1 (PR2): zamiana w parze - obecny kogut / kura wychodzi, ten wchodzi.
+func swap_pair(bird_id: int) -> bool:
+	var bird := state.bird_by_id(bird_id)
+	if bird == null or state.in_pair(bird):
+		return false
+	var holder := pair_holder(bird)
+	if holder != null:
+		state.clear_pair_member(holder)
+	return toggle_pair(bird_id)
+
+
 # --- 15.0.4 (OS1, wlasciciel 14.12): ochrona pary i ulubionych -----------
 
 ## "pair", "fav", "both" albo "" (mozna sprzedac).
