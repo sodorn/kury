@@ -4,7 +4,10 @@
 #   tools/build_web.sh /tmp/web_build
 #   tools/deploy_pages.sh /tmp/web_build
 #
-# Zostawia na serwerze TRZY ostatnie pakiety gry (pack-<wersja>.txt).
+# Zostawia na serwerze PIEC ostatnich pakietow gry (pack-<wersja>.txt).
+# 15.3.2: galaz gh-pages ma JEDEN commit (bez historii) - stare pakiety po
+# usunieciu naprawde znikaja (repo nie puchnie o ~10-50 MB na wydanie).
+# Kod kazdej wersji jest w historii main - stara wersje mozna zbudowac.
 # Przegladarka moze miec w pamieci podrecznej index.html sprzed kilku minut
 # (GitHub Pages trzyma go do 10 minut), a ten wskazuje na pakiet poprzedniej
 # wersji. Gdyby go nie bylo, gracz dostalby czarny ekran zamiast gry.
@@ -38,7 +41,7 @@ cp "$BUILD_DIR"/* .
 # skasowal pakiet, ktory wlasnie wdrozyl - gra konczyla sie bledem
 # "Failed loading file pack-13.0.1.22.txt". Biezacej wersji nie ruszamy nigdy.
 ls pack-*.txt 2>/dev/null | sed 's/^pack-\(.*\)\.txt$/\1/' \
-	| awk -F. '{print $NF " " $0}' | sort -n | cut -d' ' -f2- | head -n -3 \
+	| awk -F. '{print $NF " " $0}' | sort -n | cut -d' ' -f2- | head -n -5 \
 	| while read -r old; do
 		[ "$old" = "$VERSION" ] && continue
 		rm -f "pack-$old.txt"
@@ -50,8 +53,10 @@ if git diff --cached --quiet; then
 	echo "Nic do wdrozenia - na serwerze juz jest ta wersja."
 	exit 0
 fi
+git checkout -q --orphan strona
+git add -A
 git -c user.email=noreply@anthropic.com -c user.name="$AUTHOR" \
 	commit -q -m "Wersja $VERSION na GitHub Pages"
-git push -q origin gh-pages
+git push -qf origin strona:gh-pages
 echo "Wdrozone: wersja $VERSION"
 ls -la

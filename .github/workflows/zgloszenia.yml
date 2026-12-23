@@ -1,7 +1,8 @@
 # 15.3.0 (ZG1): zgloszenia graczy ("Zglos blad / pomysl" w Opcjach) trafiaja
 # do bazy jako wiersze zgloszenie_<kod>_<czas>. Ten workflow co godzine (i na
 # zadanie: Actions -> "Zgloszenia graczy" -> Run workflow) dopisuje nowe do
-# pliku ZGLOSZENIA.md w repo. Zmiana .md nie wdraza gry.
+# pliku ZGLOSZENIA.md. Od 15.3.2 plik lezy w PRYWATNYM repo sodorn/kury-backups
+# (sekret KOPIE_TOKEN), nie w publicznym repo gry.
 name: Zgloszenia graczy
 
 on:
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: zgloszenia
@@ -22,13 +23,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Pobierz prywatne repo kury-backups
+        env:
+          KOPIE_TOKEN: ${{ secrets.KOPIE_TOKEN }}
+        run: |
+          [ -n "$KOPIE_TOKEN" ] || { echo "BLAD: brak sekretu KOPIE_TOKEN"; exit 1; }
+          git clone -q --depth 1 "https://x-access-token:${KOPIE_TOKEN}@github.com/sodorn/kury-backups.git" /tmp/b
+
       - name: Dopisz nowe zgloszenia do ZGLOSZENIA.md
         env:
           SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          ZGLOSZENIA_PLIK: /tmp/b/ZGLOSZENIA.md
         run: python3 -I tools/zgloszenia.py
 
-      - name: Zapisz w repozytorium
+      - name: Zapisz w kury-backups
         run: |
+          cd /tmp/b
           if [ -z "$(git status --porcelain ZGLOSZENIA.md)" ]; then
             echo "Brak nowych zgloszen."
             exit 0
@@ -36,6 +46,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ZGLOSZENIA.md
-          git commit -m "Zgloszenia graczy $(date -u +%Y-%m-%d\ %H:%M) UTC"
-          git pull --rebase -q origin main
-          git push
+          git commit -qm "Zgloszenia graczy $(date -u +%Y-%m-%d\ %H:%M) UTC"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main

@@ -15,6 +15,10 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
   i puścić czas (ZADANIA.md, „ZASADA PRZERWY PRZY WDROŻENIU”).
 - ZASADA WDROŻEŃ (właściciel 17.12): każde najbliższe wdrożenie zawiera
   WSZYSTKIE otwarte P1 i P2 jako pierwsze (lista w ZADANIA.md).
+- Wersja **15.3.2** (23.12.2026): kopie w prywatnym repo kury-backups
+  (co godzinę fermy, codziennie cała baza, archiwum starych kopii,
+  zgłoszenia graczy); RO1 plik gry ok. 7 MB (bez kopii i zrzutów, portrety
+  stratnie); KK1 nazwy ferm zamiast kodów w komunikatach.
 - Wersja **15.3.1** (23.12.2026): ZM2 zamówienia dopasowane do gracza;
   KR4 cechy do 20, malejąca szansa na wyższy poziom, odporność 20 = 90%;
   PR2 zamiana w parze (Tak / Anuluj); OS3 lista ferm (bez zakładek, wg
