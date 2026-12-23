@@ -1,18 +1,21 @@
-# Pelna, ZASZYFROWANA kopia calej bazy gry - codziennie o 03:23 czasu
-# polskiego (zima) i na zadanie (Actions -> "Kopia calej bazy" -> Run).
+# Pelna, ZASZYFROWANA kopia calej bazy gry - codziennie o 04:00 czasu
+# polskiego zima (05:00 latem; GitHub potrafi opoznic start o kilkanascie minut)
+# i na zadanie (Actions -> "Kopia calej bazy" -> Run).
 # Wlasciciel 22.12: do czasu wdrozenia security (BZ1) kopia wszystkiego,
 # co moze zostac zhakowane albo zepsute.
 # Plik: PRYWATNE repo sodorn/kury-backups, galaz "dzienne",
 # kopia-RRRR-MM-DD.tar.gz.enc (AES-256, haslo = sekret SUPABASE_SERVICE_KEY;
 # szyfrujemy mimo prywatnego repo - podwojna ochrona). Od 15.3.2 (wczesniej
-# galaz kopie-bazy w publicznym repo). 30 dni w repo, 90 dni w artefaktach.
+# galaz kopie-bazy w publicznym repo). W repo najwyzej 90 dni i 120 MB
+# (najstarsze znikaja), w artefaktach 30 dni. Z tabeli kopii co 15 min tylko
+# ostatnie 26 h (starsze sa w kopiach z poprzednich dni).
 # Dostep do kury-backups: sekret KOPIE_TOKEN. Odszyfrowanie - opis w tools/kopia_bazy.py
 # i BEZPIECZENSTWO.md.
 name: Kopia calej bazy
 
 on:
   schedule:
-    - cron: "23 2 * * *"
+    - cron: "0 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -31,6 +34,7 @@ jobs:
       - name: Zrzut wszystkich tabel
         env:
           SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SNAPSHOTY_GODZIN: "26"
         run: |
           mkdir -p /tmp/kopia
           python3 -I tools/kopia_bazy.py /tmp/kopia/baza.json
@@ -51,14 +55,17 @@ jobs:
           ls -la /tmp/kopia-$D.tar.gz.enc
           rm -rf /tmp/kopia /tmp/kopia.tar.gz /tmp/test.tar.gz
 
-      - name: Zapisz w prywatnym repo kury-backups (galaz dzienne, 30 dni)
+      - name: Zapisz w prywatnym repo kury-backups (galaz dzienne: 90 dni, najwyzej 120 MB)
         env:
           KOPIE_TOKEN: ${{ secrets.KOPIE_TOKEN }}
-        run: bash tools/kopia_do_repo.sh /tmp/kopia-$D.tar.gz.enc dzienne 30
+        run: |
+          bash tools/kopia_do_repo.sh /tmp/kopia-$D.tar.gz.enc dzienne 90 120
+          # Archiwum starych kopii z publicznego repo: znika po 90 dniach.
+          bash tools/kopia_do_repo.sh - archiwum 90 60
 
       - name: Kopia takze jako artefakt (90 dni)
         uses: actions/upload-artifact@v4
         with:
           name: kopia-bazy-${{ env.D }}
           path: /tmp/kopia-${{ env.D }}.tar.gz.enc
-          retention-days: 90
+          retention-days: 30

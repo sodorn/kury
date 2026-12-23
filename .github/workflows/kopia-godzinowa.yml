@@ -47,4 +47,4 @@ jobs:
       - name: Zapisz w prywatnym repo kury-backups (galaz godzinowe, 48)
         env:
           KOPIE_TOKEN: ${{ secrets.KOPIE_TOKEN }}
-        run: bash tools/kopia_do_repo.sh /tmp/kopia-$G.tar.gz.enc godzinowe 48
+        run: bash tools/kopia_do_repo.sh /tmp/kopia-$G.tar.gz.enc godzinowe 3 60 48
