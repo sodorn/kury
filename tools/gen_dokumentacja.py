@@ -796,7 +796,7 @@ def build():
                          poza CI): ... --path . tests/bot_24h.tscn
   tools/                 skrypty pomocnicze (rozdzial 15)
   docs/supabase.sql      definicja tabeli i polityk w bazie
-  kopie/                 codzienne kopie wszystkich farm z serwera (JSON)
+  (kopie ferm: od 15.3.2 w PRYWATNYM repo sodorn/kury-backups)
   .github/workflows/     automaty GitHub Actions (rozdzial 13)
   README.md              krotka mapa repozytorium
   ZADANIA.md             kolejka zadan (zatwierdzone, nastepne)
@@ -1452,11 +1452,17 @@ def build():
          "Wstrzymany projekt wznawia sie recznie w panelu Supabase - dane nie gina.")
     head("Odtwarzanie fermy z kopii")
     block("""
-  kopie/saves-RRRR-MM-DD.json = lista wierszy {player_id, payload, updated_at}
+  Od 15.3.2 kopie leza w PRYWATNYM repo sodorn/kury-backups:
+    galaz godzinowe - co godzine zaszyfrowana tabela saves (48 ostatnich),
+    galaz dzienne   - codziennie zaszyfrowana cala baza (30 ostatnich),
+    archiwum/kopie/ - stare codzienne JSON-y (do 23.12.2026).
+  Najprosciej: Actions -> "Odtworz z kopii bazy" (kod fermy, zrodlo
+  godzinowa/dzienna, najpierw tylko_pokaz). Recznie ze starego JSON-a:
+  archiwum/kopie/saves-RRRR-MM-DD.json = lista {player_id, payload, updated_at}
 
   python3 - <<'PY'
   import json
-  rows = json.load(open("kopie/saves-2026-11-24.json"))
+  rows = json.load(open("archiwum/kopie/saves-2026-11-24.json"))
   row = [r for r in rows if r["player_id"] == "666478"][0]
   json.dump([row], open("/tmp/przywroc.json", "w"))
   PY
@@ -1564,8 +1570,9 @@ def build():
          "wygenerowanych dokumentach - codzienna kopia farm nie wdraza gry. Wynik: zakladka "
          "Actions w repozytorium na GitHubie.")
     head("Pozostale")
-    para("kopia-farm.yml - codziennie zrzuca cala tabele saves do kopie/saves-RRRR-MM-DD.json "
-         "i commituje. sprawdz-ferme.yml - recznie, podajesz kod, dostajesz podsumowanie fermy "
+    para("kopia-godzinowa.yml - co godzine zaszyfrowana tabela saves do prywatnego repo "
+         "kury-backups (galaz godzinowe). kopia-bazy.yml - codziennie cala baza (galaz dzienne). "
+         "odtworz-z-kopii.yml - jedna ferma z tych kopii. sprawdz-ferme.yml - recznie, podajesz kod, dostajesz podsumowanie fermy "
          "i liste wszystkich farm. supabase-keepalive.yml - codzienne zapytanie podtrzymujace "
          "darmowy projekt. Wszystkie biora adres i klucz z data/backend.json.")
     head("Sekrety repozytorium i ich wymiana (rotacja)")
@@ -1605,7 +1612,7 @@ def build():
 
   WYMIANA SUPABASE_SERVICE_KEY (ostroznie - to tez haslo kopii bazy):
   1. ZANIM zmienisz: zapisz STARY klucz w menedzerze hasel - stare kopie
-     (galaz kopie-bazy, artefakty) otwiera tylko stary klucz.
+     (kury-backups, artefakty) otwiera tylko stary klucz.
   2. Supabase -> Project Settings -> API Keys -> nowy klucz sekretny
      (sb_secret_...) -> skopiuj; stary wylacz dopiero po kroku 4.
   3. Repo kury -> Settings -> Secrets and variables -> Actions ->
@@ -1742,7 +1749,8 @@ def build():
     title("17. Znane ryzyka i ograniczenia")
     block("""
   - Kazdy z kluczem z gry moze czytac i nadpisac kazda ferme (RLS
-    using(true)). Ochrona: codzienne kopie w kopie/.
+    using(true)). Ochrona: kopie co godzine i codziennie
+    w prywatnym repo kury-backups.
   - Kod fermy jest losowany bez sprawdzania, czy juz istnieje. Przy N
     fermach szansa trafienia w cudzy kod przy nowej fermie = N/900000
     (20 farm -> 0,002%%). Trafienie nadpisaloby cudza ferme.

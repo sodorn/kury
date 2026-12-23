@@ -195,13 +195,13 @@ Automaty w zakładce **Actions** repozytorium (Run workflow):
 | Rozkaz dla fermy | lis / zaraza / prezent / naprawa na jednej fermie (pożar tylko z panelu admina) |
 | Przywroc ferme | stan fermy z kopii godzinowej (rozdział 2) |
 | Sprawdz farme w bazie | podsumowanie jednej fermy i lista wszystkich |
-| Kopia zapasowa farm | codzienna kopia tabeli do katalogu kopie/ |
+| Kopia godzinowa ferm | co godzinę zaszyfrowana kopia ferm do prywatnego repo kury-backups (od 15.3.2) |
 | Sprawdz zapis warunkowy | próba zapisu warunkowego na prawdziwej bazie |
 | Utrzymaj baze Supabase przy zyciu | codzienne zapytanie, żeby darmowy projekt nie zasnął |
 | Zgloszenia graczy | co godzinę (i ręcznie) dopisuje nowe zgłoszenia graczy do ZGLOSZENIA.md (od 15.3.0) |
 | Przerwa techniczna | WL - zatrzymuje czas i blokuje wejście, WYL - odwrotnie, POKAZ - stan (od 15.3.0) |
-| Kopia calej bazy | codziennie ok. 03:23 zaszyfrowana kopia wszystkich tabel na gałąź kopie-bazy (od 22.12) |
-| Odtworz z kopii bazy | odtwarza JEDNĄ fermę z codziennej kopii bazy (kod, dzień, tylko pokaż) (od 15.3.1) |
+| Kopia calej bazy | codziennie ok. 03:23 zaszyfrowana kopia wszystkich tabel do prywatnego repo kury-backups (od 15.3.2; wcześniej gałąź kopie-bazy) |
+| Odtworz z kopii bazy | odtwarza JEDNĄ fermę z kopii godzinowej albo dziennej (kod, źródło, data, tylko pokaż) (od 15.3.1) |
 | Ferma bota | jednorazowo zakłada fermę testową 111111 z PIN-em 0000 (od 15.3.1) |
 
 ## 1d. Nowe w 15.3.0 - co admin widzi i może
@@ -597,9 +597,10 @@ i katalog `D:\GIT\kury`.
  8. BAZA - KOPIA ZAPASOWA
 ================================================================================
 
-  AUTOMAT (od 13.x): workflow "kopia-farm.yml" codziennie zapisuje cala
-  tabele do kopie/saves-RRRR-MM-DD.json w repozytorium. Recznie:
-  Actions -> "Kopia farm" -> Run workflow.
+  AUTOMAT (od 15.3.2): "Kopia godzinowa ferm" co godzine i "Kopia calej
+  bazy" codziennie zapisuja ZASZYFROWANE kopie w PRYWATNYM repo
+  sodorn/kury-backups. Stare kopie (kopie/, do 23.12.2026) leza tam
+  w archiwum/kopie/. Odtwarzanie: Actions -> "Odtworz z kopii bazy".
 
   Recznie, z PowerShella - caly stan bazy do pliku:
 

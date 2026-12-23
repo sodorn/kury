@@ -14,7 +14,7 @@ name: Buduj i wdroz gre
 on:
   push:
     branches: [main]
-    # Codzienna kopia farm i same dokumenty nie wdrazaja gry.
+    # Same dokumenty nie wdrazaja gry.
     paths-ignore:
       - "kopie/**"
       - "**.md"
