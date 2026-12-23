@@ -2631,18 +2631,30 @@ func _test_flock() -> void:
 	_check(hen_card != null and String(hen_card.get_meta("style", "")) == "pair",
 			"15.0.3: ptak w parze ma zielona karte")
 	_shot("stado_para.png")
-	# 15.0.3: zajete miejsce w parze - komunikat, para bez zmian.
+	# 15.3.1 (PR2): zajete miejsce w parze - pytanie o zamiane (Tak / Anuluj).
 	var other_hen := Game.state.chickens[1].id
 	(list.find_child("Bird_%d" % other_hen, true, false).find_child("Pair", true, false) as Button).pressed.emit()
 	await _frames(3)
-	var msg := fp.get_node_or_null("Message")
-	_check(msg != null and (msg.find_child("Text", true, false) as Label).text.contains("#%d" % hen_id)
+	var swap_ask := fp.get_node_or_null("PairSwapAsk")
+	_check(swap_ask != null and (swap_ask.find_child("Text", true, false) as Label).text.contains("#%d" % hen_id)
+			and (swap_ask.find_child("Text", true, false) as Label).text.contains("#%d" % other_hen)
 			and Game.state.pair_birds("leghorn")[1].id == hen_id,
-			"15.0.3: druga kura nie wchodzi do pary - komunikat o zajetym miejscu")
-	_shot("stado_para_zajeta.png")
-	if msg != null:
-		(msg.find_child("Close", true, false) as Button).pressed.emit()
+			"PR2: zajete miejsce w parze - pytanie o zamiane, para jeszcze bez zmian")
+	_shot("stado_para_zamiana.png")
+	if swap_ask != null:
+		(swap_ask.find_child("Cancel", true, false) as Button).pressed.emit()
 		await _frames(3)
+	_check(Game.state.pair_birds("leghorn")[1].id == hen_id, "PR2: Anuluj - para bez zmian")
+	(list.find_child("Bird_%d" % other_hen, true, false).find_child("Pair", true, false) as Button).pressed.emit()
+	await _frames(3)
+	swap_ask = fp.get_node_or_null("PairSwapAsk")
+	if swap_ask != null:
+		(swap_ask.find_child("Yes", true, false) as Button).pressed.emit()
+		await _frames(3)
+	_check(Game.state.pair_birds("leghorn").size() == 2 and Game.state.pair_birds("leghorn")[1].id == other_hen,
+			"PR2: Tak - nowa kura w parze")
+	Game.swap_pair(hen_id)
+	await _frames(3)
 	# Ulubiony: duza zlota gwiazdka i na gorze listy.
 	var fav_id := Game.state.chickens[2].id
 	(list.find_child("Bird_%d" % fav_id, true, false).find_child("Fav", true, false) as Button).pressed.emit()
@@ -2895,8 +2907,8 @@ func _test_contest_ui() -> void:
 	await _frames(2)
 	ach.call("_on_farms_listed", [
 		{"player_id": "222222", "name": "Kurza Wolka", "updated_at": 1, "unlocked": [], "clock": 0, "medals": [2, 1, 0]},
-		{"player_id": "333333", "name": "Bez Medali", "updated_at": 1, "unlocked": [], "clock": 0, "medals": [0, 0, 0]},
-		{"player_id": "444444", "name": "Brazowa", "updated_at": 1, "unlocked": [], "clock": 0, "medals": [0, 0, 3]},
+		{"player_id": "333333", "name": "Bez Medali", "updated_at": 3, "unlocked": [], "clock": 0, "medals": [0, 0, 0]},
+		{"player_id": "444444", "name": "Brazowa", "updated_at": 2, "unlocked": [], "clock": 0, "medals": [0, 0, 3]},
 	], true)
 	await _frames(3)
 	var r1 := ach.find_child("Rank_222222", true, false) as Button
@@ -2906,6 +2918,11 @@ func _test_contest_ui() -> void:
 			"MEDALE: ranking innych ferm - najpierw zlote, bez kodow, bez ferm bez medali")
 	var ff := ach.find_child("Farm_222222", true, false) as Button
 	_check(ff != null and ff.text.contains("medale 2/1/0"), "MEDALE: liczba medali przy fermie na liscie")
+	var f3 := ach.find_child("Farm_333333", true, false) as Control
+	var f4 := ach.find_child("Farm_444444", true, false) as Control
+	_check(not (ach.find_child("Tabs", true, false) as Control).visible and f3 != null and f4 != null and ff != null
+			and f3.get_index() < f4.get_index() and f4.get_index() < ff.get_index(),
+			"OS3: lista ferm bez zakladek, inne fermy - ostatnio aktywne na gorze")
 	_shot("osiagniecia_ranking_medali.png")
 	ach.call("_on_farms_button")
 	await _frames(3)

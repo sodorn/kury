@@ -5606,6 +5606,20 @@ func _test_kw1_birds() -> void:
 			and shop.in_pair(shop.chickens[1]) and not shop.in_pair(shop.chickens[0]),
 			"15.0.3: zajete miejsce w parze - odmowa, para bez zmian")
 	Events.pair_refused.disconnect(on_ref)
+	# 15.3.1 (PR2): zamiana w parze jednym dotknieciem (po "Tak").
+	var swap_target: Chicken = null
+	var swap_holder: Chicken = null
+	for sb: Chicken in Game.state.chickens:
+		var hd := Game.pair_holder(sb)
+		if hd != null and not Game.state.in_pair(sb) and sb.breed_id == hd.breed_id:
+			swap_target = sb
+			swap_holder = hd
+			break
+	if swap_target != null:
+		Game.swap_pair(swap_target.id)
+		_check(Game.state.in_pair(swap_target) and not Game.state.in_pair(swap_holder),
+				"PR2: zamiana w parze - nowy w parze, stary wychodzi")
+		Game.swap_pair(swap_holder.id)
 	_check(Game.sell_hen("rhode") == 0.0 and shop.hens_of_breed("rhode") == 2,
 			"KW1: ulubiony i para nie ida przy zwyklej sprzedazy")
 	# 15.0.4 (OS1): ulubiony i para - sprzedaz zablokowana, okienko z wyjasnieniem.
