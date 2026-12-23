@@ -38,7 +38,14 @@ def main() -> int:
         rows = []
         start = 0
         while True:
-            req = urllib.request.Request("%s/rest/v1/%s?select=*" % (url, t),
+            query = "select=*"
+            # 15.3.2: SNAPSHOTY_GODZIN=24 - z tabeli kopii co 15 min tylko ostatnia
+            # doba (starsze sa w kopiach z poprzednich dni) - plik 7x mniejszy.
+            hours = float(os.environ.get("SNAPSHOTY_GODZIN", "0") or 0)
+            if t == "saves_snapshots" and hours > 0:
+                since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - hours * 3600))
+                query += "&taken_at=gte." + since + "&order=taken_at.asc"
+            req = urllib.request.Request("%s/rest/v1/%s?%s" % (url, t, query),
                                          headers=dict(head, Range="%d-%d" % (start, start + PAGE - 1),
                                                       **{"Range-Unit": "items"}))
             try:
@@ -54,6 +61,7 @@ def main() -> int:
                 break
             start += PAGE
         dump["tabele"][t] = rows
+    # (filtr kopii co 15 min - patrz SNAPSHOTY_GODZIN)
         print("Tabela %-20s wierszy: %d" % (t, len(rows)))
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(dump, f, ensure_ascii=False)
