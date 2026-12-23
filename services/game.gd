@@ -984,8 +984,11 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 		if not ok:
 			Events.notice.emit(tr("HINT_PIN_SAVE_FAILED") % code)
 		return
+	# 15.3.2 (KK1): gracz widzi nazwe fermy, admin - kod.
+	var who := code if is_admin() else String(_curse_names.get(code, tr("CONTEST_FARM_NO_NAME")))
+	_curse_names.erase(code)
 	if not ok:
-		Events.notice.emit(tr("HINT_ADMIN_FOX_SEND_FAIL") % code)
+		Events.notice.emit(tr("HINT_ADMIN_FOX_SEND_FAIL") % who)
 		return
 	var key := "HINT_ADMIN_FOX_SENT"
 	match kind:
@@ -1004,7 +1007,7 @@ func _on_order_sent(kind: String, code: String, ok: bool) -> void:
 			key = "HINT_ADMIN_FIRE_SENT"
 		"swieta":
 			key = "HINT_ADMIN_XMAS_SENT"
-	Events.notice.emit(tr(key) % code)
+	Events.notice.emit(tr(key) % who)
 
 
 ## Czy po starcie przyszly juz ustawienia z serwera (tempo, godziny).
@@ -2358,7 +2361,9 @@ func transfer_block_reason(kind: String, code: String, amount: float) -> String:
 	return ""
 
 
-func send_transfer(kind: String, code: String, amount: float, title: String) -> bool:
+## 15.3.2 (KK1): `shown` - jak pokazac adresata w komunikatach (nazwa fermy;
+## kod tylko, gdy gracz sam go wpisal albo dla admina).
+func send_transfer(kind: String, code: String, amount: float, title: String, shown: String = "") -> bool:
 	code = code.strip_edges()
 	amount = floorf(amount)
 	var reason := transfer_block_reason(kind, code, amount)
@@ -2370,13 +2375,15 @@ func send_transfer(kind: String, code: String, amount: float, title: String) -> 
 			state.money -= amount
 	else:
 		state.feed -= amount
-	_pending_sends.append({"kind": kind, "code": code, "amount": amount})
+	if shown.is_empty() or is_admin():
+		shown = code if is_admin() else tr("CONTEST_FARM_NO_NAME")
+	_pending_sends.append({"kind": kind, "code": code, "amount": amount, "shown": shown})
 	Events.resources_changed.emit()
 	save()
 	Cloud.send_transfer(kind, code, {"amount": amount, "title": title.strip_edges().left(TITLE_MAX),
 			"from_name": state.farm_name})
 	journal(tr("JOURNAL_TRANSFER_OUT") % [NumberFormat.money(amount) if kind == "przelew"
-			else NumberFormat.weight(amount), code if is_admin() else "?"])
+			else NumberFormat.weight(amount), shown])
 	return true
 
 
@@ -2391,8 +2398,9 @@ func _on_transfer_sent(kind: String, code: String, ok: bool) -> void:
 	if kind == "wiadomosc":
 		Events.notice.emit(tr("HINT_MESSAGE_SENT" if ok else "HINT_SEND_FAILED") % code)
 		return
+	var shown := String(sent.get("shown", code if is_admin() else tr("CONTEST_FARM_NO_NAME")))
 	if ok:
-		Events.notice.emit(tr("HINT_SENT_MONEY" if kind == "przelew" else "HINT_SENT_FEED") % code)
+		Events.notice.emit(tr("HINT_SENT_MONEY" if kind == "przelew" else "HINT_SENT_FEED") % shown)
 		return
 	# Nie poszlo - oddajemy.
 	if not sent.is_empty() and state != null:
@@ -2403,7 +2411,7 @@ func _on_transfer_sent(kind: String, code: String, ok: bool) -> void:
 			state.feed += float(sent["amount"])
 		Events.resources_changed.emit()
 		save()
-	Events.notice.emit(tr("HINT_SEND_FAILED") % code)
+	Events.notice.emit(tr("HINT_SEND_FAILED") % shown)
 
 
 ## Przesylki od graczy: kazda tylko raz (identyfikator wiersza).
@@ -2476,9 +2484,11 @@ func curse_block_reason(code: String = "") -> String:
 
 
 var _pending_curse := ""
+## 15.3.2 (KK1): jak pokazac ferme, na ktora gracz rzucil klatwe (nazwa, nie kod).
+var _curse_names := {}
 
 
-func cast_curse(code: String) -> bool:
+func cast_curse(code: String, shown: String = "") -> bool:
 	code = code.strip_edges()
 	var reason := curse_block_reason(code)
 	if not reason.is_empty():
@@ -2488,6 +2498,8 @@ func cast_curse(code: String) -> bool:
 	state.curse_day = FarmState.day_index(GameClock.now())
 	_pending_curse = code
 	_curse_codes.append(code)
+	if not shown.is_empty():
+		_curse_names[code] = shown
 	Events.resources_changed.emit()
 	save()
 	Cloud.send_order("zaraza", code, {"curse": true, "from_name": state.farm_name})
