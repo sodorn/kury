@@ -41,9 +41,11 @@ właściciel: „gra zajmuje 500 MB”). Sprawdzone w pakiecie 15.3.1 (47 MB):
 - 25,5 MB to obrazki; sam arkusz gr2_portrety.jpg ma 5 MB (sprawdzić, czy
   gra go używa, czy to tylko źródło do wycinania).
 Do zrobienia (najbliższe wdrożenie):
-- export_presets.cfg: exclude_filter += "kopie/*, docs/*, release_notes/*"
-  (albo plik .gdignore w kopie/), sprawdzić rozmiar nowego pakietu i że gra
-  działa (test dymny);
+- export_presets.cfg: exclude_filter += "kopie/*" - TYLKO z paczki gry, którą
+  ściągają gracze. W REPO NIC SIĘ NIE KASUJE: kopie i wszystkie release notes
+  zostają (właściciel 23.12, 02:53: chce mieć wszystkie release notes i kilka
+  ostatnich kopii). Release notes i tak nie trafiają do paczki (pliki .md).
+  Sprawdzić rozmiar nowej paczki i że gra działa (test dymny);
 - usunąć z pakietu nieużywane duże obrazki / zmniejszyć te za duże;
 - test w workflow wdrożenia: pakiet bez kopie/ i nie większy niż np. 30 MB.
 Dlaczego na telefonie 500 MB: każda wersja gry ma pakiet pod nową nazwą
