@@ -13,9 +13,15 @@
     "over_price_share": 0.3
   },
   "traits": {
-    "_opis": "15.0.0 (KW1, wlasciciel 13.12): cechy ptaka - sila, uroda, odpornosc, poziomy level_min..level_max. Kupione i startowe ptaki: start_min..start_max (15.3.0 KP1, wlasciciel 21.12: 1/1/1; ptaki juz posiadane bez zmian). Piskle (15.2.2, wlasciciel 17.12): cechy losowane przy WYKLUCIU od pary wybranej w tej chwili; kazda cecha osobno, rowno prawdopodobna liczba z przedzialu [srednia rodzicow - 1, srednia + 1] (4+4: 3/4/5 po 1/3; 4+3: 3/4 po 1/2), najwyzej slabszy rodzic + 1 (15.3.0: 5+3 -> 3/4). 15.3.0 (KR3): bez pary jajo czeka w inkubatorze. Odpornosc: kazdy poziom ponad 1 daje resist_per_level szansy, ze ptak NIE zlapie zarazy (odporny do konca zycia, jak ozdrowialy).",
+    "_opis": "15.0.0 (KW1, wlasciciel 13.12): cechy ptaka - sila, uroda, odpornosc, poziomy level_min..level_max. Kupione i startowe ptaki: start_min..start_max (15.3.0 KP1, wlasciciel 21.12: 1/1/1; ptaki juz posiadane bez zmian). Piskle (15.2.2, wlasciciel 17.12): cechy losowane przy WYKLUCIU od pary wybranej w tej chwili; kazda cecha osobno, rowno prawdopodobna liczba z przedzialu [srednia rodzicow - 1, srednia + 1] (4+4: 3/4/5 po 1/3; 4+3: 3/4 po 1/2), najwyzej slabszy rodzic + 1 (15.3.0: 5+3 -> 3/4). 15.3.0 (KR3): bez pary jajo czeka w inkubatorze. 15.3.1 (KR4, wlasciciel 22.12): poziomy do 20; szansa na poziom wyzszy niz slabszy rodzic maleje rowno od up_chance_max (1+1) do up_chance_min (19+19), nizszy o 1: down_chance (gdy mozliwy), reszta - jak slabszy rodzic. Odpornosc: kazdy poziom ponad 1 daje resist_per_level szansy (od resist_high_from: resist_per_level_high, najwyzej resist_max), ze ptak NIE zlapie zarazy (odporny do konca zycia, jak ozdrowialy).",
     "level_min": 1,
-    "level_max": 10,
+    "level_max": 20,
+    "up_chance_max": 0.3333333333,
+    "up_chance_min": 0.02,
+    "down_chance": 0.3333333333,
+    "resist_per_level_high": 0.045,
+    "resist_high_from": 10,
+    "resist_max": 0.9,
     "start_min": 1,
     "start_max": 1,
     "resist_per_level": 0.05
@@ -163,17 +169,17 @@
     "require_code_after_minutes": 0.0
   },
   "zamowienia": {
-    "_opis": "15.3.0 (ZM1, wlasciciel 21.12): zamowienie specjalne raz na polska dobe o losowej godzinie hour_from..hour_to, wazne valid_hours. N ptakow jednej rasy i plci z cecha co najmniej L: N = round(n_base + n_per_level * srednia), L = min(min_max, min_base + floor(srednia / min_div)); srednia = sredni poziom kurnika, magazynu, inkubatora i plotu (od 1). Zaplata price_factor x cena ptaka w sklepie za sztuke.",
+    "_opis": "15.3.0 (ZM1, wlasciciel 21.12): zamowienie specjalne raz na polska dobe o losowej godzinie hour_from..hour_to, wazne valid_hours. N ptakow jednej rasy i plci z cecha co najmniej L: N najwyzej round(n_base + n_per_level * srednia), L najwyzej min_max; srednia = sredni poziom kurnika, magazynu, inkubatora i plotu (od 1). Zaplata price_factor x cena ptaka w sklepie za sztuke. 15.3.1 (ZM2): zamowienie tylko z ras i plci, ktore gracz ma; N najwyzej tyle, ile ma pasujacych ptakow (zdrowe, nie ulubione, nie z pary) + ile zdazy wyhodowac z obecnych jaj zaplodnionych (polowa, gdy wyleg + odchow trwa najwyzej breed_time_share czasu waznosci); cecha = poziom N-tego najlepszego ptaka (albo slabszy rodzic - 1 dla wyhodowanych), co najmniej min_level; N co najmniej n_min. Gdy nic nie pasuje - tego dnia brak zamowienia.",
     "on": true,
     "hour_from": 8,
     "hour_to": 20,
     "valid_hours": 24,
     "n_base": 2,
     "n_per_level": 1.5,
-    "min_base": 3,
-    "min_div": 3,
-    "min_max": 7,
+    "min_max": 20,
     "price_factor": 3,
-    "rooster_share": 0.3
+    "n_min": 2,
+    "min_level": 2,
+    "breed_time_share": 0.6
   }
 }

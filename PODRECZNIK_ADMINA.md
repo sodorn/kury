@@ -200,6 +200,9 @@ Automaty w zakładce **Actions** repozytorium (Run workflow):
 | Utrzymaj baze Supabase przy zyciu | codzienne zapytanie, żeby darmowy projekt nie zasnął |
 | Zgloszenia graczy | co godzinę (i ręcznie) dopisuje nowe zgłoszenia graczy do ZGLOSZENIA.md (od 15.3.0) |
 | Przerwa techniczna | WL - zatrzymuje czas i blokuje wejście, WYL - odwrotnie, POKAZ - stan (od 15.3.0) |
+| Kopia calej bazy | codziennie ok. 03:23 zaszyfrowana kopia wszystkich tabel na gałąź kopie-bazy (od 22.12) |
+| Odtworz z kopii bazy | odtwarza JEDNĄ fermę z codziennej kopii bazy (kod, dzień, tylko pokaż) (od 15.3.1) |
+| Ferma bota | jednorazowo zakłada fermę testową 111111 z PIN-em 0000 (od 15.3.1) |
 
 ## 1d. Nowe w 15.3.0 - co admin widzi i może
 

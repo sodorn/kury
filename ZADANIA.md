@@ -28,6 +28,10 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+ZROBIONE 15.3.1 (23.12): ZM2, KR4, PR2, OS3, DR1 (ferma 111111 + workflow odtwarzania;
+test odtwarzania robi właściciel). Opis: release_notes/15.3.1_2026-12-23_01-45.md.
+Czeka: PWA1 (po BZ1), KN1 (decyzja), BZ1 (następne wdrożenie: kopie co godzinę do prywatnego repo).
+
 NASTĘPNE WYDANIE (właściciel 22.12, 12:12):
 
 ZM2. [P1] Zamówienia specjalne - dopasowane do gracza (właściciel 22.12, 13:48:

@@ -299,6 +299,7 @@ func _show_grid() -> void:
 	_list_scroll.hide()
 	_grid_scroll.show()
 	_count.show()
+	(find_child("Tabs", true, false) as Control).show()
 	_grid_scroll.scroll_vertical = 0
 	_farms_button.text = tr("ACH_SHOW_FARMS")
 
@@ -310,6 +311,9 @@ func _on_farms_button() -> void:
 	_listing = true
 	_grid_scroll.hide()
 	_count.hide()
+	# 15.3.1 (OS3, wlasciciel 22.12): nad lista ferm bez zakladek Rasy / Medale -
+	# dotycza jednej fermy (sa w jej podgladzie).
+	(find_child("Tabs", true, false) as Control).hide()
 	_list_scroll.show()
 	_farms_button.text = tr("ACH_BACK_TO_CARDS")
 	_farm_label.text = tr("ACH_FARMS_TITLE")
@@ -409,7 +413,11 @@ func _on_farms_listed(rows: Array, ok: bool) -> void:
 	title_others.text = tr("ACH_FARMS_OTHERS")
 	_list.add_child(title_others)
 	var others := 0
-	for row: Dictionary in rows:
+	# 15.3.1 (OS3): inne fermy - ostatnio aktywne na gorze.
+	var sorted_rows := rows.duplicate()
+	sorted_rows.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
+		return int(x.get("updated_at", 0)) > int(y.get("updated_at", 0)))
+	for row: Dictionary in sorted_rows:
 		var code := String(row.get("player_id", ""))
 		if code.is_empty() or mine.has(code):
 			continue

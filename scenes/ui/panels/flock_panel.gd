@@ -494,7 +494,8 @@ func _on_sell_pressed(bid: int, price: float, locked: bool) -> void:
 		_message(Game.protected_line(b) + "\n" + tr("PROTECT_WHERE_HERE"))
 
 
-## 15.0.3: miejsce w parze zajete - okienko z wyjasnieniem (jeden przycisk).
+## 15.3.1 (PR2, wlasciciel 22.12): miejsce w parze zajete - pytanie, czy
+## zamienic (Tak / Anuluj), zamiast szukania i odznaczania starego ptaka.
 func _on_pair_refused(bird_id: int, holder_id: int) -> void:
 	if not visible or Game.state == null:
 		return
@@ -502,10 +503,47 @@ func _on_pair_refused(bird_id: int, holder_id: int) -> void:
 	var holder := Game.state.bird_by_id(holder_id)
 	if bird == null or holder == null:
 		return
-	var who := tr("FLOCK_ROOSTER_ACC") if bird.is_rooster else tr("FLOCK_HEN_ACC")
-	_message(tr("FLOCK_PAIR_TAKEN") % [
-		tr("FLOCK_ROOSTER") if holder.is_rooster else tr("FLOCK_HEN"), holder.id,
-		tr(String(GameData.breed(bird.breed_id).get("name", ""))), who, holder.id])
+	var old := get_node_or_null("PairSwapAsk")
+	if old != null:
+		old.queue_free()
+	var ask := PanelContainer.new()
+	ask.name = "PairSwapAsk"
+	ask.theme_type_variation = &"SheetPanel"
+	ask.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	ask.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	ask.grow_vertical = Control.GROW_DIRECTION_BOTH
+	ask.custom_minimum_size = Vector2(800, 0)
+	add_child(ask)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 16)
+	ask.add_child(box)
+	# Miejsce na czerwony X w rogu, zeby nie zaslanial tekstu.
+	var top := Control.new()
+	top.custom_minimum_size = Vector2(0, 50)
+	box.add_child(top)
+	var text := Label.new()
+	text.name = "Text"
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var kind := tr("FLOCK_ROOSTER") if holder.is_rooster else tr("FLOCK_HEN")
+	text.text = tr("FLOCK_PAIR_SWAP_ASK") % [kind.to_lower(), holder.id, traits_text(holder.traits),
+			bird.id, traits_text(bird.traits)]
+	box.add_child(text)
+	var yes := Button.new()
+	yes.name = "Yes"
+	yes.theme_type_variation = &"PrimaryButton"
+	yes.text = tr("DIALOG_YES")
+	yes.custom_minimum_size = Vector2(0, 100)
+	yes.pressed.connect(func() -> void:
+		ask.queue_free()
+		Game.swap_pair(bird_id))
+	box.add_child(yes)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.custom_minimum_size = Vector2(0, 90)
+	cancel.pressed.connect(ask.queue_free)
+	box.add_child(cancel)
 
 
 func _message(text_value: String) -> void:
