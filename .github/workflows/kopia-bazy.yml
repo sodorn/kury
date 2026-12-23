@@ -55,7 +55,7 @@ jobs:
           ls -la /tmp/kopia-$D.tar.gz.enc
           rm -rf /tmp/kopia /tmp/kopia.tar.gz /tmp/test.tar.gz
 
-      - name: Zapisz w prywatnym repo kury-backups (galaz dzienne: 90 dni, najwyzej 120 MB)
+      - name: Zapisz w prywatnym repo kury-backups (galaz dzienne - 90 dni, najwyzej 120 MB)
         env:
           KOPIE_TOKEN: ${{ secrets.KOPIE_TOKEN }}
         run: |
