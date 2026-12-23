@@ -32,6 +32,12 @@ ZROBIONE 15.3.1 (23.12): ZM2, KR4, PR2, OS3, DR1 (ferma 111111 + workflow odtwar
 test odtwarzania robi właściciel). Opis: release_notes/15.3.1_2026-12-23_01-45.md.
 Czeka: PWA1 (po BZ1), KN1 (decyzja), BZ1 (następne wdrożenie: kopie co godzinę do prywatnego repo).
 
+KK1. [P3] Kody ferm nadal widać w wielu komunikatach (właściciel 23.12, 03:28:
+„słabo to zabezpieczyłeś”). Przejrzeć wszystkie miejsca w grze (dziennik,
+przelewy, uroki, wiadomości, konkursy, lista ferm, okienka), gdzie pokazuje się
+kod CUDZEJ fermy, i zamienić na nazwę fermy („ferma bez nazwy”, gdy brak).
+Własny kod gracz widzi tylko w Opcjach; admin widzi kody wszędzie.
+
 RO1. [P1] Gra waży za dużo i WYSYŁA GRACZOM KOPIE WSZYSTKICH FERM (23.12, 02:45 -
 właściciel: „gra zajmuje 500 MB”). Sprawdzone w pakiecie 15.3.1 (47 MB):
 - 20,5 MB to folder kopie/ (codzienne kopie wszystkich ferm, z kodami ferm
