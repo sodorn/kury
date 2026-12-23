@@ -649,12 +649,14 @@
   Sklep -> zakladka ZAMOWIENIA. Raz dziennie, o losowej godzinie miedzy 8 a
   20, klient zamawia kilka ptakow jednej rasy i plci (kury albo koguty) z
   wyhodowana cecha (np. uroda co najmniej 3). Zamowienie jest wazne 24 h,
-  potem przepada. Placi 3 razy cene ptaka w sklepie za sztuke. Wielkosc zalezy
-  od sredniego poziomu kurnika, magazynu, inkubatora i plotu: ptakow = zaokr(2
-  + 1.5 x srednia), cecha = 3 + srednia/3 (w dol, najwyzej 7). Przy starcie: 4
-  ptaki z cecha 3+, przy sredniej 6: 11 ptakow z cecha 5+. ZREALIZUJ oddaje
-  pasujace ptaki (zdrowe, nie ulubione, nie z pary) - najpierw te z najnizsza
-  suma cech.
+  potem przepada. Placi 3 razy cene ptaka w sklepie za sztuke. Zamowienie jest
+  dopasowane do TWOJEJ fermy (od 15.3.1): tylko rasa i plec, ktore masz, a
+  liczba ptakow i poziom cechy tak, zeby dalo sie je oddac - z ptakow, ktore
+  juz masz (zdrowe, nie ulubione, nie z pary), i z tych, ktore zdazysz
+  wyhodowac z obecnych jaj zaplodnionych. Wieksza ferma (sredni poziom
+  kurnika, magazynu, inkubatora i plotu) = wieksze zamowienie (najwyzej 2 +
+  1.5 x srednia ptakow). Gdy nie masz z czego - tego dnia zamowienia nie ma.
+  ZREALIZUJ oddaje pasujace ptaki - najpierw te z najnizsza suma cech.
 
 ==============================================================================
  15B. ZGLOS BLAD / POMYSL
