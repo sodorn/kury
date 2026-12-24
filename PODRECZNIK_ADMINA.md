@@ -148,7 +148,7 @@ od razu). Mikołaj saniami z 6 reniferami staje na środku wybiegu z paczką;
 dotknięcie → wybuch, gwiazdy lecą w niebo i spadają jako 3 jaja: czerwone
 oplecione złotym wężem (smok) oraz różowe i białe z tęczową aurą
 (jednorożce). Gracz zbiera je dotknięciem, w inkubatorze „Włóż tajemnicze
-jaja” → paski „Wykluwa się: nieznana kura” → po 7 min zegara (czas.json
+jaja” → paski „Wykluwa się: nieznana kura” → po 3 h zegara (czas.json
 swieta.wyklucie) czerwono-złoty smok, różowy i biały jednorożec (obrazki
 właściciela). Jednorożec ok. 3× kura, smok największy, jaki mieści się na
 wybiegu. Ozdoba: nie jedzą, nie niosą, nie chorują, lis ich nie bierze.
