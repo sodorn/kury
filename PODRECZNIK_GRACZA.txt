@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.3.2
+  PODRECZNIK GRACZA *** gra w wersji 15.3.3
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -723,7 +723,7 @@
   W czasie swiat nad ferma przelatuja sanie Mikolaja. Z nieba spadaja GWIAZDY,
   ktore na trawie zamieniaja sie w KOLOROWE JAJA. Dotknij jajka palcem, zeby
   je podniesc. Takie jaja wkladasz w panelu INKUBATORA (nie zajmuja miejsc na
-  zwykle jaja) - przez 7 min widac "Wykluwa sie: nieznana kura", a potem
+  zwykle jaja) - przez 3 h widac "Wykluwa sie: nieznana kura", a potem
   wychodzi z niego MAGICZNE STWORZENIE: Czerwony Smok albo jednorozec (rozowy
   lub bialy).
 

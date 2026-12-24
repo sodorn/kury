@@ -4854,9 +4854,9 @@ func _test_xmas() -> void:
 	# SW2: wylaczenie swiat zabralo zebrane jaja - wracamy do stanu z paczki.
 	st.magic_eggs = Game.XMAS_GIFT.duplicate()
 	var hens := st.chickens.size()
-	_check(is_equal_approx(Czas.to_real("inkubacja", float(GameData.balance()["magic"]["hatch_seconds"])), 420.0)
+	_check(is_equal_approx(Czas.to_real("inkubacja", float(GameData.balance()["magic"]["hatch_seconds"])), 10800.0)
 			or not is_equal_approx(Czas.factor("inkubacja"), Czas.default_factor("inkubacja")),
-			"SW1: wyklucie 7 min zegara przy domyslnym tempie")
+			"SW1: wyklucie 3 h zegara przy domyslnym tempie (15.3.3)")
 	var back: FarmState = SaveGame.from_dict(SaveGame.to_dict(st))["state"]
 	_check(back.xmas_on and back.xmas_opened and back.magic_eggs.size() == 3, "SW1: jaja przetrwaja zapis")
 	_check(Game.magic_incubate() == 3 and st.magic_eggs.is_empty() and st.magic_incubating.size() == 3,

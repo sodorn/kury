@@ -28,6 +28,9 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+ZROBIONE 15.3.3 (24.12, 16:40): SW3 - świąteczne jaja (smok i jednorożce) wykluwają
+się 3 h zamiast 7 min (data/czas.json swieta.wyklucie).
+
 ZROBIONE 15.3.2 (23.12): kopie do prywatnego repo kury-backups (godzinowa + dzienna +
 archiwum, zgłoszenia), RO1 (plik gry 47 -> ok. 7 MB), KK1 (nazwy zamiast kodów).
 Następny etap bezpieczeństwa: konta graczy (BEZPIECZENSTWO.md, punkt 6.4).
