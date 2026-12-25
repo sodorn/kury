@@ -40,6 +40,12 @@ są włączone na fermie. Gracz NIE dostaje paczki, gdy:
 3) nikt nie wszedł na fermę w ciągu 7 dni od „Święta wszędzie”.
 Do sprawdzenia: stan ferm (xmas_on, xmas_opened, xmas_since) - workflow
 tylko do odczytu, za zgodą właściciela.
+SPRAWDZONE 25.12, 16:17 (workflow „Stan swiat na fermach”, raport
+STAN_SWIAT.md w kury-backups): wszystkie 8 aktywnych ferm graczy dostało
+i otworzyło paczkę. 4 fermy (996833, 387680, 980639, 541879) mają 3 jaja
+ZEBRANE, ale nie włożone do inkubatora - gracze nie wiedzą, że trzeba
+w Inkubatorze kliknąć „Włóż tajemnicze jaja”. Pomysł: wyraźna podpowiedź
+po zebraniu jaj (okienko / strzałka na inkubator).
 Propozycja poprawki: każde nowe „Święta wszędzie” = nowa paczka dla każdej
 fermy (zapamiętać, z którego eventu była otwarta paczka).
 
