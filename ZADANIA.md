@@ -28,6 +28,21 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+SW4. [P2] Część graczy nie dostała świątecznej paczki (właściciel 25.12, 16:13:
+„paczki powinny czekać aż do rozpakowania”).
+Jak działa dziś (kod 15.3.3): paczka czeka bez limitu czasu, dopóki święta
+są włączone na fermie. Gracz NIE dostaje paczki, gdy:
+1) jego ferma ma już zapisane „paczka otwarta” z wcześniejszych świąt
+   (np. testy 10-11.12) - ponowne święta dają tylko „Znowu święta na
+   fermie.”, bez paczki; rozkaz „Święta na fermę…” też nie daje nowej;
+2) admin kliknął „Koniec eventów wszędzie” - wyłącza święta i paczki na
+   wszystkich fermach, także nieotwarte;
+3) nikt nie wszedł na fermę w ciągu 7 dni od „Święta wszędzie”.
+Do sprawdzenia: stan ferm (xmas_on, xmas_opened, xmas_since) - workflow
+tylko do odczytu, za zgodą właściciela.
+Propozycja poprawki: każde nowe „Święta wszędzie” = nowa paczka dla każdej
+fermy (zapamiętać, z którego eventu była otwarta paczka).
+
 ZROBIONE 15.3.3 (24.12, 16:40): SW3 - świąteczne jaja (smok i jednorożce) wykluwają
 się 3 h zamiast 7 min (data/czas.json swieta.wyklucie).
 
