@@ -1,0 +1,39 @@
+# 15.3.3 (SW4): raport TYLKO DO ODCZYTU - stan swiat na fermach aktywnych
+# w ostatnich 3 dniach. Wynik: STAN_SWIAT.md w PRYWATNYM repo kury-backups
+# (log publicznego repo nie pokazuje kodow ferm).
+name: Stan swiat na fermach
+
+on:
+  workflow_dispatch:
+    inputs:
+      dni:
+        description: "Ile dni wstecz"
+        default: "3"
+
+permissions:
+  contents: read
+
+jobs:
+  raport:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pobierz prywatne repo kury-backups
+        env:
+          KOPIE_TOKEN: ${{ secrets.KOPIE_TOKEN }}
+        run: git clone -q --depth 1 "https://x-access-token:${KOPIE_TOKEN}@github.com/sodorn/kury-backups.git" /tmp/b
+      - name: Raport (tylko odczyt bazy)
+        env:
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          RAPORT: /tmp/b/STAN_SWIAT.md
+          DNI: ${{ inputs.dni }}
+        run: python3 -I tools/stan_swiat.py
+      - name: Zapisz w kury-backups
+        run: |
+          cd /tmp/b
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add STAN_SWIAT.md
+          git commit -qm "Stan swiat $(date -u +%Y-%m-%d\ %H:%M) UTC" || exit 0
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
