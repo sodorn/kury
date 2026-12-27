@@ -28,6 +28,23 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+PZ2. [P2] Spalony magazyn - bez paszy i jaj do odbudowy (właściciel 27.12, 02:43:
+„jeśli spłonie magazyn, znika cały zapas paszy. Tak musi być. I nie można
+kupić, jeśli się go nie odbuduje. Tak samo dzieje się z jajami”).
+Stan w kodzie (15.3.3): przy wybuchu pożaru magazynu pasza i jaja już znikają
+(Game.start_fire, "storage") - to zostaje. Brakuje blokady: dziś w czasie
+pożaru i na ruinach magazynu da się kupić paszę (buy_feed nie sprawdza
+building_broken("storage")), a jaja dalej trafiają do magazynu.
+Ma być, dopóki magazyn płonie albo jest ruiną (do odbudowy):
+- kupno paszy zablokowane - komunikat „Magazyn spalony - odbuduj go, żeby
+  kupić paszę”; to samo dla paszy przysłanej przez innego gracza (do
+  sprawdzenia: zwrot nadawcy albo blokada wysyłki);
+- zniesione jaja przepadają (nie ma ich gdzie trzymać), sprzedaż jaj
+  niemożliwa; do sprawdzenia, co z zamówieniami na jaja i inkubatorem;
+- kury bez paszy głodują jak zwykle - gracz musi szybko odbudować magazyn.
+Test: pożar magazynu -> kupno paszy odmowa, jaja nie przybywają; po
+odbudowie wszystko działa.
+
 SW4. [P2] Część graczy nie dostała świątecznej paczki (właściciel 25.12, 16:13:
 „paczki powinny czekać aż do rozpakowania”).
 Jak działa dziś (kod 15.3.3): paczka czeka bez limitu czasu, dopóki święta
