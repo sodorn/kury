@@ -32,15 +32,18 @@ MG1. [P2 - do następnego wdrożenia, właściciel 29.12, 22:58] Poziomy 11 i 12
 dla kurnika, magazynu i inkubatora + ładniejsze obrazki.
 Powód: ostatni poziom magazynu „Jajeczny pałac” wygląda źle (gracze: „jak
 gówno” / „jak sanktuarium w Świebodzinie”).
-Szkice (docs/propozycje/, podgląd poziomy_11_12.png, pokazane 29.12):
-- kurnik 11 „Kurza Twierdza” (mury, dwie baszty, kogucik na maszcie),
-  kurnik 12 „Kurze Królestwo” (pałac na wzgórzu, złota kura w koronie);
-  drzwi w stałym miejscu (pochód kur);
-- magazyn 11 „Jajeczne Zamczysko”, magazyn 12 „Złota Cytadela Jaj”;
-- inkubator: „Instytut Jajologii” i „Jajolot” ODRZUCONE (właściciel 29.12,
-  23:01: „za kretyńskie”) - nowe nazwy w czacie do zatwierdzenia;
-- poziom 10 wszystkich budynków ZOSTAJE (wygląd i nazwa) - brzydki pałac
-  ma motywować do rozbudowy (właściciel 29.12, 23:01).
+Szkice: gałąź mg1-poziomy, docs/propozycje/poziomy_11_12.png (29.12, 23:15).
+Nazwy ZATWIERDZONE (właściciel 29.12, 23:05-23:09):
+- kurnik 11 „Kurza Twierdza: kamienny kurnik z basztami i wybiegiem za murem”,
+  kurnik 12 „Kurze Królestwo: pałac na wzgórzu z ogrodem dla kur”
+  (zamkowe - zostają jak na szkicu); drzwi w stałym miejscu (pochód kur);
+- magazyn ma być MAGAZYNEM - bez wieżyczek, kamienny, silosy, fort/bastion:
+  11 „Jajeczny Fort: kamienna hala z chłodnią w podziemiach”,
+  12 „Jajeczny Bastion: kamienna twierdza z silosami i skarbcem na jaja”;
+- inkubator 11 „Wylęgarnia przemysłowa: hala na 500 jaj z klimatyzacją”,
+  inkubator 12 „Laboratorium szalonego kurzego genetyka” (kolby, zbiornik
+  ze świecącym jajem, cewka, kolorowy dym) - NIE rakieta, NIE kopuła;
+- poziom 10 wszystkich budynków ZOSTAJE (wygląd i nazwa).
 Do zrobienia: rozbudowy.json (ceny, czasy, miejsca / jaja / pasza dla
 poziomów 10-11, zasady: każde miejsce droższe niż poprzednie, pasza =
 miejsca × 20 kg), kod zakładający 10 poziomów (odznaka, testy drabinek,
