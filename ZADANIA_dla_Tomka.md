@@ -42,19 +42,25 @@ nadpisać historii na GitHubie - musisz wysłać to Ty.
 
 Na komputerze, w wierszu poleceń, w pustym folderze (potrzebny git i Python):
 
+Bez pip i bez instalowania czegokolwiek - wystarczy git (masz go).
+PowerShell, w dowolnym pustym folderze (np. C:\temp):
+
 ```
-pip install git-filter-repo
-git clone --mirror https://github.com/sodorn/kury.git kury-mirror
-cd kury-mirror
-git filter-repo --path kopie --path ZGLOSZENIA.md --invert-paths
-git remote add origin https://github.com/sodorn/kury.git
+git clone --bare https://github.com/sodorn/kury.git kury-czyszczenie
+cd kury-czyszczenie
+git branch -D kopie-bazy
+git filter-branch --index-filter "git rm -r -q --cached --ignore-unmatch kopie ZGLOSZENIA.md" --prune-empty -- --all
 git push origin --delete kopie-bazy
 git push --force --all origin
 ```
 
-Po kolei: instalacja narzędzia, pobranie pełnej kopii repo, wyrzucenie
-`kopie/` i `ZGLOSZENIA.md` z całej historii, podpięcie adresu GitHuba,
-skasowanie gałęzi `kopie-bazy`, wysłanie wyczyszczonej historii.
+(Sprawdzone przez Claude 29.12 na kopii repo: czyszczenie trwa ok. 10 s
+plus 10 s ostrzeżenia gita, po nim w historii nie ma ani jednego commita
+z kopie/ ani ZGLOSZENIA.md.)
+
+Po kolei: pobranie pełnej kopii repo, skasowanie gałęzi `kopie-bazy`
+u siebie, wyrzucenie `kopie/` i `ZGLOSZENIA.md` z całej historii,
+skasowanie `kopie-bazy` na GitHubie, wysłanie wyczyszczonej historii.
 
 Potem: skasuj swój stary folder z repo `kury` i sklonuj go od nowa (stara
 kopia na dysku nie pasuje już do GitHuba). Napisz Claude'owi „historia
