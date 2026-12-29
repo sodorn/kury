@@ -3,7 +3,7 @@
 Tu Claude zapisuje wszystko, czego potrzebuje od Ciebie. Robisz, kiedy masz
 czas, i odhaczasz (zamień [ ] na [x] albo napisz w czacie „zrobione X”).
 
-## 1. [ ] Decyzja: KN1 - więcej miejsc w dużych kurnikach
+## 1. [x] Decyzja: KN1 (29.12, 02:46: TAK - wchodzi w 15.3.4) - więcej miejsc w dużych kurnikach
 
 Po co: dziś duże kurniki mieszczą mało kur jak na swoją wielkość (np. kurnik
 12×20 m na poziomie 10 mieści 500 kur, choć zgodnie z normą ekologiczną

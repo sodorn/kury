@@ -39,6 +39,8 @@ wdrożenia. Kolejność:
    wysłana na fermę ze spalonym magazynem WRACA do nadawcy z informacją, że
    magazyn tamtej fermy spłonął i nie może przyjąć paszy (właściciel 02:43).
 4. SW4 - każde nowe „Święta wszędzie” = nowa paczka dla każdej fermy.
+4a. KN1 - więcej miejsc w kurnikach od poziomu 4 (96/125/160/280/450/680/1200),
+   ceny i czasy bez zmian; sprawdzić, czy inkubator nie za mały.
 5. Testy, test dymny, release notes, podręczniki, wdrożenie, sprawdzenie.
 
 ZM3. [P2] Zamówienie specjalne ważne do końca doby (właściciel 29.12, 02:25:
@@ -347,7 +349,7 @@ IN1. [P2] (właściciel 21.12, 22:24-22:27) Inkubator / kurnik - BEZ zmiany
     na odchowie + 5 jaj w inkubatorze = 270 z 270 miejsc”; (4) gdy jaj nie
     da się włożyć - komunikat z tym rachunkiem; (5) zwinięta lista
     piskląt z liczbą przy nagłówku.
-KN1. [czeka na „tak” właściciela - bez niego NIE wchodzi] (właściciel 21.12, 22:15) Pojemność kurnika nie pasuje
+KN1. [P2 - ZATWIERDZONE 29.12, 02:46: „Twoja propozycja jest ok” - wariant C, liczby poniżej; w 15.3.4] (właściciel 21.12, 22:15) Pojemność kurnika nie pasuje
     do opisu. Dziś: 4×6 m = 80 miejsc (3,3/m²), 5×6 = 110 (3,7), 5×7 = 150
     (4,3), 8×8 = 200 (3,1), 10×10 = 270 (2,7), 12×12 = 360 (2,5), 12×20 =
     500 (2,1) - im większy kurnik, tym luźniej. Norma UE: chów ściółkowy
