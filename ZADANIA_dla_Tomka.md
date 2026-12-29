@@ -14,6 +14,13 @@ Secrets and variables -> Actions -> KOPIE_TOKEN -> ołówek -> wklej ->
 Claude sprawdzi, że kopie dalej się robią.
 Przypomnienie o następnym odnowieniu: 29.11.2027 (mail + telefon).
 
+## 2. [ ] Skasuj gałąź "testowa" w kury-backups (1 minuta)
+
+Claude przez pomyłkę założył ją 29.12 przy teście (jest w niej tylko
+README) i nie ma uprawnień, żeby ją skasować. github.com/sodorn/kury-backups
+-> nad listą plików "branches" (albo przełącznik gałęzi -> "View all
+branches") -> przy "testowa" ikonka kosza.
+
 ## Zrobione
 - [x] KN1 - więcej miejsc w kurnikach: TAK (29.12), weszło w 15.3.4.
 - [x] Logowanie: własne konta, bez Google (29.12) - BEZPIECZENSTWO.md pkt 6.

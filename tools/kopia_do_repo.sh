@@ -16,9 +16,20 @@ cd "$TMP/r"
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git remote add origin "$REPO"
-if git ls-remote --exit-code --heads origin "$GALAZ" >/dev/null 2>&1; then
+# 15.3.4: blad polaczenia / zly token NIE moze wygladac jak "brak galezi"
+# (inaczej zapisalibysmy galaz z jednym plikiem i stare kopie by zniknely).
+set +e
+git ls-remote --exit-code --heads origin "$GALAZ" >/dev/null 2>&1
+RC=$?
+set -e
+if [ "$RC" -eq 0 ]; then
   git fetch -q --depth 1 origin "$GALAZ"
   git archive FETCH_HEAD | tar -x
+elif [ "$RC" -eq 2 ]; then
+  echo "Galaz $GALAZ jeszcze nie istnieje - zakladam nowa."
+else
+  echo "BLAD: nie moge polaczyc sie z kury-backups (zly albo wygasly KOPIE_TOKEN?) - nic nie zmieniam." >&2
+  exit 1
 fi
 [ "$PLIK" = "-" ] || cp "$PLIK" .
 python3 - "$MAX_DNI" "$MAX_MB" "$MAX_PLIKOW" <<'PY'
