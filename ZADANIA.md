@@ -28,6 +28,19 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+PLAN WYDANIA 15.3.4 (29.12, właściciel 02:40: „przygotowujemy plan wdrożenia
+na dziś”). Start wieczorem, po „zrób deployment”; przerwa techniczna na czas
+wdrożenia. Kolejność:
+1. KB1 - kopie ferm co 15 min do prywatnego repo kury-backups (przebieg
+   z pętlą co 15 min + sam uruchamia następny; cron jako zapas; trzymamy
+   2 doby). Sprawdzenie: po 1 h w repo są 4 nowe kopie.
+2. ZM3 - zamówienie ważne od początku do końca polskiej doby.
+3. PZ2 - spalony magazyn: blokada kupna paszy, jaja przepadają; wysłanie
+   paszy na fermę ze spalonym magazynem - odmowa z komunikatem dla nadawcy
+   (pieniądze zostają u nadawcy) - chyba że właściciel zdecyduje inaczej.
+4. SW4 - każde nowe „Święta wszędzie” = nowa paczka dla każdej fermy.
+5. Testy, test dymny, release notes, podręczniki, wdrożenie, sprawdzenie.
+
 ZM3. [P2] Zamówienie specjalne ważne do końca doby (właściciel 29.12, 02:25:
 „one powinny być do zrealizowania przez całą dobę. Jest dzisiaj zamówienie,
 realizujemy do końca doby. Kolejne pojawia się kolejnej doby. I w innych
