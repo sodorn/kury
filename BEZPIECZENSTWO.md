@@ -316,3 +316,53 @@ Kolejność prac (żeby niczego potem nie odkręcać):
   Do potwierdzenia przy pracach nad kontami - nie trzeba decydować teraz.
 - **Logowanie: WŁASNE konta (nazwa + hasło), BEZ Google** (właściciel 29.12,
   02:43). Nie w 15.3.4 - osobny, następny etap (BZ1).
+
+### 6.6. Jak to wdrożyć - konta (pomysł właściciela 29.12, 20:15)
+
+Pomysł właściciela: konto gracza w grze, a konto ma dostęp tylko do „swoich”
+danych - tego, co dana gra powinna móc zmieniać. Dokładnie tak to zrobimy.
+Technicznie to nie są osobne bazy dla każdego gracza, tylko JEDNA baza
+z regułami (RLS): baza przy każdym zapisie sprawdza, kto pisze, i wpuszcza
+tylko do wierszy, których jest właścicielem. Efekt ten sam co „własna baza”,
+a dużo prościej w utrzymaniu.
+
+Jak to działa od strony gracza:
+1. Pierwsze uruchomienie po aktualizacji: okno „Załóż konto / Zaloguj”
+   (nazwa + hasło). Ferma z tego telefonu od razu przypisuje się do konta.
+2. Gra po zalogowaniu dostaje od bazy przepustkę (token sesji, ważny
+   godzinę, sama się odnawia). Każdy zapis fermy idzie z tą przepustką.
+3. Inny telefon: logujesz się - masz swoje fermy (jedno konto, wiele ferm).
+
+Co w bazie (kolejność prac):
+1. Tabela saves dostaje kolumnę owner (konto właściciela). Fermy bez
+   właściciela - do przejęcia kodem + PIN-em w okresie przejściowym (90 dni,
+   decyzja 23.12), przez funkcję na serwerze, która sprawdza PIN i limituje
+   próby.
+2. Reguły (RLS) dla saves:
+   - czytać: wszyscy zalogowani (podgląd innych ferm, rankingi, konkursy);
+   - zapisywać / zmieniać: tylko właściciel;
+   - kasować: nikt z gry (tylko admin / automaty).
+3. Przesyłki, uroki, lisy, rozkazy (dziś osobne wiersze w saves wysyłane
+   z gry): przez funkcję na serwerze - serwer wpisuje nadawcę z przepustki
+   (nie da się podszyć) i przy przelewach sam zdejmuje pieniądze nadawcy.
+4. Ustawienia gry (ustawienia_gry), czas, konkursy: zapis tylko admin
+   (rola admina na koncie właściciela) i automaty z kluczem serwisowym.
+5. Zgłoszenia graczy: każdy zalogowany może dodać, czyta tylko admin.
+6. Po okresie przejściowym klucz publiczny z gry (bez logowania) traci
+   prawo zapisu - od tej chwili obcy z kluczem z gry niczego nie zmieni.
+
+Czego to NIE załatwia (uczciwie): gracz dalej liczy grę u siebie, więc
+technicznie może oszukać na WŁASNEJ fermie (np. podmienić swój zapis).
+Cudzych ferm i całej bazy już nie zepsuje - a o to chodzi. Pełna ochrona
+przed oszukiwaniem na własnej fermie wymagałaby liczenia gry na serwerze
+(osobny, duży projekt - na razie niepotrzebny).
+
+Inne możliwości (rozważone, gorsze):
+- osobny projekt Supabase na gracza - nierealne (limit 2 darmowych
+  projektów, brak wspólnych rankingów i przesyłek);
+- własny serwer pośredniczący (API) - więcej pracy i coś do utrzymywania
+  i opłacania; RLS w Supabase daje to samo za darmo.
+
+Do decyzji przed startem: ferma 130090 (kolega) - przejmuje ją sam swoim
+kodem + PIN-em (było ustalone - potwierdzić).
+
