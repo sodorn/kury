@@ -366,3 +366,15 @@ Inne możliwości (rozważone, gorsze):
 Do decyzji przed startem: ferma 130090 (kolega) - przejmuje ją sam swoim
 kodem + PIN-em (było ustalone - potwierdzić).
 
+### 6.7. Decyzje właściciela (29.12, 20:33)
+
+- Każdy gracz MUSI mieć konto - nowi zakładają przy pierwszym wejściu,
+  starzy też (wymuszone okno po aktualizacji).
+- Starą fermę przypisuje się do konta później, podając kod fermy i PIN.
+- Hasło: co najmniej 8 znaków, co najmniej jedna duża litera i jedna cyfra.
+- Najpierw test TYLKO na fermie testowej 111111 (PIN 0000; PIN ma 4 cyfry,
+  111111 się nie da). Pomysł Claude: konta i reguły w bazie wchodzą, ale
+  dotyczą tylko ferm z właścicielem; okno logowania widać tylko po wejściu
+  z linku testowego (np. ?konta=1). Reszta graczy gra jak dziś. Po testach
+  włączenie dla wszystkich. Bez wdrożenia do „zrób deployment”.
+
