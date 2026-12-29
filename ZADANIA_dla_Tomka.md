@@ -3,12 +3,11 @@
 Tu Claude zapisuje wszystko, czego potrzebuje od Ciebie. Robisz, kiedy masz
 czas, i odhaczasz (zamień [ ] na [x] albo napisz w czacie „zrobione X”).
 
-## 1. [ ] Skasuj gałąź "testowa" w repo kury-backups (1 minuta)
+## 1. [ ] Kiedy zechcesz włączyć pilota kont (fermę 111111) - 2 kroki w Supabase
 
-Claude przez pomyłkę założył ją 29.12 przy teście (jest w niej tylko
-README, żadnych kopii) i nie ma uprawnień, żeby ją skasować.
-1. Otwórz https://github.com/sodorn/kury-backups/branches
-2. Na liście znajdź "testowa".
-3. Po prawej w jej wierszu kliknij ikonkę kosza.
-Nic więcej - pozostałych gałęzi (main, dzienne, godzinowe, archiwum)
-nie ruszaj.
+Nic pilnego. Szczegóły: BEZPIECZENSTWO.md, punkt 6.8.
+1. Supabase -> Authentication -> wyłącz „Confirm email”.
+2. Supabase -> SQL Editor -> New query -> wklej całą zawartość pliku
+   docs/sql/15.4_konta_pilot.sql (z gałęzi konta-pilot) -> Run ->
+   ma się pokazać „KONTA PILOT: gotowe”.
+Potem napisz Claude'owi - zrobi wdrożenie (merge do main) i test.
