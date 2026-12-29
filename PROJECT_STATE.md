@@ -14,6 +14,8 @@ plików .md bez wpływu na grę (notatki, zadania) - z [skip ci].
 
 ## Stan
 
+- 15.3.6 (30.12): konta graczy dla wszystkich (+ rola admina), poziomy 11-12 budynków, inkubator mówi o braku pary, gra do zainstalowania jak aplikacja (PWA bez service workera).
+
 - 15.3.6 (gałąź mg1-poziomy, czeka na merge): poziomy 11-12 kurnika, magazynu i inkubatora.
 
 - 15.3.5 (29.12): pilot kont graczy - tylko link ?konta=1 i ferma 111111; reszta bez zmian.

@@ -2,10 +2,11 @@ extends Node
 ## BZ1 (właściciel 29.12): konta graczy - nazwa + hasło, własne (moduł kont
 ## Supabase w tym samym projekcie co fermy; bez Google itp.).
 ##
-## PILOT: konta działają tylko w trybie testowym - gra otwarta z linkiem
-## ...?konta=1 (zapamiętane w przeglądarce, wyłącza ?konta=0). Pozostali
-## gracze grają jak dotąd. Baza (docs/sql/15.4_konta_pilot.sql) pozwala
-## przypisać do konta tylko fermy z listy konta_pilot (na start 111111).
+## 15.3.6 (właściciel 30.12, 00:12): konta dla WSZYSTKICH graczy - okno
+## konta zasłania grę, dopóki gracz się nie zaloguje. Starą fermę przypisuje
+## się kodem + PIN-em, nowa ferma przypisuje się sama. Baza:
+## docs/sql/15.4_konta_pilot.sql + docs/sql/15.4_konta_wszyscy.sql.
+## (15.3.5 był pilot - tylko z linkiem ?konta=1 i fermą 111111.)
 ##
 ## Po zalogowaniu gra wysyła do bazy przepustkę konta (access token) zamiast
 ## klucza publicznego - Cloud._headers(). Fermę z właścicielem zmienia tylko
@@ -41,13 +42,21 @@ func _ready() -> void:
 	add_child(_timer)
 	if logged_in():
 		_maybe_refresh()
+	Cloud.farm_created.connect(_on_farm_created)
 
 
-## Czy konta są włączone na tym urządzeniu (pilot: tylko tryb testowy).
+## Nowa ferma (pierwszy zapis na serwerze) - od razu na konto (bez PIN-u).
+func _on_farm_created(code: String) -> void:
+	if enabled() and logged_in() and code.length() == Cloud.CODE_LENGTH:
+		claim(code, "")
+
+
+## Czy konta są włączone (15.3.6: dla wszystkich; w testach tylko po
+## set_test_mode, żeby testy nie łączyły się z serwerem kont).
 func enabled() -> bool:
-	if OS.has_environment("KURY_BEZ_SERWERA") and not _test_mode:
+	if (OS.has_environment("KURY_BEZ_SERWERA") or Cloud.is_test_server()) and not _test_mode:
 		return false
-	return _test_mode and Cloud.is_enabled()
+	return Cloud.is_enabled()
 
 
 ## Tylko dla testów.

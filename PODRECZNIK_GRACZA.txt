@@ -17,22 +17,27 @@
   go recznie, bo kolejne uruchomienie skryptu nadpisze zmiany.
 
 ==============================================================================
- CO NOWEGO W WERSJI 15.3.1
+ CO NOWEGO W WERSJI 15.3.6
 ==============================================================================
 
   Co nowego w grze
 
-  ZAMÓWIENIA SPECJALNE są teraz dopasowane do Twojej fermy – tylko rasy i
-  płeć, które masz, i tyle ptaków, ile dasz radę oddać.
+  KONTA GRACZY. Każdy gracz ma teraz konto (nazwa gracza + hasło: co najmniej
+  8 znaków, duża litera i cyfra). Po zalogowaniu przypisz swoją fermę: Opcje →
+  Konto gracza → kod fermy (z tego telefonu jest już wpisany) i PIN fermy.
+  Przypisanej fermy nikt inny nie zmieni, a na innym telefonie po prostu się
+  logujesz.
 
-  CECHY KUR DO POZIOMU 20. Im wyższy poziom rodziców, tym trudniej o lepsze
-  pisklę (1+1: 33%, 19+19: 2%). Odporność 20 = 90%.
+  POZIOMY 11 I 12: Kurza Twierdza i Wielka Kurza Cytadela (kurnik), Jajeczny
+  Fort i Jajeczny Bastion (magazyn), Wylęgarnia przemysłowa i laboratorium
+  szalonego kurzego genetyka (inkubator).
 
-  PARA: dotknij „Para” przy innej kurze albo kogucie – gra zapyta, czy
-  zamienić.
+  INKUBATOR pokazuje, ile masz zapłodnionych jaj danej rasy, i mówi wprost,
+  gdy rasie brakuje pary rozpłodowej.
 
-  OSIĄGNIĘCIA → „Pokaż inne fermy”: ranking medali, Twoje fermy, a potem inne
-  – ostatnio aktywne na górze.
+  GRA JAKO APLIKACJA: w Chrome na telefonie ⋮ → „Zainstaluj aplikację” (albo
+  „Dodaj do ekranu głównego”) – gra dostaje ikonę i otwiera się bez paska
+  przeglądarki.
 
   Wszystko to znajdziesz też w PODRĘCZNIKU GRACZA (Opcje).
 

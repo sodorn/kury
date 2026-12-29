@@ -202,6 +202,10 @@ func set_player_id(new_id: String) -> void:
 	_store_player_id(player_id)
 
 
+## BZ1: pierwszy zapis nowej fermy sie udal (Konta przypisuje ja do konta).
+signal farm_created(code: String)
+
+
 ## Wysyla stan na serwer. Wynik przychodzi sygnalem `pushed`.
 func push(payload: Dictionary) -> void:
 	if not is_enabled() or _busy_push:
@@ -319,6 +323,9 @@ func _on_push_done(result: int, code: int, _headers: PackedStringArray, body: Pa
 		return
 	set_base(_push_stamp)
 	pushed.emit(true)
+	# BZ1 (konta): nowa ferma zalozona na serwerze - konto ja przejmie.
+	if _push_was_insert:
+		farm_created.emit(player_id)
 
 
 ## Ustawia stempel bazowy i zapamietuje go na dysku razem z kodem farmy,

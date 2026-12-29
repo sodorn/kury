@@ -472,6 +472,10 @@ func _build_incubator() -> void:
 					# miejsca w kurniku. Samo "nie da sie" niczego nie tlumaczy.
 					if Game.state.is_building("incubator"):
 						return tr("PANEL_INCUBATE_BUILDING")
+					# 15.3.6 (IN2, wlasciciel 30.12): jaja sa, ale rasa nie ma pary
+					# rozplodowej (KR3) - przycisk byl szary bez wyjasnienia.
+					if Game.incubation_blocked_by_pair(breed_id):
+						return tr("PANEL_INCUBATE_NO_PAIR") % [breed_name, Game.state.fert_count(breed_id)]
 					if Game.incubation_blocked_by_coop(breed_id):
 						return tr("PANEL_INCUBATE_NO_ROOM") % [
 							breed_name, Game.state.coop_occupied(), Game.state.coop_reserved()]

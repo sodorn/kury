@@ -28,6 +28,15 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+ZROBIONE 15.3.6 (30.12, wdrożenie od ~01:00, właściciel 00:12: „wdrażamy konta
+dla wszystkich i wszystkie poprawki P1-P4”): BZ1 konta dla wszystkich (+ rola
+admina), MG1 poziomy 11-12, IN2 inkubator, PWA1 gra jako aplikacja (sam
+manifest, bez service workera).
+NIE weszło (świadomie): AD4 [P3 - do potwierdzenia przez właściciela],
+SIM1 [P4 - symulacje balansu, osobny duży projekt].
+Po wdrożeniu: właściciel wkleja docs/sql/15.4_konta_wszyscy.sql i nadaje
+sobie admina (ZADANIA_dla_Tomka.md).
+
 IN2. [P2] Inkubator - liczba jaj w przyciskach i Totleger (właściciel 30.12, 00:06,
 zrzut z inkubatora): przyciski „Włóż 1 zapłodnione jajo — pisklę rasy X
 (masz N)” pokazują bzdurne liczby (np. Kura pawłowska 2238, Feniks 2139,

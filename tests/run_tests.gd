@@ -5736,8 +5736,8 @@ func _test_news() -> void:
 	# Wersja okienka zmienia sie tylko przy nowym tekscie (inaczej gracze
 	# zobaczyliby to samo drugi raz) - nie musi byc rowna wersji gry.
 	_check(not NewsPanel.news_version().is_empty(), "CO NOWEGO: tekst ma wersje")
-	_check(NewsPanel.news_text().contains("ZAMÓWIENIA") and NewsPanel.news_text().contains("POZIOMU 20"),
-			"CO NOWEGO: opisuje zamowienia i cechy do 20 (15.3.1)")
+	_check(NewsPanel.news_text().contains("KONTA GRACZY") and NewsPanel.news_text().contains("POZIOMY 11 I 12"),
+			"CO NOWEGO: opisuje konta i poziomy 11-12 (15.3.6)")
 	var stary := Game.state
 	Game.new_game()
 	_check(not NewsPanel.should_show(), "CO NOWEGO: nowa ferma nie dostaje okienka")

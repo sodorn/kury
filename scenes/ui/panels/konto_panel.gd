@@ -3,7 +3,7 @@ extends Control
 ## BZ1 (właściciel 29.12): okno konta gracza - logowanie / zakładanie konta,
 ## lista ferm konta i przypisanie fermy kodem + PIN-em.
 ## Bez zalogowania okno zasłania grę i nie da się go zamknąć (wymuszone
-## konto). Pilot: tylko gdy Konta.enabled() (link ...?konta=1).
+## konto). 15.3.6: konta dla wszystkich (Konta.enabled()).
 
 static var instance: KontoPanel
 
@@ -146,6 +146,9 @@ func _build_account() -> void:
 	Konta.list_farms()
 	_label(tr("KONTO_CLAIM_TITLE"), &"NoteLabel")
 	var code := _field("ClaimCode", tr("KONTO_CLAIM_CODE"), "tel", Cloud.CODE_LENGTH)
+	# 15.3.6: podpowiedz - kod fermy z tego urzadzenia.
+	if Cloud.player_id.length() == Cloud.CODE_LENGTH:
+		code.text = Cloud.player_id
 	var pin := _field("ClaimPin", tr("KONTO_CLAIM_PIN"), "tel", Game.PIN_LENGTH)
 	_button("Claim", tr("KONTO_CLAIM_GO"), &"BuyButton", func() -> void:
 		Konta.claim(code.text, pin.text)

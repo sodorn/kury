@@ -1,0 +1,16 @@
+{
+  "name": "Symulator Hodowli Kurczaków",
+  "short_name": "Kury",
+  "description": "Ferma kur w przeglądarce - hoduj, rozmnażaj, sprzedawaj.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6EAD3",
+  "theme_color": "#F6EAD3",
+  "icons": [
+    {"src": "ikona-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "ikona-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

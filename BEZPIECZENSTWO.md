@@ -420,3 +420,13 @@ Ograniczenia pilota (świadome):
   wysyłane) - do sprawdzenia przy pierwszym założeniu konta, czy Supabase
   przyjmuje taką domenę.
 
+### 6.9. Konta dla wszystkich (15.3.6, 30.12)
+
+- Gra: okno konta dla każdego gracza (bez ?konta=1). Stara ferma - przypisanie
+  kodem + PIN-em, nowa ferma - sama po pierwszym zapisie.
+- Baza: docs/sql/15.4_konta_wszyscy.sql - każdą fermę wolno przypisać ('*' w
+  konta_pilot), rola admina (konta_admini + nadaj_admina('nazwa')).
+- Okres przejściowy: fermy BEZ właściciela działają jak dotąd (zapis z klucza
+  gry). Następny krok (po ok. 90 dniach albo gdy wszyscy aktywni przypiszą
+  fermy): zapis tylko dla zalogowanych, przelewy i uroki przez serwer.
+

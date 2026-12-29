@@ -1,12 +1,12 @@
 {
  "_opis": "Okienko CO NOWEGO: pokazuje sie raz kazdemu graczowi po wejsciu do gry, gdy FarmState.news_seen != version. Zamyka sie TYLKO przyciskiem X. Po zamknieciu caly tekst trafia do dziennika gry. Ten sam tekst jest w podreczniku gracza (tools/gen_podrecznik.py). Nowa ferma nie dostaje okienka (ma samouczek).",
- "version": "15.3.1",
+ "version": "15.3.6",
  "title": "Co nowego w grze",
  "body": [
-  "ZAMÓWIENIA SPECJALNE są teraz dopasowane do Twojej fermy – tylko rasy i płeć, które masz, i tyle ptaków, ile dasz radę oddać.",
-  "CECHY KUR DO POZIOMU 20. Im wyższy poziom rodziców, tym trudniej o lepsze pisklę (1+1: 33%, 19+19: 2%). Odporność 20 = 90%.",
-  "PARA: dotknij „Para” przy innej kurze albo kogucie – gra zapyta, czy zamienić.",
-  "OSIĄGNIĘCIA → „Pokaż inne fermy”: ranking medali, Twoje fermy, a potem inne – ostatnio aktywne na górze.",
+  "KONTA GRACZY. Każdy gracz ma teraz konto (nazwa gracza + hasło: co najmniej 8 znaków, duża litera i cyfra). Po zalogowaniu przypisz swoją fermę: Opcje → Konto gracza → kod fermy (z tego telefonu jest już wpisany) i PIN fermy. Przypisanej fermy nikt inny nie zmieni, a na innym telefonie po prostu się logujesz.",
+  "POZIOMY 11 I 12: Kurza Twierdza i Wielka Kurza Cytadela (kurnik), Jajeczny Fort i Jajeczny Bastion (magazyn), Wylęgarnia przemysłowa i laboratorium szalonego kurzego genetyka (inkubator).",
+  "INKUBATOR pokazuje, ile masz zapłodnionych jaj danej rasy, i mówi wprost, gdy rasie brakuje pary rozpłodowej.",
+  "GRA JAKO APLIKACJA: w Chrome na telefonie ⋮ → „Zainstaluj aplikację” (albo „Dodaj do ekranu głównego”) – gra dostaje ikonę i otwiera się bez paska przeglądarki.",
   "Wszystko to znajdziesz też w PODRĘCZNIKU GRACZA (Opcje)."
  ]
 }

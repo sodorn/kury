@@ -54,6 +54,11 @@ sed -i "s|src=\"index.js\"|src=\"index.js?v=$GODOT_VERSION\"|" "$OUT_DIR/index.h
 
 printf '{"version": "%s"}\n' "$GAME_VERSION" > "$OUT_DIR/version.json"
 
+# 15.3.6 (PWA1): gra do „zainstalowania” z przeglądarki (Chrome: ⋮ -> Zainstaluj
+# aplikację). Sam manifest i ikony, BEZ service workera - nie trzyma starych
+# wersji, aktualizacje działają jak dotąd (services/updater.gd).
+cp "$PROJECT_DIR/tools/web/manifest.webmanifest" "$PROJECT_DIR"/tools/web/ikona-*.png "$OUT_DIR/"
+
 # Kazda podmiana MUSI sie udac. Cichy brak ktorejs to stara wersja u graczy.
 check() {
 	grep -q "$1" "$2" || { echo "BLAD: $3" >&2; exit 1; }
@@ -63,6 +68,8 @@ check "wasm_gz_loader.js?v=$GAME_VERSION" "$OUT_DIR/index.html" "loader bez nume
 check "index.js?v=$GODOT_VERSION" "$OUT_DIR/index.html" "index.js bez numeru wersji"
 check "\"$ENGINE_FILE\"" "$OUT_DIR/wasm_gz_loader.js" "loader nie zna nazwy silnika"
 check "\"$GAME_VERSION\"" "$OUT_DIR/version.json" "version.json bez wersji"
+check "manifest.webmanifest" "$OUT_DIR/index.html" "brak linku do manifestu PWA"
+[ -f "$OUT_DIR/manifest.webmanifest" ] || { echo "BLAD: brak manifest.webmanifest" >&2; exit 1; }
 
 echo "Gotowe: $OUT_DIR  (gra $GAME_VERSION, silnik $GODOT_VERSION)"
 ls -la "$OUT_DIR"
