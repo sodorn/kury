@@ -28,16 +28,23 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
-MG1. [do decyzji] Ostatni poziom magazynu „Jajeczny pałac” wygląda źle
-(gracze: „jak gówno” / „jak sanktuarium w Świebodzinie”) - właściciel
-29.12, 22:54: przerobić obrazek ostatnich poziomów albo dodać poziomy 11-12
-(zamek / zamczysko jajeczne).
-Propozycje Claude (szkice SVG pokazane 29.12): poziom 10 „Wielki Spichlerz
-Jajeczny” (czerwona hala-stodoła z wieżą zegarową i jajkiem na szczycie),
-poziom 11 „Jajeczne Zamczysko” (mury, baszty, brama), poziom 12 „Złota
-Cytadela Jaj” (złote dachy, jajo z koroną). Poziomy 11-12 = nowe ceny,
-czasy i pojemności, a najlepiej dla wszystkich trzech budynków (kurnik,
-magazyn, inkubator) - większa zmiana.
+MG1. [P2 - do następnego wdrożenia, właściciel 29.12, 22:58] Poziomy 11 i 12
+dla kurnika, magazynu i inkubatora + ładniejsze obrazki.
+Powód: ostatni poziom magazynu „Jajeczny pałac” wygląda źle (gracze: „jak
+gówno” / „jak sanktuarium w Świebodzinie”).
+Szkice (docs/propozycje/, podgląd poziomy_11_12.png, pokazane 29.12):
+- kurnik 11 „Kurza Twierdza” (mury, dwie baszty, kogucik na maszcie),
+  kurnik 12 „Kurze Królestwo” (pałac na wzgórzu, złota kura w koronie);
+  drzwi w stałym miejscu (pochód kur);
+- magazyn 11 „Jajeczne Zamczysko”, magazyn 12 „Złota Cytadela Jaj”;
+  do decyzji: czy poziom 10 „Jajeczny pałac” zamienić na „Wielki
+  Spichlerz Jajeczny” (magazyn_10_spichlerz.svg);
+- inkubator 11 „Instytut Jajologii” (szklana kopuła z jajem, antena),
+  inkubator 12 „Jajolot – wylęgarnia w rakiecie”.
+Do zrobienia: rozbudowy.json (ceny, czasy, miejsca / jaja / pasza dla
+poziomów 10-11, zasady: każde miejsce droższe niż poprzednie, pasza =
+miejsca × 20 kg), kod zakładający 10 poziomów (odznaka, testy drabinek,
+panel budynku), obrazki dopracowane w gen_levels.py, testy, podręczniki.
 
 ZROBIONE 15.3.5 (29.12, wieczór): BZ1 - pilot kont (tylko ?konta=1, ferma 111111).
 Następnie: test pilota przez właściciela, potem rola admina na koncie
