@@ -14,6 +14,8 @@ plików .md bez wpływu na grę (notatki, zadania) - z [skip ci].
 
 ## Stan
 
+- 15.3.5 (29.12): pilot kont graczy - tylko link ?konta=1 i ferma 111111; reszta bez zmian.
+
 - 15.3.4 (29.12): kopie naprawdę co godzinę (30 dni), zamówienie do północy, większe kurniki, spalony magazyn bez paszy.
 
 - 15.3.3 (24.12): świąteczne jaja wykluwają się 3 h (było 7 min).

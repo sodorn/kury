@@ -195,6 +195,7 @@ Automaty w zakładce **Actions** repozytorium (Run workflow):
 | Rozkaz dla fermy | lis / zaraza / prezent / naprawa na jednej fermie (pożar tylko z panelu admina) |
 | Przywroc ferme | stan fermy z kopii godzinowej (rozdział 2) |
 | Sprawdz farme w bazie | podsumowanie jednej fermy i lista wszystkich |
+| Konta - SQL i sprawdzenie | pilot kont (od 15.3.5): tryb wlacz = wgrywa docs/sql/15.4_konta_pilot.sql, cofnij = wyłącza strażnika i zdejmuje właścicieli, sprawdz = stan w bazie i ustawienie Confirm email |
 | Kopia godzinowa ferm | co godzinę zaszyfrowana kopia ferm do prywatnego repo kury-backups, trzymane 30 dni (od 15.3.2; od 15.3.4 jeden przebieg działa ok. 6 h i sam uruchamia następny - dlatego w Actions zawsze jeden „w toku”; zatrzymanie: Disable workflow) |
 | Sprawdz zapis warunkowy | próba zapisu warunkowego na prawdziwej bazie |
 | Utrzymaj baze Supabase przy zyciu | codzienne zapytanie, żeby darmowy projekt nie zasnął |

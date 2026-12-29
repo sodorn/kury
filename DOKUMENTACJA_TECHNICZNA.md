@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 15.3.4 * format zapisu w wersji 14 * Godot 4.7.2
+gra w wersji 15.3.5 * format zapisu w wersji 14 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -123,6 +123,7 @@ zapisy - niczego nie liczy i niczego nie sprawdza.
   | nazwa   | plik                      |
   +=========+===========================+
   | Cloud   | res://services/cloud.gd   |
+  | Konta   | res://services/konta.gd   |
   | Events  | res://services/events.gd  |
   | Game    | res://services/game.gd    |
   | Updater | res://services/updater.gd |
@@ -2255,6 +2256,10 @@ zawsze je zauwaza, takze gdy zmieniles sama cene bez podbijania numeru.
       Wyniki konkursow pieknosci
       uruchamia sie: cron */10 * * * * (UTC), recznie
 
+  konta-sql.yml
+      Konta - SQL i sprawdzenie
+      uruchamia sie: recznie
+
   kopia-bazy.yml
       Kopia calej bazy
       uruchamia sie: cron 0 3 * * * (UTC), recznie
@@ -2568,4 +2573,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 15.3.4.
+Koniec dokumentu - wygenerowano z wersji 15.3.5.

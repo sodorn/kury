@@ -1,0 +1,50 @@
+# 15.3.5 (BZ1, pilot kont): wgrywa do bazy skrypt kont (docs/sql/...) przez
+# sekret SUPABASE_DB_URL i sprawdza ustawienie "Confirm email" w Supabase.
+# Uruchamia sie tylko recznie. Wybor: wlacz (15.4_konta_pilot.sql),
+# cofnij (15.4_konta_pilot_cofnij.sql), sprawdz (tylko ustawienia + stan).
+name: Konta - SQL i sprawdzenie
+
+on:
+  workflow_dispatch:
+    inputs:
+      tryb:
+        description: "sprawdz / wlacz / cofnij"
+        default: "sprawdz"
+
+permissions:
+  contents: read
+
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Klient PostgreSQL
+        run: command -v psql || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+      - name: Wgraj SQL
+        if: inputs.tryb == 'wlacz' || inputs.tryb == 'cofnij'
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          F=docs/sql/15.4_konta_pilot.sql
+          [ "${{ inputs.tryb }}" = "cofnij" ] && F=docs/sql/15.4_konta_pilot_cofnij.sql
+          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$F"
+      - name: Stan w bazie
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$DB" -qtA -c "select 'straznik: ' || count(*) from pg_trigger where tgname = 'saves_straznik'" \
+            -c "select 'kolumna owner: ' || count(*) from information_schema.columns where table_name='saves' and column_name='owner'" \
+            -c "select 'pilot: ' || coalesce(string_agg(code, ','), '-') from public.konta_pilot" \
+            -c "select 'fermy z kontem: ' || count(*) from public.saves where owner is not null" 2>&1 || true
+      - name: Ustawienie Confirm email (Supabase Auth)
+        run: |
+          URL=$(python3 -c "import json;print(json.load(open('data/backend.json'))['url'])")
+          KEY=$(python3 -c "import json;print(json.load(open('data/backend.json'))['api_key'])")
+          curl -s "$URL/auth/v1/settings" -H "apikey: $KEY" | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)
+          a=d.get('mailer_autoconfirm')
+          print('mailer_autoconfirm =', a)
+          print('OK - Confirm email WYLACZONE, konta dzialaja od razu.' if a else 'UWAGA: Confirm email WLACZONE - wylacz w Supabase -> Authentication, zanim ktos zalozy konto.')
+          print('logowanie mailem wlaczone =', d.get('external',{}).get('email'))"

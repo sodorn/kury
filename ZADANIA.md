@@ -28,6 +28,10 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+ZROBIONE 15.3.5 (29.12, wieczór): BZ1 - pilot kont (tylko ?konta=1, ferma 111111).
+Następnie: test pilota przez właściciela, potem rola admina na koncie
+i włączenie kont dla wszystkich (konta_pilot = '*', wymuszone okno bez ?konta=1).
+
 ZROBIONE 15.3.4 (29.12, wdrożenie od 02:51): KB1, ZM3, PZ2, KN1 (SW4 odrzucone).
 
 PLAN WYDANIA 15.3.4 (29.12, właściciel 02:40: „przygotowujemy plan wdrożenia
