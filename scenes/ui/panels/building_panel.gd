@@ -735,7 +735,7 @@ func _build_orders(page: VBoxContainer) -> void:
 		if status == "open":
 			var n := int(o.get("n", 0))
 			var price := float(o.get("price", 0.0))
-			var left := float(o.get("at", 0.0)) + float(GameData.balance().get("zamowienia", {}).get("valid_hours", 24.0)) * 3600.0 - GameClock.now()
+			var left := Game.order_end(o) - GameClock.now()
 			body.text = tr("ORDER_BODY") % [Game.order_text(o), NumberFormat.money(price),
 					NumberFormat.money(price * n), NumberFormat.duration(maxf(0.0, left))]
 			var got := Game.order_matching(o).size()

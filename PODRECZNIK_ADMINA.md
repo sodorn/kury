@@ -195,7 +195,7 @@ Automaty w zakładce **Actions** repozytorium (Run workflow):
 | Rozkaz dla fermy | lis / zaraza / prezent / naprawa na jednej fermie (pożar tylko z panelu admina) |
 | Przywroc ferme | stan fermy z kopii godzinowej (rozdział 2) |
 | Sprawdz farme w bazie | podsumowanie jednej fermy i lista wszystkich |
-| Kopia godzinowa ferm | co godzinę zaszyfrowana kopia ferm do prywatnego repo kury-backups (od 15.3.2) |
+| Kopia godzinowa ferm | co godzinę zaszyfrowana kopia ferm do prywatnego repo kury-backups, trzymane 30 dni (od 15.3.2; od 15.3.4 jeden przebieg działa ok. 6 h i sam uruchamia następny - dlatego w Actions zawsze jeden „w toku”; zatrzymanie: Disable workflow) |
 | Sprawdz zapis warunkowy | próba zapisu warunkowego na prawdziwej bazie |
 | Utrzymaj baze Supabase przy zyciu | codzienne zapytanie, żeby darmowy projekt nie zasnął |
 | Zgloszenia graczy | co godzinę (i ręcznie) dopisuje nowe zgłoszenia graczy do ZGLOSZENIA.md (od 15.3.0) |

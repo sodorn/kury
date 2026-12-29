@@ -321,11 +321,6 @@ OPISY = {
     "start.protect_days": ("dni (serwer)", "15.3.0 (OC1): nowa ferma tyle dni bez zwyklego lisa i zarazy; "
                            "konczy sie wczesniej przy psie + kurniku 3 + plocie 3.", "FarmState.protected_at"),
     "zamowienia.on": ("tak/nie", "15.3.0 (ZM1): zamowienia specjalne wlaczone.", "Game.check_special_order"),
-    "zamowienia.hour_from": ("godz.", "15.3.0 (ZM1): najwczesniejsza godzina (czas polski) pojawienia sie "
-                             "zamowienia.", "Game._roll_order"),
-    "zamowienia.hour_to": ("godz.", "15.3.0 (ZM1): zamowienie pojawia sie przed ta godzina.", "Game._roll_order"),
-    "zamowienia.valid_hours": ("h", "15.3.0 (ZM1): ile godzin zamowienie czeka, potem przepada.",
-                               "Game.check_special_order"),
     "zamowienia.n_base": ("szt", "15.3.0 (ZM1): N najwyzej round(n_base + n_per_level * srednia poziomow).",
                           "Game.order_size"),
     "zamowienia.n_per_level": ("szt", "15.3.0 (ZM1): przyrost N na poziom sredniej (kurnik, magazyn, "
@@ -1453,7 +1448,8 @@ def build():
     head("Odtwarzanie fermy z kopii")
     block("""
   Od 15.3.2 kopie leza w PRYWATNYM repo sodorn/kury-backups:
-    galaz godzinowe - co godzine zaszyfrowana tabela saves (48 ostatnich),
+    galaz godzinowe - co godzine zaszyfrowana tabela saves (30 dni; od
+                      15.3.4 przebieg-lancuch, nie sam cron),
     galaz dzienne   - codziennie zaszyfrowana cala baza (30 ostatnich),
     archiwum/kopie/ - stare codzienne JSON-y (do 23.12.2026).
   Najprosciej: Actions -> "Odtworz z kopii bazy" (kod fermy, zrodlo
@@ -1571,7 +1567,10 @@ def build():
          "Actions w repozytorium na GitHubie.")
     head("Pozostale")
     para("kopia-godzinowa.yml - co godzine zaszyfrowana tabela saves do prywatnego repo "
-         "kury-backups (galaz godzinowe). kopia-bazy.yml - codziennie cala baza (galaz dzienne). "
+         "kury-backups (galaz godzinowe, 30 dni). Od 15.3.4 (KB1) jeden przebieg dziala ok. 5 h 45 min "
+         "(kopia, czekanie do :07, kopia...) i sam uruchamia nastepce - harmonogram GitHuba nie "
+         "gwarantuje godzin (w 15.3.2 kopie robily sie 3-5 razy na dobe); cron co 3 h jako zapas. "
+         "Zatrzymanie lancucha: Actions -> Kopia godzinowa ferm -> Disable workflow. kopia-bazy.yml - codziennie cala baza (galaz dzienne). "
          "odtworz-z-kopii.yml - jedna ferma z tych kopii. sprawdz-ferme.yml - recznie, podajesz kod, dostajesz podsumowanie fermy "
          "i liste wszystkich farm. supabase-keepalive.yml - codzienne zapytanie podtrzymujace "
          "darmowy projekt. Wszystkie biora adres i klucz z data/backend.json.")

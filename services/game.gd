@@ -585,20 +585,30 @@ func check_special_order(now: float = -1.0) -> void:
 		now = GameClock.now()
 	_fix_old_order()
 	var o := state.order
-	# Pokazane zamowienie: przepada po valid_hours.
-	if String(o.get("status", "")) == "open" and now >= float(o.get("at", 0.0)) + float(_order_cfg().get("valid_hours", 24.0)) * 3600.0:
+	# 15.3.4 (ZM3, wlasciciel 29.12): zamowienie wazne do konca SWOJEJ polskiej
+	# doby; o polnocy przepada, a nowe jest od razu (przy wejsciu / w grze).
+	var status := String(o.get("status", ""))
+	if (status == "open" or status == "") and not o.is_empty() and now >= order_end(o):
+		if status == "open":
+			journal(tr("JOURNAL_ORDER_LOST") % order_text(o), order_end(o))
 		o["status"] = "lost"
-		journal(tr("JOURNAL_ORDER_LOST") % order_text(o), float(o.get("at", 0.0)) + float(_order_cfg().get("valid_hours", 24.0)) * 3600.0)
 		Events.resources_changed.emit()
 	var today := Daylight.polish_day(now)
-	if int(o.get("day", -1)) != today and String(o.get("status", "")) != "open":
-		state.order = _roll_order(today)
+	if int(o.get("day", -1)) != today:
+		state.order = _roll_order(today, now)
 		o = state.order
-	if String(o.get("status", "")) == "" and not o.is_empty() and now >= float(o.get("at", 0.0)):
+	# 15.3.4: zamowienie wylosowane przed 15.3.4 na pozniejsza godzine - od razu.
+	if String(o.get("status", "")) == "" and not o.is_empty():
+		o["at"] = minf(float(o.get("at", now)), now)
 		o["status"] = "open"
 		journal(tr("JOURNAL_ORDER_NEW") % [order_text(o), NumberFormat.money(float(o["price"]) * int(o["n"]))], float(o["at"]))
 		Events.notice.emit(tr("HINT_ORDER_NEW"))
 		Events.resources_changed.emit()
+
+
+## 15.3.4 (ZM3): koniec waznosci zamowienia - polnoc konczaca jego dobe.
+func order_end(o: Dictionary) -> float:
+	return Daylight.polish_unix(int(o.get("day", Daylight.polish_day(GameClock.now()))) + 1, 0)
 
 
 ## 15.3.1 (ZM2, wlasciciel 22.12): zamowienie liczone z TEGO, co gracz ma.
@@ -616,7 +626,9 @@ func order_production(breed_id: String, idx: int) -> Array:
 	var pair := state.pair_birds(breed_id)
 	if pair.size() != 2:
 		return [0, 0]
-	var window := float(_order_cfg().get("valid_hours", 24.0)) * 3600.0
+	# 15.3.4 (ZM3): czas do konca doby (zamowienie wazne do polnocy).
+	var now := GameClock.now()
+	var window := maxf(0.0, Daylight.polish_unix(Daylight.polish_day(now) + 1, 0) - now)
 	if order_breed_seconds(breed_id) > window * float(_order_cfg().get("breed_time_share", 0.6)):
 		return [0, 0]
 	var eggs := mini(mini(state.fert_count(breed_id), incubator_slots()), maxi(0, state.coop_free()))
@@ -678,16 +690,16 @@ func _order_need(levels: Array, prod: Array, n: int) -> int:
 	return int(prod[1]) if levels.is_empty() else mini(int(levels[levels.size() - 1]), int(prod[1]))
 
 
-func _roll_order(day: int) -> Dictionary:
+func _roll_order(day: int, now: float = -1.0) -> Dictionary:
 	var options := order_options()
 	if options.is_empty():
 		return {"day": day, "status": "none", "v": 2}
 	var cfg := _order_cfg()
 	var pick: Dictionary = options[randi() % options.size()]
-	var hour := randi_range(int(cfg.get("hour_from", 8)), int(cfg.get("hour_to", 20)) - 1)
 	var o := pick.duplicate()
 	o["day"] = day
-	o["at"] = Daylight.polish_unix(day, hour) + randf_range(0.0, 3600.0)
+	# 15.3.4 (ZM3): od razu (od poczatku doby albo od wejscia gracza).
+	o["at"] = maxf(Daylight.polish_unix(day, 0), now if now >= 0.0 else GameClock.now())
 	o["price"] = float(GameData.breed(String(pick["breed"])).get("price", 0)) * float(cfg.get("price_factor", 3.0))
 	o["status"] = ""
 	o["v"] = 2
@@ -2398,6 +2410,13 @@ func _on_transfer_sent(kind: String, code: String, ok: bool) -> void:
 	if kind == "wiadomosc":
 		Events.notice.emit(tr("HINT_MESSAGE_SENT" if ok else "HINT_SEND_FAILED") % code)
 		return
+	# 15.3.4 (PZ2): zwrot paszy ze spalonego magazynu - po bledzie wiersz
+	# zostanie odczytany jeszcze raz (sprobujemy oddac ponownie).
+	if sent.has("zwrot_id"):
+		if not ok and state != null:
+			state.transfers_done.erase(String(sent["zwrot_id"]))
+			save()
+		return
 	var shown := String(sent.get("shown", code if is_admin() else tr("CONTEST_FARM_NO_NAME")))
 	if ok:
 		Events.notice.emit(tr("HINT_SENT_MONEY" if kind == "przelew" else "HINT_SENT_FEED") % shown)
@@ -2439,8 +2458,26 @@ func _on_transfers(rows: Array) -> void:
 		var title := str(payload.get("title", "")).strip_edges().left(TITLE_MAX)
 		var what := ""
 		if str(row.get("kind", "")) == "pasza":
-			feed += amount
 			what = tr("TRANSFER_FEED_LINE") % NumberFormat.grouped(int(amount))
+			# 15.3.4 (PZ2, wlasciciel 29.12): spalony magazyn nie przyjmie
+			# paszy - wraca do nadawcy (zwrot zwrotu nie odsylamy: przepada).
+			if state.building_broken("storage"):
+				var back_to := str(payload.get("by", ""))
+				if not bool(payload.get("zwrot", false)) and back_to.length() == Cloud.CODE_LENGTH:
+					_pending_sends.append({"kind": "pasza", "code": back_to, "amount": amount,
+							"shown": who, "zwrot_id": id})
+					Cloud.send_transfer("pasza", back_to, {"amount": amount, "title": "",
+							"from_name": state.farm_name, "zwrot": true})
+					journal(tr("JOURNAL_FEED_RETURNED") % [what, who])
+				else:
+					journal(tr("JOURNAL_FEED_LOST_BURNT") % [what, who])
+				continue
+			if bool(payload.get("zwrot", false)):
+				feed += amount
+				lines.append(tr("TRANSFER_FEED_BACK") % [what, who])
+				journal(tr("JOURNAL_FEED_BACK") % [what, who])
+				continue
+			feed += amount
 		else:
 			money += amount
 			what = NumberFormat.money(amount)
@@ -3475,6 +3512,10 @@ func buy_feed(option: int = 0, packs: int = 1) -> bool:
 	packs = maxi(1, packs)
 	var price := float(pack["price"]) * packs
 	if state.money < price:
+		return false
+	# 15.3.4 (PZ2): spalony magazyn - paszy nie kupisz do odbudowy.
+	if state.building_broken("storage"):
+		Events.notice.emit(tr("HINT_FEED_STORAGE_BURNT"))
 		return false
 	# 14.6.0 (PA1): limit paszy w magazynie - nie da sie gromadzic na miesiace.
 	if float(pack["size"]) * packs > state.feed_room() + 0.001:

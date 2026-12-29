@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 15.3.3 * format zapisu w wersji 14 * Godot 4.7.2
+gra w wersji 15.3.4 * format zapisu w wersji 14 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -1347,22 +1347,6 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       15.3.0 (ZM1): zamowienia specjalne wlaczone.
       uzycie: Game.check_special_order
 
-  zamowienia.hour_from
-      = 8 [godz.]
-      15.3.0 (ZM1): najwczesniejsza godzina (czas polski) pojawienia sie
-      zamowienia.
-      uzycie: Game._roll_order
-
-  zamowienia.hour_to
-      = 20 [godz.]
-      15.3.0 (ZM1): zamowienie pojawia sie przed ta godzina.
-      uzycie: Game._roll_order
-
-  zamowienia.valid_hours
-      = 24 [h]
-      15.3.0 (ZM1): ile godzin zamowienie czeka, potem przepada.
-      uzycie: Game.check_special_order
-
   zamowienia.n_base
       = 2 [szt]
       15.3.0 (ZM1): N najwyzej round(n_base + n_per_level * srednia poziomow).
@@ -1683,16 +1667,16 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
     1. szopa kryta papą z dobudówką z desek - 35 miejsc, 150 zl, 5.0 min
     2. stary kamper bez kół przerobiony na kurnik - 55 miejsc, 450 zl, 24.0
     min
-    3. ocieplony garaż blaszany 4×6 m - 80 miejsc, 2500 zl, 72.0 min
-    4. kurnik z płyty warstwowej 5×6 m - 110 miejsc, 7000 zl, 192.0 min
-    5. murowany kurnik 5×7 m stawiany ze szwagrem - 150 miejsc, 20000 zl,
+    3. ocieplony garaż blaszany 4×6 m - 96 miejsc, 2500 zl, 72.0 min
+    4. kurnik z płyty warstwowej 5×6 m - 125 miejsc, 7000 zl, 192.0 min
+    5. murowany kurnik 5×7 m stawiany ze szwagrem - 160 miejsc, 20000 zl,
     720.0 min
-    6. murowany kurnik 8×8 m z wybiegiem - 200 miejsc, 55000 zl, 1440.0 min
-    7. kurnik 10×10 m z automatycznym karmieniem - 270 miejsc, 150000 zl,
+    6. murowany kurnik 8×8 m z wybiegiem - 255 miejsc, 55000 zl, 1440.0 min
+    7. kurnik 10×10 m z automatycznym karmieniem - 450 miejsc, 150000 zl,
     2880.0 min
-    8. nowoczesny kurnik 12×12 m z wolierą i wentylacją - 360 miejsc, 420000
+    8. nowoczesny kurnik 12×12 m z wolierą i wentylacją - 680 miejsc, 420000
     zl, 5760.0 min
-    9. kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska - 500 miejsc,
+    9. kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska - 1200 miejsc,
     1200000 zl, 11520.0 min
 
   MAGAZYN:
@@ -2136,7 +2120,8 @@ gina.
 
 ```
   Od 15.3.2 kopie leza w PRYWATNYM repo sodorn/kury-backups:
-    galaz godzinowe - co godzine zaszyfrowana tabela saves (48 ostatnich),
+    galaz godzinowe - co godzine zaszyfrowana tabela saves (30 dni; od
+                      15.3.4 przebieg-lancuch, nie sam cron),
     galaz dzienne   - codziennie zaszyfrowana cala baza (30 ostatnich),
     archiwum/kopie/ - stare codzienne JSON-y (do 23.12.2026).
   Najprosciej: Actions -> "Odtworz z kopii bazy" (kod fermy, zrodlo
@@ -2276,7 +2261,7 @@ zawsze je zauwaza, takze gdy zmieniles sama cene bez podbijania numeru.
 
   kopia-godzinowa.yml
       Kopia godzinowa ferm
-      uruchamia sie: cron 7 * * * * (UTC), recznie
+      uruchamia sie: cron 7 */3 * * * (UTC), recznie
 
   odtworz-z-kopii.yml
       Odtworz z kopii bazy
@@ -2304,6 +2289,10 @@ zawsze je zauwaza, takze gdy zmieniles sama cene bez podbijania numeru.
 
   sprawdz-zapis-warunkowy.yml
       Sprawdz zapis warunkowy
+      uruchamia sie: recznie
+
+  stan-swiat.yml
+      Stan swiat na fermach
       uruchamia sie: recznie
 
   supabase-keepalive.yml
@@ -2336,8 +2325,12 @@ zakladka Actions w repozytorium na GitHubie.
 ### Pozostale
 
 kopia-godzinowa.yml - co godzine zaszyfrowana tabela saves do prywatnego
-repo kury-backups (galaz godzinowe). kopia-bazy.yml - codziennie cala baza
-(galaz dzienne). odtworz-z-kopii.yml - jedna ferma z tych kopii.
+repo kury-backups (galaz godzinowe, 30 dni). Od 15.3.4 (KB1) jeden przebieg
+dziala ok. 5 h 45 min (kopia, czekanie do :07, kopia...) i sam uruchamia
+nastepce - harmonogram GitHuba nie gwarantuje godzin (w 15.3.2 kopie robily
+sie 3-5 razy na dobe); cron co 3 h jako zapas. Zatrzymanie lancucha: Actions
+-> Kopia godzinowa ferm -> Disable workflow. kopia-bazy.yml - codziennie
+cala baza (galaz dzienne). odtworz-z-kopii.yml - jedna ferma z tych kopii.
 sprawdz-ferme.yml - recznie, podajesz kod, dostajesz podsumowanie fermy i
 liste wszystkich farm. supabase-keepalive.yml - codzienne zapytanie
 podtrzymujace darmowy projekt. Wszystkie biora adres i klucz z
@@ -2575,4 +2568,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 15.3.3.
+Koniec dokumentu - wygenerowano z wersji 15.3.4.

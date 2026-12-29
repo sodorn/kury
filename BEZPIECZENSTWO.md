@@ -48,7 +48,8 @@ w kopii i co teraz w bazie), potem to samo z **tylko_pokaz = false**.
 Do ćwiczeń: ferma testowa **111111**, PIN **0000**.
 
 Od 15.3.2 (23.12) wszystkie kopie leżą w PRYWATNYM repo `kury-backups`:
-co godzinę kopia ferm (48 ostatnich), codziennie cała baza (30 dni), a stare
+co godzinę kopia ferm (od 15.3.4 naprawdę co godzinę, trzymane 30 dni),
+codziennie cała baza (90 dni), a stare
 kopie z folderu `kopie/` w `archiwum/kopie/`. Folder `kopie/` i gałąź
 `kopie-bazy` zniknęły z publicznego repo (w historii publicznego repo stare
 kopie nadal są - wymazanie historii tylko za osobną zgodą właściciela).

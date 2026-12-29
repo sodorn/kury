@@ -6,6 +6,8 @@ commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
 ## Stan
 
+- 15.3.4 (29.12): kopie naprawdę co godzinę (30 dni), zamówienie do północy, większe kurniki, spalony magazyn bez paszy.
+
 - 15.3.3 (24.12): świąteczne jaja wykluwają się 3 h (było 7 min).
 
 - **PROCES (właściciel 14.12, 11:23):** uwagi i pytania właściciela TYLKO

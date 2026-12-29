@@ -1,16 +1,24 @@
-# 15.3.2: kopia SAMYCH FERM (tabela saves) CO GODZINE, zaszyfrowana, do
-# PRYWATNEGO repo sodorn/kury-backups, galaz "godzinowe" - 48 ostatnich.
-# Przy katastrofie tracimy najwyzej godzine gry. Pelna kopia bazy raz dziennie:
-# "Kopia calej bazy". Odtwarzanie: "Odtworz z kopii bazy" (zrodlo: godzinowa).
+# 15.3.4 (KB1, wlasciciel 29.12): kopia SAMYCH FERM (tabela saves) NAPRAWDE
+# CO GODZINE, zaszyfrowana, do PRYWATNEGO repo sodorn/kury-backups, galaz
+# "godzinowe" - trzymamy 30 dni (najwyzej 720 plikow / 200 MB).
+# Harmonogram GitHuba (cron) nie gwarantuje godzin - w 15.3.2 kopie robily sie
+# 3-5 razy na dobe. Dlatego jeden przebieg dziala ok. 5 h 45 min: robi kopie,
+# czeka do nastepnej pelnej godziny (:07), znow kopia... a na koncu sam
+# uruchamia swojego nastepce (workflow_dispatch). Cron zostaje jako zapas,
+# gdyby lancuch sie przerwal. Naraz dziala tylko jeden przebieg (concurrency).
+# Kopia w tej samej godzinie nadpisuje plik (nazwa RRRR-MM-DD-GG).
+# Pelna kopia bazy raz dziennie: "Kopia calej bazy".
+# Odtwarzanie: "Odtworz z kopii bazy" (zrodlo: godzinowa).
 name: Kopia godzinowa ferm
 
 on:
   schedule:
-    - cron: "7 * * * *"
+    - cron: "7 */3 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: kopia-godzinowa
@@ -19,32 +27,32 @@ concurrency:
 jobs:
   kopia:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
 
-      - name: Zrzut ferm (tabela saves)
+      - name: Kopie co godzine (ok. 5 h 45 min)
         env:
           SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          TABELE: saves
-        run: |
-          mkdir -p /tmp/kopia
-          python3 -I tools/kopia_bazy.py /tmp/kopia/baza.json
-
-      - name: Spakuj i zaszyfruj
-        env:
-          KLUCZ: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: |
-          G=$(date -u +%Y-%m-%d-%H)
-          echo "G=$G" >> "$GITHUB_ENV"
-          tar -czf /tmp/kopia.tar.gz -C /tmp/kopia baza.json
-          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in /tmp/kopia.tar.gz \
-              -out /tmp/kopia-$G.tar.gz.enc -pass env:KLUCZ
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in /tmp/kopia-$G.tar.gz.enc \
-              -out /tmp/test.tar.gz -pass env:KLUCZ
-          cmp /tmp/kopia.tar.gz /tmp/test.tar.gz
-          ls -la /tmp/kopia-$G.tar.gz.enc
-
-      - name: Zapisz w prywatnym repo kury-backups (galaz godzinowe, 48)
-        env:
           KOPIE_TOKEN: ${{ secrets.KOPIE_TOKEN }}
-        run: bash tools/kopia_do_repo.sh /tmp/kopia-$G.tar.gz.enc godzinowe 3 60 48
+        run: |
+          START=$(date +%s)
+          LIMIT=$((5 * 3600 + 45 * 60))
+          while true; do
+            bash tools/kopia_godzinowa.sh || echo "BLAD kopii $(date -u +%H:%M) UTC - sprobuje za godzine"
+            NOW=$(date +%s)
+            # nastepna pelna godzina + 7 min (UTC)
+            NEXT=$(( (NOW / 3600 + 1) * 3600 + 420 ))
+            if [ $((NEXT - START)) -gt $LIMIT ]; then
+              echo "Koniec zmiany - uruchamiam nastepce."
+              break
+            fi
+            echo "Czekam do $(date -u -d @$NEXT +%H:%M) UTC."
+            sleep $((NEXT - NOW))
+          done
+
+      - name: Uruchom nastepny przebieg (lancuch)
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run kopia-godzinowa.yml --repo "$GITHUB_REPOSITORY" --ref main

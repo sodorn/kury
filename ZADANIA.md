@@ -28,6 +28,8 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+ZROBIONE 15.3.4 (29.12, wdrożenie od 02:51): KB1, ZM3, PZ2, KN1 (SW4 odrzucone).
+
 PLAN WYDANIA 15.3.4 (29.12, właściciel 02:40: „przygotowujemy plan wdrożenia
 na dziś”). Start wieczorem, po „zrób deployment”; przerwa techniczna na czas
 wdrożenia. Kolejność:
@@ -41,7 +43,7 @@ wdrożenia. Kolejność:
 3. PZ2 - spalony magazyn: blokada kupna paszy, jaja przepadają; pasza
    wysłana na fermę ze spalonym magazynem WRACA do nadawcy z informacją, że
    magazyn tamtej fermy spłonął i nie może przyjąć paszy (właściciel 02:43).
-4. SW4 - każde nowe „Święta wszędzie” = nowa paczka dla każdej fermy.
+4. (SW4 ODRZUCONE przez właściciela 29.12, 02:51 - nie robimy.)
 4a. KN1 - więcej miejsc w kurnikach od poziomu 4 (96/125/160/280/450/680/1200),
    ceny i czasy bez zmian; sprawdzić, czy inkubator nie za mały.
 5. Testy, test dymny, release notes, podręczniki, wdrożenie, sprawdzenie.
@@ -99,7 +101,7 @@ Ma być, dopóki magazyn płonie albo jest ruiną (do odbudowy):
 Test: pożar magazynu -> kupno paszy odmowa, jaja nie przybywają; po
 odbudowie wszystko działa.
 
-SW4. [P2] Część graczy nie dostała świątecznej paczki (właściciel 25.12, 16:13:
+SW4. [ODRZUCONE 29.12, 02:51 - właściciel: „brednia, wykreślona”] Część graczy nie dostała świątecznej paczki (właściciel 25.12, 16:13:
 „paczki powinny czekać aż do rozpakowania”).
 Jak działa dziś (kod 15.3.3): paczka czeka bez limitu czasu, dopóki święta
 są włączone na fermie. Gracz NIE dostaje paczki, gdy:

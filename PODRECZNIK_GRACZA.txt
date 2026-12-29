@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.3.3
+  PODRECZNIK GRACZA *** gra w wersji 15.3.4
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -308,19 +308,19 @@
    3. stary kamper bez kół przerobiony na kurnik
       55 miejsc - 450 zl, budowa 24 min
    4. ocieplony garaż blaszany 4×6 m
-      80 miejsc - 2 500 zl, budowa 1.2 h
+      96 miejsc - 2 500 zl, budowa 1.2 h
    5. kurnik z płyty warstwowej 5×6 m
-      110 miejsc - 7 000 zl, budowa 3.2 h
+      125 miejsc - 7 000 zl, budowa 3.2 h
    6. murowany kurnik 5×7 m stawiany ze szwagrem
-      150 miejsc - 20 000 zl, budowa 12 h
+      160 miejsc - 20 000 zl, budowa 12 h
    7. murowany kurnik 8×8 m z wybiegiem
-      200 miejsc - 55 000 zl, budowa 24 h
+      255 miejsc - 55 000 zl, budowa 24 h
    8. kurnik 10×10 m z automatycznym karmieniem
-      270 miejsc - 150 000 zl, budowa 48 h
+      450 miejsc - 150 000 zl, budowa 48 h
    9. nowoczesny kurnik 12×12 m z wolierą i wentylacją
-      360 miejsc - 420 000 zl, budowa 96 h
+      680 miejsc - 420 000 zl, budowa 96 h
   10. kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska
-      500 miejsc - 1 200 000 zl, budowa 192 h
+      1 200 miejsc - 1 200 000 zl, budowa 192 h
 
   Limit liczy WSZYSTKIE dorosle ptaki razem z kogutami. Ponad limit nie kupisz
   ptaka, a podrosniete pisklę czeka przy inkubatorze, az zwolni sie miejsce.
@@ -641,14 +641,14 @@
  15A. ZAMOWIENIA SPECJALNE
 ==============================================================================
 
-  Sklep -> zakladka ZAMOWIENIA. Raz dziennie, o losowej godzinie miedzy 8 a
-  20, klient zamawia kilka ptakow jednej rasy i plci (kury albo koguty) z
-  wyhodowana cecha (np. uroda co najmniej 3). Zamowienie jest wazne 24 h,
-  potem przepada. Placi 3 razy cene ptaka w sklepie za sztuke. Zamowienie jest
-  dopasowane do TWOJEJ fermy (od 15.3.1): tylko rasa i plec, ktore masz, a
-  liczba ptakow i poziom cechy tak, zeby dalo sie je oddac - z ptakow, ktore
-  juz masz (zdrowe, nie ulubione, nie z pary), i z tych, ktore zdazysz
-  wyhodowac z obecnych jaj zaplodnionych. Wieksza ferma (sredni poziom
+  Sklep -> zakladka ZAMOWIENIA. Raz dziennie, od poczatku dnia, klient zamawia
+  kilka ptakow jednej rasy i plci (kury albo koguty) z wyhodowana cecha (np.
+  uroda co najmniej 3). Zamowienie jest wazne do polnocy, potem przepada, a
+  nastepnego dnia jest nowe. Placi 3 razy cene ptaka w sklepie za sztuke.
+  Zamowienie jest dopasowane do TWOJEJ fermy (od 15.3.1): tylko rasa i plec,
+  ktore masz, a liczba ptakow i poziom cechy tak, zeby dalo sie je oddac - z
+  ptakow, ktore juz masz (zdrowe, nie ulubione, nie z pary), i z tych, ktore
+  zdazysz wyhodowac z obecnych jaj zaplodnionych. Wieksza ferma (sredni poziom
   kurnika, magazynu, inkubatora i plotu) = wieksze zamowienie (najwyzej 2 +
   1.5 x srednia ptakow). Gdy nie masz z czego - tego dnia zamowienia nie ma.
   ZREALIZUJ oddaje pasujace ptaki - najpierw te z najnizsza suma cech.

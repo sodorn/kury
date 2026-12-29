@@ -4727,6 +4727,15 @@ func _test_fire() -> void:
 							_check(st.egg_count() == 0 and st.feed == 0.0 and st.egg_capacity() == 0,
 									"PZ1 %s: pasza i jaja spalone, jaja sie nie mieszcza" % opis)
 							_check(st.chickens.size() == 3, "PZ1 %s: kury zyja" % opis)
+							# 15.3.4 (PZ2): paszy nie kupisz, przesylka paszy wraca.
+							st.money = 100000.0
+							_check(not Game.buy_feed(0, 1) and st.feed == 0.0 and st.feed_room() == 0.0,
+									"PZ2 %s: spalony magazyn - paszy nie kupisz" % opis)
+							var tid := "pasza_test_%s_%d" % [opis.replace(" ", "_"), randi()]
+							Game._on_transfers([{"id": tid, "kind": "pasza",
+									"payload": {"amount": 50, "by": "123456", "from_name": "Test"}}])
+							_check(st.feed == 0.0 and st.transfers_done.has(tid) and _journal_has("wróciła do nadawcy"),
+									"PZ2 %s: przesylka paszy wraca do nadawcy" % opis)
 						"incubator":
 							_check(st.incubating.is_empty() and st.chicks.is_empty() and st.incubator_slots() == 0,
 									"PZ1 %s: inkubator pusty, 0 miejsc" % opis)
@@ -6321,13 +6330,15 @@ func _test_1530_wieczor() -> void:
 	zs.chickens.append(lb2)
 	zs.ensure_bird_ids()
 	var day0 := Daylight.polish_unix(Daylight.polish_day(GameClock.now()), 0)
-	Game.check_special_order(day0 + 3600.0)
+	Game.check_special_order(day0 + 2.0 * 3600.0 + 25.0 * 60.0)
 	var o: Dictionary = zs.order
-	_check(String(o.get("status", "x")) == "" and String(o.get("breed", "")) == "leghorn" and int(o.get("v", 0)) == 2
-			and float(o["at"]) >= day0 + 8.0 * 3600.0 and float(o["at"]) < day0 + 20.0 * 3600.0,
-			"ZM1: zamowienie losuje sie na godzine 8-20 (%s)" % str(o))
-	Game.check_special_order(float(o["at"]) + 1.0)
-	_check(Game.order_open(), "ZM1: o swojej godzinie zamowienie sie pojawia")
+	_check(String(o.get("status", "x")) == "open" and String(o.get("breed", "")) == "leghorn" and int(o.get("v", 0)) == 2
+			and is_equal_approx(float(o["at"]), day0 + 2.0 * 3600.0 + 25.0 * 60.0),
+			"ZM3: o 02:25 zamowienie jest od razu (%s)" % str(o))
+	_check(is_equal_approx(Game.order_end(o), Daylight.polish_unix(Daylight.polish_day(day0) + 1, 0)),
+			"ZM3: zamowienie wazne do polnocy")
+	Game.check_special_order(Game.order_end(o) - 1.0)
+	_check(Game.order_open(), "ZM3: o 23:59:59 zamowienie dalej wazne")
 	o["n"] = 2
 	o["breed"] = "leghorn"
 	o["rooster"] = false
@@ -6350,16 +6361,29 @@ func _test_1530_wieczor() -> void:
 			and String(zs.order["status"]) == "done", "ZM1: Zrealizuj oddaje ptaki i placi 3x cene")
 	Game.check_special_order(float(o["at"]) + 2.0 * 3600.0)
 	_check(String(zs.order["status"]) == "done", "ZM1: jedno zamowienie na dobe")
-	zs.order = {"day": Daylight.polish_day(GameClock.now()), "at": GameClock.now() - 25.0 * 3600.0, "status": "open",
+	var yday := Daylight.polish_day(GameClock.now()) - 1
+	zs.order = {"day": yday, "at": Daylight.polish_unix(yday, 10), "status": "open",
 			"breed": "leghorn", "rooster": false, "n": 1, "trait": 0, "min": 3, "price": 1.0, "v": 2}
 	Game.check_special_order(GameClock.now())
-	_check(String(zs.order.get("status", "")) != "open", "ZM1: po 24 h zamowienie przepada")
+	_check(int(zs.order.get("day", -1)) == yday + 1 and (String(zs.order.get("status", "")) == "open"
+			or String(zs.order.get("status", "")) == "none"),
+			"ZM3: po polnocy wczorajsze przepada, a nowe jest od razu (%s)" % str(zs.order))
+	var jl := false
+	for e: Variant in zs.journal:
+		if str((e as Array)[1]).begins_with(tr("JOURNAL_ORDER_LOST").split("%")[0]):
+			jl = true
+	_check(jl, "ZM3: wpis o przepadnieciu wczorajszego zamowienia")
 	# ZM2: stare (nierealne) otwarte zamowienie zostaje przeliczone.
 	zs.order = {"day": Daylight.polish_day(GameClock.now()), "at": GameClock.now() - 3600.0, "status": "open",
 			"breed": "sebright", "rooster": true, "n": 17, "trait": 0, "min": 6, "price": 450.0}
 	Game.check_special_order(GameClock.now())
 	_check(int(zs.order.get("v", 0)) == 2 and (String(zs.order.get("status", "")) == "none"
 			or int(zs.order.get("n", 99)) <= 2), "ZM2: stare zamowienie przeliczone (%s)" % str(zs.order))
+	# 15.3.4 (PZ2): zwrot paszy od fermy ze spalonym magazynem trafia do nadawcy.
+	zs.feed = 0.0
+	Game._on_transfers([{"id": "pasza_zwrot_test_%d" % randi(), "kind": "pasza",
+			"payload": {"amount": 40, "by": "654321", "from_name": "Spalona", "zwrot": true}}])
+	_check(is_equal_approx(zs.feed, 40.0) and _journal_has("Zwrot:"), "PZ2: zwrot paszy wraca do nadawcy")
 	var zb: FarmState = SaveGame.from_dict(SaveGame.to_dict(zs))["state"]
 	_check(zb.order.get("day", -1) == zs.order.get("day", -2), "ZM1: zamowienie w zapisie")
 	Game.state = st

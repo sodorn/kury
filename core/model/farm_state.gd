@@ -1023,10 +1023,10 @@ func feed_per_real_hour() -> float:
 ## magazynu; 0 = bez limitu (stare dane).
 func feed_capacity() -> float:
 	var store: Dictionary = GameData.balance().get("buildings", {}).get("storage", {})
-	# 14.7.0 (PZ1): bez magazynu pasza stoi pod wiata - najwyzej tyle, ile
-	# miesci poziom 1 (stado nie moze pasc z glodu przez sam pozar).
+	# 15.3.4 (PZ2, wlasciciel 27.12): spalony magazyn (pozar albo ruina) nie
+	# miesci paszy - nie da sie jej kupic ani przyjac do odbudowy.
 	if building_broken("storage"):
-		return float(store.get("feed_capacity", 0.0))
+		return 0.0
 	var upgrade := current_building_upgrade("storage")
 	if upgrade.is_empty():
 		return float(store.get("feed_capacity", 0.0))
@@ -1035,6 +1035,8 @@ func feed_capacity() -> float:
 
 ## Ile kg paszy jeszcze sie zmiesci (INF przy braku limitu).
 func feed_room() -> float:
+	if building_broken("storage"):
+		return 0.0
 	var cap := feed_capacity()
 	return INF if cap <= 0.0 else maxf(0.0, cap - feed)
 

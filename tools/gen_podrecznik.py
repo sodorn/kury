@@ -806,10 +806,11 @@ kupuje taniej. Limit rosnie z poziomem magazynu i odnawia sie o polnocy.
 title("15a. ZAMOWIENIA SPECJALNE")
 _zm = BAL["zamowienia"]
 para("""
-Sklep -> zakladka ZAMOWIENIA. Raz dziennie, o losowej godzinie miedzy %d
-a %d, klient zamawia kilka ptakow jednej rasy i plci (kury albo koguty)
-z wyhodowana cecha (np. uroda co najmniej 3). Zamowienie jest wazne %g h,
-potem przepada. Placi %g razy cene ptaka w sklepie za sztuke.
+Sklep -> zakladka ZAMOWIENIA. Raz dziennie, od poczatku dnia, klient
+zamawia kilka ptakow jednej rasy i plci (kury albo koguty) z wyhodowana
+cecha (np. uroda co najmniej 3). Zamowienie jest wazne do polnocy, potem
+przepada, a nastepnego dnia jest nowe. Placi %g razy cene ptaka w sklepie
+za sztuke.
 Zamowienie jest dopasowane do TWOJEJ fermy (od 15.3.1): tylko rasa i plec,
 ktore masz, a liczba ptakow i poziom cechy tak, zeby dalo sie je oddac -
 z ptakow, ktore juz masz (zdrowe, nie ulubione, nie z pary), i z tych,
@@ -818,7 +819,7 @@ ktore zdazysz wyhodowac z obecnych jaj zaplodnionych. Wieksza ferma
 (najwyzej %g + %g x srednia ptakow). Gdy nie masz z czego - tego dnia
 zamowienia nie ma.
 ZREALIZUJ oddaje pasujace ptaki - najpierw te z najnizsza suma cech.
-""" % (_zm["hour_from"], _zm["hour_to"], _zm["valid_hours"], _zm["price_factor"],
+""" % (_zm["price_factor"],
        _zm["n_base"], _zm["n_per_level"]))
 
 title("15b. ZGLOS BLAD / POMYSL")
