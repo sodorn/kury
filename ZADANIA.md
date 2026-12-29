@@ -34,8 +34,9 @@ wdrożenia. Kolejność:
 1. KB1 - kopie ferm CO GODZINĘ (naprawdę co godzinę) do prywatnego repo
    kury-backups (właściciel 29.12, 02:48: zostajemy przy repo i co godzinę).
    Przebieg robi kopię, czeka godzinę, kolejna... przez ok. 5 h 50 min,
-   potem sam uruchamia następny przebieg; cron jako zapas. Trzymamy 7 dni
-   (168 kopii x 160 KB = ok. 27 MB). Sprawdzenie: po 3 h w repo są 3 nowe.
+   potem sam uruchamia następny przebieg; cron jako zapas. Trzymamy 30 dni
+   (właściciel 02:50; 720 kopii x 160 KB = ok. 115 MB; limit 30 dni / 720
+   plików / 200 MB). Sprawdzenie: po 3 h w repo są 3 nowe.
 2. ZM3 - zamówienie ważne od początku do końca polskiej doby.
 3. PZ2 - spalony magazyn: blokada kupna paszy, jaja przepadają; pasza
    wysłana na fermę ze spalonym magazynem WRACA do nadawcy z informacją, że
@@ -78,7 +79,7 @@ Propozycja: jeden przebieg robi kopię co 15 min przez ok. 5 h 50 min,
 a na końcu sam uruchamia następny (workflow_dispatch) - ciągłość nie zależy
 od harmonogramu; cron zostaje jako zapas (concurrency: jeden naraz).
 Trzymać 2 doby (192 kopie x 160 KB = ok. 31 MB). Minuty Actions w publicznym
-repo są darmowe. DECYZJA 29.12, 02:48: co godzinę, nie co 15 min; trzymamy 7 dni.
+repo są darmowe. DECYZJA 29.12, 02:48-02:50: co godzinę, nie co 15 min; trzymamy 30 dni.
 
 PZ2. [P2] Spalony magazyn - bez paszy i jaj do odbudowy (właściciel 27.12, 02:43:
 „jeśli spłonie magazyn, znika cały zapas paszy. Tak musi być. I nie można
