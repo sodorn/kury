@@ -396,9 +396,17 @@ func _table() -> String:
 
 func _headers(extra: Array = []) -> PackedStringArray:
 	var key := String(_config.get("api_key", ""))
+	# BZ1 (konta, pilot): zalogowany gracz pisze z przepustka swojego konta -
+	# baza wpuszcza go do ferm, ktorych jest wlascicielem.
+	var bearer := key
+	var konta := get_node_or_null("/root/Konta")
+	if konta != null and konta.has_method("access_token"):
+		var token: String = konta.access_token()
+		if not token.is_empty():
+			bearer = token
 	var list := [
 		"apikey: " + key,
-		"Authorization: Bearer " + key,
+		"Authorization: Bearer " + bearer,
 		"Content-Type: application/json",
 	]
 	list.append_array(extra)

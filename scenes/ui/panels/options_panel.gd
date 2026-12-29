@@ -605,6 +605,15 @@ func _build_sheet() -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 22)
 	scroll.add_child(box)
+	# BZ1 (pilot kont): konto gracza - tylko gdy konta wlaczone.
+	if Konta.enabled():
+		var konto := Button.new()
+		konto.name = "Konto"
+		konto.text = tr("KONTO_BUTTON")
+		konto.pressed.connect(func() -> void:
+			close()
+			KontoPanel.open(get_tree().root))
+		box.add_child(konto)
 	# 14.0 (NF1, wlasciciel 30.11): "Nowa ferma" na samej gorze.
 	var new_farm := Button.new()
 	new_farm.name = "NewFarm"

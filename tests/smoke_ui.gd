@@ -94,6 +94,7 @@ func _run() -> void:
 	await _test_contest_ui()
 	await _test_1530_ui()
 	await _test_game_over_screen()
+	await _test_konto_panel()
 
 	SaveGame.clear()
 	print("TEST DYMNY: %s" % ("OK" if _failed == 0 else "%d BLEDOW" % _failed))
@@ -3022,3 +3023,36 @@ func _ensure_pair(breed_id: String) -> void:
 		Game.state.chickens.append(hen)
 	Game.state.ensure_bird_ids()
 	Game.state.breed_pairs[breed_id] = [cock.id, hen.id]
+
+
+## BZ1 (pilot kont): okno konta - logowanie, przelaczenie na zakladanie,
+## bez kont okno sie nie pokazuje samo.
+func _test_konto_panel() -> void:
+	_check(not KontoPanel.must_show(), "BZ1: bez trybu testowego okno konta sie nie pokazuje")
+	Konta.log_out()
+	Konta.set_test_mode(true)
+	var was_enabled: Variant = Cloud._config.get("enabled", false)
+	Cloud._config["enabled"] = true
+	_check(KontoPanel.must_show(), "BZ1: w trybie testowym bez logowania okno konta jest wymuszone")
+	var root: Control = _main.get_node("Hud/Root")
+	KontoPanel.open(root)
+	await _frames(10)
+	var panel := root.get_node_or_null("KontoPanel")
+	_check(panel != null and panel.find_child("Login", true, false) != null
+			and panel.find_child("Password", true, false) != null
+			and panel.find_child("Password2", true, false) == null
+			and panel.find_child("Close", true, false) == null, "BZ1: okno logowania bez zamykania")
+	(panel.find_child("Switch", true, false) as Button).pressed.emit()
+	await _frames(10)
+	_check(panel.find_child("Password2", true, false) != null, "BZ1: zakladanie konta - powtorz haslo")
+	_shot("konto_rejestracja.png")
+	(panel.find_child("Password", true, false) as LineEdit).text = "Abc"
+	(panel.find_child("Password2", true, false) as LineEdit).text = "Abd"
+	(panel.find_child("Go", true, false) as Button).pressed.emit()
+	await _frames(5)
+	_check((panel.find_child("Status", true, false) as Label).text == tr("KONTO_PASS_MISMATCH"), "BZ1: rozne hasla")
+	panel.queue_free()
+	Konta.set_test_mode(false)
+	Cloud._config["enabled"] = was_enabled
+	await _frames(5)
+

@@ -19,6 +19,7 @@ config/icon="res://assets/icon.svg"
 [autoload]
 
 Cloud="*res://services/cloud.gd"
+Konta="*res://services/konta.gd"
 Events="*res://services/events.gd"
 Game="*res://services/game.gd"
 Updater="*res://services/updater.gd"

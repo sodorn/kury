@@ -52,6 +52,9 @@ func _ready() -> void:
 	_root.add_child(NewsPanel.new())
 	# 14.1.1: zaslona globalnej pauzy / blokady / wylaczenia - nad wszystkim.
 	_root.add_child(FrozenOverlay.new())
+	# BZ1 (pilot kont): bez zalogowania okno konta zaslania gre.
+	if KontoPanel.must_show():
+		_root.add_child(KontoPanel.new())
 	_refresh()
 
 

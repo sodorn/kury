@@ -2879,6 +2879,12 @@ func _new_farm_done(ok: bool, text: String) -> void:
 	new_farm_result.emit(ok, text)
 
 
+## BZ1 (konta): ferma z listy konta - bez pytania o PIN (konto juz ja ma).
+func open_my_farm(code: String) -> bool:
+	_pin_passed[code] = true
+	return restore_from_code(code)
+
+
 ## Przejmuje farme spod kodu przepisanego z innego urzadzenia.
 ## Zwraca false, gdy kod jest niepoprawny albo serwer jest wylaczony.
 func restore_from_code(raw_code: String) -> bool:

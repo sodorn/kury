@@ -37,7 +37,7 @@ static func active() -> bool:
 
 ## Kod JS: tworzy pole HTML nad podanym prostokatem (we wspolrzednych gry).
 const JS_OPEN := """
-(function (x, y, w, h, vw, multi, value, hint, limit) {
+(function (x, y, w, h, vw, multi, value, hint, limit, kind) {
   var old = document.getElementById('kury-input');
   if (old) old.remove();
   var canvas = document.querySelector('canvas');
@@ -45,7 +45,9 @@ const JS_OPEN := """
   var s = r.width / vw;
   var el = document.createElement(multi ? 'textarea' : 'input');
   el.id = 'kury-input';
-  if (!multi) el.type = 'text';
+  // BZ1: haslo (kropki) i liczby (klawiatura cyfr) - meta "input_type".
+  if (!multi) el.type = kind || 'text';
+  if (kind === 'tel') el.inputMode = 'numeric';
   el.value = value;
   el.placeholder = hint;
   if (limit > 0) el.maxLength = limit;
@@ -70,7 +72,7 @@ const JS_OPEN := """
   document.body.appendChild(el);
   el.focus();
   try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
-})(%s, %s, %s, %s, %s, %s, %s, %s, %s);
+})(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
 """
 
 
@@ -84,7 +86,8 @@ static func _edit(field: Control, question: String) -> void:
 	var current := (field as LineEdit).text if field is LineEdit else (field as TextEdit).text
 	var limit := (field as LineEdit).max_length if field is LineEdit else int(field.get_meta("max_length", 0))
 	JavaScriptBridge.eval(JS_OPEN % [rect.position.x, rect.position.y, rect.size.x, rect.size.y,
-			view.x, "true" if multi else "false", JSON.stringify(current), JSON.stringify(question), limit])
+			view.x, "true" if multi else "false", JSON.stringify(current), JSON.stringify(question), limit,
+			JSON.stringify(String(field.get_meta("input_type", "text")))])
 	var tree := field.get_tree()
 	var waited := 0.0
 	var last := current

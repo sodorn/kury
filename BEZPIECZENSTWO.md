@@ -378,3 +378,45 @@ kodem + PIN-em (było ustalone - potwierdzić).
   z linku testowego (np. ?konta=1). Reszta graczy gra jak dziś. Po testach
   włączenie dla wszystkich. Bez wdrożenia do „zrób deployment”.
 
+### 6.8. Pilot kont - stan (29.12, gałąź `konta-pilot`, BEZ merge do main)
+
+Zrobione na gałęzi (nic nie jest jeszcze na stronie ani w bazie):
+- `docs/sql/15.4_konta_pilot.sql` - kolumna owner, strażnik w bazie (fermę
+  z właścicielem zmienia tylko właściciel albo automaty z kluczem
+  serwisowym), claim_farm(kod, PIN) z limitem 5 prób / 15 min, my_farms(),
+  lista konta_pilot (na start tylko 111111). Cofnięcie:
+  `docs/sql/15.4_konta_pilot_cofnij.sql`.
+  Sprawdzone na lokalnym PostgreSQL 16 z rolami jak w Supabase: 22/22
+  scenariuszy (m.in. obcy i niezalogowany nie zapisze przypisanej fermy,
+  nie ustawi sobie właściciela ręcznie, inne fermy działają jak dziś,
+  automaty dalej zapisują, limit prób PIN-u).
+- Gra: `services/konta.gd` (zakładanie konta, logowanie, odświeżanie
+  przepustki, przypisanie fermy, lista ferm), okno „Konto gracza”
+  (wymuszone, gdy nie zalogowany), przycisk „Konto gracza” w Opcjach,
+  zalogowana gra zapisuje z przepustką konta. Pole hasła z kropkami na
+  telefonie. Test z atrapą serwera: 23/23, testy gry 3552 OK, test
+  dymny OK.
+- Konta działają tylko po wejściu z linku `https://sodorn.github.io/kury/?konta=1`
+  (przeglądarka to zapamiętuje; `?konta=0` wyłącza). Bez tego gra
+  wygląda i działa jak dotąd.
+
+Kroki włączenia pilota (po zgodzie właściciela):
+1. Właściciel: Supabase -> Authentication -> Sign In / Providers -> Email
+   -> wyłączone „Confirm email” (inaczej konto czeka na mail, który nie
+   przyjdzie).
+2. Właściciel albo Claude: SQL z `docs/sql/15.4_konta_pilot.sql` w SQL
+   Editor -> Run -> „KONTA PILOT: gotowe”.
+3. Claude: merge `konta-pilot` do main (z przerwą techniczną) = wdrożenie.
+4. Test: link ?konta=1 -> „Nie masz konta? Załóż je” -> nazwa + hasło ->
+   Konto gracza -> kod 111111 + PIN 0000 -> Przypisz -> Otwórz fermę.
+   Potem Claude sprawdza, że bez konta nie da się zmienić 111111.
+
+Ograniczenia pilota (świadome):
+- panel admina nie zmieni fermy przypisanej do konta (rola admina
+  w następnym kroku);
+- urządzenie bez logowania z otwartą fermą 111111 nie zapisze jej
+  (tak ma być);
+- techniczny adres konta: <nazwa>@gracze.kury-gra.pl (nic nie jest
+  wysyłane) - do sprawdzenia przy pierwszym założeniu konta, czy Supabase
+  przyjmuje taką domenę.
+
