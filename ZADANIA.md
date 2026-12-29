@@ -28,14 +28,15 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
-MG1. [P2 - do następnego wdrożenia, właściciel 29.12, 22:58] Poziomy 11 i 12
+MG1. [P2 - GOTOWE na gałęzi mg1-poziomy (15.3.6), czeka na „zrób deployment”; właściciel 29.12, 22:58] Poziomy 11 i 12
 dla kurnika, magazynu i inkubatora + ładniejsze obrazki.
 Powód: ostatni poziom magazynu „Jajeczny pałac” wygląda źle (gracze: „jak
 gówno” / „jak sanktuarium w Świebodzinie”).
 Szkice: gałąź mg1-poziomy, docs/propozycje/poziomy_11_12.png (29.12, 23:15).
 Nazwy ZATWIERDZONE (właściciel 29.12, 23:05-23:09):
 - kurnik 11 „Kurza Twierdza: kamienny kurnik z basztami i wybiegiem za murem”,
-  kurnik 12 „Kurze Królestwo: pałac na wzgórzu z ogrodem dla kur”
+  kurnik 12 „Wielka Kurza Cytadela: pałac na wzgórzu z ogrodem dla kur”
+  (zmiana nazwy - właściciel 29.12, 23:31)
   (zamkowe - zostają jak na szkicu); drzwi w stałym miejscu (pochód kur);
 - magazyn ma być MAGAZYNEM - bez wieżyczek, kamienny, silosy, fort/bastion:
   11 „Jajeczny Fort: kamienna hala z chłodnią w podziemiach”,

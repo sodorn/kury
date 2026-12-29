@@ -301,6 +301,10 @@ OPISY = {
     "fox.night_coop_block_per_level": ("ulamek", "W nocy plot nie dziala i pies spi - chroni kurnik: "
                                        "tyle na poziom (poziom 1 = 10% ... 9 = 90%).",
                                        "FarmState.night_coop_block"),
+    "fox.night_coop_block_top_level": ("poziom", "15.4 (MG1): poziom kurnika (liczony od 0), na ktorym ochrona w nocy "
+                                       "wynosi night_coop_block_max (9 = poziom 10).", "FarmState.night_coop_block"),
+    "fox.night_coop_block_above": ("ulamek", "15.4 (MG1): ile ochrony w nocy dochodzi za kazdy poziom kurnika "
+                                   "powyzej night_coop_block_top_level (11: 97%, 12: 99%).", "FarmState.night_coop_block"),
     "fox.night_coop_block_max": ("ulamek", "Gorna granica ochrony kurnika w nocy (0,98 na poziomie 10 - "
                                  "lis zawsze ma 2%).", "FarmState.night_coop_block"),
     "fox.night_kill_mean": ("%", "Lis w kurniku w nocy: srodek Gaussa lupu (procent stada).",
@@ -1666,7 +1670,7 @@ def build():
   - magazyn: z kazdym poziomem jednostka paszy nie mniejsza
     i tanszy kilogram; teksty bez slow "rabat" i "hurt"
   - rozbudowy.json: kolejne numery poziomow, kazdy z nazwa,
-    10 poziomow kurnika/magazynu/inkubatora i plotu, psy
+    12 poziomow kurnika/magazynu/inkubatora (od 15.4, MG1), 10 plotu, psy
   - choroba: zaraza co minute, 30-100% stada co 10%, 3-6 dni zegara spokoju
   - skup, szczepienie: cena > 0; leku nie ma
   - KAZDY klucz balance.json, rozbudowy.json i breeds.json ma opis

@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 15.3.5 * format zapisu w wersji 14 * Godot 4.7.2
+gra w wersji 15.3.6 * format zapisu w wersji 14 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -1240,6 +1240,18 @@ najpierw uruchamia testy i przy bledzie NIC nie wdraza.
       ma 2%).
       uzycie: FarmState.night_coop_block
 
+  fox.night_coop_block_top_level
+      = 9 [poziom]
+      15.4 (MG1): poziom kurnika (liczony od 0), na ktorym ochrona w nocy
+      wynosi night_coop_block_max (9 = poziom 10).
+      uzycie: FarmState.night_coop_block
+
+  fox.night_coop_block_above
+      = 0.02 [ulamek]
+      15.4 (MG1): ile ochrony w nocy dochodzi za kazdy poziom kurnika powyzej
+      night_coop_block_top_level (11: 97%, 12: 99%).
+      uzycie: FarmState.night_coop_block
+
   fox.night_kill_mean
       = 30 [%]
       Lis w kurniku w nocy: srodek Gaussa lupu (procent stada).
@@ -1679,6 +1691,10 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
     zl, 5760.0 min
     9. kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska - 1200 miejsc,
     1200000 zl, 11520.0 min
+    10. Kurza Twierdza: kamienny kurnik z basztami i wybiegiem za murem - 2000
+    miejsc, 3000000 zl, 23040.0 min
+    11. Wielka Kurza Cytadela: pałac na wzgórzu z ogrodem dla kur - 3500
+    miejsc, 8000000 zl, 46080.0 min
 
   MAGAZYN:
     0. lodówka w piwnicy - 200 jaj, 0 zl, 0.0 min
@@ -1695,6 +1711,10 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
     5760.0 min
     9. jajeczny pałac: hala 1500 m², silosy 2×150 t i waga - 2000000 jaj,
     1400000 zl, 11520.0 min
+    10. Jajeczny Fort: kamienna hala z chłodnią w podziemiach - 4500000 jaj,
+    3500000 zl, 23040.0 min
+    11. Jajeczny Bastion: kamienna twierdza z silosami i skarbcem na jaja -
+    10000000 jaj, 9000000 zl, 46080.0 min
 
   INKUBATOR:
     0. pudło ze styropianu z żarówką po babci - 9 jaj, 0 zl, 0.0 min
@@ -1711,6 +1731,10 @@ Zly numer poziomu albo pusta nazwa = blad w tescie i nic sie nie wdraza.
     1440.0 min
     9. profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat - 360
     jaj, 110000 zl, 2880.0 min
+    10. Wylęgarnia przemysłowa: hala na 500 jaj z klimatyzacją - 500 jaj,
+    250000 zl, 5760.0 min
+    11. laboratorium szalonego kurzego genetyka: kolby, zbiornik z jajem i 700
+    jaj - 700 jaj, 600000 zl, 11520.0 min
 
   PLOT:
     0. płotek z palet od szwagra - 0 zl, lis zawraca w 0%, 0.0 min
@@ -2450,7 +2474,7 @@ zmieniac. Pilnuja tylko, zeby konfiguracja miala sens:
   - magazyn: z kazdym poziomem jednostka paszy nie mniejsza
     i tanszy kilogram; teksty bez slow "rabat" i "hurt"
   - rozbudowy.json: kolejne numery poziomow, kazdy z nazwa,
-    10 poziomow kurnika/magazynu/inkubatora i plotu, psy
+    12 poziomow kurnika/magazynu/inkubatora (od 15.4, MG1), 10 plotu, psy
   - choroba: zaraza co minute, 30-100% stada co 10%, 3-6 dni zegara spokoju
   - skup, szczepienie: cena > 0; leku nie ma
   - KAZDY klucz balance.json, rozbudowy.json i breeds.json ma opis
@@ -2573,4 +2597,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 15.3.5.
+Koniec dokumentu - wygenerowano z wersji 15.3.6.

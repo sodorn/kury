@@ -67,10 +67,12 @@ const BUILDING_LOOKS := {
 	"Storage": "storage",
 }
 var _look_cache := {}
+const LOOK_LEVELS := 12
 
 
 func _building_look(prefix: String, level: int) -> Texture2D:
-	var key := "%s_l%d" % [prefix, clampi(level, 0, 9)]
+	# 15.4 (MG1): 12 poziomow kurnika, magazynu i inkubatora (rysunki l0..l11).
+	var key := "%s_l%d" % [prefix, clampi(level, 0, LOOK_LEVELS - 1)]
 	if not _look_cache.has(key):
 		_look_cache[key] = load("res://assets/sprites/buildings/%s.svg" % key)
 	return _look_cache[key]

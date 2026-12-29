@@ -2131,6 +2131,11 @@ func _test_v131_rules() -> void:
 	_check(is_equal_approx(f.night_coop_block(), 0.85), "LS1 A: kurnik poziom 9 chroni w nocy w 85%%")
 	f.coop_level = 0
 	_check(is_equal_approx(f.night_coop_block(), 0.05), "LS1 A: kurnik poziom 1 chroni w nocy w 5%%")
+	# 15.4 (MG1): poziomy 11 i 12 - po 2% wiecej (97%, 99%).
+	f.coop_level = 10
+	_check(is_equal_approx(f.night_coop_block(), 0.97), "MG1: kurnik poziom 11 chroni w nocy w 97%%")
+	f.coop_level = 11
+	_check(is_equal_approx(f.night_coop_block(), 0.99), "MG1: kurnik poziom 12 chroni w nocy w 99%%")
 	# Plot w nocy nie dziala: najlepszy plot, kurnik 1 -> lis wchodzi czesto.
 	var p := _herd(30)
 	p.coop_level = 0
@@ -2696,7 +2701,7 @@ func _test_upgrades_file() -> void:
 		return
 	var problemy := GameData.apply_upgrades(bal, plik)
 	_check(problemy.is_empty(), "rozbudowy.json bez bledow: %s" % ", ".join(problemy))
-	var ile := {"kurnik": 10, "magazyn": 10, "inkubator": 10, "plot": 10, "pies": 5}
+	var ile := {"kurnik": 12, "magazyn": 12, "inkubator": 12, "plot": 10, "pies": 5}
 	for lista: String in ile:
 		_check((plik.get(lista, []) as Array).size() == int(ile[lista]),
 				"rozbudowy.json: %s ma %d poziomow" % [lista, ile[lista]])
@@ -3377,7 +3382,7 @@ func _test_egg_capacity() -> void:
 		poprzedni = lim
 	# 13.2 (wlasciciel 27.11): pojemnosc rosnie skokami - 200, 1000, 3000,
 	# 10 000 ... 2 000 000 (ok. godzina znoszenia stada z danego etapu).
-	var skoki := [200, 1000, 3000, 10000, 25000, 60000, 150000, 350000, 800000, 2000000]
+	var skoki := [200, 1000, 3000, 10000, 25000, 60000, 150000, 350000, 800000, 2000000, 4500000, 10000000]
 	var jest: Array = [int(storage.get("egg_capacity", 0))]
 	for u: Dictionary in ups:
 		jest.append(int(u.get("egg_capacity", 0)))
@@ -5094,7 +5099,7 @@ func _test_construction() -> void:
 		var cfg: Dictionary = GameData.balance()["incubator"] if id == "incubator" \
 				else GameData.balance()["buildings"][id]
 		var ups: Array = cfg.get("upgrades", [])
-		_check(ups.size() + 1 == 10, "%s ma 10 poziomow (ma %d)" % [id, ups.size() + 1])
+		_check(ups.size() + 1 == 12, "15.4 (MG1): %s ma 12 poziomow (ma %d)" % [id, ups.size() + 1])
 		var names := {}
 		var base := String(cfg.get("name", ""))
 		_check(not base.strip_edges().is_empty(), "%s: poziom startowy ma nazwe" % id)

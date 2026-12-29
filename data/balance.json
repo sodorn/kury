@@ -134,6 +134,8 @@
       "min_comeback_real_seconds": 120,
       "max_comebacks": 1,
     "night_coop_block_max": 0.95,
+    "night_coop_block_top_level": 9,
+    "night_coop_block_above": 0.02,
     "night_kill_mean": 30,
     "night_kill_sd": 15,
     "night_kill_min": 10,

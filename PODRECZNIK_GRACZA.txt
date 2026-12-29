@@ -9,7 +9,7 @@
            S Y M U L A T O R   H O D O W L I   K U R C Z A K O W
 ==============================================================================
 
-  PODRECZNIK GRACZA *** gra w wersji 15.3.5
+  PODRECZNIK GRACZA *** gra w wersji 15.3.6
 
   Gra dziala w przegladarce: https://sodorn.github.io/kury/
 
@@ -321,12 +321,16 @@
       680 miejsc - 420 000 zl, budowa 96 h
   10. kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska
       1 200 miejsc - 1 200 000 zl, budowa 192 h
+  11. Kurza Twierdza: kamienny kurnik z basztami i wybiegiem za murem
+      2 000 miejsc - 3 000 000 zl, budowa 384 h
+  12. Wielka Kurza Cytadela: pałac na wzgórzu z ogrodem dla kur
+      3 500 miejsc - 8 000 000 zl, budowa 768 h
 
   Limit liczy WSZYSTKIE dorosle ptaki razem z kogutami. Ponad limit nie kupisz
   ptaka, a podrosniete pisklę czeka przy inkubatorze, az zwolni sie miejsce.
   Kurnik zmienia wyglad na poziomie 4 i 7.
 
-  ROZBUDOWA TRWA. Kurnik, magazyn i inkubator buduja sie od 5 minut do 11520
+  ROZBUDOWA TRWA. Kurnik, magazyn i inkubator buduja sie od 5 minut do 46080
   minut (czas przy zegarku, leci tez, gdy nie grasz). Placisz od razu, a do
   konca budowy budynek dziala na starym poziomie. Nad budynkiem wisi tabliczka
   z czasem. Plot tez sie buduje (polowe czasu kurnika na tym samym poziomie),
@@ -355,6 +359,10 @@
       limit 800 000 jaj - 480 000 zl, budowa 96 h
   10. jajeczny pałac: hala 1500 m², silosy 2×150 t i waga
       limit 2 000 000 jaj - 1 400 000 zl, budowa 192 h
+  11. Jajeczny Fort: kamienna hala z chłodnią w podziemiach
+      limit 4 500 000 jaj - 3 500 000 zl, budowa 384 h
+  12. Jajeczny Bastion: kamienna twierdza z silosami i skarbcem na jaja
+      limit 10 000 000 jaj - 9 000 000 zl, budowa 768 h
 
   Rozbudowa magazynu podnosi limit jaj i wydluza przechowywanie jaj (na
   najwyzszym poziomie 3 razy dluzej). Magazynu NIE trzeba oprozniac przed
@@ -384,6 +392,10 @@
       270 jaj naraz (270 pisklat) - 50 000 zl, budowa 24 h
   10. profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat
       360 jaj naraz (360 pisklat) - 110 000 zl, budowa 48 h
+  11. Wylęgarnia przemysłowa: hala na 500 jaj z klimatyzacją
+      500 jaj naraz (500 pisklat) - 250 000 zl, budowa 96 h
+  12. laboratorium szalonego kurzego genetyka: kolby, zbiornik z jajem i 700 jaj
+      700 jaj naraz (700 pisklat) - 600 000 zl, budowa 192 h
 
   Z 1 jaja zaplodnionego wykluwa sie jedno pisklę, wiec inkubator na 48 jaj
   grzeje naraz 48 pisklat. Inkubatory sa tanie jak w sklepie rolniczym -

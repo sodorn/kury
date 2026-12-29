@@ -301,10 +301,14 @@ func night_coop_block() -> float:
 		return 0.0
 	var fox: Dictionary = GameData.balance().get("fox", {})
 	var per := float(fox.get("night_coop_block_per_level", 0.1))
-	# 15.3.0 (LS1 A): najwyzszy poziom kurnika night_coop_block_max (95%),
-	# kazdy nizszy o per mniej (9: 85%, ..., 1: 5%).
-	var top := (GameData.balance().get("buildings", {}).get("coop", {}).get("upgrades", []) as Array).size()
-	return clampf(float(fox.get("night_coop_block_max", 0.95)) - per * float(top - coop_level), 0.0, 1.0)
+	# 15.3.0 (LS1 A): poziom 10 kurnika night_coop_block_max (95%), kazdy
+	# nizszy o per mniej (9: 85%, ..., 1: 5%).
+	# 15.4 (MG1): poziomy 11 i 12 - po night_coop_block_above wiecej (97%, 99%).
+	var top := int(fox.get("night_coop_block_top_level", 9))
+	var block := float(fox.get("night_coop_block_max", 0.95)) - per * float(top - mini(coop_level, top))
+	if coop_level > top:
+		block += float(fox.get("night_coop_block_above", 0.02)) * float(coop_level - top)
+	return clampf(block, 0.0, 0.995)
 
 
 ## 13.8.0: szansa lisa na te noc - kostka k6 (1/6), niezaleznie od stada.

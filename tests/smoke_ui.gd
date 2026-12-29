@@ -1822,16 +1822,16 @@ func _test_upgrade_looks() -> void:
 		var id := String(building.building_id)
 		var base_size: Vector2 = Vector2(480, 440)
 		var looks := {}
-		for level in 10:
+		for level in 12:
 			Game.state.set_building_level(id, level)
 			farm._sync_buildings()
 			await _frames(1)
 			looks[sprite.texture.resource_path] = true
 			_check(sprite.texture.get_size() == base_size,
 					"'%s' lvl %d ma to samo plotno, wiec nie przeskakuje" % [id, level + 1])
-			if level == 9:
-				_shot("budynek_%s_10.png" % id)
-		_check(looks.size() == 10, "'%s' ma 10 roznych wygladow (%d)" % [id, looks.size()])
+			if level >= 9:
+				_shot("budynek_%s_%d.png" % [id, level + 1])
+		_check(looks.size() == 12, "15.4 (MG1): '%s' ma 12 roznych wygladow (%d)" % [id, looks.size()])
 		Game.state.set_building_level(id, 0)
 	farm._sync_buildings()
 

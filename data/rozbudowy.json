@@ -4,6 +4,7 @@
 		"Zmieniaj tylko wartosci po dwukropku. Tekst w cudzyslowie, liczby bez cudzyslowu, ulamki z kropka (1.5).",
 		"Poziom 0 to stan na starcie gry: jego cena i czas budowy sa pomijane.",
 		"Nie dopisuj i nie usuwaj poziomow bez rozmowy z Claude - stare zapisy pamietaja numer poziomu.",
+		"15.4 (MG1, wlasciciel 29.12): kurnik, magazyn i inkubator maja po 12 poziomow (nowe 10 i 11). Zasady jak dotad: kazdy poziom >= 2 x drozszy i >= 1,8 x dluzej; kurnik - kazde nowe miejsce drozsze niz na poprzednim poziomie; magazyn.pasza_kg = miejsca kurnika x 20 kg. Plot zostaje z 10 poziomami.",
 		"Ceny w zlotych. budowa i zyje (pies) to czas W NATURZE albo \"X zegara\" (14.2.6: czas zegara przy DOMYSLNYM tempie - zmiana tempa skraca / wydluza), jak w czas.json: gra dzieli go przez tempo (tempo_gry x tempo 'budowy' / 'pies'). 14.2.0 (BB1): \"X zegara\" = X na zegarku przy DOMYSLNYM tempie z czas.json (np. budowa \"10 min zegara\"); zmiana tempa przez admina dalej skraca / wydluza.",
 		"kurnik.miejsc = ile doroslych ptakow (kury i koguty) zmiesci kurnik. 15.3.4 (KN1, wlasciciel 29.12): od garazu 4x6 m wiecej miejsc (96/125/160/255/450/680/1200; 255 zamiast 280, zeby miejsce na poziomie 6 nie bylo tansze niz na 5); magazyn.pasza_kg = miejsca x 20 kg (zasada PA1), gestosc rosnie z technika, zawsze ponizej normy eko 6/m2.",
 		"magazyn.jaj = ile jaj moze lezec w magazynie (nadmiar przepada).",
@@ -23,7 +24,9 @@
 		{"poziom": 6, "nazwa": "murowany kurnik 8×8 m z wybiegiem",          "cena": 55000,  "budowa": "24 h zegara", "miejsc": 255},
 		{"poziom": 7, "nazwa": "kurnik 10×10 m z automatycznym karmieniem",  "cena": 150000, "budowa": "2 d zegara", "miejsc": 450},
 		{"poziom": 8, "nazwa": "nowoczesny kurnik 12×12 m z wolierą i wentylacją",      "cena": 420000, "budowa": "4 d zegara", "miejsc": 680},
-		{"poziom": 9, "nazwa": "kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska", "cena": 1200000, "budowa": "8 d zegara", "miejsc": 1200}
+		{"poziom": 9, "nazwa": "kurzy pałacyk: ekoferma 12×20 m z hektarem pastwiska", "cena": 1200000, "budowa": "8 d zegara", "miejsc": 1200},
+		{"poziom": 10, "nazwa": "Kurza Twierdza: kamienny kurnik z basztami i wybiegiem za murem", "cena": 3000000, "budowa": "16 d zegara", "miejsc": 2000},
+		{"poziom": 11, "nazwa": "Wielka Kurza Cytadela: pałac na wzgórzu z ogrodem dla kur", "cena": 8000000, "budowa": "32 d zegara", "miejsc": 3500}
 	],
 	"pasza_zl_kg": 2.00,
 	"pasza_do_kupienia": [
@@ -41,7 +44,9 @@
 		{"poziom": 6, "nazwa": "hala stalowa 12×15 m z chłodnią",            "cena": 55000,  "budowa": "24 h zegara", "jaj": 150000, "pasza_kg": 5100},
 		{"poziom": 7, "nazwa": "hala 20×20 m z chłodnią i silosami 2×30 t",  "cena": 160000,  "budowa": "2 d zegara", "jaj": 350000, "pasza_kg": 9000},
 		{"poziom": 8, "nazwa": "centrum logistyczne 800 m² z sortownią jaj",  "cena": 480000, "budowa": "4 d zegara", "jaj": 800000, "pasza_kg": 13600},
-		{"poziom": 9, "nazwa": "jajeczny pałac: hala 1500 m², silosy 2×150 t i waga", "cena": 1400000, "budowa": "8 d zegara", "jaj": 2000000, "pasza_kg": 24000}
+		{"poziom": 9, "nazwa": "jajeczny pałac: hala 1500 m², silosy 2×150 t i waga", "cena": 1400000, "budowa": "8 d zegara", "jaj": 2000000, "pasza_kg": 24000},
+		{"poziom": 10, "nazwa": "Jajeczny Fort: kamienna hala z chłodnią w podziemiach", "cena": 3500000, "budowa": "16 d zegara", "jaj": 4500000, "pasza_kg": 40000},
+		{"poziom": 11, "nazwa": "Jajeczny Bastion: kamienna twierdza z silosami i skarbcem na jaja", "cena": 9000000, "budowa": "32 d zegara", "jaj": 10000000, "pasza_kg": 70000}
 	],
 	"inkubator": [
 		{"poziom": 0, "nazwa": "pudło ze styropianu z żarówką po babci",   "cena": 0,     "budowa": "0 min",  "jaj": 9},
@@ -53,7 +58,9 @@
 		{"poziom": 6, "nazwa": "szafa lęgowa na 150 jaj z klujnikiem",       "cena": 10000,  "budowa": "6 h zegara", "jaj": 150},
 		{"poziom": 7, "nazwa": "szafa lęgowa na 200 jaj z alarmem GSM",      "cena": 22000,  "budowa": "12 h zegara", "jaj": 200},
 		{"poziom": 8, "nazwa": "wylęgarnia na 270 jaj z agregatem prądotwórczym", "cena": 50000, "budowa": "24 h zegara", "jaj": 270},
-		{"poziom": 9, "nazwa": "profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat", "cena": 110000, "budowa": "2 d zegara", "jaj": 360}
+		{"poziom": 9, "nazwa": "profesjonalna wylęgarnia: 360 jaj, dwie szafy, klujnik i agregat", "cena": 110000, "budowa": "2 d zegara", "jaj": 360},
+		{"poziom": 10, "nazwa": "Wylęgarnia przemysłowa: hala na 500 jaj z klimatyzacją", "cena": 250000, "budowa": "4 d zegara", "jaj": 500},
+		{"poziom": 11, "nazwa": "laboratorium szalonego kurzego genetyka: kolby, zbiornik z jajem i 700 jaj", "cena": 600000, "budowa": "8 d zegara", "jaj": 700}
 	],
 	"plot": [
 		{"poziom": 0, "nazwa": "płotek z palet od szwagra",                     "cena": 0,     "budowa": "0 min",       "lis_zawraca_proc": 0},
