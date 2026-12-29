@@ -37,10 +37,10 @@ Szkice (docs/propozycje/, podgląd poziomy_11_12.png, pokazane 29.12):
   kurnik 12 „Kurze Królestwo” (pałac na wzgórzu, złota kura w koronie);
   drzwi w stałym miejscu (pochód kur);
 - magazyn 11 „Jajeczne Zamczysko”, magazyn 12 „Złota Cytadela Jaj”;
-  do decyzji: czy poziom 10 „Jajeczny pałac” zamienić na „Wielki
-  Spichlerz Jajeczny” (magazyn_10_spichlerz.svg);
-- inkubator 11 „Instytut Jajologii” (szklana kopuła z jajem, antena),
-  inkubator 12 „Jajolot – wylęgarnia w rakiecie”.
+- inkubator: „Instytut Jajologii” i „Jajolot” ODRZUCONE (właściciel 29.12,
+  23:01: „za kretyńskie”) - nowe nazwy w czacie do zatwierdzenia;
+- poziom 10 wszystkich budynków ZOSTAJE (wygląd i nazwa) - brzydki pałac
+  ma motywować do rozbudowy (właściciel 29.12, 23:01).
 Do zrobienia: rozbudowy.json (ceny, czasy, miejsca / jaja / pasza dla
 poziomów 10-11, zasady: każde miejsce droższe niż poprzednie, pasza =
 miejsca × 20 kg), kod zakładający 10 poziomów (odznaka, testy drabinek,
