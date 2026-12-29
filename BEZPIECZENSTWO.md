@@ -256,19 +256,18 @@ Dziś: kod fermy (6 cyfr) + PIN (4 cyfry). Słabe, bo:
 - i tak każdy, kto zna klucz z gry, może zmienić każdy wiersz w bazie
   (dziś to największa dziura — PIN tego nie zatrzyma).
 
-Propozycja (najlepsza, jaką widzę — bezpieczna i wygodna):
-1. **Logowanie przez Google** („Zaloguj przez Google”) — główny sposób.
-   Gracz nie wymyśla ani nie pamięta hasła, reset hasła załatwia Google,
-   włamanie praktycznie niemożliwe. Supabase obsługuje to za darmo. Ty raz
-   zakładasz w Google Cloud „klienta OAuth” (instrukcja krok po kroku będzie
-   w tym pliku, ok. 10 minut).
-2. **Nazwa + hasło** — dla kogoś bez konta Google. Hasło co najmniej 8
-   znaków. Supabase sam przechowuje hasła bezpiecznie (zaszyfrowane, nikt
-   ich nie widzi — nawet admin) i ogranicza liczbę prób logowania.
+DECYZJA WŁAŚCICIELA (29.12, 02:43): **własne konta gry, BEZ logowania przez
+Google ani żadnej innej zewnętrznej firmy.** („Nie chcę żadnego zewnętrznego
+uwierzytelniania. Chcę mieć własne konto.”)
+1. **Nazwa gracza + hasło** — jedyny sposób logowania. Hasło co najmniej 8
+   znaków. Konta trzyma nasza baza (moduł kont Supabase — ten sam projekt,
+   w którym są fermy; żadnego Google, Facebooka itp.). Hasła są zapisane
+   tylko jako skrót (nikt ich nie zobaczy, nawet admin), a baza ogranicza
+   liczbę prób logowania.
    Bez e-maila na start (techniczny adres w tle, nic nie jest wysyłane).
+2. (dawny punkt „Logowanie przez Google” — ODRZUCONE 29.12.)
 3. **Reset hasła:** na start jak dziś — nie ma automatu; admin resetuje
-   hasło z panelu (albo workflowem). Przy logowaniu przez Google reset nie
-   jest potrzebny. E-mail z linkiem — później, jeśli będzie trzeba (D1).
+   hasło z panelu (albo workflowem). E-mail z linkiem — później, jeśli będzie trzeba (D1).
 4. **Baza:** każda ferma ma właściciela (konto). Zasady w bazie (RLS):
    fermę czyta i zmienia tylko właściciel; ustawienia gry i konkursy zmienia
    tylko admin; przelewy, uroki i wiadomości przez funkcję na serwerze
@@ -289,7 +288,7 @@ Jak spiąć istniejące fermy z kontami (bez utraty czyichkolwiek postępów):
 Kolejność prac (żeby niczego potem nie odkręcać):
 1. Kopie do prywatnego repo + test odtwarzania (DR1) — najpierw pewność,
    że w razie wpadki wszystko wraca.
-2. Konta (Google + nazwa/hasło) i przypisywanie ferm — przez jakiś czas
+2. Konta (nazwa + hasło, własne) i przypisywanie ferm — przez jakiś czas
    działa i stare logowanie kodem, i nowe kontem.
 3. Zasady w bazie (RLS) + przelewy przez serwer — dopiero gdy wszyscy
    aktywni gracze mają konta. To jest moment, od którego baza jest
@@ -314,4 +313,5 @@ Kolejność prac (żeby niczego potem nie odkręcać):
 - **Admin:** rola admina na koncie właściciela (wtedy ferma 000000 to po
   prostu jedna z jego ferm, a panel admina działa przy każdej jego fermie).
   Do potwierdzenia przy pracach nad kontami - nie trzeba decydować teraz.
-- **Logowanie przez Google jako główne** - jeszcze do decyzji właściciela.
+- **Logowanie: WŁASNE konta (nazwa + hasło), BEZ Google** (właściciel 29.12,
+  02:43). Nie w 15.3.4 - osobny, następny etap (BZ1).

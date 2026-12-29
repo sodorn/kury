@@ -35,9 +35,9 @@ wdrożenia. Kolejność:
    z pętlą co 15 min + sam uruchamia następny; cron jako zapas; trzymamy
    2 doby). Sprawdzenie: po 1 h w repo są 4 nowe kopie.
 2. ZM3 - zamówienie ważne od początku do końca polskiej doby.
-3. PZ2 - spalony magazyn: blokada kupna paszy, jaja przepadają; wysłanie
-   paszy na fermę ze spalonym magazynem - odmowa z komunikatem dla nadawcy
-   (pieniądze zostają u nadawcy) - chyba że właściciel zdecyduje inaczej.
+3. PZ2 - spalony magazyn: blokada kupna paszy, jaja przepadają; pasza
+   wysłana na fermę ze spalonym magazynem WRACA do nadawcy z informacją, że
+   magazyn tamtej fermy spłonął i nie może przyjąć paszy (właściciel 02:43).
 4. SW4 - każde nowe „Święta wszędzie” = nowa paczka dla każdej fermy.
 5. Testy, test dymny, release notes, podręczniki, wdrożenie, sprawdzenie.
 
@@ -85,8 +85,9 @@ pożaru i na ruinach magazynu da się kupić paszę (buy_feed nie sprawdza
 building_broken("storage")), a jaja dalej trafiają do magazynu.
 Ma być, dopóki magazyn płonie albo jest ruiną (do odbudowy):
 - kupno paszy zablokowane - komunikat „Magazyn spalony - odbuduj go, żeby
-  kupić paszę”; to samo dla paszy przysłanej przez innego gracza (do
-  sprawdzenia: zwrot nadawcy albo blokada wysyłki);
+  kupić paszę”; pasza przysłana przez innego gracza WRACA do nadawcy
+  z informacją „magazyn fermy X spłonął i nie może przyjąć paszy”
+  (właściciel 29.12, 02:43);
 - zniesione jaja przepadają (nie ma ich gdzie trzymać), sprzedaż jaj
   niemożliwa; do sprawdzenia, co z zamówieniami na jaja i inkubatorem;
 - kury bez paszy głodują jak zwykle - gracz musi szybko odbudować magazyn.
@@ -271,6 +272,9 @@ Do zrobienia:
 
 BZ1. [P2] Bezpieczeństwo - instrukcja dla właściciela w BEZPIECZENSTWO.md
 (22.12). Start po „gotowe” od właściciela.
+DECYZJA 29.12, 02:43: WŁASNE konta (nazwa + hasło), BEZ Google i innych
+zewnętrznych logowań. Nie w 15.3.4 - następny etap; Claude przygotowuje
+plan (BEZPIECZENSTWO.md, punkt 6.4).
 
 ZROBIONE 15.3.0 (wdrożenie 22.12 w nocy, przerwa techniczna od 23:21): CZ1, LJ1,
 OS2, IN1, SO2, SO3, PR1, ZG1, KR2, KR3, KP1, LS1, SP1, NF1, NF2, KW3, RB2, AD4,
