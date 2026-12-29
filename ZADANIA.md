@@ -28,6 +28,41 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+ZM3. [P2] Zamówienie specjalne ważne do końca doby (właściciel 29.12, 02:25:
+„one powinny być do zrealizowania przez całą dobę. Jest dzisiaj zamówienie,
+realizujemy do końca doby. Kolejne pojawia się kolejnej doby. I w innych
+godzinach też chyba to nie działa”; zrzut: 02:25, „Dziś nie ma jeszcze
+zamówienia… między 8 a 20, ważne 24 godziny”).
+Jak działa dziś (Game.check_special_order, 15.3.3):
+- zamówienie losuje się dopiero, gdy gracz ma grę otwartą danego dnia;
+  godzina pojawienia losowa 8-20, ważne 24 h od pojawienia - więc wisi
+  do następnego dnia, a nowe pojawia się dopiero po wygaśnięciu starego;
+- gracz, który wejdzie o 02:25, widzi „Dziś nie ma jeszcze” do 8-20;
+- kto nie grał wczoraj, traci wczorajsze zamówienie i nie dostaje nowego
+  od razu.
+Ma być (do potwierdzenia szczegółów):
+- jedno zamówienie na polską dobę, dostępne OD POCZĄTKU doby (00:00, albo
+  od pierwszego wejścia tego dnia), ważne DO KOŃCA tej doby (23:59:59);
+- o północy stare przepada (wpis w dzienniku), nowe losuje się od razu
+  przy wejściu / o północy w trakcie gry;
+- tekst w sklepie: „Zamówienie ważne do końca dnia (zostało X h Y min)”;
+  bez „między 8 a 20”; balance: hour_from/hour_to/valid_hours do usunięcia
+  albo zamiana na „do końca doby”;
+- sprawdzić przy okazji: przejście doby w czasie gry, gra w tle, wejście
+  po kilku dniach, ferma bez pasujących ptaków (brak zamówienia).
+Test: wejście 02:25 -> zamówienie jest; 23:59 -> ważne; 00:00 -> nowe.
+
+KB1. [P2] Kopie godzinowe NIE są co godzinę (sprawdzone 29.12, 02:30):
+workflow „Kopia godzinowa ferm” (cron co godzinę) GitHub uruchamia tylko
+3-5 razy na dobę (23-28.12: 4,3,5,4,4,3 przebiegi) - harmonogram GitHuba
+nie gwarantuje terminów. W repo kury-backups jest 17 kopii po ok. 160 KB.
+Kopie co 15 min W BAZIE (saves_snapshots) działają osobno.
+Propozycja: jeden przebieg robi kopię co 15 min przez ok. 5 h 50 min,
+a na końcu sam uruchamia następny (workflow_dispatch) - ciągłość nie zależy
+od harmonogramu; cron zostaje jako zapas (concurrency: jeden naraz).
+Trzymać 2 doby (192 kopie x 160 KB = ok. 31 MB). Minuty Actions w publicznym
+repo są darmowe. Do decyzji właściciela (29.12 pytał o 15-30 min).
+
 PZ2. [P2] Spalony magazyn - bez paszy i jaj do odbudowy (właściciel 27.12, 02:43:
 „jeśli spłonie magazyn, znika cały zapas paszy. Tak musi być. I nie można
 kupić, jeśli się go nie odbuduje. Tak samo dzieje się z jajami”).
