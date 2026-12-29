@@ -28,6 +28,15 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+IN2. [P2] Inkubator - liczba jaj w przyciskach i Totleger (właściciel 30.12, 00:06,
+zrzut z inkubatora): przyciski „Włóż 1 zapłodnione jajo — pisklę rasy X
+(masz N)” pokazują bzdurne liczby (np. Kura pawłowska 2238, Feniks 2139,
+Totleger 4788, Sułtanka 2839) - podejrzenie: liczy WSZYSTKIE jaja tej rasy
+w magazynie, a nie tylko zapłodnione. Do tego jaj Totlegera nie da się
+włożyć do inkubatora (przycisk wyszarzony) - przyczyna nieznana.
+Do sprawdzenia i naprawy: co znaczy „masz N”, czy przycisk włącza się tylko
+dla zapłodnionych jaj, dlaczego Totleger jest zablokowany.
+
 MG1. [P2 - do następnego wdrożenia, właściciel 29.12, 22:58] Poziomy 11 i 12
 dla kurnika, magazynu i inkubatora + ładniejsze obrazki.
 Powód: ostatni poziom magazynu „Jajeczny pałac” wygląda źle (gracze: „jak
