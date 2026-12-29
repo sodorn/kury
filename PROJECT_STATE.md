@@ -4,6 +4,14 @@ Krótki punkt odniesienia między sesjami (od 13.8.0 ok. 100 wierszy).
 Historia: `release_notes/` i git (pełna dawna wersja tego pliku: git,
 commit sprzed 13.8.0). Mechaniki i liczby: `DOKUMENTACJA_TECHNICZNA.md`.
 
+## ZASADA PRACY Z GIT (właściciel 29.12, „na zawsze”)
+
+Nigdy nie pracujemy bezpośrednio na main. Każda zmiana / wydanie powstaje na
+osobnej gałęzi (np. praca-15.3.5) - o dowolnej porze. Do main (push do main =
+budowanie i wdrożenie gry) trafia dopiero przy wdrożeniu, po „zrób deployment”,
+gdy nie ma graczy. main = zawsze to, co jest na stronie. Wyjątek tylko dla
+plików .md bez wpływu na grę (notatki, zadania) - z [skip ci].
+
 ## Stan
 
 - 15.3.4 (29.12): kopie naprawdę co godzinę (30 dni), zamówienie do północy, większe kurniki, spalony magazyn bez paszy.
