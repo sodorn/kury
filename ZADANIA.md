@@ -28,6 +28,17 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+MG1. [do decyzji] Ostatni poziom magazynu „Jajeczny pałac” wygląda źle
+(gracze: „jak gówno” / „jak sanktuarium w Świebodzinie”) - właściciel
+29.12, 22:54: przerobić obrazek ostatnich poziomów albo dodać poziomy 11-12
+(zamek / zamczysko jajeczne).
+Propozycje Claude (szkice SVG pokazane 29.12): poziom 10 „Wielki Spichlerz
+Jajeczny” (czerwona hala-stodoła z wieżą zegarową i jajkiem na szczycie),
+poziom 11 „Jajeczne Zamczysko” (mury, baszty, brama), poziom 12 „Złota
+Cytadela Jaj” (złote dachy, jajo z koroną). Poziomy 11-12 = nowe ceny,
+czasy i pojemności, a najlepiej dla wszystkich trzech budynków (kurnik,
+magazyn, inkubator) - większa zmiana.
+
 ZROBIONE 15.3.5 (29.12, wieczór): BZ1 - pilot kont (tylko ?konta=1, ferma 111111).
 Następnie: test pilota przez właściciela, potem rola admina na koncie
 i włączenie kont dla wszystkich (konta_pilot = '*', wymuszone okno bez ?konta=1).
