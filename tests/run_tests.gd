@@ -2230,15 +2230,23 @@ func _test_v131_rules() -> void:
 	# 15.3.0 (SP1): najpierw same koguty - kury zostaja nietkniete.
 	var plan_r: Array = Game.sell_flock_share_value("r")
 	var done_r: Array = Game.sell_flock_share("r")
-	_check(int(done_r[0]) == int(plan_r[0]) and int(done_r[0]) == 4 and Game.state.hens_of_breed("leghorn") == 20,
-			"SP1: 80%% kogutow - sprzedane 4 koguty, kury bez zmian")
+	_check(int(done_r[0]) == int(plan_r[0]) and int(done_r[0]) == 2 and Game.state.hens_of_breed("leghorn") == 20,
+			"15.3.8: polowa kogutow kazdej rasy - sprzedane 2 (5->3, 1->1), kury bez zmian")
 	var plan: Array = Game.sell_flock_share_value("h")
 	var done: Array = Game.sell_flock_share("h")
-	_check(int(done[0]) == int(plan[0]) and float(done[1]) > 0.0, "SP1: 80%% kur zgodna z zapowiedzia (%d)" % int(done[0]))
-	_check(Game.state.hens_of_breed("leghorn") == 4 and Game.state.hens_of_breed("leghorn", false, true) == 1,
-			"leghorn: z 20 kur zostaja 4, z 5 kogutow 1")
-	_check(Game.state.hens_of_breed("rhode") == 3 and Game.state.hens_of_breed("rhode", false, true) == 1,
-			"rhode: zostaja min. 3 kury i 1 kogut")
+	_check(int(done[0]) == int(plan[0]) and float(done[1]) > 0.0, "15.3.8: polowa kur zgodna z zapowiedzia (%d)" % int(done[0]))
+	_check(Game.state.hens_of_breed("leghorn") == 10 and Game.state.hens_of_breed("leghorn", false, true) == 3,
+			"leghorn: z 20 kur zostaje 10, z 5 kogutow 3")
+	_check(Game.state.hens_of_breed("rhode") == 2 and Game.state.hens_of_breed("rhode", false, true) == 1,
+			"rhode: z 4 kur zostaja 2, jedyny kogut zostaje")
+	# 15.3.8: "Sprzedaj..." - wybrana liczba z jednej rasy, nie wiecej niz jest.
+	var sb: Array = Game.sell_birds("leghorn", false, 3)
+	_check(int(sb[0]) == 3 and float(sb[1]) > 0.0 and Game.state.hens_of_breed("leghorn") == 7,
+			"15.3.8: Sprzedaj... 3 kury leghorn (10->7)")
+	sb = Game.sell_birds("leghorn", true, 30)
+	_check(int(sb[0]) == 3 and Game.state.hens_of_breed("leghorn", false, true) == 0
+			and Game.state.hens_of_breed("rhode", false, true) == 1,
+			"15.3.8: Sprzedaj... 30 kogutow, a sa 3 - sprzedane 3, inne rasy bez zmian")
 	Game.state = stary
 	# --- zaraza: mutacja po wymarciu rasy ---
 	var disease: Dictionary = GameData.balance()["disease"]
@@ -6013,9 +6021,9 @@ func _test_1520() -> void:
 	Game._on_settings_fetched(p1, true)
 	_check(Czas.banner_text == "Dzis o 20:00 prace techniczne", "BN1: banner przychodzi z ustawien gry")
 	var p2 := base.duplicate(true)
-	p2["banner"] = "x".repeat(200)
+	p2["banner"] = "x".repeat(300)
 	Game._on_settings_fetched(p2, true)
-	_check(Czas.banner_text.length() == Czas.BANNER_MAX, "BN1: banner przyciety do 80 znakow")
+	_check(Czas.banner_text.length() == Czas.BANNER_MAX, "BN1: banner przyciety do 225 znakow (15.3.8)")
 	var p3 := base.duplicate(true)
 	p3.erase("banner")
 	Game._on_settings_fetched(p3, true)

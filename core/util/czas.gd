@@ -47,7 +47,7 @@ static var bird_life_days := 0
 ## 15.2.0 (BN1, wlasciciel 17.12): banner admina u gory ekranu u WSZYSTKICH
 ## graczy; pusty = wylaczony.
 static var banner_text := ""
-const BANNER_MAX := 80
+const BANNER_MAX := 225  # 15.3.8 (wlasciciel 30.12): bylo 80
 
 
 static func normalize_pauses(raw: Variant) -> Array:

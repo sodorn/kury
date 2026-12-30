@@ -656,6 +656,13 @@ func _build_shop() -> void:
 			var plan: Array = Game.sell_flock_share_value(only)
 			sell_flock.disabled = int(plan[0]) <= 0
 			sell_flock.text = tr(key) % [int(plan[0]), NumberFormat.money(float(plan[1]))])
+	# 15.3.8 (wlasciciel 30.12): "Sprzedaj..." - okienko: kury/koguty, rasa, ilosc.
+	var sell_pick := _grid_button(&"SellButton")
+	sell_pick.name = "SellPick"
+	sell_pick.text = tr("PANEL_SELL_PICK")
+	sell_pick.pressed.connect(_ask_sell_birds)
+	hens.add_child(sell_pick)
+	_refreshers.append(func() -> void: sell_pick.disabled = Game.state.chickens.is_empty())
 
 	# Weterynaria: leku nie ma (12.20) — szczepienie chroni zdrowe stado.
 	# Od 12.25 zwykly przycisk, bez suwaka (wlasciciel 25.11).
@@ -1183,6 +1190,88 @@ func _on_sell_flock_share(only: String = "") -> void:
 	var done: Array = Game.sell_flock_share(only)
 	if int(done[0]) > 0:
 		_flash(tr("PANEL_FLOCK_SOLD") % [int(done[0]), NumberFormat.money(float(done[1]))])
+
+
+## 15.3.8: okienko "Sprzedaj...": Kury / Koguty -> rasa (masz N szt.) + ilosc.
+func _ask_sell_birds() -> void:
+	var hud := get_parent().get_parent()
+	if hud == null or not hud.has_method("_dialog"):
+		return
+	var parts: Array = hud.call("_dialog", tr("SELL_PICK_TITLE"))
+	var panel: PanelContainer = parts[0]
+	panel.name = "SellPickDialog"
+	var box: VBoxContainer = parts[1]
+	var kinds := HBoxContainer.new()
+	kinds.add_theme_constant_override("separation", 16)
+	box.add_child(kinds)
+	var group := ButtonGroup.new()
+	var row := HBoxContainer.new()
+	row.name = "SellPickRow"
+	row.add_theme_constant_override("separation", 16)
+	row.visible = false
+	box.add_child(row)
+	var breeds := OptionButton.new()
+	breeds.name = "SellPickBreed"
+	breeds.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	breeds.custom_minimum_size = Vector2(0, 90)
+	row.add_child(breeds)
+	var amount := LineEdit.new()
+	amount.name = "SellPickAmount"
+	amount.text = "10"
+	amount.custom_minimum_size = Vector2(170, 90)
+	amount.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	amount.set_meta("input_type", "tel")
+	row.add_child(amount)
+	TextPrompt.attach(amount, tr("SELL_PICK_AMOUNT"))
+	var state := {"rooster": false, "ids": []}
+	var fill := func(rooster: bool) -> void:
+		state["rooster"] = rooster
+		breeds.clear()
+		var ids: Array = []
+		for b: Dictionary in GameData.breeds():
+			var id := String(b.get("id", ""))
+			var have := Game.state.hens_of_breed(id, false, rooster)
+			if have > 0:
+				breeds.add_item(tr("SELL_PICK_BREED") % [tr(String(b.get("name", ""))), have])
+				ids.append(id)
+		state["ids"] = ids
+		row.visible = not ids.is_empty()
+		if ids.is_empty():
+			Events.notice.emit(tr("SELL_PICK_NONE"))
+	for pair: Array in [["SellPickHens", "SELL_PICK_HENS", false], ["SellPickRoosters", "SELL_PICK_ROOSTERS", true]]:
+		var b := Button.new()
+		b.name = pair[0]
+		b.text = tr(pair[1])
+		b.toggle_mode = true
+		b.button_group = group
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 90)
+		var rooster: bool = pair[2]
+		b.pressed.connect(func() -> void: fill.call(rooster))
+		kinds.add_child(b)
+	var go := Button.new()
+	go.name = "Yes"
+	go.theme_type_variation = &"SellButton"
+	go.text = tr("SELL_PICK_GO")
+	go.custom_minimum_size = Vector2(0, 100)
+	go.pressed.connect(func() -> void:
+		var ids: Array = state["ids"]
+		var count := int(amount.text.strip_edges()) if amount.text.strip_edges().is_valid_int() else 0
+		if ids.is_empty() or breeds.selected < 0 or count <= 0:
+			Events.notice.emit(tr("SELL_PICK_BAD"))
+			return
+		panel.queue_free()
+		var done: Array = Game.sell_birds(String(ids[breeds.selected]), bool(state["rooster"]), count)
+		if int(done[0]) > 0:
+			_flash(tr("PANEL_FLOCK_SOLD") % [int(done[0]), NumberFormat.money(float(done[1]))])
+		_refresh())
+	box.add_child(go)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = tr("DIALOG_CANCEL")
+	cancel.custom_minimum_size = Vector2(0, 100)
+	cancel.pressed.connect(panel.queue_free)
+	box.add_child(cancel)
 
 
 func _on_buy_feed(option: int = 0) -> void:

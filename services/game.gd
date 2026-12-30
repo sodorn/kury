@@ -3623,8 +3623,8 @@ func sell_flock_share_plan(only: String = "") -> Dictionary:
 				continue
 			var total := state.hens_of_breed(breed_id, false, rooster)
 			var healthy := sellable_count(breed_id, rooster)
-			var keep := 1 if rooster else 3
-			var n := mini(mini(int(floor(total * 0.8)), total - keep), healthy)
+			# 15.3.8 (wlasciciel 30.12): polowa kazdej rasy (w dol), zamiast 80%.
+			var n := mini(total / 2, healthy)
 			if n > 0:
 				plan["%s|%s" % [breed_id, "r" if rooster else "h"]] = n
 	return plan
@@ -3653,6 +3653,22 @@ func sell_flock_share(only: String = "") -> Array:
 				break
 			birds += 1
 			money += price
+	return [birds, money]
+
+
+## 15.3.8 (wlasciciel 30.12): "Sprzedaj..." - wybrana liczba kur albo kogutow
+## jednej rasy (najpierw najslabsze; ulubione, para i chore zostaja).
+## Zwraca [sztuk, zl].
+func sell_birds(breed_id: String, rooster: bool, count: int) -> Array:
+	var n := mini(count, sellable_count(breed_id, rooster))
+	var birds := 0
+	var money := 0.0
+	for i in n:
+		var price := sell_hen(breed_id, rooster)
+		if price <= 0.0:
+			break
+		birds += 1
+		money += price
 	return [birds, money]
 
 
