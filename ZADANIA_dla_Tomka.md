@@ -3,7 +3,7 @@
 Tu Claude zapisuje wszystko, czego potrzebuje od Ciebie. Robisz, kiedy masz
 czas, i odhaczasz (zamień [ ] na [x] albo napisz w czacie „zrobione X”).
 
-## 1. [ ] Konta dla wszystkich - 1 skrypt SQL + rola admina (5 minut)
+## 1. [ ] Konta dla wszystkich - rola admina (kroki 1-2 ZROBIONE 30.12 ok. 12:00, zostały 3 i 4)
 
 1. Supabase -> SQL Editor (trzecia ikonka „>_” w lewym pasku) -> New query.
 2. Otwórz https://raw.githubusercontent.com/sodorn/kury/main/docs/sql/15.4_konta_wszyscy.sql
