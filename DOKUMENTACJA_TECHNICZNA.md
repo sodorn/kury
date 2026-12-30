@@ -1,6 +1,6 @@
 # Symulator Hodowli Kurczakow - dokumentacja techniczna
 
-gra w wersji 15.3.7 * format zapisu w wersji 14 * Godot 4.7.2
+gra w wersji 15.3.8 * format zapisu w wersji 15 * Godot 4.7.2
 
 Dokument dla programisty: jak gra jest zbudowana, jak dzialaja mechaniki, co
 oznacza kazda liczba w konfiguracji, jak dziala serwer i jak gra trafia do
@@ -1986,11 +1986,11 @@ tego gra pokazuje stare teksty.
 Zapis to jeden dokument JSON (SaveGame.to_dict). Lokalnie lezy w
 user://save.json - w przegladarce Godot mapuje user:// na IndexedDB strony.
 Ten sam dokument jedzie na serwer jako pole payload. Aktualna wersja
-formatu: 14 (SaveGame.VERSION).
+formatu: 15 (SaveGame.VERSION).
 
 ```
   {
-    "version": 14,                 wersja FORMATU (nie gry)
+    "version": 15,                 wersja FORMATU (nie gry)
     "saved_at": 1795508306.0,     ostatnia POLICZONA chwila (unix, ZEGAR)
     "money": 1431.0, "feed": 1040.0, "days": 12, "day_fraction": 0.4,
     "eggs": {"leghorn": 40}, "egg_ages": {"leghorn": [...]},
@@ -2597,4 +2597,4 @@ wersje z godot --version).
     limity miejsca i ruchu planu darmowego.
 ```
 
-Koniec dokumentu - wygenerowano z wersji 15.3.7.
+Koniec dokumentu - wygenerowano z wersji 15.3.8.

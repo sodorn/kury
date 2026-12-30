@@ -662,8 +662,8 @@ func _test_incubator() -> void:
 	_check(Game.incubate("leghorn"), "wlozenie jaj posiadanej rasy udaje sie")
 	_check(Game.state.fert_count("leghorn") == 0 and Game.state.egg_count() == 50,
 			"zaplodnione jajo znika z magazynu, zwykle zostaja")
-	_check(Game.state.incubating.size() == 1 and Game.state.incubating[0].traits == [4, 5, 6],
-			"partia trafila do inkubatora z cechami jajka")
+	_check(Game.state.incubating.size() == 1 and Game.state.incubating[0].traits.is_empty(),
+			"15.3.8: partia trafila do inkubatora (cechy losuje wyklucie)")
 	_check(not Game.incubate("leghorn"), "bez jaj nie da sie wlozyc kolejnej partii")
 
 	# Limit miejsc.
@@ -5556,7 +5556,7 @@ func _test_kw1_birds() -> void:
 	var first: Array = (list[0] as Array).duplicate()
 	_check(Game.collect_egg_of_breed(FarmState.FERT_PREFIX + "leghorn", false), "KW1: jajo zaplodnione zebrane")
 	_check(farm.fert_count("leghorn") == 1 and farm.egg_count() == before_eggs
-			and (farm.fert_eggs["leghorn"][0] as Array) == first,
+			and int(farm.fert_eggs["leghorn"]) == 1,
 			"KW1: zebrane trafia do zaplodnionych z cechami, nie do sprzedazy")
 	# Inkubator -> piskle -> dorosly z tymi samymi cechami i numerem.
 	_check(Game.incubate("leghorn") and (farm.incubating[0] as EggBatch).traits == first, "KW1: do inkubatora z cechami")
@@ -5596,6 +5596,15 @@ func _test_kw1_birds() -> void:
 	farm.eggs.clear()
 	farm.egg_ages.clear()
 	farm.fert_eggs.clear()
+	# 15.3.8: stary zapis (lista pustych wpisow) -> liczba; nowy zapis to liczba.
+	var old_fert := SaveGame.to_dict(farm)
+	old_fert["fert_eggs"] = {"leghorn": [[], [], []]}
+	var conv: FarmState = SaveGame.from_dict(old_fert)["state"]
+	_check(conv.fert_count("leghorn") == 3, "15.3.8: stara lista zaplodnionych -> liczba 3")
+	conv.add_fert("leghorn")
+	_check(int(SaveGame.to_dict(conv)["fert_eggs"]["leghorn"]) == 4, "15.3.8: zapis trzyma liczbe")
+	conv.take_fert("leghorn"); conv.take_fert("leghorn"); conv.take_fert("leghorn"); conv.take_fert("leghorn")
+	_check(conv.fert_count("leghorn") == 0 and not conv.fert_eggs.has("leghorn"), "15.3.8: ostatnie jajo zabrane")
 
 	# Sprzedaz najslabszego, ochrona ulubionych i pary.
 	var shop := _fresh_state(["rhode", "rhode", "rhode"], 1000.0)
@@ -5697,7 +5706,7 @@ func _test_kw1_birds() -> void:
 	st.eggs_on_ground.append(FarmState.FERT_PREFIX + "marans")
 	st.fert_ground["marans"] = [[6, 6, 6]]
 	var data := SaveGame.to_dict(st)
-	_check(int(data["version"]) == 14, "KW1: zapis w wersji 14")
+	_check(int(data["version"]) == 15, "15.3.8: zapis w wersji 15")
 	var back: FarmState = SaveGame.from_dict(JSON.parse_string(JSON.stringify(data)))["state"]
 	var b0 := back.bird_by_id(st.chickens[0].id)
 	_check(b0 != null and b0.traits == [7, 8, 9] and b0.fav and is_equal_approx(b0.age, 123.0)

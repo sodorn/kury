@@ -11,7 +11,7 @@ extends RefCounted
 
 const PATH := "user://save.json"
 ## Numer formatu zapisu. Podnosic przy KAZDEJ zmianie ukladu pol.
-const VERSION := 14
+const VERSION := 15
 
 
 ## Zamienia stan gry na slownik gotowy do zapisu.
@@ -422,9 +422,20 @@ static func from_dict(data: Dictionary) -> Dictionary:
 		if not GameData.breed(FarmState.breed_of_key(breed_id)).is_empty():
 			state.eggs_on_ground.append(breed_id)
 	# 15.0.0 (KW1): zaplodnione jaja (magazyn i wybieg) i pary rozplodowe.
-	for key: String in ["fert_eggs", "fert_ground"]:
+	# 15.3.8 (zapis 15): zaplodnione w magazynie to liczby; stary zapis (lista)
+	# zamienia sie na liczbe.
+	var fsrc: Variant = data.get("fert_eggs", {})
+	if fsrc is Dictionary:
+		for breed_id: Variant in fsrc:
+			if GameData.breed(String(breed_id)).is_empty():
+				continue
+			var v: Variant = fsrc[breed_id]
+			var n := (v as Array).size() if v is Array else int(v)
+			if n > 0:
+				state.fert_eggs[String(breed_id)] = n
+	for key: String in ["fert_ground"]:
 		var src: Variant = data.get(key, {})
-		var dst: Dictionary = state.fert_eggs if key == "fert_eggs" else state.fert_ground
+		var dst: Dictionary = state.fert_ground
 		if src is Dictionary:
 			for breed_id: Variant in src:
 				if GameData.breed(String(breed_id)).is_empty() or not (src[breed_id] is Array):

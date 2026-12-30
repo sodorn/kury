@@ -134,7 +134,7 @@ func _process(delta: float) -> void:
 		_autosave_left -= elapsed
 		if _autosave_left <= 0.0:
 			_autosave_left = AUTOSAVE_SECONDS
-			save()
+			_autosave()
 		return
 	apply_gap(elapsed)
 	_check_settings(elapsed)
@@ -159,7 +159,7 @@ func _process(delta: float) -> void:
 	_autosave_left -= elapsed
 	if _autosave_left <= 0.0:
 		_autosave_left = AUTOSAVE_SECONDS
-		save()
+		_autosave()
 	# Serwer nie odpowiedzial przy starcie: ponawiamy pobranie, bo bez
 	# niego nic nie wysylamy (patrz `may_push_to_cloud`).
 	if Cloud.is_enabled() and not _cloud_synced and not _force_pull and not is_new_player:
@@ -3106,7 +3106,23 @@ func new_game() -> void:
 	Events.resources_changed.emit()
 
 
-func save() -> void:
+## 15.3.8 (wydajnosc, wlasciciel 30.12): autozapis na telefonie co 8 s, ale
+## wysylka na serwer co AUTOPUSH_SECONDS (cala ferma to do 250 KB - co 8 s
+## to ok. 2 MB na minute i przyciecia). Akcje gracza (save()) wysylaja od razu.
+const AUTOPUSH_SECONDS := 30.0
+var _autopush_left := AUTOPUSH_SECONDS
+
+
+func _autosave() -> void:
+	_autopush_left -= AUTOSAVE_SECONDS
+	if _autopush_left <= 0.0:
+		_autopush_left = AUTOPUSH_SECONDS
+		save()
+	else:
+		save(false)
+
+
+func save(push := true) -> void:
 	if state == null:
 		return
 	# `_away_seconds` to czas uzbierany przy nieaktywnym oknie, jeszcze
@@ -3118,7 +3134,8 @@ func save() -> void:
 	var stamp := _load_saved_at + _accounted - _away_seconds if _awaiting_clock else -1.0
 	var unpaid := _away_seconds + _pending_gap
 	SaveGame.save_state(state, SaveGame.PATH, unpaid, stamp)
-	if Cloud.is_enabled() and may_push_to_cloud():
+	if push and Cloud.is_enabled() and may_push_to_cloud():
+		_autopush_left = AUTOPUSH_SECONDS
 		Cloud.push(SaveGame.to_dict(state, unpaid, stamp))
 
 
