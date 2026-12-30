@@ -79,9 +79,28 @@ func _ready() -> void:
 	Konta.list_farms()
 	farms = await Konta.farms_listed
 	_check(farms == ["111111"] and String(Konta.session["access_token"]) != old_token, "odswiezenie przepustki")
-	# Sesja przetrwa ponowne uruchomienie (plik).
+	# 15.3.9: na urzadzeniu nazwa + przepustka odnawiajaca, bez hasla i bez
+	# automatycznego logowania po starcie.
 	var saved := Konta._load_session()
-	_check(String(saved.get("login", "")) == "tester", "sesja zapisana w pliku")
+	_check(String(saved.get("login", "")) == "tester" and saved.has("refresh_token")
+			and not saved.has("access_token") and not FileAccess.get_file_as_string(Konta.SESSION_PATH).contains("Mocne123"),
+			"zapamietane: nazwa + przepustka, bez hasla")
+	Konta.session = {}
+	_check(not Konta.logged_in() and Konta.has_saved("tester"), "po starcie niezalogowany, logowanie zapamietane")
+	await get_tree().process_frame
+	Konta.log_in_saved()
+	r = await _wait_result()
+	_check(r[1] and Konta.logged_in() and Konta.login_name() == "tester", "Zaloguj z zapamietana przepustka %s" % str(r))
+	Konta.log_out()
+	_check(not Konta.has_saved("tester") and Konta.saved_login() == "tester", "wylogowanie kasuje przepustke, nazwa zostaje")
+	Konta.remember = false
+	Konta.log_in("tester", "Mocne123")
+	r = await _wait_result()
+	_check(r[1] and not Konta._load_session().has("refresh_token"), "bez Zapamietaj - przepustka nie zostaje na urzadzeniu")
+	Konta.remember = true
+	# Ferma cudzego konta: dostep tylko dla wlasciciela.
+	_check(Game.farm_access_ok("") and Game.farm_access_ok(Konta.user_id())
+			and not Game.farm_access_ok("inne-konto"), "ferma konta - tylko dla wlasciciela")
 	Konta.log_out()
 	Konta.set_test_mode(false)
 	print("TESTY KONT: %d OK, %d BLEDOW" % [ok, bad])

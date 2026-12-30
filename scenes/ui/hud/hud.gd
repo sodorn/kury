@@ -54,7 +54,7 @@ func _ready() -> void:
 	_root.add_child(FrozenOverlay.new())
 	# BZ1 (pilot kont): bez zalogowania okno konta zaslania gre.
 	if KontoPanel.must_show():
-		_root.add_child(KontoPanel.new())
+		KontoPanel.open(self)
 	_refresh()
 
 
