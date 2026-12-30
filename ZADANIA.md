@@ -42,6 +42,17 @@ SIM1 [P4 - symulacje balansu, osobny duży projekt].
 Po wdrożeniu: właściciel wkleja docs/sql/15.4_konta_wszyscy.sql i nadaje
 sobie admina (ZADANIA_dla_Tomka.md).
 
+WK1. [P2] Przycinanie przy wkładaniu jaj do inkubatora (właściciel 30.12, 19:21):
+gra na telefonie zaczyna ciąć, gdy wiele razy kliknie się „Włóż jajo”.
+Do analizy i naprawy. Tropy do sprawdzenia (jeszcze nie zmierzone):
+- każde kliknięcie = Game.incubate() -> Events.resources_changed (12 odbiorców),
+  m.in. pełne odświeżenie panelu budynku;
+- każde jajo to osobna partia EggBatch w state.incubating (setki partii przy
+  dużym inkubatorze) - pętle symulacji, rysowanie inkubatora i rozmiar zapisu;
+- czy kliknięcie wywołuje zapis/wysyłkę na serwer.
+Zmierzyć (profiler / czas klatki) i poprawić, np. łączyć jaja tej samej rasy
+w jedną partię i odświeżać panel raz na klatkę.
+
 PS1. ZROBIONE 15.3.11 (nowe rysunki wilczura i kangala od właściciela). [P3] Poprawa wizerunku psa Kangal (właściciel 30.12, 16:40): kangal wygląda
 fatalnie, wilczur (owczarek) jest dużo lepszy. Narysować kangala od nowa w stylu
 wilczura (wyższy, masywny, dłuższy pysk z czarną maską, opadające czarne uszy,
