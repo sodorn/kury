@@ -27,6 +27,8 @@ const PASSWORD_MIN := 8
 const REFRESH_BEFORE := 300.0
 
 var session: Dictionary = {}
+## 15.3.7: ostatni blad serwera kont (kod + tekst) - pokazywany w oknie.
+var last_error := ""
 var _test_mode := false
 var _refreshing := false
 var _timer: Timer
@@ -274,9 +276,13 @@ func _error_key(action: String, status: int, data: Variant) -> String:
 	if data is Dictionary:
 		var d := data as Dictionary
 		text = (str(d.get("error_code", "")) + " " + str(d.get("msg", d.get("error_description", d.get("message", ""))))).to_lower()
+	# 15.3.7: szczegol bledu z serwera trafia do okna (diagnoza zgloszen).
+	last_error = "%d %s" % [status, text.strip_edges()]
 	if action == "rejestracja" and (text.contains("already") or text.contains("exists")):
 		return "KONTO_LOGIN_TAKEN"
-	if action == "logowanie" and (text.contains("invalid") or status == 400):
+	if text.contains("not_confirmed") or text.contains("not confirmed"):
+		return "KONTO_NOT_CONFIRMED"
+	if action == "logowanie" and text.contains("invalid"):
 		return "KONTO_BAD_LOGIN"
 	if status == 429 or text.contains("rate"):
 		return "KONTO_RATE"

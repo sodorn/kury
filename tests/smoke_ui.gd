@@ -3041,7 +3041,8 @@ func _test_konto_panel() -> void:
 	_check(panel != null and panel.find_child("Login", true, false) != null
 			and panel.find_child("Password", true, false) != null
 			and panel.find_child("Password2", true, false) == null
-			and panel.find_child("Close", true, false) == null, "BZ1: okno logowania bez zamykania")
+			and panel.find_child("Close", true, false) == null
+			and panel.find_child("Skip", true, false) != null, "BZ1: okno logowania z „Graj bez konta” (15.3.7)")
 	(panel.find_child("Switch", true, false) as Button).pressed.emit()
 	await _frames(10)
 	_check(panel.find_child("Password2", true, false) != null, "BZ1: zakladanie konta - powtorz haslo")

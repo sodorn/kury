@@ -28,6 +28,11 @@ pierwsze, niezależnie od tego, co jeszcze ma wejść do tego wydania.
 
 ## NASTĘPNE WDROŻENIE - otwarte P1/P2
 
+ZROBIONE 15.3.7 (30.12, ok. 09:30, właściciel: „napraw natychmiast”): na PC nie dało się
+pisać w polach konta; okno konta blokowało grę (dodane „Graj bez konta”);
+logowanie konta „tester” z 29.12 nie działa - DO WYJAŚNIENIA (okno pokazuje
+teraz kod błędu serwera).
+
 ZROBIONE 15.3.6 (30.12, wdrożenie od ~01:00, właściciel 00:12: „wdrażamy konta
 dla wszystkich i wszystkie poprawki P1-P4”): BZ1 konta dla wszystkich (+ rola
 admina), MG1 poziomy 11-12, IN2 inkubator, PWA1 gra jako aplikacja (sam

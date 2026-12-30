@@ -31,8 +31,11 @@ static func attach(field: Control, question: String) -> void:
 			_edit(field, question))
 
 
+## 15.3.7 (właściciel 30.12, zgłoszenie kolegi): na komputerze w przeglądarce
+## nie dało się nic wpisać w pola konta (nazwa / hasło) - pole Godota nie
+## dostawało klawiatury. Teraz pole HTML także na komputerze (cała gra web).
 static func active() -> bool:
-	return OS.has_feature("web") and DisplayServer.is_touchscreen_available()
+	return OS.has_feature("web")
 
 
 ## Kod JS: tworzy pole HTML nad podanym prostokatem (we wspolrzednych gry).

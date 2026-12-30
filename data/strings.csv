@@ -1179,3 +1179,5 @@ KONTO_CLAIM_PILOT,"Przypisywanie ferm jest na razie w testach – działa tylko 
 KONTO_CLAIM_LIMIT,"Za dużo złych prób PIN-u. Spróbuj za 15 minut."
 KONTO_CLAIM_NIEZALOGOWANY,"Najpierw się zaloguj."
 PANEL_INCUBATE_NO_PAIR,"%s: brak pary rozpłodowej (kura + kogut w Stadzie) – zapłodnionych jaj: %d"
+KONTO_SKIP,"Graj bez konta (na razie)"
+KONTO_NOT_CONFIRMED,"Konto czeka na potwierdzenie – napisz do admina gry."

@@ -134,6 +134,10 @@ func _build_login() -> void:
 	_button("Switch", tr("KONTO_SWITCH_TO_LOGIN") if _register else tr("KONTO_SWITCH_TO_REGISTER"), &"", func() -> void:
 		_register = not _register
 		_build())
+	# 15.3.7 (właściciel 30.12): okno nie może zamknąć gry przed graczem,
+	# któremu konto nie działa - „Graj bez konta” zamyka je do następnego
+	# uruchomienia (fermy bez konta działają jak dotąd).
+	_button("Skip", tr("KONTO_SKIP"), &"", func() -> void: queue_free())
 
 
 func _build_account() -> void:
@@ -165,6 +169,8 @@ func _show(text: String) -> void:
 func _on_result(action: String, ok: bool, msg: String) -> void:
 	if not msg.is_empty():
 		var text := tr(msg)
+		if not ok and not Konta.last_error.is_empty() and msg.begins_with("KONTO_"):
+			text += "\n(" + Konta.last_error.left(120) + ")"
 		_show(text)
 		Events.notice.emit(text)
 	elif ok and action in ["rejestracja", "logowanie"]:
