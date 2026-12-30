@@ -26,7 +26,15 @@ const PASSWORD_MIN := 8
 ## Odświeżamy przepustkę, gdy do jej końca zostało mniej niż tyle sekund.
 const REFRESH_BEFORE := 300.0
 
+## Sesja w pamieci (15.3.9: tylko po kliknieciu "Zaloguj" w tej grze).
 var session: Dictionary = {}
+## 15.3.9 (wlasciciel 30.12): zapamietane na urzadzeniu - nazwa gracza i,
+## przy "Zapamietaj mnie", przepustka odnawiajaca (refresh token). HASLA NIE
+## zapisujemy nigdzie - zamiast niego gra trzyma przepustke, ktora serwer
+## moze uniewaznic (wylogowanie, zmiana hasla).
+var saved: Dictionary = {}
+var remember := true
+var _claim_code := ""
 ## 15.3.7: ostatni blad serwera kont (kod + tekst) - pokazywany w oknie.
 var last_error := ""
 var _test_mode := false
@@ -36,14 +44,14 @@ var _timer: Timer
 
 func _ready() -> void:
 	_test_mode = _read_test_flag()
-	session = _load_session()
+	# 15.3.9: po starcie gry NIKT nie jest zalogowany - gracz klika "Zaloguj"
+	# (z zapamietana przepustka albo innym kontem).
+	saved = _load_session()
 	_timer = Timer.new()
 	_timer.wait_time = 60.0
 	_timer.autostart = true
 	_timer.timeout.connect(_maybe_refresh)
 	add_child(_timer)
-	if logged_in():
-		_maybe_refresh()
 	Cloud.farm_created.connect(_on_farm_created)
 
 
@@ -74,6 +82,21 @@ func logged_in() -> bool:
 
 func login_name() -> String:
 	return String(session.get("login", ""))
+
+
+func user_id() -> String:
+	return String(session.get("user_id", "")) if logged_in() else ""
+
+
+## 15.3.9: zapamietana nazwa gracza (do wpisania w okno logowania).
+func saved_login() -> String:
+	return String(saved.get("login", ""))
+
+
+## Czy dla tej nazwy jest zapamietane logowanie (bez wpisywania hasla).
+func has_saved(login: String) -> bool:
+	return not String(saved.get("refresh_token", "")).is_empty() \
+			and login.strip_edges().to_lower() == saved_login()
 
 
 ## Przepustka do nagłówka Authorization - pusta, gdy brak ważnej.
@@ -148,14 +171,33 @@ func log_in(login: String, password: String) -> void:
 			{"email": _email(login), "password": password}, login.strip_edges().to_lower())
 
 
+## 15.3.9: logowanie zapamietana przepustka (pole hasla puste).
+func log_in_saved() -> void:
+	var token := String(saved.get("refresh_token", ""))
+	if token.is_empty():
+		_res("logowanie", false, "KONTO_BAD_LOGIN")
+		return
+	_refreshing = false
+	_refresh_with(token, saved_login(), func(ok: bool) -> void:
+		if ok:
+			_res("logowanie", true, "")
+		else:
+			saved.erase("refresh_token")
+			_write_saved()
+			_res("logowanie", false, "KONTO_SAVED_EXPIRED"))
+
+
+## Wylogowanie: sesja i zapamietana przepustka znikaja, nazwa zostaje.
 func log_out() -> void:
 	session = {}
-	_save_session()
+	saved.erase("refresh_token")
+	_write_saved()
 	changed.emit()
 
 
 ## Przypisanie fermy do konta (serwer sprawdza PIN).
 func claim(code: String, pin: String) -> void:
+	_claim_code = code.strip_edges()
 	_rpc("przypisanie", "claim_farm", {"p_code": code.strip_edges(), "p_pin": pin.strip_edges()})
 
 
@@ -209,6 +251,9 @@ func _rpc(action: String, fn: String, body: Dictionary) -> void:
 			_res(action, true, "")
 			return
 		var answer := str(data)
+		if answer in ["ok", "juz_twoja"] and _claim_code == Cloud.player_id:
+			# 15.3.9: biezaca ferma nalezy teraz do tego konta.
+			Game.farm_owner = user_id()
 		if answer == "ok":
 			_res(action, true, "KONTO_CLAIM_OK")
 		elif answer == "juz_twoja":
@@ -222,19 +267,25 @@ func _refresh(done: Callable = Callable()) -> void:
 		if done.is_valid():
 			done.call(false)
 		return
+	var after := func(ok: bool) -> void:
+		if done.is_valid():
+			done.call(ok)
+	_refresh_with(String(session.get("refresh_token", "")), login_name(), after, true)
+
+
+func _refresh_with(token: String, login: String, done: Callable, live := false) -> void:
 	_refreshing = true
-	_request("/auth/v1/token?grant_type=refresh_token",
-			{"refresh_token": String(session.get("refresh_token", ""))}, [],
+	_request("/auth/v1/token?grant_type=refresh_token", {"refresh_token": token}, [],
 			func(status: int, data: Variant) -> void:
 				_refreshing = false
-				var ok := status >= 200 and status < 300 and data is Dictionary
+				var ok := status >= 200 and status < 300 and data is Dictionary \
+						and String((data as Dictionary).get("access_token", "")) != ""
 				if ok:
-					_take_session(data as Dictionary, login_name())
-				elif status >= 400 and status < 500:
+					_take_session(data as Dictionary, login)
+				elif live and status >= 400 and status < 500:
 					# Przepustka unieważniona (np. hasło zmienione przez admina).
 					log_out()
-				if done.is_valid():
-					done.call(ok))
+				done.call(ok))
 
 
 func _maybe_refresh() -> void:
@@ -298,7 +349,11 @@ func _take_session(data: Dictionary, login: String) -> void:
 		"refresh_token": String(data.get("refresh_token", "")),
 		"expires_at": _now() + float(data.get("expires_in", 3600)),
 	}
-	_save_session()
+	# 15.3.9: na urzadzeniu nazwa (+ przepustka odnawiajaca przy "Zapamietaj").
+	saved = {"login": login}
+	if remember:
+		saved["refresh_token"] = session["refresh_token"]
+	_write_saved()
 	changed.emit()
 
 
@@ -310,17 +365,25 @@ func _now() -> float:
 	return Time.get_unix_time_from_system()
 
 
+## Plik: {"login", "refresh_token"?} (starszy plik z pelna sesja tez dziala -
+## bierzemy z niego tylko nazwe i przepustke odnawiajaca).
 func _load_session() -> Dictionary:
 	if not FileAccess.file_exists(SESSION_PATH):
 		return {}
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SESSION_PATH))
-	return data if data is Dictionary else {}
+	if not data is Dictionary:
+		return {}
+	var out := {"login": String((data as Dictionary).get("login", ""))}
+	var token := String((data as Dictionary).get("refresh_token", ""))
+	if not token.is_empty():
+		out["refresh_token"] = token
+	return out
 
 
-func _save_session() -> void:
+func _write_saved() -> void:
 	var file := FileAccess.open(SESSION_PATH, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify(session))
+		file.store_string(JSON.stringify(saved))
 		file.close()
 
 

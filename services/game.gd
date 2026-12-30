@@ -162,7 +162,8 @@ func _process(delta: float) -> void:
 		_autosave()
 	# Serwer nie odpowiedzial przy starcie: ponawiamy pobranie, bo bez
 	# niego nic nie wysylamy (patrz `may_push_to_cloud`).
-	if Cloud.is_enabled() and not _cloud_synced and not _force_pull and not is_new_player:
+	if Cloud.is_enabled() and not _cloud_synced and not _force_pull and not is_new_player \
+			and not farm_locked:
 		_pull_retry_left -= elapsed
 		if _pull_retry_left <= 0.0:
 			_pull_retry_left = PULL_RETRY_SECONDS
@@ -490,6 +491,17 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 		if forced:
 			Events.notice.emit(tr("HINT_SAVE_BROKEN"))
 		return
+	# 15.3.9 (wlasciciel 30.12): ferma przypisana do konta NIE otwiera sie
+	# samym kodem - tylko po zalogowaniu na konto wlasciciela.
+	if not farm_access_ok(Cloud.pulled_owner):
+		if forced:
+			Events.notice.emit(tr("KONTO_FARM_LOCKED") % for_player)
+			return
+		if for_player == Cloud.player_id:
+			farm_locked = true
+			farm_owner = Cloud.pulled_owner
+			KontoPanel.open(get_tree().root)
+		return
 	# 14.2.0 (PN1): ferma z PIN-em - najpierw PIN (chyba ze to urzadzenie
 	# go juz zna). Ferma czeka w `_pin_wait`.
 	# 14.2.3: PIN takze dla fermy admina (wlasciciel 1.12).
@@ -516,6 +528,8 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 	var keep_local := not forced and not conflict \
 			and Cloud.base_updated_at >= 0 and remote_stamp == Cloud.base_updated_at
 	_cloud_synced = true
+	farm_owner = Cloud.pulled_owner
+	farm_locked = false
 	Cloud.set_base(remote_stamp)
 	if keep_local:
 		return
@@ -2901,7 +2915,7 @@ func restore_from_code(raw_code: String) -> bool:
 	# wczytywac" i nie robila nic. Gracz nie mial jak sprobowac ponownie
 	# po chwilowym braku sieci. Teraz pobieramy zawsze, tylko uprzedzamy,
 	# ze to ten sam kod.
-	if code == Cloud.player_id:
+	if code == Cloud.player_id and not farm_locked:
 		Events.notice.emit(tr("HINT_CODE_SAME"))
 	_force_pull = true
 	_restore_code = code
@@ -3157,8 +3171,32 @@ func save(push := true) -> void:
 ##    po czyszczeniu ciasteczek zasmieca baze startowymi farmami
 ##    (w tabeli lezy ich kilka: 131090, 187265, 367990 — wszystkie
 ##    4 kury i 150 zl, nikt nimi nigdy nie gral).
+## 15.3.9: konto wlasciciela biezacej fermy (z serwera; puste = ferma bez
+## konta) i blokada - ferma czyjegos konta, a gracz nie jest na nie zalogowany.
+var farm_owner := ""
+var farm_locked := false
+
+
+## Czy wolno grac ferma o tym wlascicielu (puste = bez konta = wolno).
+func farm_access_ok(owner: String) -> bool:
+	if owner.is_empty() or not Konta.enabled():
+		return true
+	return owner == Konta.user_id()
+
+
+## 15.3.9: wylogowanie (Opcje / okno konta). Najpierw zapis (jeszcze z
+## przepustka konta), potem ferma konta zostaje zablokowana i wraca okno
+## logowania; ferma bez konta gra dalej.
+func log_out_player() -> void:
+	save()
+	Konta.log_out()
+	if not farm_owner.is_empty():
+		farm_locked = true
+	KontoPanel.open(get_tree().root)
+
+
 func may_push_to_cloud() -> bool:
-	if _force_pull:
+	if _force_pull or farm_locked:
 		return false
 	# 5. (13.6.0) Jeszcze nie wiemy, co lezy na serwerze.
 	if not _cloud_synced:

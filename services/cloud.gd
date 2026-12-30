@@ -58,6 +58,8 @@ const PLAYER_ID_PATH := "user://player_id.txt"
 const MY_FARMS_PATH := "user://my_farms.json"
 const CONFIG_PATH := "res://data/backend.json"
 
+## 15.3.9: wlasciciel (konto) fermy z ostatniego pobrania; "" = bez konta.
+var pulled_owner := ""
 var player_id: String = ""
 var online := false
 
@@ -256,7 +258,7 @@ func _pull(who: String) -> void:
 		pulled.emit({}, false, who)
 		return
 	_pulling_for = who
-	var url := "%s/rest/v1/%s?player_id=eq.%s&select=payload,updated_at" % [
+	var url := "%s/rest/v1/%s?player_id=eq.%s&select=payload,updated_at,owner" % [
 			_base_url(), _table(), who.uri_encode()]
 	# Kazde pobranie dostaje WLASNY wezel zapytania. Wczesniej byl jeden wezel
 	# wielokrotnego uzytku, a drugie wolanie zaczynalo sie od `cancel_request()`.
@@ -367,11 +369,15 @@ func _on_pull_done(result: int, code: int, _headers: PackedStringArray, body: Pa
 	if rows.is_empty():
 		# Serwer odpowiedzial, ale tej farmy jeszcze na nim nie ma.
 		pulled_updated_at = -1
+		pulled_owner = ""
 		pulled.emit({}, true, _pulling_for)
 		return
 	var row: Dictionary = rows[0]
 	var payload: Variant = row.get("payload", {})
 	pulled_updated_at = int(row.get("updated_at", 0))
+	# 15.3.9: konto wlasciciela fermy (null = ferma bez konta).
+	var owner_v: Variant = row.get("owner", null)
+	pulled_owner = "" if owner_v == null else str(owner_v)
 	pulled.emit(payload if typeof(payload) == TYPE_DICTIONARY else {}, true, _pulling_for)
 
 

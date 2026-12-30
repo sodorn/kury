@@ -3064,12 +3064,24 @@ func _test_konto_panel() -> void:
 	var root: Control = _main.get_node("Hud/Root")
 	KontoPanel.open(root)
 	await _frames(10)
-	var panel := root.get_node_or_null("KontoPanel")
+	var panel: Control = KontoPanel.instance
+	_check(panel != null and panel.get_parent() is CanvasLayer and panel.theme != null,
+			"15.3.9: okno konta na wlasnej warstwie, z motywem gry")
+	_shot("konto_logowanie.png")
 	_check(panel != null and panel.find_child("Login", true, false) != null
 			and panel.find_child("Password", true, false) != null
 			and panel.find_child("Password2", true, false) == null
-			and panel.find_child("Close", true, false) == null
-			and panel.find_child("Skip", true, false) != null, "BZ1: okno logowania z „Graj bez konta” (15.3.7)")
+			and panel.find_child("Remember", true, false) != null
+			and panel.find_child("Skip", true, false) != null, "BZ1: okno logowania z „Graj bez konta” i „Zapamietaj” (15.3.9)")
+	# 15.3.9: ferma przypisana do cudzego konta - okna nie da sie zamknac.
+	Game.farm_locked = true
+	panel._build()
+	await _frames(3)
+	_check(panel.find_child("Skip", true, false) == null and panel.find_child("Close", true, false) == null,
+			"15.3.9: zablokowana ferma - bez X i bez „Graj bez konta”")
+	Game.farm_locked = false
+	panel._build()
+	await _frames(3)
 	(panel.find_child("Switch", true, false) as Button).pressed.emit()
 	await _frames(10)
 	_check(panel.find_child("Password2", true, false) != null, "BZ1: zakladanie konta - powtorz haslo")
@@ -3079,7 +3091,7 @@ func _test_konto_panel() -> void:
 	(panel.find_child("Go", true, false) as Button).pressed.emit()
 	await _frames(5)
 	_check((panel.find_child("Status", true, false) as Label).text == tr("KONTO_PASS_MISMATCH"), "BZ1: rozne hasla")
-	panel.queue_free()
+	(panel as KontoPanel).close()
 	Konta.set_test_mode(false)
 	Cloud._config["enabled"] = was_enabled
 	await _frames(5)

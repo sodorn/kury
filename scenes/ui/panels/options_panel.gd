@@ -609,7 +609,9 @@ func _build_sheet() -> void:
 	if Konta.enabled():
 		var konto := Button.new()
 		konto.name = "Konto"
-		konto.text = tr("KONTO_BUTTON")
+		# 15.3.9: z nazwa zalogowanego gracza albo "Zaloguj sie".
+		konto.text = tr("KONTO_BUTTON_AS") % Konta.login_name() if Konta.logged_in() \
+				else tr("KONTO_BUTTON_LOGIN")
 		konto.pressed.connect(func() -> void:
 			close()
 			KontoPanel.open(get_tree().root))
@@ -728,6 +730,16 @@ func _build_sheet() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.text = tr("OPTIONS_NOTES")
 	box.add_child(note)
+	# 15.3.9 (wlasciciel 30.12): "Wyloguj" na samym dole Opcji.
+	if Konta.enabled() and Konta.logged_in():
+		var logout := Button.new()
+		logout.name = "Logout"
+		logout.theme_type_variation = &"CullButton"
+		logout.text = tr("KONTO_LOGOUT_AS") % Konta.login_name()
+		logout.pressed.connect(func() -> void:
+			close()
+			Game.log_out_player())
+		box.add_child(logout)
 	var close_button := Button.new()
 	close_button.name = "Close"
 	close_button.theme_type_variation = &"PrimaryButton"
