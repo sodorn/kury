@@ -71,6 +71,23 @@ def main() -> int:
     L[7:7] = ["Podsumowanie: ferm %d; swieta wlaczone + paczka CZEKA: %d; wlaczone + otwarta: %d; "
               "wylaczone, paczka byla otwarta: %d; wylaczone, nigdy nie otwarta: %d" % (
                   n["farm"], n["on_wait"], n["on_opened"], n["off_opened"], n["off_never"]), ""]
+    # DIAG kont (30.12): lista kont i wlasciciel 111111 - tylko odczyt.
+    try:
+        cfg = json.load(open("data/backend.json", encoding="utf-8"))
+        key = os.environ.get("SERVICE_KEY")
+        req = urllib.request.Request(cfg["url"].rstrip("/") + "/auth/v1/admin/users?per_page=200",
+                                     headers={"apikey": key, "Authorization": "Bearer " + key})
+        users = json.load(urllib.request.urlopen(req, timeout=60)).get("users", [])
+        L.append("## KONTA (auth.users)")
+        for u in users:
+            L.append("- %s id=%s utworzone=%s potwierdzone=%s ostatnie_logowanie=%s" % (
+                u.get("email"), u.get("id"), u.get("created_at"), u.get("email_confirmed_at"), u.get("last_sign_in_at")))
+        own = get("saves?select=player_id,owner&owner=not.is.null")
+        L.append("## FERMY Z WLASCICIELEM")
+        for r in own:
+            L.append("- %s owner=%s" % (r.get("player_id"), r.get("owner")))
+    except Exception as e:
+        L.append("DIAG BLAD: %s" % e)
     open(OUT, "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("Fermy: %d (szczegoly w prywatnym repo)" % n["farm"])
     return 0
