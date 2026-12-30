@@ -496,6 +496,8 @@ func _on_cloud_pulled(payload: Dictionary, ok: bool, for_player: String) -> void
 	if not farm_access_ok(Cloud.pulled_owner):
 		if forced:
 			Events.notice.emit(tr("KONTO_FARM_LOCKED") % for_player)
+			# 15.3.10: od razu okno logowania na konto.
+			KontoPanel.open(get_tree().root)
 			return
 		if for_player == Cloud.player_id:
 			farm_locked = true

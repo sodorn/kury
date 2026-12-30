@@ -1205,3 +1205,4 @@ KONTO_INTRO_REGISTER,"Załóż konto: wybierz nazwę gracza i hasło. Potem doda
 KONTO_LOADING,"Wczytuję fermy…"
 KONTO_FARM_LOCKED,"Ferma %s jest przypisana do konta gracza. Zaloguj się na to konto, żeby w nią grać."
 KONTO_FARM_LOCKED_NOTE,"Ferma %s jest przypisana do konta. Zaloguj się na nie, żeby grać."
+START_KONTO,"Zaloguj się na konto gracza"
