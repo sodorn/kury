@@ -1898,6 +1898,15 @@ func _test_dog_breeds() -> void:
 	_check(lis_szerokosc < maly,
 			"lis jest mniejszy od kundla (%.0f vs %.0f)" % [lis_szerokosc, maly])
 	_shot("psy.png")
+	# 15.3.11: nowe rysunki wilczura i kangala (PNG od wlasciciela).
+	_check(owczarek.resource_path.ends_with("dog_shepherd.png"), "15.3.11: wilczur z nowego rysunku")
+	Game.state.dog_level = 5
+	farm._sync_dog()
+	await _frames(4)
+	var kangal: Texture2D = dog.get_node("Sprite").texture
+	_check(kangal.resource_path.ends_with("dog_kangal.png") and dog.scale.x * kangal.get_width() > duzy,
+			"15.3.11: kangal z nowego rysunku, wiekszy od wilczura")
+	_shot("pies_kangal.png")
 	Game.state.dog_level = 0
 	farm._sync_dog()
 

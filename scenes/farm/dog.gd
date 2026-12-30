@@ -20,11 +20,13 @@ var _raid_tween: Tween = null
 ## Kundel i owczarek to dwa rozne psy, nie ten sam w dwoch rozmiarach.
 const MUTT := preload("res://assets/sprites/animals/dog.svg")
 const MUTT_LEAP := preload("res://assets/sprites/animals/dog_leap.svg")
-const SHEPHERD := preload("res://assets/sprites/animals/dog_shepherd.svg")
-const SHEPHERD_LEAP := preload("res://assets/sprites/animals/dog_shepherd_leap.svg")
-## 13.3.0: wlasny rysunek kangala (tools/gen_dogs.py).
-const KANGAL := preload("res://assets/sprites/animals/dog_kangal.svg")
-const KANGAL_LEAP := preload("res://assets/sprites/animals/dog_kangal_leap.svg")
+## 15.3.11 (wlasciciel 30.12): nowe rysunki wilczura i kangala od wlasciciela
+## (PNG w podwojnej rozdzielczosci - wezel ma skale o polowe mniejsza).
+## Jeden rysunek na stanie i w skoku (skok robi podskok i sciskanie sprajta).
+const SHEPHERD := preload("res://assets/sprites/animals/dog_shepherd.png")
+const SHEPHERD_LEAP := SHEPHERD
+const KANGAL := preload("res://assets/sprites/animals/dog_kangal.png")
+const KANGAL_LEAP := KANGAL
 
 ## 14.7.1 (E1c): kazdy kundel ma wlasny rysunek (tools/gen_mutts.py).
 const MUTTS := {
@@ -73,14 +75,14 @@ func show_breed(level: int) -> void:
 		# Owczarek jest wiekszy od kundla juz samym sprajtem (248 vs 210 px),
 		# wiec skale podbijamy tylko odrobine. Przy 1.5 pies zaslanial pol
 		# kurnika i wygladal jak kon.
-		_sprite.offset = Vector2(0, -64)
-		scale = Vector2(1.07, 1.07)
+		_sprite.offset = Vector2(0, -145)
+		scale = Vector2(0.535, 0.535)
 		if level >= 5:
 			# Kangal: duzy, plowy, czarna maska, ogon nad grzbietem.
 			_stand = KANGAL
 			_leap = KANGAL_LEAP
-			_sprite.offset = Vector2(0, -76)
-			scale = Vector2(1.12, 1.12)
+			_sprite.offset = Vector2(0, -163)
+			scale = Vector2(0.56, 0.56)
 	else:
 		var frames: Array = MUTTS.get(level, [MUTT, MUTT_LEAP])
 		_stand = frames[0]
