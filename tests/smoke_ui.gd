@@ -898,28 +898,33 @@ func _test_shop() -> void:
 	var roosters := actions.find_child("SellFlockRoosters", true, false) as Button
 	_check(roosters is SlideButton and roosters.text.begins_with("Sprzedaj połowę kogutów każdej rasy"),
 			"15.3.8: osobny suwak 'Sprzedaj polowe kogutow' (%s)" % (roosters.text if roosters else "brak"))
-	# 15.3.8: "Sprzedaj..." - okienko: Koguty -> rasa -> ilosc -> Sprzedaj.
+	# 15.3.9: "Sprzedaj..." - duze okno: zakladki, lista ras z polami (0), zostaje otwarte.
 	var pick := actions.find_child("SellPick", true, false) as Button
 	_check(pick != null and pick.text == "Sprzedaj...", "15.3.8: przycisk 'Sprzedaj...'")
 	if pick != null:
 		var hens_before := Game.state.chickens.size()
 		pick.pressed.emit()
-		await _frames(2)
-		var dlg := get_tree().root.find_child("SellPickDialog", true, false)
-		_check(dlg != null, "15.3.8: okienko Sprzedaj... otwarte")
+		await _frames(3)
+		var dlg := get_tree().root.find_child("SellSheet", true, false)
+		_check(dlg != null, "15.3.9: okno Sprzedaj... otwarte")
 		if dlg != null:
-			var row := dlg.find_child("SellPickRow", true, false) as Control
-			_check(row != null and not row.visible, "15.3.8: rasy dopiero po wyborze Kury/Koguty")
-			(dlg.find_child("SellPickHens", true, false) as Button).pressed.emit()
-			var ob := dlg.find_child("SellPickBreed", true, false) as OptionButton
-			var am := dlg.find_child("SellPickAmount", true, false) as LineEdit
-			_check(row.visible and ob.item_count > 0 and ob.get_item_text(0).contains("(masz ")
-					and am.text == "10", "15.3.8: lista ras '(masz N szt.)', ilosc domyslnie 10 (%s)"
-					% (ob.get_item_text(0) if ob.item_count > 0 else "brak"))
-			am.text = "1"
-			(dlg.find_child("Yes", true, false) as Button).pressed.emit()
-			await _frames(2)
-			_check(Game.state.chickens.size() == hens_before - 1, "15.3.8: Sprzedaj... 1 kura sprzedana")
+			var sell_rows := dlg.find_child("SellRows", true, false) as VBoxContainer
+			var first_row: Node = sell_rows.get_child(0) if sell_rows != null and sell_rows.get_child_count() > 0 else null
+			var am := first_row.find_child("Amount", true, false) as LineEdit if first_row != null else null
+			_check(am != null and am.text == "0", "15.3.9: lista ras kur z polem ilosci (domyslnie 0)")
+			_shot("sprzedaj_okno.png")
+			if am != null:
+				am.text = "1"
+				(dlg.find_child("Yes", true, false) as Button).pressed.emit()
+				await _frames(3)
+				_check(Game.state.chickens.size() == hens_before - 1 and is_instance_valid(dlg)
+						and dlg.is_inside_tree(), "15.3.9: sprzedana 1 kura, okno dalej otwarte")
+			(dlg.find_child("SellPickRoosters", true, false) as Button).pressed.emit()
+			await _frames(3)
+			_check(sell_rows.get_child_count() > 0, "15.3.9: zakladka Koguty")
+			(dlg.find_child("Close", true, false) as TextureButton).pressed.emit()
+			await _frames(3)
+			_check(not is_instance_valid(dlg) or not dlg.is_inside_tree(), "15.3.9: X zamyka okno")
 	_check(buy_col.get_node("Feed0").theme_type_variation == &"BuyButton"
 			and sell_col.get_node("SellEggs").theme_type_variation == &"SellButton",
 			"kup zielone (BuyButton), sprzedaj zolte (SellButton)")

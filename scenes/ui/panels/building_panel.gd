@@ -1192,86 +1192,155 @@ func _on_sell_flock_share(only: String = "") -> void:
 		_flash(tr("PANEL_FLOCK_SOLD") % [int(done[0]), NumberFormat.money(float(done[1]))])
 
 
-## 15.3.8: okienko "Sprzedaj...": Kury / Koguty -> rasa (masz N szt.) + ilosc.
+## 15.3.9 (wlasciciel 30.12): "Sprzedaj..." - duze okno na prawie caly ekran:
+## zakladki Kury / Koguty, lista ras z liczba sztuk i polem ilosci (domyslnie
+## 0). "Sprzedaj" sprzedaje naraz wszystko, co wpisane; okno zostaje otwarte
+## (zamyka je tylko X), zeby mozna bylo sprzedawac dalej.
 func _ask_sell_birds() -> void:
 	var hud := get_parent().get_parent()
-	if hud == null or not hud.has_method("_dialog"):
+	var host: Control = hud.get("_root") if hud != null and hud.get("_root") is Control else null
+	if host == null:
 		return
-	var parts: Array = hud.call("_dialog", tr("SELL_PICK_TITLE"))
-	var panel: PanelContainer = parts[0]
-	panel.name = "SellPickDialog"
-	var box: VBoxContainer = parts[1]
-	var kinds := HBoxContainer.new()
-	kinds.add_theme_constant_override("separation", 16)
-	box.add_child(kinds)
-	var group := ButtonGroup.new()
-	var row := HBoxContainer.new()
-	row.name = "SellPickRow"
-	row.add_theme_constant_override("separation", 16)
-	row.visible = false
-	box.add_child(row)
-	var breeds := OptionButton.new()
-	breeds.name = "SellPickBreed"
-	breeds.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	breeds.custom_minimum_size = Vector2(0, 90)
-	row.add_child(breeds)
-	var amount := LineEdit.new()
-	amount.name = "SellPickAmount"
-	amount.text = "10"
-	amount.custom_minimum_size = Vector2(170, 90)
-	amount.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	amount.set_meta("input_type", "tel")
-	row.add_child(amount)
-	TextPrompt.attach(amount, tr("SELL_PICK_AMOUNT"))
-	var state := {"rooster": false, "ids": []}
-	var fill := func(rooster: bool) -> void:
-		state["rooster"] = rooster
-		breeds.clear()
-		var ids: Array = []
+	var old := host.get_node_or_null("SellSheet")
+	if old != null:
+		old.queue_free()
+	var shade := ColorRect.new()
+	shade.name = "SellSheet"
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	host.add_child(shade)
+	var sheet := PanelContainer.new()
+	sheet.name = "Sheet"
+	sheet.theme_type_variation = &"SheetPanel"
+	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sheet.offset_left = 24
+	sheet.offset_right = -24
+	sheet.offset_top = 90
+	sheet.offset_bottom = -240
+	shade.add_child(sheet)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 16)
+	sheet.add_child(box)
+	var head := HBoxContainer.new()
+	box.add_child(head)
+	var title := Label.new()
+	title.text = tr("SELL_PICK_TITLE")
+	title.theme_type_variation = &"TitleLabel"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_child(title)
+	var x := TextureButton.new()
+	x.name = "Close"
+	x.texture_normal = load("res://assets/ui/icon_close.svg")
+	x.ignore_texture_size = true
+	x.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	x.custom_minimum_size = Vector2(84, 84)
+	x.pressed.connect(shade.queue_free)
+	head.add_child(x)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 16)
+	box.add_child(tabs)
+	var help := Label.new()
+	help.theme_type_variation = &"NoteLabel"
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.text = tr("SELL_PICK_HELP")
+	box.add_child(help)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.name = "SellRows"
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 12)
+	scroll.add_child(rows)
+	var st := {"rooster": false, "fields": {}}
+	var fill := func() -> void:
+		for child in rows.get_children():
+			child.queue_free()
+		var fields := {}
+		var rooster: bool = st["rooster"]
 		for b: Dictionary in GameData.breeds():
 			var id := String(b.get("id", ""))
 			var have := Game.state.hens_of_breed(id, false, rooster)
-			if have > 0:
-				breeds.add_item(tr("SELL_PICK_BREED") % [tr(String(b.get("name", ""))), have])
-				ids.append(id)
-		state["ids"] = ids
-		row.visible = not ids.is_empty()
-		if ids.is_empty():
-			Events.notice.emit(tr("SELL_PICK_NONE"))
+			if have <= 0:
+				continue
+			var row := HBoxContainer.new()
+			row.name = "Row_" + id
+			row.add_theme_constant_override("separation", 16)
+			var info := VBoxContainer.new()
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var name_l := Label.new()
+			name_l.text = tr(String(b.get("name", "")))
+			name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			info.add_child(name_l)
+			var count_l := Label.new()
+			count_l.theme_type_variation = &"NoteLabel"
+			count_l.text = tr("SELL_PICK_SELLABLE") % [have, Game.sellable_count(id, rooster)]
+			info.add_child(count_l)
+			row.add_child(info)
+			var amount := LineEdit.new()
+			amount.name = "Amount"
+			amount.text = "0"
+			amount.custom_minimum_size = Vector2(190, 90)
+			amount.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			amount.set_meta("input_type", "tel")
+			row.add_child(amount)
+			TextPrompt.attach(amount, tr("SELL_PICK_AMOUNT") + " – " + name_l.text)
+			rows.add_child(row)
+			fields[id] = amount
+		st["fields"] = fields
+		if fields.is_empty():
+			var none := Label.new()
+			none.text = tr("SELL_PICK_NONE")
+			none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			rows.add_child(none)
+	var group := ButtonGroup.new()
 	for pair: Array in [["SellPickHens", "SELL_PICK_HENS", false], ["SellPickRoosters", "SELL_PICK_ROOSTERS", true]]:
-		var b := Button.new()
-		b.name = pair[0]
-		b.text = tr(pair[1])
-		b.toggle_mode = true
-		b.button_group = group
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(0, 90)
+		var t := Button.new()
+		t.name = pair[0]
+		t.text = tr(pair[1])
+		t.toggle_mode = true
+		t.button_group = group
+		t.button_pressed = not bool(pair[2])
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.custom_minimum_size = Vector2(0, 90)
 		var rooster: bool = pair[2]
-		b.pressed.connect(func() -> void: fill.call(rooster))
-		kinds.add_child(b)
+		t.pressed.connect(func() -> void:
+			st["rooster"] = rooster
+			fill.call())
+		tabs.add_child(t)
 	var go := Button.new()
 	go.name = "Yes"
 	go.theme_type_variation = &"SellButton"
 	go.text = tr("SELL_PICK_GO")
 	go.custom_minimum_size = Vector2(0, 100)
 	go.pressed.connect(func() -> void:
-		var ids: Array = state["ids"]
-		var count := int(amount.text.strip_edges()) if amount.text.strip_edges().is_valid_int() else 0
-		if ids.is_empty() or breeds.selected < 0 or count <= 0:
+		var fields: Dictionary = st["fields"]
+		var birds := 0
+		var money := 0.0
+		var any := false
+		for id: String in fields:
+			var e: LineEdit = fields[id]
+			var t := e.text.strip_edges()
+			var n := int(t) if t.is_valid_int() else 0
+			if n <= 0:
+				continue
+			any = true
+			var done: Array = Game.sell_birds(id, bool(st["rooster"]), n)
+			birds += int(done[0])
+			money += float(done[1])
+		if not any:
 			Events.notice.emit(tr("SELL_PICK_BAD"))
 			return
-		panel.queue_free()
-		var done: Array = Game.sell_birds(String(ids[breeds.selected]), bool(state["rooster"]), count)
-		if int(done[0]) > 0:
-			_flash(tr("PANEL_FLOCK_SOLD") % [int(done[0]), NumberFormat.money(float(done[1]))])
+		if birds > 0:
+			_flash(tr("PANEL_FLOCK_SOLD") % [birds, NumberFormat.money(money)])
+			Events.notice.emit(tr("PANEL_FLOCK_SOLD") % [birds, NumberFormat.money(money)])
+		fill.call()
 		_refresh())
 	box.add_child(go)
-	var cancel := Button.new()
-	cancel.name = "Cancel"
-	cancel.text = tr("DIALOG_CANCEL")
-	cancel.custom_minimum_size = Vector2(0, 100)
-	cancel.pressed.connect(panel.queue_free)
-	box.add_child(cancel)
+	fill.call()
 
 
 func _on_buy_feed(option: int = 0) -> void:
