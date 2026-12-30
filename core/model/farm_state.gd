@@ -162,6 +162,7 @@ var next_bird_id: int = 1
 var breed_pairs: Dictionary = {}
 ## 15.0.0: zaplodnione jaja w magazynie: rasa -> lista cech pisklat
 ## ([sila, uroda, odpornosc] wylosowane przy zniesieniu). Nie sprzedaja sie.
+## 15.3.8: rasa -> liczba zaplodnionych jaj w magazynie.
 var fert_eggs: Dictionary = {}
 ## 15.0.0: zaplodnione jaja na wybiegu (w eggs_on_ground jako "z:<rasa>"),
 ## cechy w kolejnosci zniesienia: rasa -> lista cech.
@@ -670,38 +671,38 @@ func clear_pair_member(bird: Chicken) -> void:
 		breed_pairs.erase(bird.breed_id)
 
 
+## 15.3.8 (wydajnosc, wlasciciel 30.12): zaplodnione jaja w magazynie to
+## LICZBY na rase. Jajo i tak nie niesie cech (15.2.2 - losuje je wyklucie),
+## a lista z 75 000 pustych wpisow robila zapis 300 KB co 8 s (gra mulila).
 func fert_count(breed_id: String) -> int:
-	return (fert_eggs.get(breed_id, []) as Array).size()
+	return int(fert_eggs.get(breed_id, 0))
 
 
 func fert_total() -> int:
 	var n := 0
-	for list: Variant in fert_eggs.values():
-		n += (list as Array).size()
+	for v: Variant in fert_eggs.values():
+		n += int(v)
 	return n
 
 
-## Dokłada zaplodnione jajo do magazynu. false = limit rasy (jajo przepada).
-func add_fert(breed_id: String, traits: Array) -> bool:
-	var list: Array = fert_eggs.get_or_add(breed_id, [])
+## Dokłada zaplodnione jajo do magazynu. false = brak miejsca (jajo przepada).
+func add_fert(breed_id: String, _traits: Array = []) -> bool:
 	# 15.0.5 (JZ4): bez limitu na rase - tylko wspolna pojemnosc magazynu.
 	if egg_room() <= 0:
-		if list.is_empty():
-			fert_eggs.erase(breed_id)
 		return false
-	list.append(traits.duplicate())
+	fert_eggs[breed_id] = fert_count(breed_id) + 1
 	return true
 
 
-## Zabiera najstarsze zaplodnione jajo rasy (jego cechy) albo [].
+## Zabiera jedno zaplodnione jajo rasy. Zwraca [] (cechy losuje wyklucie);
+## brak jaja tez daje [] - sprawdzaj fert_count przed wywolaniem.
 func take_fert(breed_id: String) -> Array:
-	var list: Array = fert_eggs.get(breed_id, [])
-	if list.is_empty():
-		return []
-	var traits: Array = list.pop_front()
-	if list.is_empty():
+	var n := fert_count(breed_id)
+	if n <= 1:
 		fert_eggs.erase(breed_id)
-	return traits
+	else:
+		fert_eggs[breed_id] = n - 1
+	return []
 
 
 func has_rooster(breed_id: String) -> bool:

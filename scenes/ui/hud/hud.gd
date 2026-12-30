@@ -543,7 +543,7 @@ func _show_report(i: int) -> void:
 	panel.get_child(0).move_child(read, panel.get_child(0).get_child_count() - 2)
 
 
-## 15.2.0 (BN1): admin wpisuje tekst bannera (max 80 znakow), potem Tak / Anuluj.
+## 15.2.0 (BN1): admin wpisuje tekst bannera (max Czas.BANNER_MAX, od 15.3.8 225 znakow), potem Tak / Anuluj.
 func _ask_banner() -> void:
 	var parts := _dialog(tr("ADMIN_BANNER_ASK") % Czas.BANNER_MAX)
 	var panel: PanelContainer = parts[0]

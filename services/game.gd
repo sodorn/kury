@@ -134,7 +134,7 @@ func _process(delta: float) -> void:
 		_autosave_left -= elapsed
 		if _autosave_left <= 0.0:
 			_autosave_left = AUTOSAVE_SECONDS
-			save()
+			_autosave()
 		return
 	apply_gap(elapsed)
 	_check_settings(elapsed)
@@ -159,7 +159,7 @@ func _process(delta: float) -> void:
 	_autosave_left -= elapsed
 	if _autosave_left <= 0.0:
 		_autosave_left = AUTOSAVE_SECONDS
-		save()
+		_autosave()
 	# Serwer nie odpowiedzial przy starcie: ponawiamy pobranie, bo bez
 	# niego nic nie wysylamy (patrz `may_push_to_cloud`).
 	if Cloud.is_enabled() and not _cloud_synced and not _force_pull and not is_new_player:
@@ -3106,7 +3106,23 @@ func new_game() -> void:
 	Events.resources_changed.emit()
 
 
-func save() -> void:
+## 15.3.8 (wydajnosc, wlasciciel 30.12): autozapis na telefonie co 8 s, ale
+## wysylka na serwer co AUTOPUSH_SECONDS (cala ferma to do 250 KB - co 8 s
+## to ok. 2 MB na minute i przyciecia). Akcje gracza (save()) wysylaja od razu.
+const AUTOPUSH_SECONDS := 30.0
+var _autopush_left := AUTOPUSH_SECONDS
+
+
+func _autosave() -> void:
+	_autopush_left -= AUTOSAVE_SECONDS
+	if _autopush_left <= 0.0:
+		_autopush_left = AUTOPUSH_SECONDS
+		save()
+	else:
+		save(false)
+
+
+func save(push := true) -> void:
 	if state == null:
 		return
 	# `_away_seconds` to czas uzbierany przy nieaktywnym oknie, jeszcze
@@ -3118,7 +3134,8 @@ func save() -> void:
 	var stamp := _load_saved_at + _accounted - _away_seconds if _awaiting_clock else -1.0
 	var unpaid := _away_seconds + _pending_gap
 	SaveGame.save_state(state, SaveGame.PATH, unpaid, stamp)
-	if Cloud.is_enabled() and may_push_to_cloud():
+	if push and Cloud.is_enabled() and may_push_to_cloud():
+		_autopush_left = AUTOPUSH_SECONDS
 		Cloud.push(SaveGame.to_dict(state, unpaid, stamp))
 
 
@@ -3606,8 +3623,8 @@ func sell_flock_share_plan(only: String = "") -> Dictionary:
 				continue
 			var total := state.hens_of_breed(breed_id, false, rooster)
 			var healthy := sellable_count(breed_id, rooster)
-			var keep := 1 if rooster else 3
-			var n := mini(mini(int(floor(total * 0.8)), total - keep), healthy)
+			# 15.3.8 (wlasciciel 30.12): polowa kazdej rasy (w dol), zamiast 80%.
+			var n := mini(total / 2, healthy)
 			if n > 0:
 				plan["%s|%s" % [breed_id, "r" if rooster else "h"]] = n
 	return plan
@@ -3636,6 +3653,22 @@ func sell_flock_share(only: String = "") -> Array:
 				break
 			birds += 1
 			money += price
+	return [birds, money]
+
+
+## 15.3.8 (wlasciciel 30.12): "Sprzedaj..." - wybrana liczba kur albo kogutow
+## jednej rasy (najpierw najslabsze; ulubione, para i chore zostaja).
+## Zwraca [sztuk, zl].
+func sell_birds(breed_id: String, rooster: bool, count: int) -> Array:
+	var n := mini(count, sellable_count(breed_id, rooster))
+	var birds := 0
+	var money := 0.0
+	for i in n:
+		var price := sell_hen(breed_id, rooster)
+		if price <= 0.0:
+			break
+		birds += 1
+		money += price
 	return [birds, money]
 
 

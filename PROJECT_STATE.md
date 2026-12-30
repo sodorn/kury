@@ -14,6 +14,8 @@ plików .md bez wpływu na grę (notatki, zadania) - z [skip ci].
 
 ## Stan
 
+- 15.3.8 (30.12, gałąź perf-15.3.8): wydajność - zapłodnione jaja w magazynie zapisywane jako liczba na rasę (było: lista 60-75 tys. pustych wpisów, 230-295 KB zapisu); wysyłka na serwer z autozapisu co 30 s zamiast co 8 s (akcje gracza dalej od razu). Zapis: VERSION 15 (stary klient nie wczyta nowego formatu i nic nie wyśle - bezpiecznie). Do tego: sprzedaż połowy kur/kogutów każdej rasy (zamiast 80%), okienko „Sprzedaj...” (rasa + ilość), banner 225 znaków.
+
 - 15.3.7 (30.12, rano): poprawka - pola konta na komputerze, „Graj bez konta”, kod błędu logowania.
 
 - 15.3.6 (30.12): konta graczy dla wszystkich (+ rola admina), poziomy 11-12 budynków, inkubator mówi o braku pary, gra do zainstalowania jak aplikacja (PWA bez service workera).
