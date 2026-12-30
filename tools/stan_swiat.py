@@ -71,21 +71,19 @@ def main() -> int:
     L[7:7] = ["Podsumowanie: ferm %d; swieta wlaczone + paczka CZEKA: %d; wlaczone + otwarta: %d; "
               "wylaczone, paczka byla otwarta: %d; wylaczone, nigdy nie otwarta: %d" % (
                   n["farm"], n["on_wait"], n["on_opened"], n["off_opened"], n["off_never"]), ""]
-    # DIAG kont (30.12): lista kont i wlasciciel 111111 - tylko odczyt.
+    # DIAG wydajnosci (30.12): rozmiar zapisow ferm i z czego sie skladaja.
     try:
-        cfg = json.load(open("data/backend.json", encoding="utf-8"))
-        key = os.environ.get("SERVICE_KEY")
-        req = urllib.request.Request(cfg["url"].rstrip("/") + "/auth/v1/admin/users?per_page=200",
-                                     headers={"apikey": key, "Authorization": "Bearer " + key})
-        users = json.load(urllib.request.urlopen(req, timeout=60)).get("users", [])
-        L.append("## KONTA (auth.users)")
-        for u in users:
-            L.append("- %s id=%s utworzone=%s potwierdzone=%s ostatnie_logowanie=%s" % (
-                u.get("email"), u.get("id"), u.get("created_at"), u.get("email_confirmed_at"), u.get("last_sign_in_at")))
-        own = get("saves?select=player_id,owner&owner=not.is.null")
-        L.append("## FERMY Z WLASCICIELEM")
-        for r in own:
-            L.append("- %s owner=%s" % (r.get("player_id"), r.get("owner")))
+        allr = get("saves?select=player_id,payload&player_id=like.______&limit=500")
+        L.append("## ROZMIARY ZAPISOW (KB, najwieksze)")
+        rows = []
+        for r in allr:
+            p = r.get("payload") or {}
+            tot = len(json.dumps(p))
+            parts = sorted(((len(json.dumps(v)), k) for k, v in p.items()), reverse=True)[:6]
+            rows.append((tot, r["player_id"], parts, len(p.get("chickens") or []), sum(len(v) for v in (p.get("fert_eggs") or {}).values())))
+        for tot, pid, parts, nch, nfert in sorted(rows, reverse=True)[:12]:
+            L.append("- %s: %d KB; kur %d; zapl. jaj %d; najwieksze: %s" % (pid, tot // 1024, nch, nfert,
+                     ", ".join("%s %d KB" % (k, n // 1024) for n, k in parts)))
     except Exception as e:
         L.append("DIAG BLAD: %s" % e)
     open(OUT, "w", encoding="utf-8").write("\n".join(L) + "\n")
