@@ -42,6 +42,12 @@ SIM1 [P4 - symulacje balansu, osobny duży projekt].
 Po wdrożeniu: właściciel wkleja docs/sql/15.4_konta_wszyscy.sql i nadaje
 sobie admina (ZADANIA_dla_Tomka.md).
 
+PS1. [P3] Poprawa wizerunku psa Kangal (właściciel 30.12, 16:40): kangal wygląda
+fatalnie, wilczur (owczarek) jest dużo lepszy. Narysować kangala od nowa w stylu
+wilczura (wyższy, masywny, dłuższy pysk z czarną maską, opadające czarne uszy,
+ogon sierpem, kolczatka) - też wersję w skoku (dog_kangal_leap.svg).
+Propozycja 2 z 30.12 pokazana w czacie, czeka na ocenę; właściciel może narysować sam.
+
 IN2. [P2] Inkubator - liczba jaj w przyciskach i Totleger (właściciel 30.12, 00:06,
 zrzut z inkubatora): przyciski „Włóż 1 zapłodnione jajo — pisklę rasy X
 (masz N)” pokazują bzdurne liczby (np. Kura pawłowska 2238, Feniks 2139,

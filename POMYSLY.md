@@ -209,3 +209,17 @@ Uwagi Claude'a (30.11):
   7 dni, w osobnej tabeli z RLS jak kopie.
 - Kolejność: najpierw sekret (kopie godzinowe da się oglądać od razu),
   potem C3, potem ewentualnie licznik co 15 min.
+
+---
+
+## Na co wydawać pieniądze na dalszym etapie gry (właściciel 30.12, 16:40)
+
+**Problem:** na dalszych etapach gry, gdy ma się już wszystkie budynki, nie ma
+co robić z pieniędzmi - jest ich za dużo. Trzeba wymyślić sposób ich wydawania.
+
+**Ustalenie właściciela:** rozbudowa budynków na poziom 11 i 12 ma być droga -
+kilka milionów za rozbudowę. (Dziś: kurnik 3 mln / 8 mln, magazyn 3,5 mln /
+9 mln, ale inkubator tylko 250 tys. / 600 tys. - do podniesienia.)
+
+Pomysły do wyboru - do wymyślenia razem z właścicielem.
+
