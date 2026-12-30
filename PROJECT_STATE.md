@@ -14,7 +14,8 @@ plików .md bez wpływu na grę (notatki, zadania) - z [skip ci].
 
 ## Stan
 
-- 15.3.10 (30.12, gałąź start-logowanie-15.3.10): przycisk „Zaloguj się na konto gracza” na ekranie powitalnym; kod fermy konta otwiera okno logowania.
+- 15.3.11 (30.12, ok. 17:20): nowe rysunki wilczura i kangala (PNG od właściciela).
+- 15.3.10 (30.12, wdrożone ok. 16:50, build 104): przycisk „Zaloguj się na konto gracza” na ekranie powitalnym; kod fermy konta otwiera okno logowania.
 - 15.3.9 (30.12, WDROŻONE ok. 15:30, build 103): okno konta w stylu gry i nad wszystkim; po starcie zawsze logowanie (zapamiętana nazwa + refresh token, bez hasła); ferma konta nie otwiera się samym kodem (Game.farm_locked); Wyloguj w Opcjach; okno Sprzedaj... z zakładkami i polami ilości, zostaje otwarte.
 
 - 15.3.8 (30.12, WDROŻONE ok. 12:15, build 102): wydajność - zapłodnione jaja w magazynie zapisywane jako liczba na rasę (było: lista 60-75 tys. pustych wpisów, 230-295 KB zapisu); wysyłka na serwer z autozapisu co 30 s zamiast co 8 s (akcje gracza dalej od razu). Zapis: VERSION 15 (stary klient nie wczyta nowego formatu i nic nie wyśle - bezpiecznie). Do tego: sprzedaż połowy kur/kogutów każdej rasy (zamiast 80%), okienko „Sprzedaj...” (rasa + ilość), banner 225 znaków.

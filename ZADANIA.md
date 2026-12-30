@@ -42,7 +42,7 @@ SIM1 [P4 - symulacje balansu, osobny duży projekt].
 Po wdrożeniu: właściciel wkleja docs/sql/15.4_konta_wszyscy.sql i nadaje
 sobie admina (ZADANIA_dla_Tomka.md).
 
-PS1. [P3] Poprawa wizerunku psa Kangal (właściciel 30.12, 16:40): kangal wygląda
+PS1. ZROBIONE 15.3.11 (nowe rysunki wilczura i kangala od właściciela). [P3] Poprawa wizerunku psa Kangal (właściciel 30.12, 16:40): kangal wygląda
 fatalnie, wilczur (owczarek) jest dużo lepszy. Narysować kangala od nowa w stylu
 wilczura (wyższy, masywny, dłuższy pysk z czarną maską, opadające czarne uszy,
 ogon sierpem, kolczatka) - też wersję w skoku (dog_kangal_leap.svg).
