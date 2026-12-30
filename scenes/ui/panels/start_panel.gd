@@ -27,9 +27,22 @@ const FADE_TIME := 0.3
 @onready var _play_button: Button = $Sheet/Content/Created/Play
 
 
+var _konto_button: Button
+
+
 func _ready() -> void:
+	add_to_group("start_panel")
 	_version.text = tr("START_VERSION") % GameData.VERSION
 	hide()
+	# 15.3.10 (wlasciciel 30.12): przejscie do logowania na konto gracza.
+	_konto_button = Button.new()
+	_konto_button.name = "Konto"
+	_konto_button.theme_type_variation = &"PrimaryButton"
+	_konto_button.text = tr("START_KONTO")
+	_konto_button.custom_minimum_size = Vector2(0, 100)
+	_konto_button.pressed.connect(func() -> void: KontoPanel.open(get_tree().root))
+	_choice.add_child(_konto_button)
+	_choice.move_child(_konto_button, _new_button.get_index() + 1)
 	_continue_button.pressed.connect(_close)
 	_new_button.pressed.connect(_on_new_farm)
 	_load_button.pressed.connect(_on_load)
@@ -71,6 +84,7 @@ func _open() -> void:
 	_new_button.theme_type_variation = &"" if has_farm else &"PrimaryButton"
 	_new_button.text = tr("START_NEW_OTHER") if has_farm else tr("START_NEW")
 	_confirm_wipe = false
+	_konto_button.visible = Konta.enabled()
 	_keypad.visible = Cloud.is_enabled()
 	_load_button.disabled = not Cloud.is_enabled()
 	show()
@@ -123,6 +137,12 @@ func _on_pulled(_payload: Dictionary, _ok: bool, _for_player: String) -> void:
 
 ## 14.2.3: ferma wczytana z kodu (takze po podaniu PIN-u) - zamykamy ekran.
 func _on_farm_loaded() -> void:
+	if visible and _choice.visible:
+		_close()
+
+
+## 15.3.10: gracz wszedl do fermy przez konto - ekran powitalny znika.
+func close_if_open() -> void:
 	if visible and _choice.visible:
 		_close()
 

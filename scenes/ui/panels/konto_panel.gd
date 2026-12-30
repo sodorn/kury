@@ -274,6 +274,7 @@ func _on_result(action: String, ok: bool, msg: String) -> void:
 func _open_farm(code: String) -> void:
 	if code == Cloud.player_id and not Game.farm_locked and Game.state != null \
 			and Game.farm_access_ok(Game.farm_owner):
+		get_tree().call_group("start_panel", "close_if_open")
 		close()
 		return
 	Game.open_my_farm(code)

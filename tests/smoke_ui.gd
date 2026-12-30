@@ -1532,6 +1532,9 @@ func _test_start_screen() -> void:
 	var created: Control = start.get_node("Sheet/Content/Created")
 	_check(choice.visible and not created.visible, "najpierw wybor: nowa farma albo kod")
 	_shot("ekran_startowy.png")
+	var konto_b := choice.get_node_or_null("Konto") as Button
+	_check(konto_b != null and konto_b.visible == Konta.enabled() and konto_b.text == "Zaloguj się na konto gracza",
+			"15.3.10: przycisk logowania na konto na ekranie powitalnym")
 
 	# Klawiatura numeryczna w grze. Pole tekstowe Godota nie wpuszczalo cyfr
 	# na telefonie, wiec kod wpisuje sie wlasnymi przyciskami — i to one
