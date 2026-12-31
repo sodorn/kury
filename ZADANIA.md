@@ -42,6 +42,19 @@ SIM1 [P4 - symulacje balansu, osobny duży projekt].
 Po wdrożeniu: właściciel wkleja docs/sql/15.4_konta_wszyscy.sql i nadaje
 sobie admina (ZADANIA_dla_Tomka.md).
 
+WK2. [P2] PODEJRZENIE: przycinanie co jakiś czas przez wysyłanie całej fermy na
+serwer (właściciel 31.12, 19:36). Gra przycina się regularnie, w odstępach.
+Dziś gra co 30 s (i przy akcjach gracza) zamienia CAŁY stan fermy na tekst JSON
+(ok. 100-250 KB po 15.3.8) i wysyła go do bazy; co 8 s zapisuje go też na
+urządzeniu. Na telefonie samo zamienianie na JSON może zatrzymać grę na chwilę.
+Do zrobienia:
+- zmierzyć, czy przycięcia pokrywają się z zapisem/wysyłką (czas klatki,
+  czas SaveGame.to_dict + JSON.stringify na telefonie);
+- przeanalizować zmianę architektury: wysyłanie tylko różnic (diff JSON),
+  rzadsze zapisy, zapis w tle bez zatrzymywania gry, mniejszy stan;
+- uwaga: kopie na GitHubie robi serwer GitHuba z bazy (co godzinę / raz dziennie),
+  nie telefon gracza - one nie wpływają na płynność gry.
+
 WK1. [P2] Przycinanie przy wkładaniu jaj do inkubatora (właściciel 30.12, 19:21):
 gra na telefonie zaczyna ciąć, gdy wiele razy kliknie się „Włóż jajo”.
 Do analizy i naprawy. Tropy do sprawdzenia (jeszcze nie zmierzone):
